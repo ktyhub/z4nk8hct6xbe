@@ -1,0 +1,773 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>accelerate v1.7.0 — STAGS NextStack</title><meta name="description" content="Instead of compiling the entire model at once, regional compilation targets repeated blocks (such as decoder layers) first."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/accelerate/1.7.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="accelerate v1.7.0 — STAGS NextStack"><meta property="og:description" content="Instead of compiling the entire model at once, regional compilation targets repeated blocks (such as decoder layers) first."><meta property="og:url" content="https://www.stags.cn/ko/releases/accelerate/1.7.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/accelerate/1.7.0/#article","headline":"accelerate v1.7.0 release notes","datePublished":"2025-05-15","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/huggingface/accelerate"},"opinion":"정적 기본값을 만들고 명시적으로 동적으로 설정하려면 torch.compile을 사용하세요. 나머지는 기다릴 수 있습니다."}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/accelerate/1.7.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/accelerate/accelerate_v1.7.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/accelerate/1.7.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/accelerate/1.7.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/accelerate/1.7.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/accelerate/1.7.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/accelerate/1.7.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/accelerate/1.7.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/accelerate/1.7.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/accelerate/1.7.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/accelerate/1.7.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/accelerate/1.7.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/accelerate/1.7.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/accelerate/1.7.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/accelerate/1.7.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/accelerate/1.7.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/accelerate/1.7.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/accelerate/1.7.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/accelerate/1.7.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/accelerate/1.7.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/accelerate/1.7.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/accelerate/1.7.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/accelerate/1.7.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/accelerate/1.7.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/accelerate/1.7.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/accelerate/1.7.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/accelerate/1.7.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/accelerate/1.7.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/accelerate/1.7.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/accelerate/1.7.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/accelerate/1.7.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/accelerate/1.7.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/accelerate/1.7.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/accelerate/1.7.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/accelerate/1.7.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/accelerate" data-astro-cid-leljebqj>accelerate</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>accelerate</span> v1.7.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>8893 단어 · 23 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2025년 5월 15일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/accelerate/1.7.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div> <p class="verdict-text" data-astro-cid-leljebqj>정적 기본값을 만들고 명시적으로 동적으로 설정하려면 torch.compile을 사용하세요. 나머지는 기다릴 수 있습니다.</p> <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>토치.컴파일사용자</span><span class="tag" data-astro-cid-leljebqj>대형 모델 편집</span> </span> </div> <div class="verdict-row verdict-risk" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>위험 참고 사항</span> <span data-astro-cid-leljebqj>동적 기본값 파괴적 변경, 이전 동작을 유지하기 위해 명시적으로 Dynamic=False 설정</span> </div> <div class="verdict-row verdict-evidence" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>근거</span> <span class="verdict-links" data-astro-cid-leljebqj> <a href="https://github.com/huggingface/accelerate/pull/3427" target="_blank" rel="noopener" data-astro-cid-leljebqj>근거 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：accelerate v1.7.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">accelerate v1.7.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI, config </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="236.9" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TorchDyna</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No regional co</text>
+<text x="238.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Opt-in flag fo</text>
+<text x="238.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3572</text>
+<rect x="266.9" y="54" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="321.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="280.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">USE_DYNAM</text>
+<text x="280.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unset USE_DYNA</text>
+<text x="323.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="280.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Unset USE_DYNA</text>
+<text x="323.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3567</text>
+<rect x="351.8" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="406.7" cy="70" r="5" fill="var(--live)"/>
+<text x="365.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="365.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No HPU in acce</text>
+<text x="408.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="365.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Intel Gaudi HP</text>
+<text x="408.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3495</text>
+<rect x="436.7" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="491.6" cy="70" r="5" fill="var(--live)"/>
+<text x="450.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Gaudi usa</text>
+<text x="450.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No Gaudi docs</text>
+<text x="493.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="450.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New usage guid</text>
+<text x="493.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3537</text>
+<rect x="521.6" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="576.5" cy="70" r="5" fill="var(--live)"/>
+<text x="535.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">low_preci</text>
+<text x="535.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Typo present</text>
+<text x="578.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="535.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Typo fixed</text>
+<text x="578.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3488</text>
+<rect x="606.5" y="54" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="661.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="620.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">compilati</text>
+<text x="620.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Older compilat</text>
+<text x="663.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="620.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Updated docs c</text>
+<rect x="691.5" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="746.4" cy="70" r="5" fill="var(--live)"/>
+<text x="705.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">attach_la</text>
+<text x="705.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No layerwise c</text>
+<text x="748.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="705.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New hook for p</text>
+<text x="748.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3427</text>
+<rect x="776.4" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="70" r="5" fill="var(--live)"/>
+<text x="790.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TorchAO s</text>
+<text x="790.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Created new pa</text>
+<text x="833.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No new param c</text>
+<text x="833.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3444</text>
+<rect x="861.3" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="916.2" cy="70" r="5" fill="var(--live)"/>
+<text x="875.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">check_tie</text>
+<text x="875.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed for mul</text>
+<text x="918.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="875.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Works correctl</text>
+<text x="918.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3479</text>
+<rect x="946.2" y="54" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Accelerat</text>
+<text x="960.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="54" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI comma</text>
+<text x="1045.1" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Training/inf</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">set_epoch</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Epoch not actu</text>
+<text x="257.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">set_epoch take</text>
+<text x="257.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3556</text>
+<rect x="285.8" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="202" r="5" fill="var(--live)"/>
+<text x="299.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distribut</text>
+<text x="299.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Duplicate GPU </text>
+<text x="361.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Duplicate GPU </text>
+<text x="361.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3526</text>
+<rect x="389.6" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="403.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 che</text>
+<text x="403.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Transformers .</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">FULL_STATE_DIC</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3527</text>
+<rect x="493.3" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cpu_ram_e</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Memory spike w</text>
+<text x="569.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Memory spike f</text>
+<text x="569.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3482</text>
+<rect x="597.1" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="202" r="5" fill="var(--live)"/>
+<text x="611.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">QLoRA tra</text>
+<text x="611.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">QLoRA not supp</text>
+<text x="672.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">QLoRA training</text>
+<text x="672.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3546</text>
+<rect x="700.9" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="714.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Regional </text>
+<text x="714.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Whole-model co</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Repeated block</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3572</text>
+<rect x="804.7" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Layerwise</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single dtype f</text>
+<text x="880.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Per-layer up/d</text>
+<text x="880.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3427</text>
+<rect x="908.4" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distribut</text>
+<text x="922.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="1026.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TorchDyna</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Whole-model co</text>
+<text x="287.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Regional compi</text>
+<text x="287.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3567</text>
+<rect x="315.4" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="334" r="5" fill="var(--live)"/>
+<text x="329.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 CPU</text>
+<text x="329.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Backend set in</text>
+<text x="420.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Correct backen</text>
+<text x="420.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3574</text>
+<rect x="448.9" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="462.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.Out</text>
+<text x="462.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Device-specifi</text>
+<text x="554.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Device-agnosti</text>
+<text x="554.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3475</text>
+<rect x="582.3" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="685.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="596.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Intel Gau</text>
+<text x="596.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Support availa</text>
+<text x="687.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">HPU integrated</text>
+<text x="687.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3495</text>
+<rect x="715.7" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="334" r="5" fill="var(--live)"/>
+<text x="729.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TorchAO o</text>
+<text x="729.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">New param crea</text>
+<text x="821.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Param creation</text>
+<text x="821.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3444</text>
+<rect x="849.1" y="318" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.com</text>
+<text x="863.1" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="318" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Plugin sy</text>
+<text x="996.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Config data,</text>
+<rect x="182.0" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 sta</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">FULL_STATE_DIC</text>
+<text x="287.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">FULL_STATE_DIC</text>
+<text x="287.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3527</text>
+<rect x="315.4" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="466" r="5" fill="var(--live)"/>
+<text x="329.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Parameter</text>
+<text x="329.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Storage dtype </text>
+<text x="420.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Layerwise stor</text>
+<text x="420.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3427</text>
+<rect x="448.9" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="466" r="5" fill="var(--live)"/>
+<text x="462.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="462.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No HPU device </text>
+<text x="554.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">HPU added as c</text>
+<text x="554.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3495</text>
+<rect x="582.3" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="685.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="596.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">USE_DYNAM</text>
+<text x="596.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Defaulted to F</text>
+<text x="687.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Preserves None</text>
+<text x="687.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3567</text>
+<rect x="715.7" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="466" r="5" fill="var(--accent)"/>
+<text x="729.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PyTorch d</text>
+<text x="729.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Device-specifi</text>
+<text x="821.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Uses device-ag</text>
+<text x="821.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3475</text>
+<rect x="849.1" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="863.1" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Environme</text>
+<text x="996.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A feature-rich upgrade centered on regional torch.compile and layerwise casting for memory savings, with important FSDP2 checkpointing and distributed correctness fixes, plus one breaking change to implicit dynamic compile behavior requiring explicit dynamic=False for users relying on static shapes.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>v1.7.0 가속</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>지역 <code>torch.compile</code> 컴파일</strong> — 이제 디코더 레이어와 같은 반복 블록을 독립적으로 컴파일하고 캐시할 수 있으므로 대규모 모델의 콜드 스타트 컴파일 시간이 단축됩니다. <code>accelerator.prepare()</code>에 전화하기 전에 <code>TorchDynamoPlugin(use_regional_compilation=True)</code>로 선택하세요. CLI 및 환경 변수 지원이 #3572에 도착했습니다.</li>
+<li><strong>낮은 메모리 추론을 위한 계층형 캐스팅</strong> — 새로운 <code>attach_layerwise_casting_hooks()</code> API(#3427)는 매개변수 저장소를 계산 정밀도(예: BF16 계산이 포함된 FP8 저장소)와 분리하여 메모리 사용량을 줄입니다. FP8 스토리지를 사용하기 전에 모델 및 워크로드의 출력 품질을 검증하십시오.</li>
+<li><strong>FSDP2 체크포인트 및 메모리 개선</strong> — <code>FULL_STATE_DICT</code> 지원(#3527)을 통해 Transformers의 <code>.save_pretrained()</code>가 FSDP2 래핑 모델과 작동할 수 있습니다. CPU 오프로드 백엔드 선택(#3574) 및 <code>cpu_ram_efficient_loading=True</code> 메모리 스파이크(#3482)도 수정되었습니다. QLoRA 지원(#3546)을 사용할 수 있지만 여전히 더 광범위한 검증이 필요합니다.</li>
+<li><strong>암시적 <code>torch.compile</code> 동적 동작에 대한 주요 변경 사항</strong> — <code>USE_DYNAMIC</code>가 설정되지 않은 경우 플러그인은 이제 <code>False</code>(#3567)로 기본값을 설정하는 대신 <code>dynamic=None</code>를 유지하므로 <code>torch.compile</code>가 동적 형태 동작을 선택할 수 있습니다. 이전의 암시적 정적 기본값에 의존한 경우 <code>dynamic=False</code>를 명시적으로 설정하세요.</li>
+<li><strong>분산 훈련 정확성 수정</strong> — 이제 <code>set_epoch()</code>가 실제로 적용됩니다(#3556). 이는 시대 전반에 걸쳐 샘플러 순서와 재현성에 중요합니다. 분산 처리에서 중복된 GPU 사용도 방지되어(#3526) 다중 GPU 작업에서 리소스 경합이 줄어듭니다.</li>
+</ul>
+<h1>지역 편집</h1>
+<p>전체 모델을 한 번에 컴파일하는 대신 지역 컴파일은 먼저 반복되는 블록(예: 디코더 레이어)을 대상으로 합니다. 이를 통해 컴파일러는 후속 블록에 대해 최적화된 코드를 캐시하고 재사용할 수 있으므로 첫 번째 추론 중에 일반적으로 나타나는 콜드 스타트 ​​컴파일 시간이 크게 단축됩니다. 기능을 제공해 주신 @IlyasMoutawwakil에게 감사드립니다! 전체 벤치마크는 <a href="https://github.com/huggingface/accelerate/tree/main/benchmarks/torch.compile">여기</a>에서 확인할 수 있으며, 자세한 내용은 업데이트된 <a href="https://huggingface.co/docs/accelerate/en/usage_guides/compilation">컴파일 가이드</a>를 확인하세요!
+<img src="https://github.com/user-attachments/assets/38795d12-6ee7-4a10-84c6-d29a0877e36c" alt="컴파일 시간-1" />
+이 기능을 활성화하려면 <code>TorchDynamoPlugin</code> 구성에서 <code>use_regional_compilation=True</code>를 설정하십시오.</p>
+<pre><code class="language-python"># Configure the compilation backend
+dynamo_plugin = TorchDynamoPlugin(
+    use_regional_compilation=True,
+    ... # other parameters
+)
+# Initialize accelerator with the plugin
+accelerator = Accelerator(dynamo_plugin=dynamo_plugin)
+# This will apply compile_regions to your model
+model = accelerator.prepare(model)
+</code></pre>
+<h1>레이어별 캐스팅 훅</h1>
+<p>추론 중에 레이어별 업캐스팅 및 다운캐스팅(예: 선형 레이어의 경우)을 가능하게 하는 새로운 후크를 도입했습니다. 이를 통해 사용자는 별도의 저장소로 모델을 실행하고 dtype을 계산하여 메모리를 절약할 수 있습니다. 이 개념은 <a href="https://huggingface.co/docs/diffusers/main/en/optimization/memory#layerwise-casting">디퓨저</a>에서 처음 구현되었으며, 모델을 FP8로 다운캐스팅하는 것이 큰 품질 저하 없이 효과적인 것으로 입증되었습니다. https://github.com/huggingface/accelerate/pull/3427의 @sayakpaul 제공</p>
+<pre><code class="language-python">model = ....
+storage_dtype = torch.float8_e4m3fn
+compute_dtype = torch.bfloat16
+attach_layerwise_casting_hooks(
+            model,
+            storage_dtype=storage_dtype,
+            compute_dtype=compute_dtype,
+        )
+</code></pre>
+<h1>더 나은 FSDP2 지원</h1>
+<p>이 릴리스에는 수많은 새로운 기능과 버그 수정이 포함되어 있습니다. 특히, FSDP에서 널리 사용되는 옵션인 <code>FULL_STATE_DICT</code>에 대한 지원을 추가하여 이제 변압기의 <code>.save_pretrained()</code>를 FSDP2 래핑 모델과 함께 사용할 수 있습니다. 이제 QLoRA 교육도 지원되지만 더 많은 테스트가 필요합니다. 또한 매개변수를 CPU로 오프로딩하는 것과 관련된 백엔드 문제도 해결했습니다. 또한 <code>cpu_ram_efficient_loading=True</code>가 활성화되었을 때 발생한 심각한 메모리 스파이크가 수정되었습니다. 기타 몇 가지 사소한 개선 사항 및 수정 사항도 포함되어 있습니다. 자세한 내용은 <strong>변경 사항</strong> 섹션을 참조하세요.</p>
+<ul>
+<li><code>FULL_STATE_DICT</code>는 https://github.com/huggingface/accelerate/pull/3527의 @S1ro1에 의해 활성화되었습니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3546에서 @winglian의 QLoRA 지원</li>
+<li>https://github.com/huggingface/accelerate/pull/3574에서 CUDA+FSDP2+cpu-offload에 대해 백엔드를 올바르게 설정합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3482에서 @S1ro1이 <code>cpu_ram_efficient_loading=True</code>를 사용할 때 메모리 스파이크가 수정되었습니다.</li>
+</ul>
+<h1>더 나은 HPU 지원:</h1>
+<p>Intel Gaudi 하드웨어에 대한 <a href="https://huggingface.co/docs/accelerate/en/usage_guides/gaudi">문서</a>를 추가했습니다!
+이 <a href="https://github.com/huggingface/accelerate/pull/3378">홍보</a>를 통해 v1.5.0부터 이미 지원이 가능합니다.</p>
+<ul>
+<li>https://github.com/huggingface/accelerate/pull/3495의 @yuanwu2017이 가속 구성에 HPU를 추가합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3537에 @regisss의 Gaudi 문서 추가</li>
+</ul>
+<h1><code>dynamic</code> 인수에 대한 Torch.compile 주요 변경 사항</h1>
+<p><code>USE_DYNAMIC</code> 환경 변수가 설정되지 않은 경우 <code>False</code>로 기본값을 지정하는 대신 None을 명시적으로 유지하도록 <code>self.dynamic</code> 설정 논리를 업데이트했습니다. 이 변경 사항은 동작을 <a href="https://docs.pytorch.org/stable/generated/torch.compile.html">torch.compile</a>에 대한 PyTorch 문서와 일치시킵니다. <a href="https://github.com/huggingface/accelerate/pull/3567">#3567</a>에서 이러한 개선에 기여한 @yafshar에게 감사드립니다.</p>
+<h2>변경된 사항</h2>
+<ul>
+<li>https://github.com/huggingface/accelerate/pull/3475의 @yao-matrix가 작성한 pytorch 2.5.0의 장치 독립적인 torch.OutOfMemoryError를 사용합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3478에 @zach-huggingface의 스타일 봇 추가</li>
+<li>https://github.com/huggingface/accelerate/pull/3488의 @sadra-barikbin이 작성한 <code>low_precision_training</code> 가이드의 작은 오타 수정</li>
+<li>https://github.com/huggingface/accelerate/pull/3479에서 @SunMarc의 다중 모달 모델에 대한 check_tied_parameters_in_config 수정</li>
+<li>https://github.com/huggingface/accelerate/pull/3444의 @a-r-r-o-w에 의한 약한 BC 보장으로 인해 TorchAO 순차 오프로드에 대한 새 매개변수를 생성하지 마십시오.</li>
+<li>https://github.com/huggingface/accelerate/pull/3071에서 @winglian의 배치 크기를 줄이기 위한 사용자 정의 기능 지원 추가</li>
+<li>https://github.com/huggingface/accelerate/pull/3492에서 @SunMarc의 fp8 deepspeed 구성 수정</li>
+<li>https://github.com/huggingface/accelerate/pull/3491에서 @faaany의 경고 오류 수정</li>
+<li>[버그] &quot;merge-weights&quot;의 unsafe_serialization 옵션이 https://github.com/huggingface/accelerate/pull/3496의 @cyr0930에 의해 작동하지 않습니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3495의 @yuanwu2017이 가속 구성에 HPU를 추가합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3432의 @ringohoffman이 <code>load_checkpoint_in_model</code>에서 <code>torch.distributed.checkpoint.state_dict.set_model_state_dict</code>를 사용합니다.</li>
+<li>니트: https://github.com/huggingface/accelerate/pull/3499의 @kmehant가 fsdp2에 대한 온전성 검사가 필요함</li>
+<li>(1부) 수정: https://github.com/huggingface/accelerate/pull/3457의 @kmehant를 통해 TP 훈련이 새로운 변환기와 호환되도록 만듭니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3503에서 @S1ro1의 딥스피드 테스트 수정</li>
+<li>FP8 러너 추가 + https://github.com/huggingface/accelerate/pull/3493의 @zach-huggingface를 통해 FP8 이미지 구축 수정</li>
+<li>수정: https://github.com/huggingface/accelerate/pull/3497의 @bzhong-solink를 통해 <code>weights_only=True</code>를 설정하려면 torchfix를 적용하세요.</li>
+<li>수정: https://github.com/huggingface/accelerate/pull/3504에서 @S1ro1의 tp 테스트를 위해 변환기 버전이 필요합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3484에서 @zpcore를 통해 더 이상 사용되지 않는 PyTorch/XLA API를 제거합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3513에서 @SunMarc의 github 작업 버전을 업그레이드하여 캐시 문제 해결</li>
+<li>[Feat] 레이어별 캐스팅 훅 by @sayakpaul in https://github.com/huggingface/accelerate/pull/3427</li>
+<li>https://github.com/huggingface/accelerate/pull/3514의 @jphme가 FP8 오류 메시지에 torchao를 추가합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3530의 @SunMarc가 만든 torchao로 인해 원치 않는 cuda init 수정</li>
+<li>https://github.com/huggingface/accelerate/pull/3507의 @alvaro-mazcu가 작성한 Internal_mechanism 문서(#3506)의 링크 오류 해결</li>
+<li>[FSDP2] https://github.com/huggingface/accelerate/pull/3527에서 @S1ro1을 통해 FULL_STATE_DICT를 활성화합니다.</li>
+<li>[FSDP2] https://github.com/huggingface/accelerate/pull/3482의 @S1ro1에 의한 <code>cpu_ram_efficient_loading=True</code>로 메모리 스파이크 수정</li>
+<li>[FSDP2] https://github.com/huggingface/accelerate/pull/3528의 @jhliu17이 작성한 랩 정책 및 혼합 정밀도 문제</li>
+<li>https://github.com/huggingface/accelerate/pull/3517의 @mariusarvinte에 의해 2개 이상의 <code>nn.Models</code> 및/또는 <code>optim.Optimizers</code>에 대한 <code>accelerator.prepare</code> + IPEX의 로직 수정</li>
+<li>https://github.com/huggingface/accelerate/pull/3532의 @matthewdouglas의 CI 요구 사항에 맞게 Docker 빌드를 업데이트합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3535에서 @SunMarc의 패키지 누락으로 인한 CI 수정</li>
+<li>https://github.com/huggingface/accelerate/pull/3548의 @sayakpaul이 레이어별 캐스팅을 위해 big_modeling.md를 업데이트했습니다.</li>
+<li>[FSDP2] 수정: &quot;...&quot;는 @S1ro1의 버퍼나 매개변수가 아닙니다.</li>
+<li>Colab TPU 호환성을 위해 Notebook_launcher를 수정했습니다. 작성자: https://github.com/huggingface/accelerate/pull/3541의 @BogdanDidenko</li>
+<li>https://github.com/huggingface/accelerate/pull/3549에서 @omahs의 오타 수정</li>
+<li>https://github.com/huggingface/accelerate/pull/3529에서 @IlyasMoutawwakil이 작성한 Dynamo 지역 편집</li>
+<li>https://github.com/huggingface/accelerate/pull/3501의 @hellobiondi가 다중 GPU 환경에서 포트 0 자동 선택에 대한 지원을 추가했습니다.</li>
+<li><code>set_epoch</code>가 적용되지 않는 문제를 수정합니다. 작성자: https://github.com/huggingface/accelerate/pull/3556의 @hongjx175</li>
+<li>[FSDP2] https://github.com/huggingface/accelerate/pull/3559의 @dlvp에 의해 <code>_cast_and_contiguous</code>의 캐스팅 수정</li>
+<li>[FSDP] https://github.com/huggingface/accelerate/pull/3307의 @SumanthRH가 <code>cpu_ram_efficient_loading</code>에 대해 환경 변수 및 데이터 클래스 플래그를 일관되게 만듭니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3560의 @pstjohn이 fdsp2의 최적화 프로그램을 수정하기 전에 최적화된 이름을 표준화합니다.</li>
+<li>[문서] https://github.com/huggingface/accelerate/pull/3561에서 @faaany가 deepspeed 구성 경로를 업데이트합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3564에서 @mjkvaak-amd로 접두사를 제거할 때 매개변수 키를 유지합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3537에 @regisss의 Gaudi 문서 추가</li>
+<li>https://github.com/huggingface/accelerate/pull/3567에서 @yafshar에 의해 USE_DYNAMIC이 설정 해제된 경우 None을 유지하도록 동적 환경 처리를 업데이트합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3563의 @faaany가 <code>_gpu_gather</code>에서 xpu에 대한 <code>synchronize</code> 호출을 추가합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3562의 @yao-matrix로 model.to 로직을 단순화합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3570의 @yao-matrix에 의한 env 명령 출력 조정</li>
+<li>https://github.com/huggingface/accelerate/pull/3572의 @IlyasMoutawwakil이 cli 도구 및 환경 변수에 지역 컴파일을 추가합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3546에서 @winglian의 FSDP2+qlora 지원을 다시 활성화합니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3526의 @ved1beta에 의한 분산 처리에서 중복 GPU 사용 방지 수정</li>
+<li>https://github.com/huggingface/accelerate/pull/3574의 @SunMarc가 CUDA+FSDP2+cpu-offload에 대해 백엔드를 올바르게 설정했습니다.</li>
+<li>https://github.com/huggingface/accelerate/pull/3569의 @yao-matrix에 의해 xpu에서 test_dispatch_model_tied_weights_memory_with_nested_offload_cpu를 활성화합니다.</li>
+</ul>
+<h2>새로운 기여자</h2>
+<ul>
+<li>@zach-huggingface가 https://github.com/huggingface/accelerate/pull/3478에 처음으로 기여했습니다.</li>
+<li>@sadra-barikbin이 https://github.com/huggingface/accelerate/pull/3488에 첫 번째 기여를 했습니다.</li>
+<li>@ringohoffman이 https://github.com/huggingface/accelerate/pull/3432에 처음으로 기여했습니다.</li>
+<li>@bzhong-solink가 https://github.com/huggingface/accelerate/pull/3497에 처음으로 기여했습니다.</li>
+<li>@zpcore는 https://github.com/huggingface/accelerate/pull/3484에서 첫 번째 기여를 했습니다.</li>
+<li>@jphme는 https://github.com/huggingface/accelerate/pull/3514에서 첫 번째 기여를 했습니다.</li>
+<li>@alvaro-mazcu가 https://github.com/huggingface/accelerate/pull/3507에 첫 번째 기여를 했습니다.</li>
+<li>@jhliu17이 https://github.com/huggingface/accelerate/pull/3528에 첫 번째 기여를 했습니다.</li>
+<li>@BogdanDidenko가 https://github.com/huggingface/accelerate/pull/3541에 처음으로 기여했습니다.</li>
+<li>@hellobiondi가 https://github.com/huggingface/accelerate/pull/3501에서 첫 번째 기여를 했습니다.</li>
+<li>@hongjx175가 https://github.com/huggingface/accelerate/pull/3556에 첫 번째 기여를 했습니다.</li>
+<li>@dlvp가 https://github.com/huggingface/accelerate/pull/3559에 첫 번째 기여를 했습니다.</li>
+<li>@pstjohn이 https://github.com/huggingface/accelerate/pull/3560에 처음으로 기여했습니다.</li>
+<li>@mjkvaak-amd가 https://github.com/huggingface/accelerate/pull/3564에 처음으로 기여했습니다.</li>
+<li>@yafshar는 https://github.com/huggingface/accelerate/pull/3567에서 첫 번째 기여를 했습니다.</li>
+<li>@ved1beta가 https://github.com/huggingface/accelerate/pull/3526에 첫 번째 기여를 했습니다.
+<strong>전체 Changelog</strong>: https://github.com/huggingface/accelerate/compare/v1.6.0...v1.7.0</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/huggingface/accelerate">허깅페이스/가속</a> · <code>v1.7.0</code> · 2025-05-15 · <a href="https://github.com/huggingface/accelerate/releases/tag/v1.7.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>accelerate v1.7.0</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：accelerate v1.7.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">accelerate v1.7.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI, config </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="236.9" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TorchDyna</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No regional co</text>
+<text x="238.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Opt-in flag fo</text>
+<text x="238.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3572</text>
+<rect x="266.9" y="54" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="321.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="280.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">USE_DYNAM</text>
+<text x="280.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unset USE_DYNA</text>
+<text x="323.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="280.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Unset USE_DYNA</text>
+<text x="323.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3567</text>
+<rect x="351.8" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="406.7" cy="70" r="5" fill="var(--live)"/>
+<text x="365.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="365.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No HPU in acce</text>
+<text x="408.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="365.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Intel Gaudi HP</text>
+<text x="408.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3495</text>
+<rect x="436.7" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="491.6" cy="70" r="5" fill="var(--live)"/>
+<text x="450.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Gaudi usa</text>
+<text x="450.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No Gaudi docs</text>
+<text x="493.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="450.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New usage guid</text>
+<text x="493.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3537</text>
+<rect x="521.6" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="576.5" cy="70" r="5" fill="var(--live)"/>
+<text x="535.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">low_preci</text>
+<text x="535.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Typo present</text>
+<text x="578.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="535.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Typo fixed</text>
+<text x="578.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3488</text>
+<rect x="606.5" y="54" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="661.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="620.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">compilati</text>
+<text x="620.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Older compilat</text>
+<text x="663.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="620.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Updated docs c</text>
+<rect x="691.5" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="746.4" cy="70" r="5" fill="var(--live)"/>
+<text x="705.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">attach_la</text>
+<text x="705.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No layerwise c</text>
+<text x="748.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="705.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New hook for p</text>
+<text x="748.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3427</text>
+<rect x="776.4" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="70" r="5" fill="var(--live)"/>
+<text x="790.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TorchAO s</text>
+<text x="790.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Created new pa</text>
+<text x="833.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No new param c</text>
+<text x="833.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3444</text>
+<rect x="861.3" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="916.2" cy="70" r="5" fill="var(--live)"/>
+<text x="875.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">check_tie</text>
+<text x="875.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Failed for mul</text>
+<text x="918.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="875.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Works correctl</text>
+<text x="918.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3479</text>
+<rect x="946.2" y="54" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Accelerat</text>
+<text x="960.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="54" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI comma</text>
+<text x="1045.1" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Training/inf</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">set_epoch</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Epoch not actu</text>
+<text x="257.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">set_epoch take</text>
+<text x="257.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3556</text>
+<rect x="285.8" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="202" r="5" fill="var(--live)"/>
+<text x="299.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distribut</text>
+<text x="299.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Duplicate GPU </text>
+<text x="361.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Duplicate GPU </text>
+<text x="361.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3526</text>
+<rect x="389.6" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="403.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 che</text>
+<text x="403.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Transformers .</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">FULL_STATE_DIC</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3527</text>
+<rect x="493.3" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cpu_ram_e</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Memory spike w</text>
+<text x="569.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Memory spike f</text>
+<text x="569.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3482</text>
+<rect x="597.1" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="202" r="5" fill="var(--live)"/>
+<text x="611.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">QLoRA tra</text>
+<text x="611.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">QLoRA not supp</text>
+<text x="672.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">QLoRA training</text>
+<text x="672.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3546</text>
+<rect x="700.9" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="714.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Regional </text>
+<text x="714.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Whole-model co</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Repeated block</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3572</text>
+<rect x="804.7" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Layerwise</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single dtype f</text>
+<text x="880.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Per-layer up/d</text>
+<text x="880.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3427</text>
+<rect x="908.4" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distribut</text>
+<text x="922.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="1026.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TorchDyna</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Whole-model co</text>
+<text x="287.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Regional compi</text>
+<text x="287.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3567</text>
+<rect x="315.4" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="334" r="5" fill="var(--live)"/>
+<text x="329.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 CPU</text>
+<text x="329.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Backend set in</text>
+<text x="420.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Correct backen</text>
+<text x="420.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3574</text>
+<rect x="448.9" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="462.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.Out</text>
+<text x="462.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Device-specifi</text>
+<text x="554.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Device-agnosti</text>
+<text x="554.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3475</text>
+<rect x="582.3" y="318" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="685.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="596.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Intel Gau</text>
+<text x="596.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Support availa</text>
+<text x="687.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">HPU integrated</text>
+<text x="687.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3495</text>
+<rect x="715.7" y="318" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="334" r="5" fill="var(--live)"/>
+<text x="729.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TorchAO o</text>
+<text x="729.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">New param crea</text>
+<text x="821.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Param creation</text>
+<text x="821.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3444</text>
+<rect x="849.1" y="318" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.com</text>
+<text x="863.1" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="318" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Plugin sy</text>
+<text x="996.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Config data,</text>
+<rect x="182.0" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 sta</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">FULL_STATE_DIC</text>
+<text x="287.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">FULL_STATE_DIC</text>
+<text x="287.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3527</text>
+<rect x="315.4" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="466" r="5" fill="var(--live)"/>
+<text x="329.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Parameter</text>
+<text x="329.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Storage dtype </text>
+<text x="420.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Layerwise stor</text>
+<text x="420.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3427</text>
+<rect x="448.9" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="466" r="5" fill="var(--live)"/>
+<text x="462.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="462.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No HPU device </text>
+<text x="554.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">HPU added as c</text>
+<text x="554.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3495</text>
+<rect x="582.3" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="685.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="596.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">USE_DYNAM</text>
+<text x="596.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Defaulted to F</text>
+<text x="687.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Preserves None</text>
+<text x="687.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3567</text>
+<rect x="715.7" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="466" r="5" fill="var(--accent)"/>
+<text x="729.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PyTorch d</text>
+<text x="729.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Device-specifi</text>
+<text x="821.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Uses device-ag</text>
+<text x="821.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3475</text>
+<rect x="849.1" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="863.1" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Environme</text>
+<text x="996.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A feature-rich upgrade centered on regional torch.compile and layerwise casting for memory savings, with important FSDP2 checkpointing and distributed correctness fixes, plus one breaking change to implicit dynamic compile behavior requiring explicit dynamic=False for users relying on static shapes.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li><strong>Regional <code>torch.compile</code> compilation</strong> — Repeated blocks such as decoder layers can now be compiled and cached independently, reducing cold-start compilation time for large models. Opt in with <code>TorchDynamoPlugin(use_regional_compilation=True)</code> before calling <code>accelerator.prepare()</code>; CLI and environment-variable support arrived in #3572.</li>
+<li><strong>Layerwise casting for lower-memory inference</strong> — The new <code>attach_layerwise_casting_hooks()</code> API (#3427) separates parameter storage from compute precision—for example, FP8 storage with BF16 compute—to reduce memory usage. Validate output quality for your model and workload before relying on FP8 storage.</li>
+<li><strong>FSDP2 checkpointing and memory improvements</strong> — <code>FULL_STATE_DICT</code> support (#3527) lets Transformers’ <code>.save_pretrained()</code> work with FSDP2-wrapped models. CPU-offload backend selection (#3574) and the <code>cpu_ram_efficient_loading=True</code> memory spike (#3482) are also fixed; QLoRA support (#3546) is available but still needs broader validation.</li>
+<li><strong>Breaking change to implicit <code>torch.compile</code> dynamic behavior</strong> — When <code>USE_DYNAMIC</code> is unset, the plugin now preserves <code>dynamic=None</code> instead of defaulting to <code>False</code> (#3567), allowing <code>torch.compile</code> to choose dynamic-shape behavior. If you depended on the previous implicit static default, set <code>dynamic=False</code> explicitly.</li>
+<li><strong>Distributed-training correctness fixes</strong> — <code>set_epoch()</code> now actually takes effect (#3556), which matters for sampler ordering and reproducibility across epochs. Duplicate GPU usage in distributed processing is also prevented (#3526), reducing resource contention in multi-GPU jobs.</li>
+</ul>
+<h1>Regional compilation</h1>
+<p>Instead of compiling the entire model at once, regional compilation targets repeated blocks (such as decoder layers) first. This allows the compiler to cache and reuse optimized code for subsequent blocks, significantly reducing the cold start compilation time typically seen during the first inference. Thanks @IlyasMoutawwakil  for the feature ! You can view the full benchmark <a href="https://github.com/huggingface/accelerate/tree/main/benchmarks/torch.compile">here</a>, and check out our updated <a href="https://huggingface.co/docs/accelerate/en/usage_guides/compilation">compilation guide</a> for more details!</p>
+<p><img src="https://github.com/user-attachments/assets/38795d12-6ee7-4a10-84c6-d29a0877e36c" alt="compilation_time-1" /></p>
+<p>To enable this feature, set <code>use_regional_compilation=True</code> in the <code>TorchDynamoPlugin</code> configuration.</p>
+<pre><code class="language-python"># Configure the compilation backend
+dynamo_plugin = TorchDynamoPlugin(
+    use_regional_compilation=True,
+    ... # other parameters
+)
+# Initialize accelerator with the plugin
+accelerator = Accelerator(dynamo_plugin=dynamo_plugin)
+# This will apply compile_regions to your model
+model = accelerator.prepare(model)
+</code></pre>
+<h1>Layerwise casting hook</h1>
+<p>We've introduced a new hook that enables per-layer upcasting and downcasting (e.g., for Linear layers) during inference. This allows users to run models with separate storage and compute dtypes, resulting in memory savings. The concept was first implemented in <a href="https://huggingface.co/docs/diffusers/main/en/optimization/memory#layerwise-casting">diffusers</a>, where downcasting models to FP8 proved effective without major quality degradation. Contributed by @sayakpaul in https://github.com/huggingface/accelerate/pull/3427</p>
+<pre><code class="language-python">model = ....
+storage_dtype = torch.float8_e4m3fn
+compute_dtype = torch.bfloat16
+attach_layerwise_casting_hooks(
+            model,
+            storage_dtype=storage_dtype,
+            compute_dtype=compute_dtype,
+        )
+</code></pre>
+<h1>Better FSDP2 support</h1>
+<p>This release includes numerous new features and bug fixes. Notably, we’ve added support for <code>FULL_STATE_DICT</code>, a widely used option in FSDP, now enabling <code>.save_pretrained()</code> in transformers to work with FSDP2 wrapped models. QLoRA training is now supported as well but more testing is needed. We have also resolved a backend issue related to parameter offloading to CPU. Additionally, a significant memory spike that occurred when <code>cpu_ram_efficient_loading=True</code> was enabled has been fixed. Several other minor improvements and fixes are also included—see the <strong>What’s Changed</strong> section for full details.</p>
+<ul>
+<li><code>FULL_STATE_DICT</code> have been enabled by @S1ro1 in https://github.com/huggingface/accelerate/pull/3527</li>
+<li>QLoRA support by @winglian in https://github.com/huggingface/accelerate/pull/3546</li>
+<li>set backend correctly for CUDA+FSDP2+cpu-offload in https://github.com/huggingface/accelerate/pull/3574</li>
+<li>memory spike fixed when using <code>cpu_ram_efficient_loading=True</code> by @S1ro1 in https://github.com/huggingface/accelerate/pull/3482</li>
+</ul>
+<h1>Better HPU support:</h1>
+<p>We have added a <a href="https://huggingface.co/docs/accelerate/en/usage_guides/gaudi">documentation</a> for Intel Gaudi hardware !
+The support is already available since v1.5.0 through this <a href="https://github.com/huggingface/accelerate/pull/3378">PR</a>.</p>
+<ul>
+<li>Add the HPU into accelerate config by @yuanwu2017 in https://github.com/huggingface/accelerate/pull/3495</li>
+<li>Add Gaudi doc by @regisss in https://github.com/huggingface/accelerate/pull/3537</li>
+</ul>
+<h1>Torch.compile breaking change for <code>dynamic</code> argument</h1>
+<p>We've updated the logic for setting <code>self.dynamic</code> to explicitly preserve None rather than defaulting to <code>False</code> when the <code>USE_DYNAMIC</code> environment variable is unset. This change aligns the behavior with the PyTorch documentation for <a href="https://docs.pytorch.org/stable/generated/torch.compile.html">torch.compile</a>. Thanks to @yafshar for contributing this improvement in <a href="https://github.com/huggingface/accelerate/pull/3567">#3567</a>.</p>
+<h2>What's Changed</h2>
+<ul>
+<li>use device agnostic torch.OutOfMemoryError from pytorch 2.5.0 by @yao-matrix in https://github.com/huggingface/accelerate/pull/3475</li>
+<li>Adds style bot by @zach-huggingface in https://github.com/huggingface/accelerate/pull/3478</li>
+<li>Fix a tiny typo in <code>low_precision_training</code> guide by @sadra-barikbin in https://github.com/huggingface/accelerate/pull/3488</li>
+<li>Fix check_tied_parameters_in_config for multimodal models by @SunMarc in https://github.com/huggingface/accelerate/pull/3479</li>
+<li>Don't create new param for TorchAO sequential offloading due to weak BC guarantees by @a-r-r-o-w in https://github.com/huggingface/accelerate/pull/3444</li>
+<li>add support for custom function for reducing the batch size by @winglian in https://github.com/huggingface/accelerate/pull/3071</li>
+<li>Fix fp8 deepspeed config by @SunMarc in https://github.com/huggingface/accelerate/pull/3492</li>
+<li>fix warning error by @faaany in https://github.com/huggingface/accelerate/pull/3491</li>
+<li>[bug] unsafe_serialization option in &quot;merge-weights&quot; doesn't work by @cyr0930 in https://github.com/huggingface/accelerate/pull/3496</li>
+<li>Add the HPU into accelerate config by @yuanwu2017 in https://github.com/huggingface/accelerate/pull/3495</li>
+<li>Use <code>torch.distributed.checkpoint.state_dict.set_model_state_dict</code> in <code>load_checkpoint_in_model</code> by @ringohoffman in https://github.com/huggingface/accelerate/pull/3432</li>
+<li>nit: needed sanity checks for fsdp2 by @kmehant in https://github.com/huggingface/accelerate/pull/3499</li>
+<li>(Part 1) fix: make TP training compatible with new transformers by @kmehant in https://github.com/huggingface/accelerate/pull/3457</li>
+<li>Fix deepspeed tests by @S1ro1 in https://github.com/huggingface/accelerate/pull/3503</li>
+<li>Add FP8 runners + tweak building FP8 image by @zach-huggingface in https://github.com/huggingface/accelerate/pull/3493</li>
+<li>fix: apply torchfix to set <code>weights_only=True</code> by @bzhong-solink in https://github.com/huggingface/accelerate/pull/3497</li>
+<li>Fix: require transformers version for tp tests by @S1ro1 in https://github.com/huggingface/accelerate/pull/3504</li>
+<li>Remove deprecated PyTorch/XLA APIs by @zpcore in https://github.com/huggingface/accelerate/pull/3484</li>
+<li>Fix cache issue by upgrading github actions version  by @SunMarc in https://github.com/huggingface/accelerate/pull/3513</li>
+<li>[Feat] Layerwise casting hook by @sayakpaul in https://github.com/huggingface/accelerate/pull/3427</li>
+<li>Add torchao to FP8 error message by @jphme in https://github.com/huggingface/accelerate/pull/3514</li>
+<li>Fix unwanted cuda init due to torchao by @SunMarc in https://github.com/huggingface/accelerate/pull/3530</li>
+<li>Solve link error in internal_mechanism documentation (#3506) by @alvaro-mazcu in https://github.com/huggingface/accelerate/pull/3507</li>
+<li>[FSDP2] Enable FULL_STATE_DICT by @S1ro1 in https://github.com/huggingface/accelerate/pull/3527</li>
+<li>[FSDP2] Fix memory spike with <code>cpu_ram_efficient_loading=True</code> by @S1ro1 in https://github.com/huggingface/accelerate/pull/3482</li>
+<li>[FSDP2] Issues in Wrap Policy and Mixed Precision by @jhliu17 in https://github.com/huggingface/accelerate/pull/3528</li>
+<li>Fix logic in <code>accelerator.prepare</code> + IPEX for 2+ <code>nn.Models</code> and/or <code>optim.Optimizers</code> by @mariusarvinte in https://github.com/huggingface/accelerate/pull/3517</li>
+<li>Update Docker builds to align with CI requirements by @matthewdouglas in https://github.com/huggingface/accelerate/pull/3532</li>
+<li>Fix CI due to missing package  by @SunMarc in https://github.com/huggingface/accelerate/pull/3535</li>
+<li>Update big_modeling.md for layerwise casting by @sayakpaul in https://github.com/huggingface/accelerate/pull/3548</li>
+<li>[FSDP2] Fix: &quot;...&quot; is not a buffer or a paremeter by @S1ro1 in</li>
+<li>fix notebook_launcher for Colab TPU compatibility. by @BogdanDidenko in https://github.com/huggingface/accelerate/pull/3541</li>
+<li>Fix typos by @omahs in https://github.com/huggingface/accelerate/pull/3549</li>
+<li>Dynamo regional compilation by @IlyasMoutawwakil in https://github.com/huggingface/accelerate/pull/3529</li>
+<li>add support for port 0 auto-selection in multi-GPU environments by @hellobiondi in https://github.com/huggingface/accelerate/pull/3501</li>
+<li>Fix the issue where <code>set_epoch</code> does not take effect. by @hongjx175 in https://github.com/huggingface/accelerate/pull/3556</li>
+<li>[FSDP2] Fix casting in <code>_cast_and_contiguous</code> by @dlvp in https://github.com/huggingface/accelerate/pull/3559</li>
+<li>[FSDP] Make env var and dataclass flag consistent for <code>cpu_ram_efficient_loading</code>  by @SumanthRH in https://github.com/huggingface/accelerate/pull/3307</li>
+<li>canonicalize optimized names before fixing optimizer in fdsp2 by @pstjohn in https://github.com/huggingface/accelerate/pull/3560</li>
+<li>[docs] update deepspeed config path by @faaany in https://github.com/huggingface/accelerate/pull/3561</li>
+<li>preserve parameter keys when removing  prefix by @mjkvaak-amd in https://github.com/huggingface/accelerate/pull/3564</li>
+<li>Add Gaudi doc by @regisss in https://github.com/huggingface/accelerate/pull/3537</li>
+<li>Update dynamic env handling to preserve None when USE_DYNAMIC is unset by @yafshar in https://github.com/huggingface/accelerate/pull/3567</li>
+<li>add a <code>synchronize</code> call for xpu in <code>_gpu_gather</code> by @faaany in https://github.com/huggingface/accelerate/pull/3563</li>
+<li>simplify model.to logic by @yao-matrix in https://github.com/huggingface/accelerate/pull/3562</li>
+<li>tune env command output by @yao-matrix in https://github.com/huggingface/accelerate/pull/3570</li>
+<li>Add regional compilation to cli tools and env vars by @IlyasMoutawwakil in https://github.com/huggingface/accelerate/pull/3572</li>
+<li>reenable FSDP2+qlora support by @winglian in https://github.com/huggingface/accelerate/pull/3546</li>
+<li>Fix prevent duplicate GPU usage in distributed processing by @ved1beta in https://github.com/huggingface/accelerate/pull/3526</li>
+<li>set backend correctly for CUDA+FSDP2+cpu-offload by @SunMarc in https://github.com/huggingface/accelerate/pull/3574</li>
+<li>enable test_dispatch_model_tied_weights_memory_with_nested_offload_cpu on xpu by @yao-matrix in https://github.com/huggingface/accelerate/pull/3569</li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li>@zach-huggingface made their first contribution in https://github.com/huggingface/accelerate/pull/3478</li>
+<li>@sadra-barikbin made their first contribution in https://github.com/huggingface/accelerate/pull/3488</li>
+<li>@ringohoffman made their first contribution in https://github.com/huggingface/accelerate/pull/3432</li>
+<li>@bzhong-solink made their first contribution in https://github.com/huggingface/accelerate/pull/3497</li>
+<li>@zpcore made their first contribution in https://github.com/huggingface/accelerate/pull/3484</li>
+<li>@jphme made their first contribution in https://github.com/huggingface/accelerate/pull/3514</li>
+<li>@alvaro-mazcu made their first contribution in https://github.com/huggingface/accelerate/pull/3507</li>
+<li>@jhliu17 made their first contribution in https://github.com/huggingface/accelerate/pull/3528</li>
+<li>@BogdanDidenko made their first contribution in https://github.com/huggingface/accelerate/pull/3541</li>
+<li>@hellobiondi made their first contribution in https://github.com/huggingface/accelerate/pull/3501</li>
+<li>@hongjx175 made their first contribution in https://github.com/huggingface/accelerate/pull/3556</li>
+<li>@dlvp made their first contribution in https://github.com/huggingface/accelerate/pull/3559</li>
+<li>@pstjohn made their first contribution in https://github.com/huggingface/accelerate/pull/3560</li>
+<li>@mjkvaak-amd made their first contribution in https://github.com/huggingface/accelerate/pull/3564</li>
+<li>@yafshar made their first contribution in https://github.com/huggingface/accelerate/pull/3567</li>
+<li>@ved1beta made their first contribution in https://github.com/huggingface/accelerate/pull/3526</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/huggingface/accelerate/compare/v1.6.0...v1.7.0</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/huggingface/accelerate">huggingface/accelerate</a> · <code>v1.7.0</code> · 2025-05-15 · <a href="https://github.com/huggingface/accelerate/releases/tag/v1.7.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/accelerate/1.8.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v1.8.0</span> </a> <a href="/releases/accelerate/1.6.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v1.6.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/huggingface/accelerate/releases/tag/v1.7.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/huggingface/accelerate" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>huggingface/accelerate</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.16.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.16.0</span> <span class="d" data-astro-cid-leljebqj>26-11-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.15.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.15.0</span> <span class="d" data-astro-cid-leljebqj>26-09-09</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.14.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.0</span> <span class="d" data-astro-cid-leljebqj>26-06-11</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.13.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.13.0</span> <span class="d" data-astro-cid-leljebqj>26-03-04</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.12.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.12.0</span> <span class="d" data-astro-cid-leljebqj>25-11-21</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.11.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.11.0</span> <span class="d" data-astro-cid-leljebqj>25-10-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.10.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.10.1</span> <span class="d" data-astro-cid-leljebqj>25-08-25</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.10.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.10.0</span> <span class="d" data-astro-cid-leljebqj>25-08-07</span> </a> </li> </ul> <a href="/ko/releases/accelerate" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

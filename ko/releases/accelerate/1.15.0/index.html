@@ -1,0 +1,714 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>accelerate v1.15.0 — STAGS NextStack</title><meta name="description" content="A large batch of FSDP2 work this release: two fixes that cut activation memory at long sequence lengths, tied-embedding support on torch >= 2.13, and a round of checkpointing correctness and scale fixes."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/accelerate/1.15.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="accelerate v1.15.0 — STAGS NextStack"><meta property="og:description" content="A large batch of FSDP2 work this release: two fixes that cut activation memory at long sequence lengths, tied-embedding support on torch >= 2.13, and a round of checkpointing correctness and scale fixes."><meta property="og:url" content="https://www.stags.cn/ko/releases/accelerate/1.15.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/accelerate/1.15.0/#article","headline":"accelerate v1.15.0 release notes","datePublished":"2026-09-09","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/huggingface/accelerate"},"opinion":"FSDP2 긴 시퀀스 또는 체크포인트 신뢰성이 향상될 수 있습니다. 나머지는 기다리면 돼"}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/accelerate/1.15.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/accelerate/accelerate_v1.15.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/accelerate/1.15.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/accelerate/1.15.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/accelerate/1.15.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/accelerate/1.15.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/accelerate/1.15.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/accelerate/1.15.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/accelerate/1.15.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/accelerate/1.15.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/accelerate/1.15.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/accelerate/1.15.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/accelerate/1.15.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/accelerate/1.15.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/accelerate/1.15.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/accelerate/1.15.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/accelerate/1.15.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/accelerate/1.15.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/accelerate/1.15.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/accelerate/1.15.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/accelerate/1.15.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/accelerate/1.15.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/accelerate/1.15.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/accelerate/1.15.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/accelerate/1.15.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/accelerate/1.15.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/accelerate/1.15.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/accelerate/1.15.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/accelerate/1.15.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/accelerate/1.15.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/accelerate/1.15.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/accelerate/1.15.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/accelerate/1.15.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/accelerate/1.15.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/accelerate/1.15.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/accelerate" data-astro-cid-leljebqj>accelerate</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>accelerate</span> v1.15.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>5956 단어 · 15 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 9월 9일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/accelerate/1.15.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-schedule" data-astro-cid-leljebqj>편리한 시간에 예약하세요</span> </div> <p class="verdict-text" data-astro-cid-leljebqj>FSDP2 긴 시퀀스 또는 체크포인트 신뢰성이 향상될 수 있습니다. 나머지는 기다리면 돼</p> <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>FSDP2</span> </span> </div> <div class="verdict-row verdict-risk" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>위험 참고 사항</span> <span data-astro-cid-leljebqj>오프로드는 시간을 비디오 메모리로 교환하는 것이며 요청 시 활성화됩니다.</span> </div>   </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：accelerate v1.15.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">accelerate v1.15.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI flags, c</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">fsdp_acti</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no offload opt</text>
+<text x="270.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fsdp_config.fs</text>
+<text x="270.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4175</text>
+<rect x="298.8" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--live)"/>
+<text x="312.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">register_</text>
+<text x="312.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">only built-in </text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">custom tracker</text>
+<text x="387.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4060</text>
+<rect x="415.5" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="70" r="5" fill="var(--live)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MLFLOW_NE</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">nesting could </text>
+<text x="504.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MLFLOW_NESTED_</text>
+<text x="504.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4223</text>
+<rect x="532.2" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="546.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="546.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MPS not report</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MPS correctly </text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4158</text>
+<rect x="649.0" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--torch-c</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no neuron dyna</text>
+<text x="737.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">neuron dynamo </text>
+<text x="737.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4097</text>
+<rect x="765.8" y="54" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="779.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">context p</text>
+<text x="779.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no explicit re</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">explicitly ref</text>
+<text x="854.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4177</text>
+<rect x="882.5" y="54" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">launch CL</text>
+<text x="896.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="54" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="1013.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Training orc</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">prepare_m</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">moved already-</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">leaves an alre</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4181</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">find_exec</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MPS out-of-mem</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MPS OOMs handl</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4227</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP mesh</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">silent behavio</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">raises a clear</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4180</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">neuron de</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no neuron bran</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">neuron device </text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4218</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Accelerat</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 act</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wrapped each c</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">wraps the matc</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4172</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 tie</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">tied-embedding</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">output embeddi</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4171</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DTensor g</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">crashed on for</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">clip grad norm</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4219</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Full disk</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">entire model c</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">entire model i</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4083</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Disk offl</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">crashed on FP8</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">FP8 tensors ha</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4151</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tracker p</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no registratio</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">register_track</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4060</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BigModelI</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch dyn</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Checkpoint f</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FULL_STAT</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">discarded ever</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">all ranks' ada</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4206</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SHARDED_S</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">shared save pa</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">per-rank torch</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4105</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sharded c</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">incorrect shar</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">corrected path</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4119</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">fsdp_conf</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no fsdp_activa</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">new fsdp_activ</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4175</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">checkpoin</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">default c</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Additive, bug-fix-only release (no breaking changes) that substantially improves FSDP2 memory efficiency, checkpoint reliability, and device coverage; safe and worthwhile upgrade.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>v1.15.0 가속</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>긴 시퀀스의 FSDP2 활성화 메모리</strong> — 활성화 체크포인트는 이제 각 하위(<code>self_attn</code>, <code>mlp</code>, 규범)를 래핑하는 대신 일치하는 변환기 <em>레이어</em> 자체를 래핑하므로 하위 간 활성화가 더 이상 뒤로 유지되지 않습니다(#4172). 새로운 FSDP2 전용 <code>fsdp_activation_checkpointing_offload</code>는 나머지 레이어별 체크포인트 입력을 일반 AC(#4175)와 동일한 기울기를 사용하여 고정된 CPU 메모리로 이동합니다. <code>fsdp_config.fsdp_activation_checkpointing_offload: true</code>를 통해 활성화됩니다. 절충점을 살펴보세요. 이는 CPU-GPU 전송을 추가하므로 속도가 아닌 긴 컨텍스트에서 메모리를 구매합니다.</li>
+<li><strong>FSDP2 묶인 임베딩 및 체크포인트 신뢰성</strong> — 묶인 임베딩 모델은 이제 동일한 <code>fully_shard</code> 그룹(#4171)에 출력 임베딩을 배치하여 토치 ≥ 2.13에서 작동합니다. 체크포인트 정확성에 여러 가지 수정 사항이 적용됩니다. PEFT를 사용하는 <code>FULL_STATE_DICT</code>는 더 이상 모든 순위의 어댑터 샤드를 삭제하지 않고 순위 0(#4206)을 삭제하고, <code>SHARDED_STATE_DICT</code>는 순위별 <code>torch.save</code>/<code>load</code>로 전환하여 2800개 이상의 NPU 체크포인트 시간 초과를 제거하고(#4105), 샤딩된 경로 해상도가 수정되고(#4119), 샤드가 없는 메시에서 FSDP를 활성화합니다. 이제 shard Dim은 명확한 오류(#4180)를 발생시킵니다.</li>
+<li><strong>DTensor 분할 모델</strong> — FSDP2, 텐서 병렬 처리 또는 모든 N-D 병렬 처리를 사용하는 경우 관련이 있습니다. 일반 텐서와 DTensor가 혼합될 때 그라데이션 clipping이 더 이상 <code>foreach</code> 작업에서 충돌하지 않으며(#4219), <code>prepare_model</code>는 이제 장치로 이동하는 대신 이미 분할된 모델을 그대로 둡니다(#4181).</li>
+<li><strong>전체 디스크 오프로드 및 FP8 양자화</strong> — 이제 묶인 가중치를 포함한 전체 모델을 디스크(#4083)로 보낼 수 있습니다. 따라서 모델을 메모리에 저장할 수 없는 시스템에서 <code>llm-compressor</code>와 같은 도구를 사용할 수 있습니다. 동반 수정 사항은 FP8 텐서에서 디스크 오프로드가 충돌하는 것을 방지합니다(#4151).</li>
+<li><strong>맞춤형 트래커 및 장치 적용 범위</strong> — <code>register_tracker_class</code>를 사용하면 트래커를 이름으로 등록하고 내장된 것처럼 <code>log_with=</code>를 통해 선택할 수 있으며(#4060), 최종적으로 <code>MLFLOW_NESTED_RUN</code>를 끌 수 있습니다(#4223). 장치에서: <code>neuron</code> 발전기 백엔드는 <code>--torch-compile</code>가 Transformers Trainer(#4097, #4218)와 작동하도록 만들고, MPS는 <code>accelerate env</code>에서 올바르게 보고되고 해당 OOM은 <code>find_executable_batch_size</code>(#4158, #4221, #4227)에서 처리됩니다. 한 가지 문제: 이제 슬라이딩 윈도우 또는 청크 어텐션이 있는 모델에서는 컨텍스트 병렬 처리가 명시적으로 거부됩니다(#4177).</li>
+<li><strong>주요 변경 사항</strong> — 없음; 이 릴리스는 추가 및 버그 수정에만 적용됩니다.</li>
+</ul>
+<h1>v1.15.0: FSDP2 활성화 메모리, dtensor 개선</h1></section>  <section aria-labelledby="cl-h" data-strength="weak" class="weak-section" data-astro-cid-leljebqj> <h2 id="cl-h" data-astro-cid-leljebqj>목록 변경</h2> <details class="weak-fold" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>변경 목록 표시(73 항목)</summary> <div class="prose" data-astro-cid-leljebqj><h2>FSDP2</h2>
+<p>FSDP2의 대규모 배치가 이번 릴리스에서 작동합니다. 긴 시퀀스 길이에서 활성화 메모리를 줄이는 두 가지 수정 사항, 토치 &gt;= 2.13에 대한 타이 임베딩 지원, 일련의 체크포인트 정확성 및 규모 수정 사항입니다.
+활성화 체크포인트는 레이어 자체 대신 일치하는 레이어(<code>self_attn</code>, <code>mlp</code>, 표준)의 각 <em>하위</em>를 래핑했기 때문에 모든 하위 간 활성화는 뒤로 저장되었습니다. 이제 레이어를 래핑합니다.
+나머지 레이어별 체크포인트 입력을 고정된 CPU 메모리로 이동하는 새로운 FSDP2 전용 <code>activation_checkpointing_offload</code>도 있습니다. 그라데이션은 정확히 일반 활성화 체크포인트의 그라데이션입니다.</p>
+<pre><code class="language-yaml"># fsdp2.yaml
+fsdp_config:
+  fsdp_version: 2
+  fsdp_auto_wrap_policy: TRANSFORMER_BASED_WRAP
+  fsdp_activation_checkpointing: true
+  fsdp_activation_checkpointing_offload: true
+</code></pre>
+<pre><code class="language-bash">accelerate launch --config_file fsdp2.yaml train.py
+</code></pre>
+<ul>
+<li>FSDP2 활성화 체크포인트: #4172의 @qgallouedec에 의해 각 자식이 아닌 일치하는 변환기 레이어 자체를 래핑합니다.</li>
+<li>FSDP2 <code>activation_checkpointing_offload</code> 추가: #4175의 @qgallouedec을 통해 체크포인트 계층 입력을 고정된 CPU 메모리로 오프로드합니다.</li>
+<li>토치 &gt;= 2.13의 FSDP2 묶여 포함 모델 수정: #4171의 @qgallouedec에 의해 동일한 Fully_shard 그룹에 출력 포함을 넣습니다.</li>
+<li>#4206에서 @AmineDiro가 랭크 0을 제외한 모든 랭크의 어댑터 샤드를 떨어뜨리는 FSDP2/PEFT/<code>FULL_STATE_DICT</code> 수정</li>
+<li>FSDP2: SHARDED_STATE_DICT에 대한 순위별 torch.save/load는 #4105의 @gygdh-001에 의한 2800개 이상의 NPU 체크포인트 시간 초과 문제를 수정합니다.</li>
+<li>#4119에서 @HaomingSong의 FSDP 샤딩 체크포인트 경로 해결 문제 수정</li>
+<li>#4180의 @qgallouedec에 의해 샤드 차원이 없는 메시에서 FSDP가 활성화되면 명확한 오류가 발생합니다.</li>
+</ul>
+<h2>D텐서</h2>
+<p>FSDP2, 텐서 병렬성 또는 모든 N-D 병렬성 설정으로 인해 발생하는 DTensor 샤딩 모델에 대한 두 가지 수정 사항: 일반 텐서와 DTensor가 혼합될 때 <code>foreach</code> 작업에서 그라데이션 clipping이 더 이상 실패하지 않으며 <code>prepare_model</code>는 이미 샤딩된 모델을 그대로 둡니다.</p>
+<ul>
+<li>#4219의 @michaelbenayoun이 dtensor에 대한 Clip 등급 표준 지원</li>
+<li>prepare_model: #4181의 @qgallouedec에 의해 DTensor로 샤딩된 모델을 장치로 이동하지 마세요.</li>
+</ul>
+<h2>오프로딩 및 양자화</h2>
+<p>이제 묶인 가중치를 포함하여 전체 모델을 디스크로 보낼 수 있습니다. 이는 대형 모델을 수용할 수 없는 기계에서 대형 모델을 압축하는 <code>llm-compressor</code>와 같은 도구에 유용합니다.</p>
+<ul>
+<li>[오프로딩] #4083에서 @kylesayrs의 전체 디스크 오프로딩 지원</li>
+<li>#4151의 @shoemoney가 FP8 텐서에서 디스크 오프로드 충돌을 수정합니다.</li>
+</ul>
+<h2>추적기</h2>
+<p>맞춤형 트래커는 이름으로 등록한 다음 내장된 트래커처럼 <code>log_with=</code>에서 선택할 수 있습니다.</p>
+<pre><code class="language-python">from accelerate import Accelerator
+from accelerate.tracking import register_tracker_class
+
+register_tracker_class(MyTracker)  # MyTracker.name == &quot;my_tracker&quot;
+accelerator = Accelerator(log_with=&quot;my_tracker&quot;)
+</code></pre>
+<ul>
+<li>#4060에서 @javierdejesusda의 이름으로 사용자 정의 추적기를 등록하려면 Register_tracker_class를 추가하세요.</li>
+<li>MLFLOW_NESTED_RUN이 #4223에서 @yupengtang에 의해 중첩을 끌 수 없는 문제 수정</li>
+</ul>
+<h2>장치 지원</h2>
+<p>Neuron은 토치 다이나모 백엔드를 확보하고(<code>--torch-compile</code>는 Transformers Trainer와 함께 작동함) MPS는 이제 <code>accelerate env</code> 및 <code>find_executable_batch_size</code>에 의해 올바르게 보고되고 처리됩니다.</p>
+<ul>
+<li>#4097에서 @michaelbenayoun이 토치 발전기용 <code>neuron</code> 백엔드를 추가합니다.</li>
+<li>#4218에 @michaelbenayoun이 작성한 상태의 뉴런 장치 분기를 추가합니다.</li>
+<li>MPS를 <code>accelerate env</code>의 가속기로 보고(#4158의 @xQuantize 사용)</li>
+<li>가속 환경이 #4221에서 @yupengtang의 MPS 칩 이름을 읽지 못하는 문제 수정</li>
+<li>MPS 메모리 부족 오류를 find_executable_batch_size의 @caiotheodoro(#4227)에서 OOM으로 처리합니다.</li>
+<li>#4187의 @harshitakrishna18이 통합 CUDA 장치에 대한 메모리 계산 문제를 수정했습니다.</li>
+<li>#4163의 @kaixuanliu가 작성한 문서에서 장치에 구애받지 않는지 확인하세요.</li>
+</ul>
+<h2>CLI</h2>
+<ul>
+<li>#4168의 @tandede가 env 명령에서 누락된 가속 실행 파일을 처리합니다.</li>
+<li>가속 실행 수정 --cpu가 #4222에서 @yupengtang에 의해 KMP 변수를 설정하지 않음</li>
+<li>#4213에서 @iamsharduld로 <code>hf-hub:</code> 접두사를 추가하여 timm&gt;=1.0.29에 대한 <code>estimate-memory</code> 수정</li>
+</ul>
+<h2>사소한 수정</h2>
+<ul>
+<li>#4177의 @qgallouedec이 슬라이딩 윈도우 또는 청크 주의 레이어가 있는 모델에 대한 컨텍스트 병렬 처리를 거부합니다.</li>
+<li>#4147에서 @vineethsaivs가 첫 번째와 마지막 선형 레이어를 변환하는 Convert_model_to_fp8_ao 수정</li>
+<li>#4116에서 @sohumt123이 모듈을 변경하는 get_non_percious_buffers 수정._non_percious_buffers_set</li>
+<li>수정: #4071의 @TomQunChao가 체크포인트에서 재개할 때 데이터로더 반복 상태를 유지합니다.</li>
+<li>#4217에서 @Rakshit-gen이 하나의 RNG 백엔드만 복원하는 load_accelerator_state 수정</li>
+<li>#4130의 @vineethsaivs가 AcceleratedOptimizer.eval()에서 DeepSpeed 최적화 래퍼를 통해 도달합니다.</li>
+<li>#4188에서 @hjinnkim이 컴파일하지 않은 모듈을 실행하는 compile_regions 수정</li>
+<li>#4160의 @vineethsaivs가 제공하는 find_executable_batch_size 데코레이터 양식을 통해 Reduce_batch_size_fn을 전달합니다.</li>
+<li>#4149의 @uttam12331에 의한 downcast_bf16 가드의 distributionType -&gt; distribution_type 오타 수정</li>
+<li>#4091의 @Sreekant13이 사용자에게 표시하는 메시지에서 중복된 단어를 수정합니다.</li>
+<li>#4153의 @RudrenduPaul이 checkpointing.py에 누락된 유형 힌트를 추가합니다.</li>
+<li>#4152의 @RudrenduPaul이 utils/memory.py에 누락된 유형 힌트를 추가합니다.</li>
+<li>문서: #4076의 @DaoyuanLi2816이 문서 문자열의 매개변수 이름과 고스트 항목을 수정했습니다.</li>
+<li>문서: #4156의 @massimiliano1991 서명과 일치하지 않는 문서화된 매개변수 이름을 수정합니다.</li>
+<li>문서: #4231의 @simpleqt가 CONTRIBUTING.md에서 잘못된 문장을 수정합니다.</li>
+<li>문서: #4230의 @simpleqt에 의한 문서 재구성으로 인해 남겨진 세 개의 데드 링크 수정</li>
+<li>#4192의 @noobyalan이 작성한 예제 README의 혼합 정밀도 인수 오타 수정</li>
+<li>#4103의 @mishig25를 통해 문서 빌드 속도를 높이세요.</li>
+<li>#4134에 @SunMarc의 보안 정책 추가</li>
+<li>#4089의 @devangpratap이 추가한 품질과 일치하도록 사전 커밋 러프 훅을 v0.13.1로 범프합니다.</li>
+<li>#4073의 @sywangyi가 테스트를 결정론적으로 만들어 게이트 모델 CLI 테스트의 불안정한 동작을 수정합니다.</li>
+<li>[테스트] #4170에서 @SunMarc의 최소 버전 토치 업데이트</li>
+<li>#4229에서 @SunMarc의 CI 수정</li>
+<li>잡일(deps): #4167의 @dependentbot[bot]이 7개 업데이트를 사용하여 1개 디렉터리에 작업 그룹을 추가합니다.</li>
+<li>잡일(deps): #4182의 @dependentbot[bot]이 4개의 업데이트를 사용하여 1개의 디렉터리에 작업 그룹을 추가합니다.</li>
+<li>집안일: #4169의 @hf-security-analytic[bot]을 통해 build_and_run_tests.yml을 업데이트하세요.</li>
+</ul>
+<h2>새로운 기여자</h2>
+<ul>
+<li>@TomQunChao가 #4071에서 첫 번째 기여를 했습니다.</li>
+<li>@DaoyuanLi2816은 #4076에서 첫 번째 기여를 했습니다.</li>
+<li>@devangpratap이 #4089에서 첫 번째 기여를 했습니다.</li>
+<li>@Sreekant13은 #4091에서 첫 번째 기여를 했습니다.</li>
+<li>@javierdejesusda가 #4060에서 첫 번째 기여를 했습니다.</li>
+<li>@gygdh-001은 #4105에서 첫 번째 기여를 했습니다.</li>
+<li>@sohumt123이 #4116에서 첫 번째 기여를 했습니다.</li>
+<li>@HaomingSong이 #4119에서 첫 번째 기여를 했습니다.</li>
+<li>@vineethsaivs는 #4147에서 첫 번째 기여를 했습니다.</li>
+<li>@uttam12331이 #4149에서 첫 번째 기여를 했습니다.</li>
+<li>@RudrenduPaul은 #4153에서 첫 번째 기여를 했습니다.</li>
+<li>@xQuantize는 #4158에서 첫 번째 기여를 했습니다.</li>
+<li>@tandede는 #4168에서 첫 번째 기여를 했습니다.</li>
+<li>@harshitakrishna18은 #4187에서 첫 번째 기여를 했습니다.</li>
+<li>@shoemoney는 #4151에서 첫 번째 기여를 했습니다.</li>
+<li>@massimiliano1991은 #4156에서 첫 번째 기여를 했습니다.</li>
+<li>@hjinnkim은 #4188에서 첫 번째 기여를 했습니다.</li>
+<li>@noobyalan은 #4192에서 첫 번째 기여를 했습니다.</li>
+<li>@yupengtang은 #4221에서 첫 번째 기여를 했습니다.</li>
+<li>@iamsharduld는 #4213에서 첫 번째 기여를 했습니다.</li>
+<li>@caiotheodoro는 #4227에서 첫 번째 기여를 했습니다.</li>
+<li>@Rakshit-gen은 #4217에서 첫 번째 기여를 했습니다.</li>
+<li>@AmineDiro는 #4206에서 첫 번째 기여를 했습니다.</li>
+<li>@simpleqt는 #4231에서 첫 번째 기여를 했습니다.
+<strong>전체 Changelog</strong>: https://github.com/huggingface/accelerate/compare/v1.14.0...v1.15.0</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/huggingface/accelerate">허깅페이스/가속</a> · <code>v1.15.0</code> · 2026-09-09 · <a href="https://github.com/huggingface/accelerate/releases/tag/v1.15.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></div> </details> </section>  <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>accelerate v1.15.0</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：accelerate v1.15.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">accelerate v1.15.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI flags, c</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">fsdp_acti</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no offload opt</text>
+<text x="270.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fsdp_config.fs</text>
+<text x="270.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4175</text>
+<rect x="298.8" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--live)"/>
+<text x="312.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">register_</text>
+<text x="312.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">only built-in </text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">custom tracker</text>
+<text x="387.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4060</text>
+<rect x="415.5" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="70" r="5" fill="var(--live)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MLFLOW_NE</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">nesting could </text>
+<text x="504.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MLFLOW_NESTED_</text>
+<text x="504.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4223</text>
+<rect x="532.2" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="546.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="546.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MPS not report</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MPS correctly </text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4158</text>
+<rect x="649.0" y="54" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--torch-c</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no neuron dyna</text>
+<text x="737.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">neuron dynamo </text>
+<text x="737.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4097</text>
+<rect x="765.8" y="54" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="779.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">context p</text>
+<text x="779.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no explicit re</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">explicitly ref</text>
+<text x="854.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4177</text>
+<rect x="882.5" y="54" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">launch CL</text>
+<text x="896.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="54" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">accelerat</text>
+<text x="1013.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Training orc</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">prepare_m</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">moved already-</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">leaves an alre</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4181</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">find_exec</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MPS out-of-mem</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MPS OOMs handl</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4227</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP mesh</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">silent behavio</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">raises a clear</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4180</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">neuron de</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no neuron bran</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">neuron device </text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4218</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Accelerat</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 act</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wrapped each c</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">wraps the matc</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4172</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FSDP2 tie</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">tied-embedding</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">output embeddi</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4171</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DTensor g</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">crashed on for</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">clip grad norm</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4219</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Full disk</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">entire model c</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">entire model i</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4083</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Disk offl</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">crashed on FP8</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">FP8 tensors ha</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4151</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tracker p</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no registratio</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">register_track</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4060</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BigModelI</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch dyn</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Checkpoint f</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FULL_STAT</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">discarded ever</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">all ranks' ada</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4206</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SHARDED_S</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">shared save pa</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">per-rank torch</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4105</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sharded c</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">incorrect shar</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">corrected path</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4119</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">fsdp_conf</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no fsdp_activa</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">new fsdp_activ</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4175</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">checkpoin</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">default c</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Additive, bug-fix-only release (no breaking changes) that substantially improves FSDP2 memory efficiency, checkpoint reliability, and device coverage; safe and worthwhile upgrade.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li>
+<p><strong>FSDP2 activation memory at long sequences</strong> — Activation checkpointing now wraps the matched transformer <em>layer</em> itself instead of wrapping each child (<code>self_attn</code>, <code>mlp</code>, norms), so inter-child activations are no longer retained for backward (#4172). New FSDP2-only <code>fsdp_activation_checkpointing_offload</code> moves the remaining per-layer checkpoint inputs to pinned CPU memory with gradients identical to plain AC (#4175) — enable via <code>fsdp_config.fsdp_activation_checkpointing_offload: true</code>. Watch the trade-off: this buys memory at long context, not speed, since it adds CPU↔GPU transfers.</p>
+</li>
+<li>
+<p><strong>FSDP2 tied embeddings &amp; checkpoint reliability</strong> — Tied-embedding models now work on torch ≥ 2.13 by placing the output embedding in the same <code>fully_shard</code> group (#4171). Checkpoint correctness gets several fixes: <code>FULL_STATE_DICT</code> with PEFT no longer discards every rank's adapter shard but rank 0 (#4206), <code>SHARDED_STATE_DICT</code> switches to per-rank <code>torch.save</code>/<code>load</code> to eliminate 2800+ NPU checkpoint timeouts (#4105), sharded path resolution is corrected (#4119), and enabling FSDP on a mesh with no shard dim now raises a clear error (#4180).</p>
+</li>
+<li>
+<p><strong>DTensor-sharded models</strong> — Relevant if you use FSDP2, tensor parallelism, or any N-D parallelism: gradient clipping no longer crashes on the <code>foreach</code> op when plain tensors and DTensors are mixed (#4219), and <code>prepare_model</code> now leaves an already-sharded model in place instead of moving it to the device (#4181).</p>
+</li>
+<li>
+<p><strong>Full disk offload &amp; FP8 quantization</strong> — An entire model, including tied weights, can now be dispatched to disk (#4083), which is what makes tools like <code>llm-compressor</code> usable on machines that can't hold the model in memory. A companion fix stops disk offload from crashing on FP8 tensors (#4151).</p>
+</li>
+<li>
+<p><strong>Custom trackers and device coverage</strong> — <code>register_tracker_class</code> lets you register a tracker by name and select it through <code>log_with=</code> like a built-in (#4060), and <code>MLFLOW_NESTED_RUN</code> can finally be turned off (#4223). On devices: a <code>neuron</code> dynamo backend makes <code>--torch-compile</code> work with the Transformers Trainer (#4097, #4218), MPS is correctly reported in <code>accelerate env</code> and its OOMs handled by <code>find_executable_batch_size</code> (#4158, #4221, #4227). One gotcha: context parallelism is now explicitly refused for models with sliding-window or chunked attention (#4177).</p>
+</li>
+<li>
+<p><strong>Breaking changes</strong> — None; this release is additive and bug-fix only.</p>
+</li>
+</ul>
+<h1>v1.15.0: FSDP2 activation memory, dtensor improvements</h1>
+<h2>FSDP2</h2>
+<p>A large batch of FSDP2 work this release: two fixes that cut activation memory at long sequence lengths, tied-embedding support on torch &gt;= 2.13, and a round of checkpointing correctness and scale fixes.</p>
+<p>Activation checkpointing was wrapping each <em>child</em> of the matched layer (<code>self_attn</code>, <code>mlp</code>, the norms) instead of the layer itself, so every inter-child activation stayed saved for backward. It now wraps the layer.</p>
+<p>There's also a new FSDP2-only <code>activation_checkpointing_offload</code>, which moves the remaining per-layer checkpoint inputs to pinned CPU memory. Gradients are exactly those of plain activation checkpointing:</p>
+<pre><code class="language-yaml"># fsdp2.yaml
+fsdp_config:
+  fsdp_version: 2
+  fsdp_auto_wrap_policy: TRANSFORMER_BASED_WRAP
+  fsdp_activation_checkpointing: true
+  fsdp_activation_checkpointing_offload: true
+</code></pre>
+<pre><code class="language-bash">accelerate launch --config_file fsdp2.yaml train.py
+</code></pre>
+<ul>
+<li>FSDP2 activation checkpointing: wrap the matched transformer layer itself, not each of its children by @qgallouedec in #4172</li>
+<li>Add FSDP2 <code>activation_checkpointing_offload</code>: offload checkpointed layer inputs to pinned CPU memory by @qgallouedec in #4175</li>
+<li>Fix FSDP2 tied-embedding models on torch &gt;= 2.13: put the output embedding in the same fully_shard group by @qgallouedec in #4171</li>
+<li>Fix FSDP2/PEFT/<code>FULL_STATE_DICT</code> dropping every rank's adapter shard except rank 0 by @AmineDiro in #4206</li>
+<li>FSDP2: per-rank torch.save/load for SHARDED_STATE_DICT to fix 2800+ NPU checkpoint timeout by @gygdh-001 in #4105</li>
+<li>Fix FSDP sharded checkpoint path resolution by @HaomingSong in #4119</li>
+<li>Raise a clear error when FSDP is enabled on a mesh with no shard dimension by @qgallouedec in #4180</li>
+</ul>
+<h2>DTensor</h2>
+<p>Two fixes for DTensor-sharded models, which you hit with FSDP2, tensor parallelism, or any N-D parallelism setup: gradient clipping no longer fails on the <code>foreach</code> op when plain tensors and DTensors are mixed, and <code>prepare_model</code> leaves an already-sharded model where it is:</p>
+<ul>
+<li>Clip grad norm support for dtensors by @michaelbenayoun in #4219</li>
+<li>prepare_model: don't move DTensor-sharded models to the device by @qgallouedec in #4181</li>
+</ul>
+<h2>Offloading &amp; Quantization</h2>
+<p>An entire model can now be dispatched to disk, including tied weights — useful for tools like <code>llm-compressor</code> that compress large models on machines that can't hold them:</p>
+<ul>
+<li>[Offloading] Support full disk offloading by @kylesayrs in #4083</li>
+<li>Fix disk offload crash on FP8 tensors by @shoemoney in #4151</li>
+</ul>
+<h2>Trackers</h2>
+<p>Custom trackers can be registered by name and then selected from <code>log_with=</code> like any built-in one:</p>
+<pre><code class="language-python">from accelerate import Accelerator
+from accelerate.tracking import register_tracker_class
+
+register_tracker_class(MyTracker)  # MyTracker.name == &quot;my_tracker&quot;
+accelerator = Accelerator(log_with=&quot;my_tracker&quot;)
+</code></pre>
+<ul>
+<li>Add register_tracker_class to register custom trackers by name by @javierdejesusda in #4060</li>
+<li>Fix MLFLOW_NESTED_RUN never being able to turn nesting off by @yupengtang in #4223</li>
+</ul>
+<h2>Device support</h2>
+<p>Neuron gains a torch dynamo backend (so <code>--torch-compile</code> works with the Transformers Trainer) and MPS is now reported and handled properly by <code>accelerate env</code> and <code>find_executable_batch_size</code>.</p>
+<ul>
+<li>Add <code>neuron</code> backend for torch dynamo by @michaelbenayoun in #4097</li>
+<li>Add the neuron device branch in state by @michaelbenayoun in #4218</li>
+<li>Report MPS as the accelerator in <code>accelerate env</code> by @xquantize in #4158</li>
+<li>Fix accelerate env never reading the MPS chip name by @yupengtang in #4221</li>
+<li>Treat MPS out-of-memory errors as OOM in find_executable_batch_size by @caiotheodoro in #4227</li>
+<li>Fix memory accounting for integrated CUDA devices by @harshitakrishna18 in #4187</li>
+<li>Ensure device-agnostic in docs by @kaixuanliu in #4163</li>
+</ul>
+<h2>CLI</h2>
+<ul>
+<li>Handle missing accelerate executable in env command by @tandede in #4168</li>
+<li>Fix accelerate launch --cpu never setting the KMP variables by @yupengtang in #4222</li>
+<li>Fix <code>estimate-memory</code> for timm&gt;=1.0.29 by adding the <code>hf-hub:</code> prefix by @iamsharduld in #4213</li>
+</ul>
+<h2>Minor fixes</h2>
+<ul>
+<li>Refuse context parallelism for models with sliding-window or chunked attention layers by @qgallouedec in #4177</li>
+<li>Fix convert_model_to_fp8_ao converting the first and last linear layers by @vineethsaivs in #4147</li>
+<li>Fix get_non_persistent_buffers mutating module._non_persistent_buffers_set by @sohumt123 in #4116</li>
+<li>fix: preserve dataloader iteration state when resuming from checkpoint by @TomQunChao in #4071</li>
+<li>Fix load_accelerator_state only restoring one RNG backend by @Rakshit-gen in #4217</li>
+<li>Reach through the DeepSpeed optimizer wrapper in AcceleratedOptimizer.eval() by @vineethsaivs in #4130</li>
+<li>Fix compile_regions running the uncompiled module by @hjinnkim in #4188</li>
+<li>Forward reduce_batch_size_fn through the find_executable_batch_size decorator form by @vineethsaivs in #4160</li>
+<li>Fix distributedType -&gt; distributed_type typo in downcast_bf16 guard by @uttam12331 in #4149</li>
+<li>Fix duplicated words in user-facing messages by @Sreekant13 in #4091</li>
+<li>Add missing type hints in checkpointing.py by @RudrenduPaul in #4153</li>
+<li>Add missing type hints in utils/memory.py by @RudrenduPaul in #4152</li>
+<li>docs: fix parameter names and a ghost entry in docstrings by @DaoyuanLi2816 in #4076</li>
+<li>docs: fix documented parameter names that do not match the signature by @massimiliano1991 in #4156</li>
+<li>docs: fix garbled sentence in CONTRIBUTING.md by @simpleqt in #4231</li>
+<li>docs: fix three dead links left by the docs restructure by @simpleqt in #4230</li>
+<li>Fix mixed precision argument typo in examples README by @noobyalan in #4192</li>
+<li>Make doc builds faster by @mishig25 in #4103</li>
+<li>Add security policy by @SunMarc in #4134</li>
+<li>Bump pre-commit ruff hook to v0.13.1 to match the quality extra by @devangpratap in #4089</li>
+<li>Fix flaky behavior in gated-model CLI test by making the test deterministic by @sywangyi in #4073</li>
+<li>[test] Update min version torch by @SunMarc in #4170</li>
+<li>Fix CI by @SunMarc in #4229</li>
+<li>chore(deps): bump the actions group across 1 directory with 7 updates by @dependabot[bot] in #4167</li>
+<li>chore(deps): bump the actions group across 1 directory with 4 updates by @dependabot[bot] in #4182</li>
+<li>chore: update build_and_run_tests.yml by @hf-security-analysis[bot] in #4169</li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li>@TomQunChao made their first contribution in #4071</li>
+<li>@DaoyuanLi2816 made their first contribution in #4076</li>
+<li>@devangpratap made their first contribution in #4089</li>
+<li>@Sreekant13 made their first contribution in #4091</li>
+<li>@javierdejesusda made their first contribution in #4060</li>
+<li>@gygdh-001 made their first contribution in #4105</li>
+<li>@sohumt123 made their first contribution in #4116</li>
+<li>@HaomingSong made their first contribution in #4119</li>
+<li>@vineethsaivs made their first contribution in #4147</li>
+<li>@uttam12331 made their first contribution in #4149</li>
+<li>@RudrenduPaul made their first contribution in #4153</li>
+<li>@xquantize made their first contribution in #4158</li>
+<li>@tandede made their first contribution in #4168</li>
+<li>@harshitakrishna18 made their first contribution in #4187</li>
+<li>@shoemoney made their first contribution in #4151</li>
+<li>@massimiliano1991 made their first contribution in #4156</li>
+<li>@hjinnkim made their first contribution in #4188</li>
+<li>@noobyalan made their first contribution in #4192</li>
+<li>@yupengtang made their first contribution in #4221</li>
+<li>@iamsharduld made their first contribution in #4213</li>
+<li>@caiotheodoro made their first contribution in #4227</li>
+<li>@Rakshit-gen made their first contribution in #4217</li>
+<li>@AmineDiro made their first contribution in #4206</li>
+<li>@simpleqt made their first contribution in #4231</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/huggingface/accelerate/compare/v1.14.0...v1.15.0</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/huggingface/accelerate">huggingface/accelerate</a> · <code>v1.15.0</code> · 2026-09-09 · <a href="https://github.com/huggingface/accelerate/releases/tag/v1.15.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/accelerate/1.16.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v1.16.0</span> </a> <a href="/releases/accelerate/1.14.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v1.14.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/huggingface/accelerate/releases/tag/v1.15.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/huggingface/accelerate" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>huggingface/accelerate</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class data-astro-cid-leljebqj>FSDP2</a><a href="#" class data-astro-cid-leljebqj>D텐서</a><a href="#" class data-astro-cid-leljebqj>오프로딩 및 양자화</a><a href="#" class data-astro-cid-leljebqj>추적기</a><a href="#" class data-astro-cid-leljebqj>장치 지원</a><a href="#" class data-astro-cid-leljebqj>CLI</a><a href="#" class data-astro-cid-leljebqj>사소한 수정</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.16.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.16.0</span> <span class="d" data-astro-cid-leljebqj>26-11-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.15.0" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.15.0</span> <span class="d" data-astro-cid-leljebqj>26-09-09</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.14.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.0</span> <span class="d" data-astro-cid-leljebqj>26-06-11</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.13.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.13.0</span> <span class="d" data-astro-cid-leljebqj>26-03-04</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.12.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.12.0</span> <span class="d" data-astro-cid-leljebqj>25-11-21</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.11.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.11.0</span> <span class="d" data-astro-cid-leljebqj>25-10-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.10.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.10.1</span> <span class="d" data-astro-cid-leljebqj>25-08-25</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/accelerate/1.10.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.10.0</span> <span class="d" data-astro-cid-leljebqj>25-08-07</span> </a> </li> </ul> <a href="/ko/releases/accelerate" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

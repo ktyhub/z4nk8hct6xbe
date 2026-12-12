@@ -1,0 +1,1084 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>tempo v3.1.0 — STAGS NextStack</title><meta name="description" content="Grafana Tempo 3.1.0 adds query-based trace redaction, TraceQL metrics arithmetic and sampling-aware extrapolation, Kafka connectivity improvements, and experimental tools for comparing and pruning traces."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/tempo/3.1.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="tempo v3.1.0 — STAGS NextStack"><meta property="og:description" content="Grafana Tempo 3.1.0 adds query-based trace redaction, TraceQL metrics arithmetic and sampling-aware extrapolation, Kafka connectivity improvements, and experimental tools for comparing and pruning traces."><meta property="og:url" content="https://www.stags.cn/ko/releases/tempo/3.1.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/tempo/3.1.0/#article","headline":"tempo v3.1.0 release notes","datePublished":"2026-09-29","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/grafana/tempo"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/tempo/3.1.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/tempo/tempo_v3.1.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/tempo/3.1.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/tempo/3.1.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/tempo/3.1.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/tempo/3.1.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/tempo/3.1.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/tempo/3.1.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/tempo/3.1.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/tempo/3.1.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/tempo/3.1.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/tempo/3.1.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/tempo/3.1.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/tempo/3.1.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/tempo/3.1.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/tempo/3.1.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/tempo/3.1.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/tempo/3.1.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/tempo/3.1.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/tempo/3.1.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/tempo/3.1.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/tempo/3.1.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/tempo/3.1.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/tempo/3.1.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/tempo/3.1.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/tempo/3.1.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/tempo/3.1.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/tempo/3.1.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/tempo/3.1.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/tempo/3.1.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/tempo/3.1.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/tempo/3.1.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/tempo/3.1.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/tempo/3.1.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/tempo/3.1.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/tempo" data-astro-cid-leljebqj>tempo</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>tempo</span> v3.1.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>20783 단어 · 52 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 9월 29일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/tempo/3.1.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div>  <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>vParquet5</span> </span> </div>  <div class="verdict-row verdict-evidence" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>근거</span> <span class="verdict-links" data-astro-cid-leljebqj> <a href="https://github.com/grafana/tempo/issues/7663" target="_blank" rel="noopener" data-astro-cid-leljebqj>근거 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：tempo v3.1.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">tempo v3.1.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tempo-cli</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No local trace</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Experimental `</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7468</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tempo-cli</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No native comp</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Experimental t</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7510</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KEDA auto</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No KEDA autosc</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">`live_store.ke</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7154</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Live-stor</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No dedicated d</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New Grafana da</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7287</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tempo HTT</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Configura</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Query, redac</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backend-s</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Redaction jobs</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Redaction jobs</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7663</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Query-fro</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Trace-by-ID v2</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Experimental s</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7566, #7628, #7693</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trace com</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No API endpoin</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Experimental q</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7523</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trace-sum</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Trace diff res</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Optional exper</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7593</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Rollout-o</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tenant ov</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core TraceQL</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraceQL m</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">TraceQL metric</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Metrics querie</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6866, #7199, #7409</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraceQL m</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Counts were no</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">`with(extrapol</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7452</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Kafka con</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Limited SASL/T</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Additional SAS</text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7594</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Metrics-g</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Service topolo</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">`service-graph</text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7202</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraceQL p</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Block format</text>
+<rect x="182.0" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vParquet5</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">New blocks wer</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">New blocks are</text>
+<rect x="368.8" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--accent)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backend c</text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Backend cache </text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Native histogr</text>
+<text x="527.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7772</text>
+<rect x="555.6" y="450" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--live)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pending b</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Pending backen</text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Pending backen</text>
+<text x="714.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7772</text>
+<rect x="742.4" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="466" r="5" fill="var(--accent)"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tracestat</text>
+<text x="756.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">W3C tracestate</text>
+<text x="901.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">OpenTelemetry </text>
+<text x="901.2" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7452</text>
+<rect x="929.2" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vParquet4</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Feature-rich release: query-driven redaction, TraceQL metrics arithmetic/extrapolation, and vParquet5 as the default write format without migration; upgrade after validating the experimental pruning and trace-diff features.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>템포 v3.1.0</h1>
+<p>Grafana Tempo 3.1.0는 쿼리 기반 추적 수정, TraceQL 측정항목 산술 및 샘플링 인식 외삽, Kafka 연결 개선, 추적 비교 및 정리를 위한 실험 도구를 추가합니다.
+또한 vParquet5를 새로 작성된 블록의 기본 형식으로 만듭니다.</p>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>쿼리별 수정:</strong> 추적 ID를 열거하는 대신 TraceQL 선택기를 사용하여 수정 작업을 제출하고 선택적 시간 창과 수정 신뢰성 향상을 제공합니다.</li>
+<li><strong>TraceQL 측정항목:</strong> 집계를 산술과 결합하고 범위에 기록된 샘플링 확률을 사용하여 추정을 선택합니다. 이제 더 빠른 범위 전용 가져오기 경로가 기본적으로 활성화됩니다.</li>
+<li><strong>메트릭 생성기 및 서비스 그래프:</strong> 옵트인 연결 정보 게이지를 사용하여 대량 샘플링 중인 서비스 토폴로지를 감지하고, <code>db.system.name</code>를 인식하고, 범위 메트릭 및 서비스 그래프 처리 오버헤드를 줄입니다.</li>
+<li><strong>실험적 범위 정리:</strong> 요청 수준 옵트인 및 구성 가능한 기본값을 사용하여 ID별 추적 v2 응답 크기를 줄입니다.</li>
+<li><strong>Kafka 연결:</strong> Azure Event Hubs용 <code>gzip</code>를 포함하여 추가 SASL 메커니즘, TLS 및 상호 TLS, 랙 인식 가져오기 및 생산자 압축을 구성합니다.</li>
+<li><strong>실험적 트레이스 차이점 및 요약:</strong> 전체 패치 및 컴팩트 요약 형식을 사용하여 API, <code>tempo-cli</code> 및 MCP를 통한 트레이스를 비교합니다.</li>
+<li><strong>기본적으로 vParquet5:</strong> 데이터 마이그레이션 없이 기존 vParquet4 및 vParquet3 블록을 계속 읽으면서 vParquet5에 새 블록을 씁니다.
+아래의 자세한 changelog에는 검토된 RC1 노트와 후속 백포트가 포함되어 있습니다.
+PR 참조, 기여자 크레딧, 보안 식별자 및 업그레이드 지침이 포함되어 있습니다.</li>
+</ul>
+<h2>기능</h2>
+<ul>
+<li><code>backend-scheduler</code>: 명시적인 추적 ID 목록 대신 TraceQL 쿼리 선택기를 사용하여 수정 작업을 제출할 수 있으므로 대규모 삭제를 쿼리로 표현할 수 있습니다. (<a href="https://github.com/grafana/tempo/issues/7663">#7663</a>) (@zalegrala)</li>
+<li><code>metrics-generator</code>: 대량 샘플링 시 토폴로지 감지를 위해 <code>service-graphs-*</code> 하위 프로세서 및 옵트인 <code>traces_service_graph_connection_info</code> 존재 여부 게이지를 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7202">#7202</a>) (@jcreixell)</li>
+<li><code>operations</code>: 예상 바이트 보유 시 Prometheus 트리거를 통해 라이브 저장소에 대한 KEDA 자동 크기 조정을 추가합니다. <code>live_store.keda.enabled: true</code>로 활성화합니다. (<a href="https://github.com/grafana/tempo/issues/7154">#7154</a>) (@zachfi)
+<code>block_builder.keda.enabled: true</code>를 사용하여 블록 빌더 자동 크기 조정을 별도로 활성화하고 <code>block_builder.keda.scaling</code>를 사용하여 접근 방식을 선택하세요.
+기본값인 <code>'rollout-operator'</code>는 라이브 저장소 영역 A 복제본을 미러링하며 라이브 저장소 KEDA를 활성화해야 합니다.
+<code>'keda'</code> 접근 방식은 kubernetes 워크로드 트리거를 사용하고 라이브 스토어 KEDA 유무에 관계없이 작동합니다.
+라이브 스토어 KEDA를 활성화하면 <code>rollout_operator_replica_template_access_enabled</code>가 자동으로 활성화됩니다.</li>
+<li><code>operations</code>: 새로운 Grafana 대시보드를 사용하여 Tempo 라이브 매장 상태와 성능을 모니터링합니다. (<a href="https://github.com/grafana/tempo/issues/7287">#7287</a>) (@javiermolinar)</li>
+<li><code>query-frontend</code>: ID별 추적 v2 엔드포인트에 실험적 범위 가지치기를 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7566">#7566</a>, <a href="https://github.com/grafana/tempo/issues/7628">#7628</a>, <a href="https://github.com/grafana/tempo/issues/7693">#7693</a>) (@ie-pham)
+<code>span_pruning</code>를 생략하는 요청의 경우 <code>span_pruning_enabled_by_default</code>를 사용하여 기본적으로 정리를 활성화합니다.
+또는 <code>span_pruning_enabled</code> 재정의를 사용하여 테넌트당 기본값을 구성합니다.
+쓰기 경로에서 이미 정리된 추적이 감지되고 다시 정리되지 않습니다.</li>
+<li><code>query-frontend</code>: 테넌트의 <code>max_bytes_per_trace</code> 설정에 의해 적용되는 결합된 입력 크기 제한을 사용하여 두 추적을 비교하기 위한 실험적 엔드포인트를 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7523">#7523</a>, <a href="https://github.com/grafana/tempo/issues/7539">#7539</a>, <a href="https://github.com/grafana/tempo/issues/7564">#7564</a>) (@javiermolinar)</li>
+<li><code>query-frontend</code>: 선택적인 실험적 추적 차이 API 및 템포-cli 형식으로 추적 요약-v0-구성을 추가합니다. 응답에는 항상 간략한 요약이 포함되며 최대 64KiB의 전체 패치가 포함됩니다. 더 큰 패치에서는 패치가 생략되었다고 보고합니다. 기본값은 Trace-patch-v0으로 유지됩니다. (<a href="https://github.com/grafana/tempo/issues/7593">#7593</a>) (@carles-grafana)</li>
+<li><code>tempo</code>: <code>client_rack</code> Kafka 구성 옵션을 추가하여 랙 인식 가져오기(KIP-392)를 활성화하고 영역 간 Kafka 트래픽을 줄입니다. (<a href="https://github.com/grafana/tempo/issues/7594">#7594</a>) (@AvivGuiser)</li>
+<li><code>tempo</code>: TraceQL 지표에서 산술 연산 지원(<a href="https://github.com/grafana/tempo/issues/6866">#6866</a>, <a href="https://github.com/grafana/tempo/issues/7199">#7199</a>, <a href="https://github.com/grafana/tempo/issues/7409">#7409</a>)(@ruslan-mikhailov)</li>
+<li><code>tempo-cli</code>: tempo-cli 추적 diff에 실험적인 추적 요약 v0 기본 형식을 추가합니다. 지연 시간, 합산된 기간, 오류, 구조적 변경 사항 및 영향을 받는 서비스에 대한 간략한 개요를 제공합니다. (<a href="https://github.com/grafana/tempo/issues/7510">#7510</a>) (@carles-grafana)</li>
+<li><code>tempo-cli</code>: 두 개의 로컬 추적 JSON 파일을 비교하고 Trace-patch-v0 출력을 내보내는 실험적인 추적 diff 명령을 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7468">#7468</a>) (@javiermolinar)</li>
+<li><code>traceql</code>: TraceQL 메트릭 쿼리는 W3C 추적 상태 샘플링 확률에서 개수를 추정할 수 있습니다. <code>with(extrapolate=true)</code> 힌트를 통해 쿼리별로 선택하세요. (<a href="https://github.com/grafana/tempo/issues/7452">#7452</a>) (@csmarchbanks)
+범위가 추적 상태에서 OpenTelemetry 확률 임계값을 전달하는 경우
+(<code>ot=th:...</code>), 일치하는 각 범위는 <code>1 / sampling_probability</code>에 기여합니다.
+<code>rate</code>, <code>count_over_time</code>, <code>sum_over_time</code>, <code>avg_over_time</code>,
+<code>histogram_over_time</code>, <code>quantile_over_time</code> 및 <code>compare</code> 집계 —
+측정항목 생성기의 기존 범위별 승수 동작과 일치합니다.
+<code>min_over_time</code> 및 <code>max_over_time</code>는 영향을 받지 않습니다. 다음에서만 지원됩니다.
+vparquet4 이상.</li>
+</ul>
+<h2>개선 사항</h2>
+<ul>
+<li><code>backend-scheduler</code>: 테넌트 및 작업 유형별로 보류 중인 백엔드 작업을 노출하고 백엔드 캐시 항목 크기에 대한 기본 히스토그램을 활성화합니다. (<a href="https://github.com/grafana/tempo/issues/7772">#7772</a>) (@zalegrala)
+<code>tempo_backend_scheduler_jobs_pending{tenant, job_type}</code>는 발송 대기 중인 작업을 계산합니다.
+모니터링 및 자동 크기 조정을 위한 대기열 깊이 신호를 제공합니다.
+<code>tempodb_cache_store_size_bytes</code>는 이제 기본 히스토그램을 지원합니다.</li>
+<li><code>backend-scheduler</code>: <code>tempo_backend_scheduler_redaction_traces_found_total{tenant, mode}</code> 측정항목을 추가합니다. - 테넌트당 수정 작업과 일치하는 추적, mode=apply는 실제로 제거된 추적을 계산하고 mode=dry_run은 테스트 실행의 미리보기 폭발 반경을 계산합니다. (<a href="https://github.com/grafana/tempo/issues/7699">#7699</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: 테넌트별로 보류 중인 작업과 사용 중인 블록을 인덱싱하여 백엔드 스케줄러 작업 조회 오버헤드를 줄입니다. (<a href="https://github.com/grafana/tempo/issues/7141">#7141</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: 편집(<code>tempo-cli redact --start/--end</code>)에 선택적 <code>[start, end]</code> 시간 창을 추가하여 범위를 겹치는 블록으로 지정하고 블록별 스캔을 제한합니다. (<a href="https://github.com/grafana/tempo/issues/7702">#7702</a>) (@zalegrala)
+창 수정을 사용하면 모든 블록에 대해 한 번의 패스 대신 대규모 테넌트를 조각으로 수정하므로 전체 실행 동안 압축이 보류되지 않습니다. 두 경계가 모두 필요하며 순서를 지정해야 합니다. 이를 생략하면 이전과 같이 전체 테넌트가 수정됩니다. 경계는 client에 의해 절대 타임스탬프로 확인되므로 긴 수정이 새로 수집된 데이터로 이동하지 않습니다.
+창은 <code>--query</code> 선택기에 대한 스캔을 제한합니다. 시간 제한 없이 추적을 해결하는 <code>--trace-id</code>와 결합할 수 없습니다. 이 쌍은 창과 겹치는 블록에서만 나열된 각 추적을 제거하고 성공을 보고하는 동안 나머지는 그대로 둡니다.
+스케줄러와 작업자가 서로 다른 버전을 실행하는 동안 창 수정을 제출하지 마세요. 이 변경 이전의 작업자는 창 필드를 무시하고 타임스탬프에 관계없이 오류나 데이터를 복구할 수 있는 방법 없이 제공된 각 블록에서 모든 쿼리 일치를 제거합니다.</li>
+<li><code>block-builder</code>: 블록 빌더에 의해 플러시된 블록의 크기를 기록하는 <code>tempo_block_builder_flush_size_bytes</code> 기본 히스토그램을 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7773">#7773</a>) (@zalegrala)
+이것을 <code>tempo_live_store_local_flush_size_bytes</code>와 함께 사용하고
+쓰기 경로 전체에서 블록 크기를 비교하는 <code>tempodb_compaction_output_block_size_bytes</code>
+압축의 <code>max_input_blocks</code> 설정을 조정합니다.</li>
+<li><code>cache</code>: 연결 동작 조정을 위해 memcached client에 <code>connect_timeout</code> 및 <code>min_idle_conns_headroom_percentage</code> 옵션을 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7671">#7671</a>) (@mapno)
+<code>connect_timeout</code>는 <code>timeout</code>와 별도로 연결 설정을 경계합니다(요청
+왕복)이며 설정되지 않은 경우 기본값은 <code>timeout</code>입니다. <code>min_idle_conns_headroom_percentage</code>
+유휴 연결 제어 reaping: 음수 값(기본값) 유휴 상태를 닫지 않음
+연결, 양수 값은 유휴 연결의 비율을 상대적으로 유지합니다.
+최근에 사용한 것의 수.</li>
+<li><code>cache</code>: Redis에 대해 구성 가능한 MaxItemSize를 적용합니다. (<a href="https://github.com/grafana/tempo/issues/7311">#7311</a>) (@electron0zero)</li>
+<li><code>compactor</code>: 압축으로 생성된 블록의 크기를 기록하는 <code>tempodb_compaction_output_block_size_bytes</code> 기본 히스토그램을 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7773">#7773</a>) (@zalegrala)
+압축된 출력 블록의 최종 크기를 포착한 기존 측정항목이 없습니다(기존 측정항목).
+<code>tempodb_compaction_bytes_written_total</code>는 행 그룹 플러시당 공급되는 누적 카운터입니다.
+완성된 블록당 크기). 이는 운영자에게 <code>max_input_blocks</code>를 조정하는 데 필요한 데이터를 제공하고
+TCO에 대한 이유.</li>
+<li><code>distributor</code>: Kafka 제작자의 압축 코덱을 재정의할 수 있도록 <code>ingest.kafka.producer_compression</code> 구성을 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7691">#7691</a>) (@fleighton)
+일부 Kafka 호환 백엔드는 특정 압축 코덱만 지원합니다.
+특히 <code>gzip</code>만 지원하는 Azure Event Hubs입니다. 지원되는 값은 다음과 같습니다.
+<code>none</code>, <code>gzip</code>, <code>snappy</code>, <code>lz4</code>, <code>zstd</code>(대소문자 구분 안 함); 설정되지 않은
+값은 Kafka client의 자체 기본 코덱 기본 설정을 변경하지 않고 유지합니다.</li>
+<li><code>distributor</code>: 테넌트별 푸시 형태 메트릭 추가: <code>tempo_distributor_push_duration_seconds</code>의 테넌트 레이블과 새로운 <code>tempo_distributor_push_bytes</code> 및 <code>tempo_distributor_received_traces_total</code>(<a href="https://github.com/grafana/tempo/issues/7865">#7865</a>)(@zalegrala)</li>
+<li><code>distributor</code>: Kafka SASL 메커니즘 선택 및 TLS 지원을 추가합니다. <code>sasl_mechanism</code> 옵션은 SASL 메커니즘(<code>PLAIN</code>(기본값), <code>SCRAM-SHA-256</code>, <code>SCRAM-SHA-512</code>, <code>OAUTHBEARER</code> 또는 <code>AWS_MSK_IAM</code>)을 선택하고 <code>tls_*</code> 옵션이 있는 <code>tls_enabled</code>는 Kafka client에 대한 TLS 전송 및 상호 TLS를 활성화합니다. (<a href="https://github.com/grafana/tempo/issues/7586">#7586</a>) (@heytrav)
+OAUTHBEARER 및 AWS_MSK_IAM 자격 증명은 JSON 파일에서 정적으로 제공되거나 Unix 도메인 소켓을 통해 가져올 수 있습니다. 사용자 이름이나 비밀번호가 설정되지 않은 경우 기본 메커니즘은 SASL이 비활성화된 <code>PLAIN</code>로 유지되므로 기존 구성은 영향을 받지 않습니다.</li>
+<li><code>distributor</code>: <code>2 × distributor.ring.heartbeat-timeout</code> 이후 배포자 링에서 비정상 인스턴스를 자동으로 삭제하여 비정상적 포드 종료 후 <code>/distributor/ring</code>에서 수동으로 click &quot;삭제&quot;할 필요성을 제거합니다. (<a href="https://github.com/grafana/tempo/issues/7098">#7098</a>) (@oleg-kozlyuk-grafana)</li>
+<li><code>docs</code>: Redpanda 및 Kafka 요구 사항에 관한 단일 바이너리 빠른 시작 문서를 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7704">#7704</a>) (@veenoise)</li>
+<li><code>docs</code>: Tempo 마이크로서비스 배포에 사용되는 Kafka 호환 백엔드 구성에 대한 지침을 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7714">#7714</a>) (@javiermolinar)</li>
+<li><code>docs</code>: AI 지원 문서 작성을 위한 공유 문서 기술, 프로젝트 컨텍스트 및 릴리스 노트 워크플로를 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7447">#7447</a>) (@knylander-grafana)</li>
+<li><code>live-store</code>: 쿼리 검사 바이트를 메트릭으로 노출합니다. (<a href="https://github.com/grafana/tempo/issues/7162">#7162</a>, <a href="https://github.com/grafana/tempo/issues/7163">#7163</a>) (@zhxiaogg)</li>
+<li><code>live-store</code>: 동시에 평가된 WAL 블록 간의 잠금 경합을 제거하여 TraceQL 메트릭 쿼리 성능을 향상시킵니다. (<a href="https://github.com/grafana/tempo/issues/7867">#7867</a>) (@ruslan-mikhailov)
+이제 각 블록은 자체 측정항목 평가기로 평가되며 블록별 결과는 다음과 같습니다.
+모든 WAL 블록이 뮤텍스로 보호되는 하나의 평가자를 공유하는 대신 합산됩니다.</li>
+<li><code>live-store</code>: 범위가 지정된 고유 문자열 수집기를 잠금 해제하여 태그 검색에서 뮤텍스 경합을 줄입니다. (<a href="https://github.com/grafana/tempo/issues/7492">#7492</a>) (@zhxiaogg)</li>
+<li><code>metrics-generator</code>: 기본 범위 종류 정규식에 대한 빠른 경로 범위 필터 일치 및 속성 필터 전에 내장 필터를 평가합니다. (<a href="https://github.com/grafana/tempo/issues/7465">#7465</a>) (@carles-grafana)</li>
+<li><code>metrics-generator</code>: 데이터베이스 노드 감지 및 가상 노드 이름 지정을 위해 서비스 그래프에서 <code>db.system.name</code> 속성을 인식합니다. (<a href="https://github.com/grafana/tempo/issues/7697">#7697</a>) (@iamrajiv)
+OpenTelemetry 의미 체계 v1.30.0는 <code>db.system</code>에서 <code>db.system.name</code>로 이름이 변경되었습니다. 범위:
+새 속성만 내보내는 계측은 더 이상 데이터베이스 요청으로 식별되지 않습니다.
+가상 노드의 이름을 지정할 수 없습니다.
+<code>db.system.name</code>는 <code>peer_attributes</code> 및 <code>peer_attributes</code> 모두의 기본값에 추가됩니다.
+<code>database_name_attributes</code>, <code>db.system</code> 이후. 목록은 순서대로 검색되기 때문에
+이전 속성이 여전히 먼저 나열되며, <code>db.system</code>를 포함하는 스팬은 계속해서 노드 이름을 생성합니다.
+오늘은 그렇습니다. 두 기본값 모두 테넌트별로 재정의될 수 있습니다.</li>
+<li><code>metrics-generator</code>: 범위 이름 삭제기 CPU 및 반복되는 정확한 이름에 대한 할당을 줄입니다. (<a href="https://github.com/grafana/tempo/issues/7794">#7794</a>) (@carles-grafana)
+이제 Drain은 보유된 토큰 바이트를 소유하고, 토크나이저 상태를 재사용하고, 일치하는 동안 오래된 후보를 제거하고,
+그리고 큰 잎에 대해서는 완전한 범위 이름으로 키가 지정된 제한된 정확히 일치 인덱스를 사용합니다. 생성된 범위 측정항목
+라벨과 기존 패턴 설비는 변경되지 않습니다.</li>
+<li><code>metrics-generator</code>: 레지스트리의 풀링된 빌린 레이블 경로를 통해 시리즈 레이블을 구축하여 범위 메트릭 프로세서에서 범위별 CPU 및 할당을 줄입니다. (<a href="https://github.com/grafana/tempo/issues/7584">#7584</a>) (@carles-grafana)
+이제 범위 메트릭 프로세서는 레지스트리 소유의 풀링된 버퍼에 시리즈 레이블을 구축하고, 미리 계산된 레이블 해시로 메트릭을 업데이트하며, 범위당 한 번이 아닌 리소스당 한 번 target_info를 구축합니다. 측정항목 이름, 라벨, 값은 변경되지 않습니다.</li>
+<li><code>metrics-generator</code>: 여유 시간이 폐기할 백로그를 재생하는 대신 시작 시 수집 여유 시간 범위로 앞으로 파티션을 찾도록 <code>skip_stale_backlog_on_startup</code>를 추가하여 다시 시작할 때 파티션 지연 측정항목을 정직하게 유지합니다. (<a href="https://github.com/grafana/tempo/issues/7611">#7611</a>) (@zalegrala)</li>
+<li><code>metrics-generator</code>: 일치하지 않는 범위 종류로 만료된 에지에 레이블을 지정하여 서비스 그래프 문제 해결을 개선합니다. (<a href="https://github.com/grafana/tempo/issues/7709">#7709</a>) (@javiermolinar)</li>
+<li><code>metrics-generator</code>: 레지스트리의 풀링된 빌린 레이블 경로를 통해 시리즈 레이블을 구축하여 서비스 그래프 프로세서에서 에지당 CPU 및 할당을 줄입니다. (<a href="https://github.com/grafana/tempo/issues/7587">#7587</a>) (@carles-grafana)
+서비스 그래프 프로세서는 이제 카운터, 히스토그램 및 연결 정보 게이지에 대해 빌린 레이블 업데이트를 사용합니다. 표준 추적 및 범위 ID에 고정 크기 키를 사용합니다. 추적 ID 버퍼를 재사용합니다. 수집할 때까지 고전적인 예시 인코딩을 연기합니다. 기본 히스토그램에 대해 가장자리당 하나의 인코딩을 공유합니다. 측정항목 이름, 라벨, 값은 변경되지 않습니다.</li>
+<li><code>operations</code>: KEDA 자동 크기 조정을 위한 <code>autoscaling_prometheus_url</code> 및 <code>autoscaling_prometheus_tenant</code> 최상위 구성 필드를 추가합니다. <code>autoscaling_prometheus_tenant</code>를 설정하면 모든 Prometheus 트리거 요청에 <code>X-Scope-OrgID</code> 헤더가 전송됩니다. 이는 백엔드가 Grafana Mimir와 같은 다중 테넌트 시스템일 때 필요합니다. (<a href="https://github.com/grafana/tempo/issues/7099">#7099</a>) (@zachfi)</li>
+<li><code>operations</code>: 수정 진행률, 보류 중인 작업, 삭제된 작업 및 작업 기간 패널을 포함하여 백엔드 작업 대시보드를 확장합니다. (<a href="https://github.com/grafana/tempo/issues/7184">#7184</a>, <a href="https://github.com/grafana/tempo/issues/7758">#7758</a>, <a href="https://github.com/grafana/tempo/issues/7772">#7772</a>, <a href="https://github.com/grafana/tempo/issues/7795">#7795</a>) (@zalegrala)
+테넌트별로 수정 작업을 추적하고 클래식 히스토그램과 기본 히스토그램 간의 대기 시간 패널을 전환하세요.
+사용 가능한 클러스터를 필터링하려면 클러스터보다 네임스페이스를 선택하세요.
+재시도 패널은 이제 올바른 <code>jobs_retry_total</code> 측정항목을 사용합니다.</li>
+<li><code>operations</code>: jsonnet: 메트릭 생성기에 대해 Prometheus 기반 KEDA 자동 크기 조정을 지원합니다. (<a href="https://github.com/grafana/tempo/issues/7362">#7362</a>) (@mapno)</li>
+<li><code>operations</code>: <code>traces_service_graph_connection_info</code>의 서비스 토폴로지를 시각화하는 <code>tempo-service-graph.json</code> 대시보드를 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7207">#7207</a>) (@jcreixell)</li>
+<li><code>querier</code>: 쿼리자가 작업 및 테넌트별로 레이블이 지정된 백엔드 블록을 처리하는 데 소요되는 시간을 측정하는 <code>tempo_querier_backend_processing_duration_seconds</code> 히스토그램을 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7525">#7525</a>) (@zhxiaogg)</li>
+<li><code>querier</code>: 쿼리 통계 메트릭을 추가 쿼리 방법으로 확장합니다. (<a href="https://github.com/grafana/tempo/issues/7568">#7568</a>, <a href="https://github.com/grafana/tempo/issues/7571">#7571</a>) (@javiermolinar)</li>
+<li><code>querier</code>: 외부 엔드포인트 응답 크기를 쿼리자 grpc MaxSendMsgSize로 제한합니다. (<a href="https://github.com/grafana/tempo/issues/7240">#7240</a>) (@electron0zero)</li>
+<li><code>query-frontend</code>: 쿼리별 응답 로그 필드를 모든 쿼리 경로의 범위 속성으로 미러링합니다. 쿼리 형태 범위 속성의 이름이 snake_case(<code>queryType</code> -&gt; <code>query_type</code> 등)로 변경되었습니다. (<a href="https://github.com/grafana/tempo/issues/7605">#7605</a>) (@mapno)</li>
+<li><code>query-frontend</code>: 전체 추적을 비교하기 위해 Tempo MCP 서버에 <code>traces-diff</code> 도구를 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7785">#7785</a>) (@carles-grafana)
+기본 구성된 응답에는 간략한 요약이 포함되며 조건부로 최대 64KiB의 패치가 포함됩니다. 요청 시 기본 요약 및 전체 패치 형식을 계속 사용할 수 있습니다. 전체 패치에는 출력 크기가 보장되지 않습니다.</li>
+<li><code>query-frontend</code>: TraceByID V2: <code>q</code> 필터에 <code>match_depth</code> 및 <code>ancestor_depth</code> 쿼리 매개변수를 추가하여 일치하는 범위의 하위 항목/상위 항목이 유지되는 홉 수를 제한합니다(<code>-1</code> 제한 없음, <code>0</code> 없음, <code>n</code> 정확히 n 홉). (<a href="https://github.com/grafana/tempo/issues/7708">#7708</a>) (@ie-pham)</li>
+<li><code>query-frontend</code>: 읽기 경로 관찰 기능 추가: 캐시 적중/실패 카운터, 로그/스팬의 쿼리 형태, 백엔드 통계, vparquet5 스팬. (<a href="https://github.com/grafana/tempo/issues/7504">#7504</a>) (@stoewer)</li>
+<li><code>query-frontend</code>: <code>tempo_query_frontend_queue_duration_seconds</code>에 <code>op</code> 라벨을 추가하면 대기열 시간을 쿼리 유형별로 분류할 수 있습니다. (<a href="https://github.com/grafana/tempo/issues/7817">#7817</a>) (@zhxiaogg)</li>
+<li><code>query-frontend</code>: TraceQL 측정항목 query_range 응답에서 해결된 단계를 반환합니다. (<a href="https://github.com/grafana/tempo/issues/7871">#7871</a>) (@ruslan-mikhailov)</li>
+<li><code>query-frontend</code>: TraceQL 쿼리 엔진 및 데이터 반환 추적 조회를 통해 흐르는 범위 및 해당 속성의 데이터 양을 계산하고 추적하는 새로운 기능을 추가합니다. 기본적으로 비활성화되어 있으며 재정의 값 <code>engine_bytes_tracking</code>를 활성화하도록 설정합니다. (<a href="https://github.com/grafana/tempo/issues/7689">#7689</a>) (@mdisibio)</li>
+<li><code>query-frontend</code>: Trace diff는 기간을 나노초 단위로 보고하고 숫자 값을 상대 허용 오차와 비교합니다. (<a href="https://github.com/grafana/tempo/issues/7544">#7544</a>) (@stoewer)</li>
+<li><code>query-frontend</code>: TraceByID V2: 일치하는 범위(<a href="https://github.com/grafana/tempo/issues/7483">#7483</a>)만 반환하도록 <code>q</code>(TraceQL 필터) 및 <code>keep_hierarchy</code> 쿼리 매개변수를 사용한 필터링 지원의 첫 번째 단계를 추가합니다(@electron0zero).</li>
+<li><code>storage</code>: 큰 값 세트에 대해 선형 스캔 대신 지도 조회를 사용하여 <code>ByteInPredicate</code>/<code>ByteNotInPredicate</code> 속도를 높입니다. (<a href="https://github.com/grafana/tempo/issues/7535">#7535</a>) (@mapno)</li>
+<li><code>storage</code>: 보존 중에 삭제된 블록에 대한 블룸 필터 및 추적 ID 인덱스 캐시 항목을 제거하여 활성 블록에 대한 캐시 공간을 더 빨리 확보합니다. (<a href="https://github.com/grafana/tempo/issues/7204">#7204</a>) (@zalegrala)</li>
+<li><code>storage</code>: 호출자의 한계에 도달하는 즉시 태그 값에 대한 블록 스캔을 중지합니다. (<a href="https://github.com/grafana/tempo/issues/7696">#7696</a>) (@zhxiaogg)
+이전에는 SearchTagValues가 응답 후에도 블록의 모든 행 그룹을 탐색했습니다.
+한도에 도달하여 폐기된 값을 보고했습니다. 이제 스캔을 포기합니다
+한계에 도달한 첫 번째 행 그룹에서. 2.4GB 블록에서 값 수집
+높은 카디널리티 전용 속성의 경우 67ms에서 9ms로 떨어집니다.</li>
+<li><code>storage</code>: <code>updateInternal</code>의 O(N²) <code>slices.ContainsFunc</code> 루프를 사전 구축된 지도 조회로 대체하여 폴링당 비용을 O(N·M)에서 O(N+M)로 줄입니다. (<a href="https://github.com/grafana/tempo/issues/7140">#7140</a>) (@zalegrala)</li>
+<li><code>storage</code>: <code>BlocksToCompact</code>의 핫 루프에서 비교할 때마다 다시 계산하는 대신 시간 창 블록 선택기에서 각 블록의 전용 열 해시를 캐시합니다. (<a href="https://github.com/grafana/tempo/issues/7803">#7803</a>) (@zalegrala)</li>
+<li><code>storage</code>: OOM 폭풍 중에 개선된 기능으로 grafana/gomemcache를 업그레이드합니다. (<a href="https://github.com/grafana/tempo/issues/7809">#7809</a>) (@mapno)</li>
+<li><code>storage</code>: 구성된 블록 형식을 익명 사용 통계로 보고합니다. (<a href="https://github.com/grafana/tempo/issues/7807">#7807</a>) (@javiermolinar)
+새로운 <code>storage_block_format</code> 필드는 새로 작성된 블록에 사용되는 효과적인 <code>storage.trace.block.version</code>를 보고합니다. 이전 Tempo 버전에서는 필드가 생략되었습니다.</li>
+<li><code>storage</code>: 백엔드 캐시에 기록된 모든 항목의 크기를 기록하는 <code>role</code>로 레이블이 지정된 <code>tempodb_cache_store_size_bytes</code> 히스토그램을 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7152">#7152</a>) (@javiermolinar)</li>
+<li><code>tempo</code>: 추적 ID를 16진수로 인코딩할 때 힙 할당 및 안전하지 않은 문자열 별칭을 방지합니다. (<a href="https://github.com/grafana/tempo/issues/7463">#7463</a>) (@carles-grafana)</li>
+<li><code>tempo</code>: 배포자가 Kafka 레코드를 생성할 수 없을 때 트리거되는 <code>TempoDistributorKafkaProduceFailing</code> 경고를 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7148">#7148</a>) (@javiermolinar)</li>
+<li><code>tempo</code>: darwin 릴리스 빌드를 다시 활성화합니다. (<a href="https://github.com/grafana/tempo/issues/7407">#7407</a>) (@electron0zero)</li>
+<li><code>tempo</code>: 자체 추적을 위한 모든 otel 추적 구성에 대한 지원 추가 (<a href="https://github.com/grafana/tempo/issues/7577">#7577</a>) (@electron0zero)
+자체 추적 설정은 dskit을 통해 수행되며 모든 OTEL_* 및 JAEGER_* 구성을 지원합니다.</li>
+<li><code>traceql</code>: 필요에 따라 추가 쿼리 측정항목을 수집하기 위해 TraceQL 엔진에 범위 감시 프레임워크를 추가합니다. (<a href="https://github.com/grafana/tempo/issues/7532">#7532</a>) (@mapno)
+실험적인 테넌트별 <code>span_pruning_awareness</code> 재정의를 통해 활성화되어 일치하는 범위에 범위 가지치기 요약 범위가 포함되는지 여부를 보고합니다. 검색 및 측정항목 쿼리에 적용됩니다.</li>
+<li><code>traceql</code>: 기본적으로 새로운 범위 전용 가져오기를 활성화합니다. <code>metrics_spanonly_fetch: false</code>를 통해 테넌트별로 비활성화하거나 안전하지 않은 힌트 <code>with(spanonly_fetch=false)</code>를 통해 쿼리별로 비활성화할 수 있습니다. (<a href="https://github.com/grafana/tempo/issues/7179">#7179</a>) (@mdisibio)</li>
+</ul>
+<h2>주요 변경 사항</h2>
+<h3>업그레이드하기 전에</h3>
+<p>이 릴리스에는 주요 구성 변경 사항과 새로운 기본값이 포함되어 있습니다.
+특히 Redis 캐싱, vParquet3 쓰기 또는 사용자 지정 쿼리 프런트엔드 설정을 사용하는 경우 아래의 세부 항목을 검토하세요.</p>
+<ul>
+<li><strong>vParquet3:</strong> Tempo는 vParquet3 블록을 쓰도록 구성된 경우 시작을 거부합니다. 업그레이드하기 전에 <code>storage.trace.block.version</code>를 <code>vParquet5</code> 또는 <code>vParquet4</code>로 변경하세요. 기존 vParquet3 블록은 읽기 가능한 상태로 유지되지만 더 이상 압축되지 않습니다.</li>
+<li><strong>Redis:</strong> Redis 클러스터가 기본값이 되고 Sentinel 지원이 제거되며 구성 키 및 TLS 설정이 변경됩니다. 실험적인 Redis 캐시를 사용하여 설치를 업그레이드하기 전에 마이그레이션 세부 정보를 검토하세요.</li>
+<li><strong>윈도우 수정:</strong> 스케줄러와 작업자가 서로 다른 버전을 실행하는 동안 윈도우 수정 작업을 제출하지 마세요. 나이가 많은 작업자는 기간을 무시하고 블록에서 일치하는 모든 추적을 수정할 수 있습니다.</li>
+<li><strong>3.1 RC에서 업그레이드:</strong> 더 이상 사용되지 않는 <code>query_frontend.trace_by_id.span_pruning_enabled</code> 옵션을 제거합니다.
+기본값이 구성되지 않는 한 정리는 <code>span_pruning=true</code>를 통해 선택적으로 유지됩니다.
+<code>span_pruning_enabled_by_default</code> 및 테넌트별 <code>span_pruning_enabled</code> 재정의는 계속 사용할 수 있습니다.</li>
+<li><strong>추적 비교:</strong> CLI 명령과 MCP 도구의 이름은 이제 <code>traces-diff</code>로 지정되었습니다.</li>
+<li><strong>쿼리 동작:</strong> ID별 추적 샤딩 변경 사항, 더욱 엄격해진 메트릭 쿼리 검증, 감소된 기본 gRPC 스트리밍 패킷 크기를 검토하세요.</li>
+<li><code>cache</code>: 실험적인 Redis 캐시가 여러 주요 변경 사항으로 완전히 다시 작성되었습니다. Redis 클러스터를 위해 센티널 지원이 중단되었습니다(기본값, 선택 해제) (<a href="https://github.com/grafana/tempo/issues/7337">#7337</a>) (@oleg-kozlyuk-grafana)
+<ul>
+<li>Redis client를 <code>github.com/redis/go-redis/v9</code>로 업그레이드하고 라우팅을 명시적으로 만듭니다.</li>
+<li>Redis 클러스터가 이제 기본값입니다. <code>single_node: true</code>(또는 <code>-redis.single-node</code>)를 사용하여 단일 노드 client를 선택합니다.</li>
+<li>Redis 클러스터 배포에는 Redis 7 이상이 필요합니다.</li>
+<li>Redis Sentinel 지원이 제거되었습니다. <code>master_name</code>, <code>sentinel_username</code>, <code>sentinel_password</code> YAML 키와 해당 <code>-redis.master-name</code>, <code>-redis.sentinel-username</code>, <code>-redis.sentinel-password</code> 플래그가 사라졌습니다. YAML 키 <code>idle_timeout</code> 및 <code>max_connection_age</code>는 <code>conn_max_idle_time</code> 및 <code>conn_max_lifetime</code>로 이름이 변경되었습니다.</li>
+<li>최소 <code>tls_enabled</code>/<code>tls_insecure_skip_verify</code> 쌍은 dskit 스타일 TLS 블록(<code>tls_cert_path</code>, <code>tls_key_path</code>, <code>tls_ca_path</code>, <code>tls_server_name</code>, <code>tls_insecure_skip_verify</code>, <code>tls_cipher_suites</code>, <code>tls_min_version</code>)으로 대체됩니다. 유효하지 않은 TLS 설정은 이제 자동으로 일반 텍스트로 다운그레이드하는 대신 실패 처리됩니다.</li>
+<li>Redis 클러스터 라우팅 옵션(<code>route_by_latency</code>, <code>route_randomly</code>, <code>read_only</code>, <code>max_redirects</code>, <code>min_idle_conns</code>) 및 구성 가능한 <code>max_item_size</code> 캡을 추가합니다. 교차 슬롯 <code>MGet</code>/<code>Del</code>는 여러 샤드에 걸쳐 병렬로 팬아웃됩니다. <code>MSet</code>는 <code>TxPipeline</code> 대신 <code>Pipeline</code>를 사용하므로 <code>CROSSSLOT</code>를 사용한 교차 슬롯 쓰기가 더 이상 실패하지 않습니다.</li>
+<li><code>RedisCache.Store</code>는 이제 <code>tempo_rediscache_request_duration_seconds</code>에 기록되어 memcached client와 일치합니다.</li>
+</ul>
+</li>
+<li><code>operations</code>: 변경 가능한 Docker 이미지 태그를 변경 불가능한 GAR 저장소에 게시하는 것을 중지하고 예제를 Tempo 3.0.0에 고정합니다. (<a href="https://github.com/grafana/tempo/issues/7369">#7369</a>) (@javiermolinar)</li>
+<li><code>query-frontend</code>: 클러스터 전체 <code>query_frontend.trace_by_id.span_pruning_enabled</code> 구성 옵션을 제거합니다. ID별 추적 v2 요청에는 항상 범위 정리를 사용할 수 있습니다. (<a href="https://github.com/grafana/tempo/issues/7912">#7912</a>, <a href="https://github.com/grafana/tempo/issues/8010">#8010</a>) (@ie-pham)
+기본값이 구성되지 않는 한 <code>span_pruning=true</code>를 사용하여 요청별로 정리 작업이 옵트인 상태로 유지됩니다.
+실험적인 <code>span_pruning_enabled_by_default</code> 옵션 및 테넌트별
+<code>span_pruning_enabled</code> 재정의는 계속 사용 가능합니다. 명시적인 요청 값이 우선적으로 적용됩니다.
+이전 3.1 RC에서 업그레이드하는 사용자는 더 이상 사용되지 않는 클러스터 전체 옵션을 제거해야 합니다.</li>
+<li><code>query-frontend</code>: <code>query_shards</code>를 대체하는 새로운 구성 옵션 <code>blocks_per_shard</code>를 사용하여 추적 조회를 위한 새로운 작업 분할 접근 방식입니다. (<a href="https://github.com/grafana/tempo/issues/7105">#7105</a>) (@mdisibio)</li>
+<li><code>storage</code>: vParquet3 지원 중단을 시행합니다. Tempo는 이제 <code>storage.trace.block.version</code>를 <code>vParquet3</code>로 설정하여 시작하는 것을 거부하고 압축기는 더 이상 기존 vParquet3 블록을 함께 압축하지 않습니다. (<a href="https://github.com/grafana/tempo/issues/7858">#7858</a>) (@mdisibio)
+기존 vParquet3 블록은 읽기 가능한 상태로 유지되며 그대로 유지됩니다. 블록 버전을 다음으로 설정하세요.
+vParquet4 이상.</li>
+<li><code>traceql</code>: 시작 및 종료 타임스탬프가 동일한 지표 쿼리 요청을 거부합니다. (<a href="https://github.com/grafana/tempo/issues/7602">#7602</a>) (@mdisibio)</li>
+</ul>
+<h2>변경 사항</h2>
+<ul>
+<li><code>backend-scheduler</code>: 수정 제출 시 명시적인 추적 ID 목록을 1000으로 제한하여 쿼리 선택기에 대한 포인터가 있는 더 큰 요청을 거부합니다. (<a href="https://github.com/grafana/tempo/issues/7808">#7808</a>) (@zalegrala)
+수정을 통해 생성되는 각 작업은 배치의 전체 추적 ID 목록을 전달하므로 제출 비용은 ID x 블록에 따라 확장됩니다. 수만 개의 블록이 있는 테넌트에 대한 수백만 개의 16바이트 ID는 단일 스케줄러에서 테라바이트의 발송 트래픽에 도달합니다. gRPC 메시지 제한은 이미 5.8M에 가까운 제출을 제한했지만 명시된 경계가 아닌 로드 상태에서 오류가 발견되었습니다. 쿼리 선택기는 작업자의 블록별로 확인하고 작업 페이로드에 아무것도 추가하지 않습니다.</li>
+<li><code>cache</code>: 읽기 로드가 급증할 때 테일 대기 시간을 줄이기 위해 memcached 연결 풀을 따뜻하게 유지합니다. 유휴 연결은 더 이상 기본적으로 닫히지 않으며 기본 <code>max_idle_conns</code>가 16에서 100으로 증가했습니다. (<a href="https://github.com/grafana/tempo/issues/7671">#7671</a>) (@mapno)
+이전에는 2분 이상 유휴 상태인 연결은 항상 닫혀 있었습니다.
+읽기(예: ID별 추적 조회)는 p99 대기 시간을 증가시키는 새로운 다이얼의 폭풍으로 시작되었습니다.
+client 측 시간 초과가 발생했습니다. <code>min_idle_conns_headroom_percentage</code>를 양수로 설정하십시오.
+유휴 연결 reaping를 다시 활성화하는 값입니다.</li>
+<li><code>deps</code>: Go 1.27.1를 사용하여 Tempo 컨테이너 이미지를 빌드하고 바이너리를 출시합니다. (<a href="https://github.com/grafana/tempo/issues/7913">#7913</a>) (@javiermolinar)</li>
+<li><code>deps</code>: RC0의 v1.25.1에서 v2.16.0로 GoReleaser를 업그레이드합니다(RC1의 v2.18.2로 대체됨). (<a href="https://github.com/grafana/tempo/issues/7453">#7453</a>) (@mapno)</li>
+<li><code>operations</code>: <code>TempoUserConfigurableOverridesReloadFailing</code> 경고에 15m <code>for</code> 기간을 추가하여 일시적인 오류가 페이징되지 않도록 하고 해당 런북 링크를 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7639">#7639</a>) (@zhxiaogg)</li>
+<li><code>query-frontend</code>: 기본 gRPC 스트리밍 패킷 크기를 2MB에서 1MB로 줄입니다. (<a href="https://github.com/grafana/tempo/issues/7615">#7615</a>) (@mdisibio)</li>
+<li><code>storage</code>: <code>vParquet5</code>를 새로 작성된 블록의 기본 블록 형식으로 만듭니다(기존 <code>vParquet4</code>). (<a href="https://github.com/grafana/tempo/issues/7775">#7775</a>) (@javiermolinar)
+데이터 마이그레이션이 필요하지 않습니다. 업그레이드 후 Tempo는 새 블록을 씁니다.
+기존 vParquet4 및 vParquet3 블록을 계속 읽는 동안 vParquet5. 받는 사람
+vParquet4를 계속 작성하고 <code>storage.trace.block.version: vParquet4</code>를 명시적으로 설정하세요.</li>
+<li><code>tempo-cli</code>: <code>tempo-cli experimental trace-diff</code>의 이름을 <code>tempo-cli experimental traces-diff</code>로 바꾸고 MCP 도구 <code>trace-diff</code>의 이름을 <code>traces-diff</code>로 바꿉니다. (<a href="https://github.com/grafana/tempo/issues/8005">#8005</a>) (@javiermolinar)</li>
+</ul>
+<h2>보안 수정</h2>
+<ul>
+<li><code>backend-scheduler</code>: 요청 본문의 <code>tenant_id</code> 필드를 무시하고 요청 컨텍스트(<code>X-Scope-OrgID</code>)에서만 대상 테넌트를 가져와 교차 테넌트 수정을 방지합니다. (<a href="https://github.com/grafana/tempo/issues/7153">#7153</a>) (@zalegrala)</li>
+<li><code>operations</code>: 게시된 모든 컨테이너 이미지(<code>tempo</code>, <code>tempo-vulture</code>, <code>tempo-query</code> 및 <code>tempo-cli</code>)를 무키 공동 서명으로 서명하고 SLSA 빌드 출처를 첨부합니다. (<a href="https://github.com/grafana/tempo/issues/7493">#7493</a>, <a href="https://github.com/grafana/tempo/issues/7534">#7534</a>, <a href="https://github.com/grafana/tempo/issues/7543">#7543</a>, <a href="https://github.com/grafana/tempo/issues/7565">#7565</a>, <a href="https://github.com/grafana/tempo/issues/7601">#7601</a>) (@mattdurham)</li>
+<li><code>operations</code>: 알려진 취약점을 해결하기 위해 <code>memcached</code>를 <code>1.6.42-alpine</code>로, <code>prom/memcached-exporter</code>를 <code>v0.16.0</code>로 업데이트합니다. (<a href="https://github.com/grafana/tempo/issues/7244">#7244</a>) (@zhxiaogg)</li>
+</ul>
+<h2>버그 수정</h2>
+<ul>
+<li><code>backend-scheduler</code>: 동시 작업자 로드 하에서 GetJobForWorker의 O(N) 잠금 경합을 수정합니다. 샤드 스캔을 O(1) 인덱스 조회로 대체합니다. (<a href="https://github.com/grafana/tempo/issues/6992">#6992</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: 활성 수정 배치 중에 0으로 억제되는 미해결 블록 측정항목을 수정하여 수정 중에 자동 크기 조정기가 작업자를 축소하게 합니다. (<a href="https://github.com/grafana/tempo/issues/6992">#6992</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: 작업 중단 시간 초과 후 정리되지 않은 수정 배치를 수정하여 테넌트가 새로운 수정 제출 및 압축을 영구적으로 차단하도록 합니다. (<a href="https://github.com/grafana/tempo/issues/6992">#6992</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: 테스트 실행 수정(읽기 전용 미리보기)은 더 이상 테넌트의 압축/보존을 비활성화하거나, 정지 상태로 들어가거나, 재검색을 시작하지 않습니다. 이는 실제로 블록을 다시 작성하는 적용 모드 수정에만 적용됩니다. (<a href="https://github.com/grafana/tempo/issues/7700">#7700</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: 완료된 교정 배치는 이제 제거되기 전에 짧은 정지 기간에 들어가며, 마지막 교정 작업이 완료될 때 생성된 압축이 재검색으로 모든 블록을 덮을 수 있을 때까지 테넌트 압축이 비활성화된 상태로 유지됩니다. 이전에는 작업이 완료되는 즉시 배치가 제거되었으므로 해당 창에서 압축된 블록은 편집을 피할 수 있었습니다. (<a href="https://github.com/grafana/tempo/issues/7695">#7695</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: 할당 시 삭제된 수정 작업으로 인해 내부 진행 중인 카운터가 유출되는 백엔드 스케줄러 버그를 수정합니다. 이로 인해 테넌트의 수정이 계속 진행 중인 것처럼 보이고 해당 테넌트의 향후 수정 제출이 차단될 수 있습니다. (<a href="https://github.com/grafana/tempo/issues/7703">#7703</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: 이제 보존은 진행 중인 교정 작업 대신 교정 일괄 장벽(<code>TenantPending</code>)에 적용되므로 교정 일괄 처리가 재검색을 기다리는 동안 보존은 블록을 압축한 것으로 표시할 수 없습니다. (<a href="https://github.com/grafana/tempo/issues/7358">#7358</a>) (@zalegrala)</li>
+<li><code>backend-worker</code>: 수정 작업의 대상 블록이 라이브 차단 목록에 없을 때 <code>tempo_backend_worker_redaction_block_missing_total</code> 및 경고 로그를 추가하여 자동 무작동이 아닌 적용 범위 공백을 관찰할 수 있습니다. (<a href="https://github.com/grafana/tempo/issues/7358">#7358</a>) (@zalegrala)</li>
+<li><code>cache</code>: 캐싱을 위해 블룸 필터를 선택할 때 최소한 <code>cache_min_compaction_level</code>를 준수합니다. (<a href="https://github.com/grafana/tempo/issues/7904">#7904</a>) (@ruslan-mikhailov)</li>
+<li><code>cache</code>: YAML에서 생략된 경우 기본적으로 Memcached 일관된 해싱을 활성화하여 문서화된 기본값과 일치합니다. (<a href="https://github.com/grafana/tempo/issues/7903">#7903</a>) (@ruslan-mikhailov)</li>
+<li><code>cache</code>: yaml 구성에 대한 Memcache 회로 차단기 기본값을 준수합니다. (<a href="https://github.com/grafana/tempo/issues/7972">#7972</a>) (@ruslan-mikhailov)</li>
+<li><code>compactor</code>: 전체 압축에 실패하는 대신 메타가 더 이상 존재하지 않는 입력 블록을 건너뜁니다. (<a href="https://github.com/grafana/tempo/issues/7902">#7902</a>) (@zhxiaogg)</li>
+<li><code>distributor</code>: Kafka에 쓰는 일시적인 오류에 대해 재시도 가능한 상태를 반환합니다. (<a href="https://github.com/grafana/tempo/issues/7506">#7506</a>) (@javiermolinar)</li>
+<li><code>distributor</code>: 리배칭 중 추적당 슬라이스 사전 할당이 바인딩되었습니다. (<a href="https://github.com/grafana/tempo/issues/7288">#7288</a>) (@carles-grafana)</li>
+<li><code>live-store</code>: 추적이 블록 데이터와 결합되고 마샬링되는 동안 더 많은 추적 범위가 도착하면 라이브 저장소 <code>FindTraceByID</code>에서 패닉이 발생하는 문제를 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7856">#7856</a>) (@KR-라빈드라)
+라이브 트레이스의 <code>Batches</code> 슬라이스는 여유 용량이 있는 트레이스 결합기에 전달되었으므로
+결합기의 추가와 푸시 경로의 추가는 동일한 슬롯에 서로 다른 배치를 썼습니다.
+라이브 트레이스의 백업 배열. <code>Size()</code> 및 <code>Marshal()</code>는 다른 개체를 확인하고 마샬링했습니다.
+<code>slice bounds out of range</code>에 당황했습니다.</li>
+<li><code>live-store</code>: 디스크 캐시 항목을 읽을 수 없거나 역마샬링에 실패할 때 태그 값 쿼리가 더 이상 블록 값을 자동으로 삭제하지 않습니다. 블록을 건너뛰는 대신 다시 검색합니다. (<a href="https://github.com/grafana/tempo/issues/7610">#7610</a>) (@zalegrala)</li>
+<li><code>live-store</code>: 블록별 쿼리 범위 응답 캐시를 원자적으로 작성하고(임시 파일 + 이름 바꾸기) 로그+캐시 읽기 오류를 무시합니다. (<a href="https://github.com/grafana/tempo/issues/7155">#7155</a>) (@zhxiaogg)</li>
+<li><code>live-store</code>: 태그 값 쿼리는 이제 블록당 빈(음수) 결과를 캐시하므로 요청된 태그에 대한 값이 포함되지 않은 블록은 모든 쿼리에서 다시 스캔되지 않습니다. (<a href="https://github.com/grafana/tempo/issues/7617">#7617</a>) (@zalegrala)</li>
+<li><code>metrics-generator</code>: 범위를 처리하는 동안 범위 이름 삭제가 DRAIN 클러스터를 정리할 때 메트릭 생성기 충돌을 방지합니다. (<a href="https://github.com/grafana/tempo/issues/7787">#7787</a>) (@carles-grafana)</li>
+<li><code>metrics-generator</code>: 와일드카드 형제가 패턴 트리에 나타나면 모든 범위에서 새 DRAIN 클러스터를 생성하는 범위 이름 삭제 문제를 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7922">#7922</a>) (@zhxiaogg)</li>
+<li><code>metrics-generator</code>: 자주 생성되고 제거되는 시리즈에 대해 <code>increase()</code>/<code>rate()</code>를 통해 클래식 히스토그램 <code>_sum</code> 시리즈(예: <code>traces_spanmetrics_latency_sum</code>)가 제대로 보고되지 않는 문제를 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7811">#7811</a>) (@yvrhdn)
+<code>_count</code> 및 <code>_bucket</code> 시리즈는 시리즈가 실행될 때 이미 제로 샘플로 시드되었습니다.
+처음 생성되었거나 오래된 것으로 제거된 후 다시 생성되었으므로 <code>increase()</code>/<code>rate()</code>
+첫 번째 실제 가치를 정확하게 귀속시킬 수 있습니다. <code>_sum</code>에는 이 시드가 없습니다.
+<code>increase()</code>/<code>rate()</code>는 높은 시리즈 기여도를 과소 계산하거나 삭제할 수 있습니다.
+이탈. 클래식 전용 히스토그램 경로와 내보낸 클래식 히스토그램 모두에 적용됩니다.
+&quot;둘 다&quot;(네이티브 + 클래식) 모드에서.</li>
+<li><code>metrics-generator</code>: 추적 ID가 없는 범위에 대한 기본 히스토그램에 빈 추적 ID 예제 첨부를 중지합니다. (<a href="https://github.com/grafana/tempo/issues/7584">#7584</a>) (@carles-grafana)
+<code>native</code> 및 <code>both</code> 히스토그램 모드에서 누락되거나 모두 0인 추적 ID가 있는 범위에 대한 관찰은 빈 추적 ID 레이블이 있는 예시에 연결됩니다. 이제 그들은 고전적인 히스토그램과 일치하는 예시를 가지고 있지 않습니다.</li>
+<li><code>metrics-generator</code>:span_name_sanitization이 활성화되거나 dry_run(<a href="https://github.com/grafana/tempo/issues/7810">#7810</a>)(@electron0zero)인 경우에만 span-sanitizer 측정항목을 등록합니다.</li>
+<li><code>metrics-generator</code>: 파티션이 소비자 간에 이동할 때 오래된 파티션별 수집 지연 측정항목을 정리하고 재조정할 때마다 파티션을 다시 섞는 대신 이전 소유자의 비활성 파티션을 유지합니다. (<a href="https://github.com/grafana/tempo/issues/7665">#7665</a>) (@aldernero)
+계속 증가하는 tempo_ingest_group_partition_lag 및 tempo_ingest_group_partition_lag_seconds 수정
+파티션 핸드오프 후 이전 소유자가 보고했습니다. 파티션 링을 사용하는 소비자에게 영향을 미침
+협력-활성-고정 밸런서(메트릭 생성기, 블록 빌더, 라이브 스토어). 는
+Metrics-generator는 이제 OnPartitionsLost에서 이러한 메트릭도 지웁니다(예: 세션 시간 초과 또는
+울타리), 이전에는 오래된 시리즈를 뒤로했습니다.</li>
+<li><code>operations</code>: 서비스 토폴로지 Grafana 대시보드에서 메트릭 이름을 <code>traces_service_graph_request_total</code>로 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7710">#7710</a>) (@veenoise)</li>
+<li><code>operations</code>: 라이브 저장소 KEDA 자동 크기 조정기 트리거에 <code>AverageValue</code>(<code>Value</code> 아님)를 사용합니다. <code>Value</code> metricType은 바이트 값 수집 측정항목의 크기를 잘못 조정하고 로드에 관계없이 자동 크기 조정기를 maxReplicas로 실행합니다. (<a href="https://github.com/grafana/tempo/issues/7376">#7376</a>) (@zalegrala)</li>
+<li><code>operations</code>: <code>tempo_distributor_produce_records_total</code>가 증가하지 않는 셀의 <code>+Inf%</code>에서 페이징되지 않도록 0이 아닌 생산 속도에서 <code>TempoDistributorKafkaProduceFailing</code>를 보호합니다. (<a href="https://github.com/grafana/tempo/issues/7715">#7715</a>) (@zalegrala)
+경보는 생산 실패율을 가드 없이 생산율로 나눴습니다. 셀에서
+<code>tempo_distributor_produce_records_total</code>는 균일하며 해당 비율은 0으로 나누어집니다. PromQL은
+<code>+Inf</code>로 평가됩니다. <code>+Inf</code>가 임계값을 초과하므로 경고는
+단일 생산 실패가 기록되자마자 의미 없는 <code>+Inf%</code> 값이 기록되었습니다.</li>
+<li><code>operations</code>: GoReleaser를 v2.18.2로 업그레이드하여 Go 1.27로 릴리스 바이너리 및 패키지 빌드를 복원합니다. (<a href="https://github.com/grafana/tempo/issues/7920">#7920</a>) (@javiermolinar)</li>
+<li><code>overrides</code>: 기간 필드를 <code>/status/overrides/{tenant}</code>에서 플랫 YAML 스칼라로 내보내고 설정되지 않은 경우 <code>generate_native_histograms</code>를 생략합니다. (<a href="https://github.com/grafana/tempo/issues/7138">#7138</a>) (@electron0zero)</li>
+<li><code>overrides</code>: 설정 해제 시 클러스터 기본값을 자동으로 재정의하는 <code>retry_info_enabled</code> 테넌트별 재정의 수정 (<a href="https://github.com/grafana/tempo/issues/7662">#7662</a>) (@zhxiaogg)</li>
+<li><code>querier</code>: 비교() topn 제한 (<a href="https://github.com/grafana/tempo/issues/7467">#7467</a>) (@ruslan-mikhailov)</li>
+<li><code>query-frontend</code>: 태그 값 쿼리는 이제 <code>limit</code> 및 <code>maxStaleValues</code> 매개변수를 쿼리어 및 라이브 저장소에 전파하여 블록별 스캔을 제한하고 오래된 값 조기 종료를 활성화합니다. 이전에는 쿼리 프런트엔드에만 적용되었으므로 각 블록은 개수 제한 없이 스캔되었습니다. (<a href="https://github.com/grafana/tempo/issues/7609">#7609</a>) (@zalegrala)</li>
+<li><code>query-frontend</code>: 요청 일괄 처리를 쿼리어에게 전달할 때 쿼리 프런트엔드의 데이터 경합을 수정합니다(<code>max_batch_size</code> &gt; 1). (<a href="https://github.com/grafana/tempo/issues/7664">#7664</a>) (@aldernero)</li>
+<li><code>query-frontend</code>: query-frontend에 의해 쿼리가 거부된 경우 실패 이유를 올바르게 기록합니다. (<a href="https://github.com/grafana/tempo/issues/7527">#7527</a>) (@oleg-kozlyuk-grafana)</li>
+<li><code>query-frontend</code>: 정렬 후 범위가 아닌 사용자가 제공한 범위에 대해 <code>max_metrics_duration</code>를 적용합니다. 창이 완전히 <code>query_end_cutoff</code> 내에 속하는 범위 쿼리는 이제 빈 결과 대신 400을 반환합니다. 동일한 조건의 인스턴트 쿼리도 이제 명시적으로 거부됩니다. gRPC 지표 쿼리는 이제 최대 기간 검증 실패에 대해 <code>InvalidArgument</code>를 반환합니다. (<a href="https://github.com/grafana/tempo/issues/7170">#7170</a>) (@carles-grafana)</li>
+<li><code>query-frontend</code>: 빈 테넌트 큐가 쿼리 프런트엔드 큐 종료를 차단하지 못하도록 방지합니다. (<a href="https://github.com/grafana/tempo/issues/7986">#7986</a>) (@javiermolinar)</li>
+<li><code>query-frontend</code>: <code>max_query_expression_size_bytes</code>보다 큰 TraceQL 쿼리를 구문 분석하기 전에 거부합니다. (<a href="https://github.com/grafana/tempo/issues/7245">#7245</a>) (@carles-grafana)</li>
+<li><code>storage</code>: 큰 문자열 속성이 너무 큰 행 그룹으로 작성되어 블록이 손상되고 압축이 중단될 수 있는 vParquet5 블록을 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7988">#7988</a>) (@zhxiaogg)</li>
+<li><code>storage</code>: 열 사전이 일반 인코딩으로 대체될 때 값이 손실되는 것을 방지하려면 parquet-go를 v0.32.0로 업그레이드하세요. (<a href="https://github.com/grafana/tempo/issues/7989">#7989</a>) (@renovate-sh-app[bot])</li>
+<li><code>storage</code>: vParquet5 블록을 복사할 때 압축 없음 플래그를 유지하여 새로 플러시된 블록이 완료되기 전에 압축되거나 폴링되지 않도록 합니다. (<a href="https://github.com/grafana/tempo/issues/7786">#7786</a>) (@javiermolinar)</li>
+<li><code>storage</code>: 태그 이름 및 값 검색에서 작업의 페이지 범위를 존중하고 TraceQL 필터링된 태그 검색에서 읽은 모든 바이트를 보고합니다. (<a href="https://github.com/grafana/tempo/issues/7992">#7992</a>) (@zhxiaogg)</li>
+<li><code>storage</code>: 압축기의 이중 접두사 수정 및 Azure 및 s3의 삭제 버전 수정. (<a href="https://github.com/grafana/tempo/issues/7271">#7271</a>) (@electron0zero)</li>
+<li><code>tempo</code>: deb/rpm에 대한 패키지 구성을 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7830">#7830</a>) (@electron0zero)
+또한 <code>-config.verify</code>에 대한 CI 유효성 검사 및 오류 전용 플래그를 추가합니다.</li>
+<li><code>tempo</code>: llm 인코딩에 대한 부분 추적 힌트 반환 (<a href="https://github.com/grafana/tempo/issues/7332">#7332</a>) (@javiermolinar)</li>
+<li><code>tempo</code>: 업데이트 간격이 0으로 설정된 경우 Kafka 소비자 지연 측정항목 계산을 중지합니다. (<a href="https://github.com/grafana/tempo/issues/7973">#7973</a>) (@ruslan-mikhailov)</li>
+<li><code>tempo</code>: query_range 끝점에 대한 더 나은 검증: 부정적인 단계를 허용하지 않습니다. (<a href="https://github.com/grafana/tempo/issues/7221">#7221</a>) (@ruslan-mikhailov)</li>
+<li><code>tempo</code>: 쿼리 속성의 안전하지 않은 인용 수정 (<a href="https://github.com/grafana/tempo/issues/7220">#7220</a>) (@ruslan-mikhailov)</li>
+<li><code>tempo</code>: 인스턴트 및 범위 메트릭 쿼리 간의 드문 캐시 충돌 수정 (<a href="https://github.com/grafana/tempo/issues/7290">#7290</a>) (@ruslan-mikhailov)</li>
+<li><code>tempo</code>: 자동 생성된 주제에 대한 기본 파티션 수를 설정할 때 소비자 그룹 오프셋 보존을 포함하여 관련 없는 Kafka 브로커 구성을 유지합니다. (<a href="https://github.com/grafana/tempo/issues/7869">#7869</a>) (@carles-grafana)</li>
+<li><code>traceql</code>: 이제 인스턴트 메트릭 쿼리가 블록별 작업 결과 캐시를 올바르게 재사용합니다. (<a href="https://github.com/grafana/tempo/issues/7602">#7602</a>) (@mdisibio)</li>
+<li><code>traceql</code>: 불완전한 일치자가 내장 항목(예: <code>{ resource.service.name = &quot;foo&quot; &amp;&amp; name = }</code>)을 대상으로 하는 경우 쿼리 필터를 무시하는 태그 값 자동 완성 문제를 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7660">#7660</a>) (@mapno)</li>
+<li><code>traceql</code>: vParquet5 및 새로운 더 빠른 가져오기 계층을 사용할 때 <code>{ } | rate() by (event:name)</code>와 같은 이벤트 및 링크 내장 함수에 대한 TraceQL 메트릭 쿼리가 잘못된 결과를 반환하는 버그를 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7508">#7508</a>) (@mdisibio)</li>
+<li><code>traceql</code>: <code>{ trace:rootService=&quot;...&quot; } | rate()</code>, <code>span:childCount</code> 및 어레이 작업과 같은 추적 내장 기능을 포함하여 새로운 vParquet5 더 빠른 가져오기 계층의 추가 정확성 문제를 수정합니다. (<a href="https://github.com/grafana/tempo/issues/7533">#7533</a>) (@mdisibio)</li>
+<li><code>traceql</code>: 하위 쿼리의 <code>by()</code> 절이 최대 그룹별 속성 수를 사용할 때 TraceQL 메트릭 수학 쿼리(예: <code>(A) / (B)</code>)에서 패닉이 발생하는 문제를 해결합니다. (<a href="https://github.com/grafana/tempo/issues/7831">#7831</a>) (@electron0zero)</li>
+<li><code>traceql</code>: 일부 값이 누락된 TraceQL <code>=nil</code> 쿼리의 극단적인 경우 수정 (<a href="https://github.com/grafana/tempo/issues/7345">#7345</a>) (@mdisibio)</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/grafana/tempo">grafana/템포</a> · <code>v3.1.0</code> · 2026-09-29 · <a href="https://github.com/grafana/tempo/releases/tag/v3.1.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>tempo v3.1.0</h1>
+<p>Grafana Tempo 3.1.0 adds query-based trace redaction, TraceQL metrics arithmetic and sampling-aware extrapolation, Kafka connectivity improvements, and experimental tools for comparing and pruning traces.
+It also makes vParquet5 the default format for newly written blocks.</p>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：tempo v3.1.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">tempo v3.1.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tempo-cli</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No local trace</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Experimental `</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7468</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tempo-cli</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No native comp</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Experimental t</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7510</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KEDA auto</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No KEDA autosc</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">`live_store.ke</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7154</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Live-stor</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No dedicated d</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New Grafana da</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7287</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tempo HTT</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Configura</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Query, redac</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backend-s</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Redaction jobs</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Redaction jobs</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7663</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Query-fro</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Trace-by-ID v2</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Experimental s</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7566, #7628, #7693</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Trace com</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No API endpoin</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Experimental q</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7523</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trace-sum</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Trace diff res</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Optional exper</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7593</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Rollout-o</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tenant ov</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core TraceQL</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraceQL m</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">TraceQL metric</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Metrics querie</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6866, #7199, #7409</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraceQL m</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Counts were no</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">`with(extrapol</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7452</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Kafka con</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Limited SASL/T</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Additional SAS</text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7594</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Metrics-g</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Service topolo</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">`service-graph</text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7202</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TraceQL p</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Block format</text>
+<rect x="182.0" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vParquet5</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">New blocks wer</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">New blocks are</text>
+<rect x="368.8" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--accent)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backend c</text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Backend cache </text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Native histogr</text>
+<text x="527.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7772</text>
+<rect x="555.6" y="450" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--live)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pending b</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Pending backen</text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Pending backen</text>
+<text x="714.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7772</text>
+<rect x="742.4" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="466" r="5" fill="var(--accent)"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tracestat</text>
+<text x="756.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">W3C tracestate</text>
+<text x="901.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">OpenTelemetry </text>
+<text x="901.2" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7452</text>
+<rect x="929.2" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vParquet4</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Feature-rich release: query-driven redaction, TraceQL metrics arithmetic/extrapolation, and vParquet5 as the default write format without migration; upgrade after validating the experimental pruning and trace-diff features.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li><strong>Redaction by query:</strong> Submit redaction jobs using a TraceQL selector instead of enumerating trace IDs, with optional time windows and redaction reliability improvements.</li>
+<li><strong>TraceQL metrics:</strong> Combine aggregations with arithmetic and opt into extrapolation using the sampling probability recorded in spans. The faster span-only fetch path is now enabled by default.</li>
+<li><strong>Metrics-generator and service graphs:</strong> Detect service topology under heavy sampling with an opt-in connection-information gauge, recognize <code>db.system.name</code>, and reduce span-metrics and service-graph processing overhead.</li>
+<li><strong>Experimental span pruning:</strong> Reduce trace-by-ID v2 response size, with request-level opt-in and configurable defaults.</li>
+<li><strong>Kafka connectivity:</strong> Configure additional SASL mechanisms, TLS and mutual TLS, rack-aware fetching, and producer compression, including <code>gzip</code> for Azure Event Hubs.</li>
+<li><strong>Experimental trace diff and summaries:</strong> Compare traces through the API, <code>tempo-cli</code>, and MCP, with full-patch and compact-summary formats.</li>
+<li><strong>vParquet5 by default:</strong> Write new blocks in vParquet5 while continuing to read existing vParquet4 and vParquet3 blocks, without a data migration.</li>
+</ul>
+<p>The detailed changelog below includes the reviewed RC1 notes and subsequent backports,
+with PR references, contributor credits, security identifiers, and upgrade guidance.</p>
+<h2>Features</h2>
+<ul>
+<li><code>backend-scheduler</code>: redaction jobs can be submitted with a TraceQL query selector instead of an explicit trace ID list, so large deletions can be expressed as a query. (<a href="https://github.com/grafana/tempo/issues/7663">#7663</a>) (@zalegrala)</li>
+<li><code>metrics-generator</code>: add <code>service-graphs-*</code> subprocessors and an opt-in <code>traces_service_graph_connection_info</code> presence gauge for topology detection under heavy sampling. (<a href="https://github.com/grafana/tempo/issues/7202">#7202</a>) (@jcreixell)</li>
+<li><code>operations</code>: Add KEDA autoscaling for live-store via a Prometheus trigger on expected bytes held. Enable with <code>live_store.keda.enabled: true</code>. (<a href="https://github.com/grafana/tempo/issues/7154">#7154</a>) (@zachfi)
+Enable block-builder autoscaling separately with <code>block_builder.keda.enabled: true</code> and select the approach with <code>block_builder.keda.scaling</code>.
+The default, <code>'rollout-operator'</code>, mirrors live-store zone-a replicas and requires live-store KEDA to be enabled.
+The <code>'keda'</code> approach uses a kubernetes-workload trigger and works with or without live-store KEDA.
+Enabling live-store KEDA automatically enables <code>rollout_operator_replica_template_access_enabled</code>.</li>
+<li><code>operations</code>: Monitor Tempo live-store health and performance with a new Grafana dashboard. (<a href="https://github.com/grafana/tempo/issues/7287">#7287</a>) (@javiermolinar)</li>
+<li><code>query-frontend</code>: Add experimental span pruning to the trace-by-ID v2 endpoint. (<a href="https://github.com/grafana/tempo/issues/7566">#7566</a>, <a href="https://github.com/grafana/tempo/issues/7628">#7628</a>, <a href="https://github.com/grafana/tempo/issues/7693">#7693</a>) (@ie-pham)
+Enable pruning by default with <code>span_pruning_enabled_by_default</code> for requests that omit <code>span_pruning</code>,
+or configure the default per tenant with the <code>span_pruning_enabled</code> override.
+Traces already pruned on the write path are detected and are not pruned again.</li>
+<li><code>query-frontend</code>: Add an experimental endpoint for comparing two traces, with a combined input-size limit enforced by the tenant's <code>max_bytes_per_trace</code> setting. (<a href="https://github.com/grafana/tempo/issues/7523">#7523</a>, <a href="https://github.com/grafana/tempo/issues/7539">#7539</a>, <a href="https://github.com/grafana/tempo/issues/7564">#7564</a>) (@javiermolinar)</li>
+<li><code>query-frontend</code>: Add trace-summary-v0-composed as an optional experimental trace diff API and tempo-cli format. Responses always include a compact summary and include the full patch up to 64 KiB; larger patches report that the patch was omitted. The default remains trace-patch-v0. (<a href="https://github.com/grafana/tempo/issues/7593">#7593</a>) (@carles-grafana)</li>
+<li><code>tempo</code>: Add <code>client_rack</code> Kafka config option to enable rack-aware fetching (KIP-392) and reduce cross-zone Kafka traffic. (<a href="https://github.com/grafana/tempo/issues/7594">#7594</a>) (@AvivGuiser)</li>
+<li><code>tempo</code>: Support arithmetic operations in TraceQL Metrics (<a href="https://github.com/grafana/tempo/issues/6866">#6866</a>, <a href="https://github.com/grafana/tempo/issues/7199">#7199</a>, <a href="https://github.com/grafana/tempo/issues/7409">#7409</a>) (@ruslan-mikhailov)</li>
+<li><code>tempo-cli</code>: Add an experimental trace-summary-v0-native format to tempo-cli trace diff. It provides a compact overview of latency, summed span duration, errors, structural changes, and affected services. (<a href="https://github.com/grafana/tempo/issues/7510">#7510</a>) (@carles-grafana)</li>
+<li><code>tempo-cli</code>: Add an experimental trace diff command that compares two local trace JSON files and emits trace-patch-v0 output. (<a href="https://github.com/grafana/tempo/issues/7468">#7468</a>) (@javiermolinar)</li>
+<li><code>traceql</code>: TraceQL metrics queries can extrapolate counts from the W3C tracestate sampling probability. Opt in per query via the <code>with(extrapolate=true)</code> hint. (<a href="https://github.com/grafana/tempo/issues/7452">#7452</a>) (@csmarchbanks)
+When a span carries an OpenTelemetry probability threshold in its tracestate
+(<code>ot=th:...</code>), each matched span contributes <code>1 / sampling_probability</code> to
+<code>rate</code>, <code>count_over_time</code>, <code>sum_over_time</code>, <code>avg_over_time</code>,
+<code>histogram_over_time</code>, <code>quantile_over_time</code>, and <code>compare</code> aggregates —
+matching the metrics generator's existing per-span multiplier behaviour.
+<code>min_over_time</code> and <code>max_over_time</code> are unaffected. Only supported on
+vparquet4 and later.</li>
+</ul>
+<h2>Enhancements</h2>
+<ul>
+<li>
+<p><code>backend-scheduler</code>: Expose pending backend jobs per tenant and job type, and enable native histograms for backend cache item sizes. (<a href="https://github.com/grafana/tempo/issues/7772">#7772</a>) (@zalegrala)
+<code>tempo_backend_scheduler_jobs_pending{tenant, job_type}</code> counts jobs awaiting dispatch,
+providing a queue-depth signal for monitoring and autoscaling.
+<code>tempodb_cache_store_size_bytes</code> now supports native histograms.</p>
+</li>
+<li>
+<p><code>backend-scheduler</code>: add the <code>tempo_backend_scheduler_redaction_traces_found_total{tenant, mode}</code> metric — traces matched by redaction jobs per tenant, with mode=apply counting traces actually removed and mode=dry_run counting a dry-run's previewed blast radius. (<a href="https://github.com/grafana/tempo/issues/7699">#7699</a>) (@zalegrala)</p>
+</li>
+<li>
+<p><code>backend-scheduler</code>: Reduce backend-scheduler job lookup overhead by indexing pending jobs and busy blocks per tenant. (<a href="https://github.com/grafana/tempo/issues/7141">#7141</a>) (@zalegrala)</p>
+</li>
+<li>
+<p><code>backend-scheduler</code>: add an optional <code>[start, end]</code> time window to redaction (<code>tempo-cli redact --start/--end</code>), scoping it to overlapping blocks and bounding the per-block scan. (<a href="https://github.com/grafana/tempo/issues/7702">#7702</a>) (@zalegrala)
+A windowed redaction lets a large tenant be redacted in slices instead of one pass over every block, so compaction is not held off for the whole run. Both bounds are required and must be ordered; omitting them redacts the whole tenant, as before. Bounds are resolved to absolute timestamps by the client, so a long redaction does not drift forward into newly ingested data.</p>
+<p>The window bounds the scan for the <code>--query</code> selector. It cannot be combined with <code>--trace-id</code>, which resolves traces with no time bound: the pair would remove each listed trace only from the blocks that overlap the window and leave the rest in place while reporting success.</p>
+<p>Do not submit a windowed redaction while schedulers and workers run different versions. A worker predating this change ignores the window fields and removes every query match in each block it is given, regardless of timestamp, with no error and no way to recover the data.</p>
+</li>
+<li>
+<p><code>block-builder</code>: Add <code>tempo_block_builder_flush_size_bytes</code> native histogram recording the size of blocks flushed by the block-builder. (<a href="https://github.com/grafana/tempo/issues/7773">#7773</a>) (@zalegrala)
+Use this alongside <code>tempo_live_store_local_flush_size_bytes</code> and
+<code>tempodb_compaction_output_block_size_bytes</code> to compare block sizes across the write path
+and tune compaction's <code>max_input_blocks</code> setting.</p>
+</li>
+<li>
+<p><code>cache</code>: Add <code>connect_timeout</code> and <code>min_idle_conns_headroom_percentage</code> options to the memcached client for tuning connection behavior. (<a href="https://github.com/grafana/tempo/issues/7671">#7671</a>) (@mapno)
+<code>connect_timeout</code> bounds connection establishment separately from <code>timeout</code> (request
+round trips) and defaults to <code>timeout</code> when unset. <code>min_idle_conns_headroom_percentage</code>
+controls idle connection reaping: negative values (the default) never close idle
+connections, positive values keep that percentage of idle connections open relative
+to the number of recently used ones.</p>
+</li>
+<li>
+<p><code>cache</code>: enforce a configurable MaxItemSize for Redis. (<a href="https://github.com/grafana/tempo/issues/7311">#7311</a>) (@electron0zero)</p>
+</li>
+<li>
+<p><code>compactor</code>: Add <code>tempodb_compaction_output_block_size_bytes</code> native histogram recording the size of blocks produced by compaction. (<a href="https://github.com/grafana/tempo/issues/7773">#7773</a>) (@zalegrala)
+No existing metric captured the final size of compacted output blocks (the existing
+<code>tempodb_compaction_bytes_written_total</code> is a cumulative counter fed per row-group flush, not a
+per-finished-block size). This gives operators the data needed to tune <code>max_input_blocks</code> and
+reason about TCO.</p>
+</li>
+<li>
+<p><code>distributor</code>: Add <code>ingest.kafka.producer_compression</code> config to allow the Kafka producer's compression codec be overridden. (<a href="https://github.com/grafana/tempo/issues/7691">#7691</a>) (@fleighton)
+Some Kafka-compatible backends only support certain compression codecs,
+notably Azure Event Hubs, which only supports <code>gzip</code>. Supported values are
+<code>none</code>, <code>gzip</code>, <code>snappy</code>, <code>lz4</code>, <code>zstd</code> (case-insensitive); an unset
+value leaves the Kafka client's own default codec preference unchanged.</p>
+</li>
+<li>
+<p><code>distributor</code>: Add per-tenant push shape metrics: tenant label on <code>tempo_distributor_push_duration_seconds</code>, plus new <code>tempo_distributor_push_bytes</code> and <code>tempo_distributor_received_traces_total</code> (<a href="https://github.com/grafana/tempo/issues/7865">#7865</a>) (@zalegrala)</p>
+</li>
+<li>
+<p><code>distributor</code>: Add Kafka SASL mechanism selection and TLS support. The <code>sasl_mechanism</code> option selects the SASL mechanism (<code>PLAIN</code> (default), <code>SCRAM-SHA-256</code>, <code>SCRAM-SHA-512</code>, <code>OAUTHBEARER</code>, or <code>AWS_MSK_IAM</code>), and <code>tls_enabled</code> with the <code>tls_*</code> options enables TLS transport and mutual-TLS for the Kafka client. (<a href="https://github.com/grafana/tempo/issues/7586">#7586</a>) (@heytrav)
+OAUTHBEARER and AWS_MSK_IAM credentials can be supplied statically, from a JSON file, or fetched over a Unix domain socket. Existing configurations are unaffected because the default mechanism remains <code>PLAIN</code> with SASL disabled when no username or password is set.</p>
+</li>
+<li>
+<p><code>distributor</code>: Auto-forget unhealthy instances from the distributor ring after <code>2 × distributor.ring.heartbeat-timeout</code>, removing the need to manually click &quot;Forget&quot; on <code>/distributor/ring</code> after non-graceful pod terminations. (<a href="https://github.com/grafana/tempo/issues/7098">#7098</a>) (@oleg-kozlyuk-grafana)</p>
+</li>
+<li>
+<p><code>docs</code>: Correct single-binary quickstart documentation regarding Redpanda and Kafka requirements. (<a href="https://github.com/grafana/tempo/issues/7704">#7704</a>) (@veenoise)</p>
+</li>
+<li>
+<p><code>docs</code>: Add guidance for configuring the Kafka-compatible backend used by Tempo microservices deployments. (<a href="https://github.com/grafana/tempo/issues/7714">#7714</a>) (@javiermolinar)</p>
+</li>
+<li>
+<p><code>docs</code>: Add shared documentation skills, project context, and release-notes workflow for AI-assisted doc authoring. (<a href="https://github.com/grafana/tempo/issues/7447">#7447</a>) (@knylander-grafana)</p>
+</li>
+<li>
+<p><code>live-store</code>: expose query inspected bytes as a metric. (<a href="https://github.com/grafana/tempo/issues/7162">#7162</a>, <a href="https://github.com/grafana/tempo/issues/7163">#7163</a>) (@zhxiaogg)</p>
+</li>
+<li>
+<p><code>live-store</code>: Improve TraceQL metrics query performance by removing lock contention between concurrently evaluated WAL blocks. (<a href="https://github.com/grafana/tempo/issues/7867">#7867</a>) (@ruslan-mikhailov)
+Each block is now evaluated with its own metrics evaluator and the per-block results are
+summed, instead of all WAL blocks sharing one evaluator guarded by a mutex.</p>
+</li>
+<li>
+<p><code>live-store</code>: reduce mutex contention in tag search by making the scoped distinct string collector lock-free. (<a href="https://github.com/grafana/tempo/issues/7492">#7492</a>) (@zhxiaogg)</p>
+</li>
+<li>
+<p><code>metrics-generator</code>: Fast-path span filter matching for the default span-kind regex and evaluate intrinsic filters before attribute filters. (<a href="https://github.com/grafana/tempo/issues/7465">#7465</a>) (@carles-grafana)</p>
+</li>
+<li>
+<p><code>metrics-generator</code>: Recognize the <code>db.system.name</code> attribute in service graphs, for database node detection and virtual node naming. (<a href="https://github.com/grafana/tempo/issues/7697">#7697</a>) (@iamrajiv)
+OpenTelemetry semantic conventions v1.30.0 renamed <code>db.system</code> to <code>db.system.name</code>. Spans from
+instrumentation that emits only the new attribute were no longer identified as database requests
+and could not name a virtual node.
+<code>db.system.name</code> is appended to the defaults for both <code>peer_attributes</code> and
+<code>database_name_attributes</code>, after <code>db.system</code>. Because the lists are searched in order and the
+older attribute is still listed first, spans that carry <code>db.system</code> keep producing the node names
+they do today. Both defaults can still be overridden per tenant.</p>
+</li>
+<li>
+<p><code>metrics-generator</code>: Reduce span-name sanitizer CPU and allocations for repeated exact names. (<a href="https://github.com/grafana/tempo/issues/7794">#7794</a>) (@carles-grafana)
+Drain now owns retained token bytes, reuses tokenizer state, removes stale candidates during matching,
+and uses a bounded exact-match index keyed by complete span names for large leaves. Generated span-metric
+labels and existing pattern fixtures are unchanged.</p>
+</li>
+<li>
+<p><code>metrics-generator</code>: Reduce per-span CPU and allocations in the span-metrics processor by building series labels through the registry's pooled borrowed-label path. (<a href="https://github.com/grafana/tempo/issues/7584">#7584</a>) (@carles-grafana)
+The span-metrics processor now builds series labels in registry-owned pooled buffers, updates metrics with a precomputed label hash, and builds target_info once per resource instead of once per span. Metric names, labels, and values are unchanged.</p>
+</li>
+<li>
+<p><code>metrics-generator</code>: Add <code>skip_stale_backlog_on_startup</code> to seek partitions forward to the ingestion-slack horizon on startup instead of replaying backlog the slack would discard, keeping the partition-lag metric honest on restart. (<a href="https://github.com/grafana/tempo/issues/7611">#7611</a>) (@zalegrala)</p>
+</li>
+<li>
+<p><code>metrics-generator</code>: Improve service graph troubleshooting by labeling expired edges with the unmatched span kind. (<a href="https://github.com/grafana/tempo/issues/7709">#7709</a>) (@javiermolinar)</p>
+</li>
+<li>
+<p><code>metrics-generator</code>: Reduce per-edge CPU and allocations in the service-graphs processor by building series labels through the registry's pooled borrowed-label path. (<a href="https://github.com/grafana/tempo/issues/7587">#7587</a>) (@carles-grafana)
+The service-graphs processor now uses borrowed-label updates for counters, histograms, and the connection-info gauge; uses fixed-size keys for standard trace and span IDs; reuses trace ID buffers; defers classic exemplar encoding until collection; and shares one encoding per edge for native histograms. Metric names, labels, and values are unchanged.</p>
+</li>
+<li>
+<p><code>operations</code>: add <code>autoscaling_prometheus_url</code> and <code>autoscaling_prometheus_tenant</code> top-level config fields for KEDA autoscaling. Setting <code>autoscaling_prometheus_tenant</code> sends an <code>X-Scope-OrgID</code> header on all Prometheus trigger requests, which is required when the backend is a multi-tenant system such as Grafana Mimir. (<a href="https://github.com/grafana/tempo/issues/7099">#7099</a>) (@zachfi)</p>
+</li>
+<li>
+<p><code>operations</code>: Expand the Backend Work dashboard with redaction progress, pending jobs, dropped jobs, and job-duration panels. (<a href="https://github.com/grafana/tempo/issues/7184">#7184</a>, <a href="https://github.com/grafana/tempo/issues/7758">#7758</a>, <a href="https://github.com/grafana/tempo/issues/7772">#7772</a>, <a href="https://github.com/grafana/tempo/issues/7795">#7795</a>) (@zalegrala)
+Track redaction jobs by tenant and switch latency panels between classic and native histograms.
+Select Namespace before Cluster to filter the available clusters.
+The Retry panel now uses the correct <code>jobs_retry_total</code> metric.</p>
+</li>
+<li>
+<p><code>operations</code>: jsonnet: support Prometheus-based KEDA autoscaling for the metrics-generator. (<a href="https://github.com/grafana/tempo/issues/7362">#7362</a>) (@mapno)</p>
+</li>
+<li>
+<p><code>operations</code>: add <code>tempo-service-graph.json</code> dashboard visualizing the service topology from <code>traces_service_graph_connection_info</code>. (<a href="https://github.com/grafana/tempo/issues/7207">#7207</a>) (@jcreixell)</p>
+</li>
+<li>
+<p><code>querier</code>: Add <code>tempo_querier_backend_processing_duration_seconds</code> histogram measuring time the querier spends processing backend blocks, labeled by operation and tenant. (<a href="https://github.com/grafana/tempo/issues/7525">#7525</a>) (@zhxiaogg)</p>
+</li>
+<li>
+<p><code>querier</code>: Extend query statistics metrics to additional querier methods. (<a href="https://github.com/grafana/tempo/issues/7568">#7568</a>, <a href="https://github.com/grafana/tempo/issues/7571">#7571</a>) (@javiermolinar)</p>
+</li>
+<li>
+<p><code>querier</code>: limit external endpoint response size to querier grpc MaxSendMsgSize. (<a href="https://github.com/grafana/tempo/issues/7240">#7240</a>) (@electron0zero)</p>
+</li>
+<li>
+<p><code>query-frontend</code>: Mirror per-query response log fields as span attributes on all query paths. Query-shape span attributes renamed to snake_case (<code>queryType</code> -&gt; <code>query_type</code>, etc.). (<a href="https://github.com/grafana/tempo/issues/7605">#7605</a>) (@mapno)</p>
+</li>
+<li>
+<p><code>query-frontend</code>: Add a <code>traces-diff</code> tool to the Tempo MCP server for comparing complete traces. (<a href="https://github.com/grafana/tempo/issues/7785">#7785</a>) (@carles-grafana)
+The default composed response includes a compact summary and conditionally includes patches up to 64 KiB. Native summary and full patch formats remain available on request; full patches have no output-size guarantee.</p>
+</li>
+<li>
+<p><code>query-frontend</code>: TraceByID V2: Add <code>match_depth</code> and <code>ancestor_depth</code> query params to the <code>q</code> filter to bound how many hops of descendants/ancestors of matched spans are kept (<code>-1</code> unbounded, <code>0</code> none, <code>n</code> exactly n hops). (<a href="https://github.com/grafana/tempo/issues/7708">#7708</a>) (@ie-pham)</p>
+</li>
+<li>
+<p><code>query-frontend</code>: Add read-path observability: cache hit/miss counters, query-shape on logs/spans, backend stats, vparquet5 spans. (<a href="https://github.com/grafana/tempo/issues/7504">#7504</a>) (@stoewer)</p>
+</li>
+<li>
+<p><code>query-frontend</code>: Add an <code>op</code> label to <code>tempo_query_frontend_queue_duration_seconds</code> so queue time can be broken down by query type. (<a href="https://github.com/grafana/tempo/issues/7817">#7817</a>) (@zhxiaogg)</p>
+</li>
+<li>
+<p><code>query-frontend</code>: return the resolved step in the TraceQL metrics query_range response. (<a href="https://github.com/grafana/tempo/issues/7871">#7871</a>) (@ruslan-mikhailov)</p>
+</li>
+<li>
+<p><code>query-frontend</code>: Adds new feature to compute and track the amount of data of spans and their attributes flowing through the TraceQL query engine and data returned trace lookups. Disabled by default, set the override value <code>engine_bytes_tracking</code> to enable. (<a href="https://github.com/grafana/tempo/issues/7689">#7689</a>) (@mdisibio)</p>
+</li>
+<li>
+<p><code>query-frontend</code>: Trace diff reports span durations in nanoseconds and compares numeric values with a relative tolerance. (<a href="https://github.com/grafana/tempo/issues/7544">#7544</a>) (@stoewer)</p>
+</li>
+<li>
+<p><code>query-frontend</code>: TraceByID V2: Add first pass of filtering support with <code>q</code> (TraceQL filter) and <code>keep_hierarchy</code> query parameters to return only matching spans (<a href="https://github.com/grafana/tempo/issues/7483">#7483</a>) (@electron0zero)</p>
+</li>
+<li>
+<p><code>storage</code>: speed up <code>ByteInPredicate</code>/<code>ByteNotInPredicate</code> by using a map lookup instead of a linear scan for large value sets. (<a href="https://github.com/grafana/tempo/issues/7535">#7535</a>) (@mapno)</p>
+</li>
+<li>
+<p><code>storage</code>: Evict bloom-filter and trace-ID-index cache entries for blocks deleted during retention, freeing cache space for active blocks sooner. (<a href="https://github.com/grafana/tempo/issues/7204">#7204</a>) (@zalegrala)</p>
+</li>
+<li>
+<p><code>storage</code>: Stop scanning a block for tag values as soon as the caller's limit is reached. (<a href="https://github.com/grafana/tempo/issues/7696">#7696</a>) (@zhxiaogg)
+SearchTagValues previously walked every row group of a block even after the response
+limit had been hit, reporting values that were then discarded. It now abandons the scan
+at the first row group where the limit is reached. On a 2.4GB block, collecting values
+for a high-cardinality dedicated attribute drops from 67ms to 9ms.</p>
+</li>
+<li>
+<p><code>storage</code>: replace O(N²) <code>slices.ContainsFunc</code> loops in <code>updateInternal</code> with pre-built map lookups, reducing per-poll cost from O(N·M) to O(N+M). (<a href="https://github.com/grafana/tempo/issues/7140">#7140</a>) (@zalegrala)</p>
+</li>
+<li>
+<p><code>storage</code>: cache each block's dedicated-columns hash in the time-window block selector instead of recomputing it on every comparison in <code>BlocksToCompact</code>'s hot loop. (<a href="https://github.com/grafana/tempo/issues/7803">#7803</a>) (@zalegrala)</p>
+</li>
+<li>
+<p><code>storage</code>: Upgrade grafana/gomemcache with improvements during OOM storms. (<a href="https://github.com/grafana/tempo/issues/7809">#7809</a>) (@mapno)</p>
+</li>
+<li>
+<p><code>storage</code>: Report the configured block format in anonymous usage statistics. (<a href="https://github.com/grafana/tempo/issues/7807">#7807</a>) (@javiermolinar)
+The new <code>storage_block_format</code> field reports the effective <code>storage.trace.block.version</code> used for newly written blocks. Older Tempo versions omit the field.</p>
+</li>
+<li>
+<p><code>storage</code>: add <code>tempodb_cache_store_size_bytes</code> histogram labelled by <code>role</code> recording the size of every item written to the backend cache. (<a href="https://github.com/grafana/tempo/issues/7152">#7152</a>) (@javiermolinar)</p>
+</li>
+<li>
+<p><code>tempo</code>: Avoid heap allocation and unsafe string aliasing when hex-encoding trace IDs. (<a href="https://github.com/grafana/tempo/issues/7463">#7463</a>) (@carles-grafana)</p>
+</li>
+<li>
+<p><code>tempo</code>: Add <code>TempoDistributorKafkaProduceFailing</code> alert that triggers when Kafka records cannot be produced by the distributor. (<a href="https://github.com/grafana/tempo/issues/7148">#7148</a>) (@javiermolinar)</p>
+</li>
+<li>
+<p><code>tempo</code>: re-enable darwin release builds again (<a href="https://github.com/grafana/tempo/issues/7407">#7407</a>) (@electron0zero)</p>
+</li>
+<li>
+<p><code>tempo</code>: Add support for all otel tracing configs for self tracing (<a href="https://github.com/grafana/tempo/issues/7577">#7577</a>) (@electron0zero)
+Self tracing setup is done via dskit, and supports all OTEL_* and JAEGER_* configs.</p>
+</li>
+<li>
+<p><code>traceql</code>: Add a span-watcher framework to the TraceQL engine for collecting extra query metrics on-demand. (<a href="https://github.com/grafana/tempo/issues/7532">#7532</a>) (@mapno)
+Enabled via the experimental per-tenant <code>span_pruning_awareness</code> override, it reports whether matched spans include span-pruning summary spans. Applies to search and metrics queries.</p>
+</li>
+<li>
+<p><code>traceql</code>: enable new span-only fetch by default. Can be disabled per-tenant via <code>metrics_spanonly_fetch: false</code> or per-query via the unsafe hint <code>with(spanonly_fetch=false)</code>. (<a href="https://github.com/grafana/tempo/issues/7179">#7179</a>) (@mdisibio)</p>
+</li>
+</ul>
+<h2>Breaking Changes</h2>
+<h3>Before upgrading</h3>
+<p>This release includes breaking configuration changes and new defaults.
+Review the detailed entries below, especially if you use Redis caching, vParquet3 writes, or custom query-frontend settings.</p>
+<ul>
+<li>
+<p><strong>vParquet3:</strong> Tempo refuses to start when configured to write vParquet3 blocks. Change <code>storage.trace.block.version</code> to <code>vParquet5</code> or <code>vParquet4</code> before upgrading. Existing vParquet3 blocks remain readable but are no longer compacted.</p>
+</li>
+<li>
+<p><strong>Redis:</strong> Redis Cluster becomes the default, Sentinel support is removed, and configuration keys and TLS settings change. Review the migration details before upgrading an installation using the experimental Redis cache.</p>
+</li>
+<li>
+<p><strong>Windowed redaction:</strong> Do not submit windowed redaction jobs while schedulers and workers run different versions. An older worker can ignore the time window and redact every matching trace in a block.</p>
+</li>
+<li>
+<p><strong>Upgrading from a 3.1 RC:</strong> Remove the obsolete <code>query_frontend.trace_by_id.span_pruning_enabled</code> option.
+Pruning remains opt-in with <code>span_pruning=true</code> unless a default is configured;
+<code>span_pruning_enabled_by_default</code> and the per-tenant <code>span_pruning_enabled</code> override remain available.</p>
+</li>
+<li>
+<p><strong>Trace comparison:</strong> The CLI command and MCP tool are now named <code>traces-diff</code>.</p>
+</li>
+<li>
+<p><strong>Query behavior:</strong> Review Trace-by-ID sharding changes, stricter metrics-query validation, and the reduced default gRPC streaming packet size.</p>
+</li>
+<li>
+<p><code>cache</code>: Experimental Redis cache has been completely rewritten with multiple breaking changes. Sentinel support has been dropped in favor of Redis Cluster (default, opt-out) (<a href="https://github.com/grafana/tempo/issues/7337">#7337</a>) (@oleg-kozlyuk-grafana)</p>
+<ul>
+<li>Upgrade Redis client to <code>github.com/redis/go-redis/v9</code> and make routing explicit.</li>
+<li>Redis Cluster is now the default; opt into the single-node client with <code>single_node: true</code> (or <code>-redis.single-node</code>).</li>
+<li>Redis Cluster deployments require Redis 7+.</li>
+<li>Redis Sentinel support is removed: the <code>master_name</code>, <code>sentinel_username</code>, <code>sentinel_password</code> YAML keys and their <code>-redis.master-name</code>, <code>-redis.sentinel-username</code>, <code>-redis.sentinel-password</code> flags are gone. YAML keys <code>idle_timeout</code> and <code>max_connection_age</code> are renamed to <code>conn_max_idle_time</code> and <code>conn_max_lifetime</code>.</li>
+<li>The minimal <code>tls_enabled</code>/<code>tls_insecure_skip_verify</code> pair is replaced with the dskit-style TLS block (<code>tls_cert_path</code>, <code>tls_key_path</code>, <code>tls_ca_path</code>, <code>tls_server_name</code>, <code>tls_insecure_skip_verify</code>, <code>tls_cipher_suites</code>, <code>tls_min_version</code>); invalid TLS settings now fail closed instead of silently downgrading to cleartext.</li>
+<li>Adds Redis Cluster routing options (<code>route_by_latency</code>, <code>route_randomly</code>, <code>read_only</code>, <code>max_redirects</code>, <code>min_idle_conns</code>) and a configurable <code>max_item_size</code> cap. Cross-slot <code>MGet</code>/<code>Del</code> fan out across shards in parallel; <code>MSet</code> uses <code>Pipeline</code> instead of <code>TxPipeline</code> so cross-slot writes no longer fail with <code>CROSSSLOT</code>.</li>
+<li><code>RedisCache.Store</code> is now recorded in <code>tempo_rediscache_request_duration_seconds</code>, matching the memcached client.</li>
+</ul>
+</li>
+<li>
+<p><code>operations</code>: Stop publishing mutable Docker image tags to immutable GAR repositories and pin examples to Tempo 3.0.0. (<a href="https://github.com/grafana/tempo/issues/7369">#7369</a>) (@javiermolinar)</p>
+</li>
+<li>
+<p><code>query-frontend</code>: Remove the cluster-wide <code>query_frontend.trace_by_id.span_pruning_enabled</code> configuration option; span pruning is always available for trace-by-ID v2 requests. (<a href="https://github.com/grafana/tempo/issues/7912">#7912</a>, <a href="https://github.com/grafana/tempo/issues/8010">#8010</a>) (@ie-pham)
+Pruning remains opt-in per request with <code>span_pruning=true</code> unless a default is configured.
+The experimental <code>span_pruning_enabled_by_default</code> option and per-tenant
+<code>span_pruning_enabled</code> override remain available; an explicit request value takes precedence.
+Users upgrading from an earlier 3.1 RC should remove the obsolete cluster-wide option.</p>
+</li>
+<li>
+<p><code>query-frontend</code>: new job sharding approach for trace lookups, using a new config option <code>blocks_per_shard</code> which replaces <code>query_shards</code>. (<a href="https://github.com/grafana/tempo/issues/7105">#7105</a>) (@mdisibio)</p>
+</li>
+<li>
+<p><code>storage</code>: Enforce the vParquet3 deprecation. Tempo now refuses to start with <code>storage.trace.block.version</code> set to <code>vParquet3</code>, and the compactor no longer compacts existing vParquet3 blocks together. (<a href="https://github.com/grafana/tempo/issues/7858">#7858</a>) (@mdisibio)
+Existing vParquet3 blocks remain readable and are left as-is. Set the block version to
+vParquet4 or later.</p>
+</li>
+<li>
+<p><code>traceql</code>: Reject metrics query requests with identical start and end timestamps. (<a href="https://github.com/grafana/tempo/issues/7602">#7602</a>) (@mdisibio)</p>
+</li>
+</ul>
+<h2>Changes</h2>
+<ul>
+<li><code>backend-scheduler</code>: Cap the explicit trace-ID list on a redaction submission at 1000, rejecting larger requests with a pointer to the query selector. (<a href="https://github.com/grafana/tempo/issues/7808">#7808</a>) (@zalegrala)
+Each job a redaction creates carries the batch's whole trace-ID list, so submission cost scales with ids x blocks: a few million 16-byte IDs against a tenant with tens of thousands of blocks reaches terabytes of dispatch traffic from a single scheduler. The gRPC message limit already capped a submission near 5.8M, but as a failure found under load rather than a stated boundary. A query selector resolves per block on the worker and adds nothing to any job payload.</li>
+<li><code>cache</code>: Keep memcached connection pools warm to reduce tail latency under bursty read load. Idle connections are no longer closed by default and the default <code>max_idle_conns</code> was raised from 16 to 100. (<a href="https://github.com/grafana/tempo/issues/7671">#7671</a>) (@mapno)
+Previously, connections idle for more than 2 minutes were always closed, so every burst of
+reads (e.g. trace-by-ID lookups) began with a storm of new dials that inflated p99 latency
+and produced client-side timeouts. Set <code>min_idle_conns_headroom_percentage</code> to a positive
+value to re-enable idle connection reaping.</li>
+<li><code>deps</code>: Build Tempo container images and release binaries with Go 1.27.1. (<a href="https://github.com/grafana/tempo/issues/7913">#7913</a>) (@javiermolinar)</li>
+<li><code>deps</code>: Upgrade GoReleaser from v1.25.1 to v2.16.0 in RC0 (superseded by v2.18.2 in RC1). (<a href="https://github.com/grafana/tempo/issues/7453">#7453</a>) (@mapno)</li>
+<li><code>operations</code>: Add a 15m <code>for</code> duration to the <code>TempoUserConfigurableOverridesReloadFailing</code> alert so brief transient failures don't page, and fix its runbook link. (<a href="https://github.com/grafana/tempo/issues/7639">#7639</a>) (@zhxiaogg)</li>
+<li><code>query-frontend</code>: Reduce the default gRPC streaming packet size from 2MB to 1MB. (<a href="https://github.com/grafana/tempo/issues/7615">#7615</a>) (@mdisibio)</li>
+<li><code>storage</code>: Make <code>vParquet5</code> the default block format for newly written blocks (was <code>vParquet4</code>). (<a href="https://github.com/grafana/tempo/issues/7775">#7775</a>) (@javiermolinar)
+No data migration is required. After upgrading, Tempo writes new blocks in
+vParquet5 while continuing to read existing vParquet4 and vParquet3 blocks. To
+keep writing vParquet4, set <code>storage.trace.block.version: vParquet4</code> explicitly.</li>
+<li><code>tempo-cli</code>: Rename <code>tempo-cli experimental trace-diff</code> to <code>tempo-cli experimental traces-diff</code> and the MCP tool <code>trace-diff</code> to <code>traces-diff</code>. (<a href="https://github.com/grafana/tempo/issues/8005">#8005</a>) (@javiermolinar)</li>
+</ul>
+<h2>Security fixes</h2>
+<ul>
+<li><code>backend-scheduler</code>: Prevent cross-tenant redaction by taking the target tenant exclusively from the request context (<code>X-Scope-OrgID</code>), ignoring the request body's <code>tenant_id</code> field. (<a href="https://github.com/grafana/tempo/issues/7153">#7153</a>) (@zalegrala)</li>
+<li><code>operations</code>: Sign all published container images (<code>tempo</code>, <code>tempo-vulture</code>, <code>tempo-query</code>, and <code>tempo-cli</code>) with keyless cosign signatures and attach SLSA build provenance. (<a href="https://github.com/grafana/tempo/issues/7493">#7493</a>, <a href="https://github.com/grafana/tempo/issues/7534">#7534</a>, <a href="https://github.com/grafana/tempo/issues/7543">#7543</a>, <a href="https://github.com/grafana/tempo/issues/7565">#7565</a>, <a href="https://github.com/grafana/tempo/issues/7601">#7601</a>) (@mattdurham)</li>
+<li><code>operations</code>: Update <code>memcached</code> to <code>1.6.42-alpine</code> and <code>prom/memcached-exporter</code> to <code>v0.16.0</code> to address known vulnerabilities. (<a href="https://github.com/grafana/tempo/issues/7244">#7244</a>) (@zhxiaogg)</li>
+</ul>
+<h2>Bugfixes</h2>
+<ul>
+<li><code>backend-scheduler</code>: fix O(N) lock contention in GetJobForWorker under concurrent worker load; replace shard scan with O(1) index lookup. (<a href="https://github.com/grafana/tempo/issues/6992">#6992</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: fix outstanding-blocks metric suppressed to zero during active redaction batch, causing autoscaler to scale down workers mid-redaction. (<a href="https://github.com/grafana/tempo/issues/6992">#6992</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: fix redaction batch not cleaned up after dead-job timeout, leaving tenant permanently blocked from new redaction submissions and compaction. (<a href="https://github.com/grafana/tempo/issues/6992">#6992</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: a dry-run redaction (read-only preview) no longer disables the tenant's compaction/retention, enters quiescence, or arms a rescan — those only apply to an apply-mode redaction, which actually rewrites blocks. (<a href="https://github.com/grafana/tempo/issues/7700">#7700</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: a completed redaction batch now enters a short quiescence period before removal, keeping tenant compaction disabled until the rescan can cover any block a compaction produced just as the last redaction job finished. Previously the batch was removed the instant its jobs completed, so a block compacted in that window could escape redaction. (<a href="https://github.com/grafana/tempo/issues/7695">#7695</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: fix a backend-scheduler bug where a redaction job dropped at assignment leaked an internal in-flight counter, which could leave a tenant's redaction looking perpetually in progress and block that tenant's future redaction submissions. (<a href="https://github.com/grafana/tempo/issues/7703">#7703</a>) (@zalegrala)</li>
+<li><code>backend-scheduler</code>: retention now gates on the redaction batch barrier (<code>TenantPending</code>) instead of only in-flight redaction jobs, so retention cannot mark a block compacted while a redaction batch is awaiting its rescan. (<a href="https://github.com/grafana/tempo/issues/7358">#7358</a>) (@zalegrala)</li>
+<li><code>backend-worker</code>: add <code>tempo_backend_worker_redaction_block_missing_total</code> and a warning log when a redaction job's target block is absent from the live blocklist, so a coverage gap is observable rather than a silent no-op. (<a href="https://github.com/grafana/tempo/issues/7358">#7358</a>) (@zalegrala)</li>
+<li><code>cache</code>: honor <code>cache_min_compaction_level</code> as a minimum when selecting bloom filters for caching. (<a href="https://github.com/grafana/tempo/issues/7904">#7904</a>) (@ruslan-mikhailov)</li>
+<li><code>cache</code>: Enable Memcached consistent hashing by default when omitted from YAML, matching the documented default. (<a href="https://github.com/grafana/tempo/issues/7903">#7903</a>) (@ruslan-mikhailov)</li>
+<li><code>cache</code>: respect memcache circuit breaker default for yaml configuration. (<a href="https://github.com/grafana/tempo/issues/7972">#7972</a>) (@ruslan-mikhailov)</li>
+<li><code>compactor</code>: skip input blocks whose meta no longer exists instead of failing the whole compaction. (<a href="https://github.com/grafana/tempo/issues/7902">#7902</a>) (@zhxiaogg)</li>
+<li><code>distributor</code>: Return a retryable status for transient errors writing to Kafka. (<a href="https://github.com/grafana/tempo/issues/7506">#7506</a>) (@javiermolinar)</li>
+<li><code>distributor</code>: bound per-trace slice preallocation during rebatching. (<a href="https://github.com/grafana/tempo/issues/7288">#7288</a>) (@carles-grafana)</li>
+<li><code>live-store</code>: Fix a panic in live-store <code>FindTraceByID</code> when more spans for the trace arrive while it is being combined with block data and marshalled. (<a href="https://github.com/grafana/tempo/issues/7856">#7856</a>) (@KR-Ravindra)
+The live trace's <code>Batches</code> slice was handed to the trace combiner with spare capacity, so the
+combiner's append and the push path's append wrote different batches into the same slot of the
+live trace's backing array. <code>Size()</code> and <code>Marshal()</code> then saw different objects and marshalling
+panicked with <code>slice bounds out of range</code>.</li>
+<li><code>live-store</code>: Tag value queries no longer silently drop a block's values when its disk-cache entry is unreadable or fails to unmarshal; the block is re-searched instead of being skipped. (<a href="https://github.com/grafana/tempo/issues/7610">#7610</a>) (@zalegrala)</li>
+<li><code>live-store</code>: write the per-block query-range response cache atomically (temp file + rename) and log+ignore cache read errors. (<a href="https://github.com/grafana/tempo/issues/7155">#7155</a>) (@zhxiaogg)</li>
+<li><code>live-store</code>: Tag value queries now cache empty (negative) results per block, so a block that contains no values for the requested tag is not re-scanned on every query. (<a href="https://github.com/grafana/tempo/issues/7617">#7617</a>) (@zalegrala)</li>
+<li><code>metrics-generator</code>: Prevent metrics-generator crashes when span-name sanitization prunes DRAIN clusters while processing spans. (<a href="https://github.com/grafana/tempo/issues/7787">#7787</a>) (@carles-grafana)</li>
+<li><code>metrics-generator</code>: Fix span name sanitization creating a new DRAIN cluster on every span once a wildcard sibling appeared in the pattern tree (<a href="https://github.com/grafana/tempo/issues/7922">#7922</a>) (@zhxiaogg)</li>
+<li><code>metrics-generator</code>: Fix classic histogram <code>_sum</code> series (e.g. <code>traces_spanmetrics_latency_sum</code>) under-reporting via <code>increase()</code>/<code>rate()</code> for series that are frequently created and evicted. (<a href="https://github.com/grafana/tempo/issues/7811">#7811</a>) (@yvrhdn)
+<code>_count</code> and <code>_bucket</code> series were already seeded with a zero sample when a series is
+first created (or recreated after being evicted as stale), so <code>increase()</code>/<code>rate()</code>
+can correctly attribute their first real value. <code>_sum</code> was missing this seed, so
+<code>increase()</code>/<code>rate()</code> could under-count or drop the contribution of series with high
+churn. Applies to both the classic-only histogram path and classic histograms emitted
+in &quot;both&quot; (native + classic) mode.</li>
+<li><code>metrics-generator</code>: Stop attaching empty traceID exemplars to native histograms for spans without a trace ID. (<a href="https://github.com/grafana/tempo/issues/7584">#7584</a>) (@carles-grafana)
+In <code>native</code> and <code>both</code> histogram modes, observations for spans with a missing or all-zero trace ID attached an exemplar with an empty traceID label; they now carry no exemplar, matching classic histograms.</li>
+<li><code>metrics-generator</code>: Only register span-sanitizer metrics when span_name_sanitization is enabled or dry_run (<a href="https://github.com/grafana/tempo/issues/7810">#7810</a>) (@electron0zero)</li>
+<li><code>metrics-generator</code>: prune stale per-partition ingest lag metrics when a partition moves between consumers, and keep inactive partitions on their previous owner instead of reshuffling them on every rebalance. (<a href="https://github.com/grafana/tempo/issues/7665">#7665</a>) (@aldernero)
+Fixes ever-growing tempo_ingest_group_partition_lag and tempo_ingest_group_partition_lag_seconds
+reported by a former owner after a partition handoff. Affects consumers using the partition-ring
+cooperative-active-sticky balancer (metrics-generator, block-builder, live-store). The
+metrics-generator now also clears these metrics on OnPartitionsLost (e.g. session timeout or
+fence), which previously left stale series behind.</li>
+<li><code>operations</code>: Fix metric name to <code>traces_service_graph_request_total</code> in Service Topology Grafana dashboard (<a href="https://github.com/grafana/tempo/issues/7710">#7710</a>) (@veenoise)</li>
+<li><code>operations</code>: Use <code>AverageValue</code> (not <code>Value</code>) for the live-store KEDA autoscaler trigger; the <code>Value</code> metricType mis-scales the byte-valued ingest metric and runs the autoscaler away to maxReplicas regardless of load. (<a href="https://github.com/grafana/tempo/issues/7376">#7376</a>) (@zalegrala)</li>
+<li><code>operations</code>: Guard <code>TempoDistributorKafkaProduceFailing</code> on a non-zero produce rate so it does not page at <code>+Inf%</code> on cells where <code>tempo_distributor_produce_records_total</code> is not incremented. (<a href="https://github.com/grafana/tempo/issues/7715">#7715</a>) (@zalegrala)
+The alert divided the produce-failure rate by the produce rate with no guard. On a cell where
+<code>tempo_distributor_produce_records_total</code> is flat, that ratio divides by zero, which PromQL
+evaluates to <code>+Inf</code>. Since <code>+Inf</code> exceeds any threshold, the alert fired as critical with a
+meaningless <code>+Inf%</code> value as soon as a single produce failure was recorded.</li>
+<li><code>operations</code>: Restore release binary and package builds with Go 1.27 by upgrading GoReleaser to v2.18.2. (<a href="https://github.com/grafana/tempo/issues/7920">#7920</a>) (@javiermolinar)</li>
+<li><code>overrides</code>: emit duration fields as flat YAML scalars on <code>/status/overrides/{tenant}</code> and omit <code>generate_native_histograms</code> when unset. (<a href="https://github.com/grafana/tempo/issues/7138">#7138</a>) (@electron0zero)</li>
+<li><code>overrides</code>: fix <code>retry_info_enabled</code> per-tenant override silently overriding the cluster default when unset (<a href="https://github.com/grafana/tempo/issues/7662">#7662</a>) (@zhxiaogg)</li>
+<li><code>querier</code>: limit compare() topn (<a href="https://github.com/grafana/tempo/issues/7467">#7467</a>) (@ruslan-mikhailov)</li>
+<li><code>query-frontend</code>: Tag value queries now propagate the <code>limit</code> and <code>maxStaleValues</code> parameters to the queriers and live-store, bounding per-block scans and enabling the stale-value early-exit. Previously these were only applied at the query-frontend, so each block was scanned without a count limit. (<a href="https://github.com/grafana/tempo/issues/7609">#7609</a>) (@zalegrala)</li>
+<li><code>query-frontend</code>: Fix a data race in the query frontend when dispatching request batches to queriers (<code>max_batch_size</code> &gt; 1). (<a href="https://github.com/grafana/tempo/issues/7664">#7664</a>) (@aldernero)</li>
+<li><code>query-frontend</code>: Correctly log failure reason if query is rejected by query-frontend (<a href="https://github.com/grafana/tempo/issues/7527">#7527</a>) (@oleg-kozlyuk-grafana)</li>
+<li><code>query-frontend</code>: enforce <code>max_metrics_duration</code> against the user-provided range, not the post-alignment range. A range query whose window falls entirely inside <code>query_end_cutoff</code> now returns 400 instead of an empty result; an instant query with the same condition is now also rejected explicitly. gRPC metrics queries now return <code>InvalidArgument</code> for max-duration validation failures. (<a href="https://github.com/grafana/tempo/issues/7170">#7170</a>) (@carles-grafana)</li>
+<li><code>query-frontend</code>: Prevent empty tenant queues from blocking query-frontend queue shutdown. (<a href="https://github.com/grafana/tempo/issues/7986">#7986</a>) (@javiermolinar)</li>
+<li><code>query-frontend</code>: Reject TraceQL queries larger than <code>max_query_expression_size_bytes</code> before parsing them. (<a href="https://github.com/grafana/tempo/issues/7245">#7245</a>) (@carles-grafana)</li>
+<li><code>storage</code>: Fix vParquet5 blocks with large string attributes being written with oversized row groups, which could corrupt blocks and crash compaction. (<a href="https://github.com/grafana/tempo/issues/7988">#7988</a>) (@zhxiaogg)</li>
+<li><code>storage</code>: Upgrade parquet-go to v0.32.0 to prevent values being lost when a column dictionary falls back to plain encoding. (<a href="https://github.com/grafana/tempo/issues/7989">#7989</a>) (@renovate-sh-app[bot])</li>
+<li><code>storage</code>: Preserve the no-compact flag when copying vParquet5 blocks so freshly flushed blocks are not compacted or polled before completion. (<a href="https://github.com/grafana/tempo/issues/7786">#7786</a>) (@javiermolinar)</li>
+<li><code>storage</code>: Honour the job's page range in tag name and value searches, and report all bytes read for TraceQL-filtered tag searches (<a href="https://github.com/grafana/tempo/issues/7992">#7992</a>) (@zhxiaogg)</li>
+<li><code>storage</code>: fix double prefix in compactor and DeleteVersioned in azure and s3. (<a href="https://github.com/grafana/tempo/issues/7271">#7271</a>) (@electron0zero)</li>
+<li><code>tempo</code>: Fix the packaged config for the deb/rpm. (<a href="https://github.com/grafana/tempo/issues/7830">#7830</a>) (@electron0zero)
+Also adds CI validation and an errors-only flag for <code>-config.verify</code>.</li>
+<li><code>tempo</code>: Return partial trace hint for the llm encoding (<a href="https://github.com/grafana/tempo/issues/7332">#7332</a>) (@javiermolinar)</li>
+<li><code>tempo</code>: Stop calculating Kafka consumer lag metrics when their update interval is set to zero. (<a href="https://github.com/grafana/tempo/issues/7973">#7973</a>) (@ruslan-mikhailov)</li>
+<li><code>tempo</code>: Better validation for query_range endpoint: do not accept negative step (<a href="https://github.com/grafana/tempo/issues/7221">#7221</a>) (@ruslan-mikhailov)</li>
+<li><code>tempo</code>: Fix unsafe quoting in query attributes (<a href="https://github.com/grafana/tempo/issues/7220">#7220</a>) (@ruslan-mikhailov)</li>
+<li><code>tempo</code>: Fix rare cache collision between instant and range metrics queries (<a href="https://github.com/grafana/tempo/issues/7290">#7290</a>) (@ruslan-mikhailov)</li>
+<li><code>tempo</code>: Preserve unrelated Kafka broker configuration, including consumer group offsets retention, when setting the default partition count for auto-created topics. (<a href="https://github.com/grafana/tempo/issues/7869">#7869</a>) (@carles-grafana)</li>
+<li><code>traceql</code>: Instant metrics queries now correctly reuse the per-block job results cache. (<a href="https://github.com/grafana/tempo/issues/7602">#7602</a>) (@mdisibio)</li>
+<li><code>traceql</code>: Fix tag-value autocomplete ignoring query filters when the incomplete matcher targets an intrinsic (e.g. <code>{ resource.service.name = &quot;foo&quot; &amp;&amp; name = }</code>) (<a href="https://github.com/grafana/tempo/issues/7660">#7660</a>) (@mapno)</li>
+<li><code>traceql</code>: Fixes a bug where TraceQL metrics queries on event and link intrinsics such as <code>{ } | rate() by (event:name)</code> would return incorrect results when using vParquet5 and the new faster fetch layer. (<a href="https://github.com/grafana/tempo/issues/7508">#7508</a>) (@mdisibio)</li>
+<li><code>traceql</code>: Fixes additional correctness issues in the new vParquet5 faster fetch layer, including trace intrinsics such as <code>{ trace:rootService=&quot;...&quot; } | rate()</code>, <code>span:childCount</code>, and array operations. (<a href="https://github.com/grafana/tempo/issues/7533">#7533</a>) (@mdisibio)</li>
+<li><code>traceql</code>: Fixes a panic in TraceQL metrics-math queries (e.g. <code>(A) / (B)</code>) when a sub-query's <code>by()</code> clause uses the maximum number of group-by attributes. (<a href="https://github.com/grafana/tempo/issues/7831">#7831</a>) (@electron0zero)</li>
+<li><code>traceql</code>: Fix edge cases in TraceQL <code>=nil</code> queries missing some values (<a href="https://github.com/grafana/tempo/issues/7345">#7345</a>) (@mdisibio)</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/grafana/tempo">grafana/tempo</a> · <code>v3.1.0</code> · 2026-09-29 · <a href="https://github.com/grafana/tempo/releases/tag/v3.1.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/tempo/3.0.4" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v3.0.4</span> </a> <a href="/releases/tempo/3.0.3" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v3.0.3</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/grafana/tempo/releases/tag/v3.1.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/grafana/tempo" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>grafana/tempo</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class data-astro-cid-leljebqj>기능</a><a href="#" class data-astro-cid-leljebqj>개선 사항</a><a href="#" class data-astro-cid-leljebqj>주요 변경 사항</a><a href="#" class="lv3" data-astro-cid-leljebqj>업그레이드하기 전에</a><a href="#" class data-astro-cid-leljebqj>변경 사항</a><a href="#" class data-astro-cid-leljebqj>보안 수정</a><a href="#" class data-astro-cid-leljebqj>버그 수정</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/tempo/3.1.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.1.1</span> <span class="d" data-astro-cid-leljebqj>26-10-21</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/tempo/3.0.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.0.5</span> <span class="d" data-astro-cid-leljebqj>26-10-21</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/tempo/2.10.10" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.10.10</span> <span class="d" data-astro-cid-leljebqj>26-10-21</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/tempo/2.10.9" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.10.9</span> <span class="d" data-astro-cid-leljebqj>26-10-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/tempo/3.0.4" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.0.4</span> <span class="d" data-astro-cid-leljebqj>26-10-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/tempo/3.1.0" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.1.0</span> <span class="d" data-astro-cid-leljebqj>26-09-29</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/tempo/3.0.3" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.0.3</span> <span class="d" data-astro-cid-leljebqj>26-08-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/tempo/2.9.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.9.5</span> <span class="d" data-astro-cid-leljebqj>26-08-13</span> </a> </li> </ul> <a href="/ko/releases/tempo" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

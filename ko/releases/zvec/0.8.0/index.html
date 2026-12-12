@@ -1,0 +1,499 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>zvec v0.8.0 — STAGS NextStack</title><meta name="description" content="Zvec v0.8.0 brings faster queries, lower index build costs, and broader platform support. Quantizer and distance-kernel improvements benefit multiple formats and metrics, with major gains for INT4 and Linux ARM64."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/zvec/0.8.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="zvec v0.8.0 — STAGS NextStack"><meta property="og:description" content="Zvec v0.8.0 brings faster queries, lower index build costs, and broader platform support. Quantizer and distance-kernel improvements benefit multiple formats and metrics, with major gains for INT4 and Linux ARM64."><meta property="og:url" content="https://www.stags.cn/ko/releases/zvec/0.8.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/zvec/0.8.0/#article","headline":"zvec v0.8.0 release notes","datePublished":"2026-10-21","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/alibaba/zvec"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/zvec/0.8.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/zvec/zvec_0.8.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/zvec/0.8.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/zvec/0.8.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/zvec/0.8.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/zvec/0.8.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/zvec/0.8.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/zvec/0.8.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/zvec/0.8.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/zvec/0.8.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/zvec/0.8.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/zvec/0.8.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/zvec/0.8.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/zvec/0.8.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/zvec/0.8.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/zvec/0.8.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/zvec/0.8.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/zvec/0.8.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/zvec/0.8.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/zvec/0.8.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/zvec/0.8.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/zvec/0.8.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/zvec/0.8.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/zvec/0.8.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/zvec/0.8.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/zvec/0.8.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/zvec/0.8.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/zvec/0.8.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/zvec/0.8.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/zvec/0.8.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/zvec/0.8.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/zvec/0.8.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/zvec/0.8.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/zvec/0.8.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/zvec/0.8.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/zvec" data-astro-cid-leljebqj>zvec</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>zvec</span> v0.8.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/alibaba/zvec" target="_blank" rel="noopener" data-astro-cid-leljebqj>alibaba/zvec ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>4229 단어 · 11 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 10월 21일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/zvec/0.8.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：zvec v0.8.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">zvec v0.8.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-facing </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="174.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--amber)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Jieba dic</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Global config </text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed; overr</text>
+<text x="340.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#807</text>
+<rect x="368.8" y="54" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Identifie</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Restricted doc</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Doc IDs up to </text>
+<text x="527.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#756</text>
+<rect x="555.6" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Platform </text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No macOS x86_6</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">macOS x86_64 b</text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#713</text>
+<rect x="742.4" y="54" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python wh</text>
+<text x="756.4" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="54" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Release w</text>
+<text x="943.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Index build </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">IVF/DiskA</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Redundant vect</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Streamed merge</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#733</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HNSW RaBi</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Repeated raw v</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Raw vector reu</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#755</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DiskANN W</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No async Windo</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Asynchronous u</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#625</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vamana gr</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single-pass co</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Two-pass const</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#701</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Concurren</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Concurrency bu</text>
+<text x="932.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixes for conc</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Index bui</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core quantiz</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Turbo qua</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Per-index dist</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Flat/HNSW/IVF/</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#716</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PQ-INT4 /</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No 4-bit PQ Fa</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">PQ-INT4 and 4-</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#664</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OPQ prepr</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No rotation pr</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Optimized Prod</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#717</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Uniform q</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No uniform UIN</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Uniform UINT4/</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#698</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Jieba tok</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">External globa</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Default dictio</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#807</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RaBitQ Wi</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">RaBitQ unsuppo</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Windows x86_64</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#780</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HNSW engi</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">IVF engin</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, cac</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shared pa</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No shared page</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Buffer-backed </text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#708</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Embedded </text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Jieba dictiona</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Embedded as LZ</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#807</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Index fil</text>
+<text x="663.0" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector st</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A substantial performance-and-portability upgrade: Turbo quantization/distance kernels, shared page cache, and embedded Chinese FTS deliver faster queries and lower build costs, but the removal of global Jieba dictionary configuration is a breaking change requiring Python/C/C++ API migration.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><h1>zvec v0.8.0</h1>
+<h1>🚀 Zvec v0.8.0 Release Notes</h1>
+<p>Zvec v0.8.0는 <strong>더 빠른 쿼리, 더 낮은 인덱스 구축 비용, 더 광범위한 플랫폼 지원</strong>을 제공합니다. 양자화기 및 거리 커널 개선은 INT4 및 Linux ARM64에 대한 주요 이점과 함께 다양한 형식과 메트릭에 이점을 제공합니다. 또한 이 릴리스는 IVF/DiskANN 빌드 중 최대 메모리를 줄이고, HNSW RaBitQ 구성을 가속화하며, 임베디드 Jieba 리소스와 함께 중국 FTS를 사용할 수 있도록 준비합니다. 동시 읽기, 인덱스 재구축 및 필터링 정확성에 대한 수정 사항과 함께 플랫폼 적용 범위가 데스크탑과 모바일 전반으로 확장됩니다.</p>
+<h2>⚠️ 주요 변경 사항 및 업그레이드 참고 사항</h2>
+<ul>
+<li><strong>Jieba 전역 사전 구성 제거됨:</strong> 기본 사전과 HMM 모델이 이제 기본 라이브러리에 포함됩니다. Python 사용자는 <code>init(jieba_dict_dir=...)</code>를 제거하고 <code>set_default_jieba_dict_dir()</code> / <code>get_default_jieba_dict_dir()</code>를 호출해야 합니다. 해당 C 구성 접근자, C 기본 디렉터리 API, C++ 전역 구성 필드 및 등록 API도 제거되었습니다. 기본 사전을 재정의하려면 필드의 <code>FtsIndexParam.extra_params.jieba_dict_dir</code> 또는 <code>ZVEC_JIEBA_DICT_DIR</code>를 사용하세요. 필드 구성이 우선적으로 적용됩니다. 비즈니스 어휘를 추가하려면 <code>user_dict_path</code>를 사용하세요. (<a href="https://github.com/alibaba/zvec/pull/807">#807</a>)</li>
+</ul>
+<h2>📦 새로운 기능</h2>
+<ul>
+<li><strong>Intel Mac 및 Windows ARM64 지원:</strong> MSVC를 통해 macOS x86_64 빌드 및 Windows ARM64 지원이 추가되었습니다. 이제 릴리스 워크플로에는 Windows ARM64 SDK 패키지와 기본 Python 3.11–3.14 휠이 포함됩니다. (<a href="https://github.com/alibaba/zvec/pull/713">#713</a>, <a href="https://github.com/alibaba/zvec/pull/352">#352</a>, <a href="https://github.com/alibaba/zvec/pull/824">#824</a>)</li>
+<li><strong>Windows 및 모바일의 DiskANN:</strong> I/O 완료 포트를 통한 버퍼링되지 않은 비동기 Windows 읽기와 Android 및 iOS에 대한 휴대용 <code>pread</code> 지원이 추가되었습니다. (<a href="https://github.com/alibaba/zvec/pull/625">#625</a>, <a href="https://github.com/alibaba/zvec/pull/656">#656</a>)</li>
+<li><strong>Windows x86_64의 RaBitQ:</strong> RaBitQ 인덱스에 대한 Windows x86_64 지원이 추가되었습니다. (<a href="https://github.com/alibaba/zvec/pull/780">#780</a>)</li>
+<li><strong>내장된 중국어 FTS 사전:</strong> 기본 Jieba 사전과 HMM 모델을 Python 휠 및 기본 SDK용 LZ4 압축 리소스로 포함했습니다. 구문 분석된 기본값은 공유되는 반면 사용자 정의 사용자 사전은 토크나이저 인스턴스 간에 격리된 상태로 유지됩니다. (<a href="https://github.com/alibaba/zvec/pull/807">#807</a>)</li>
+<li><strong>더 유연한 식별자:</strong> 이제 문서 ID는 최대 1,024바이트의 유효한 UTF-8을 허용하고, 컬렉션 이름은 금지된 제어 및 구분 문자를 제외하고 1~256바이트의 유효한 UTF-8을 허용합니다. 필드 이름은 ASCII 문자 세트를 유지하고 64바이트로 확장되며 예약된 내부 이름을 거부합니다. (<a href="https://github.com/alibaba/zvec/pull/756">#756</a>)</li>
+<li><strong>컬렉션의 균일 양자화:</strong> 데이터베이스 계층 및 HNSW와 함께 균일 UINT4 양자화 및 통합 균일 UINT4/UINT7/UINT8 양자화를 추가했습니다. 공유된 양자화 범위는 쿼리 중에 데이터 포인트별 점수 재구성을 방지하여 검색을 가속화합니다. 모든 인덱스 포인트에서 공유된 최소/최대를 사용하면 양자화 오류가 증가하고 재현율이 감소할 수 있습니다. (<a href="https://github.com/alibaba/zvec/pull/698">#698</a>, <a href="https://github.com/alibaba/zvec/pull/754">#754</a>)</li>
+<li><strong>Turbo PQ 및 FastScan:</strong> SIMD 및 스칼라 거리 커널과 IVF용 사전 계산된 잔여 거리 테이블과 함께 패킹된 블록 스캐닝을 사용하는 PQ-INT4 및 4비트 PQ FastScan 구현을 추가했습니다. (<a href="https://github.com/alibaba/zvec/pull/664">#664</a>)</li>
+<li><strong>OPQ 사전 처리:</strong> Turbo 프레임워크에 최적화된 제품 양자화 회전을 추가하고 PQ 양자화기 전반에 걸쳐 공통 교육 및 직렬화 논리를 통합했습니다. (<a href="https://github.com/alibaba/zvec/pull/717">#717</a>, <a href="https://github.com/alibaba/zvec/pull/765">#765</a>)</li>
+<li><strong>벡터 인덱스용 공유 페이지 캐시:</strong> 버퍼 지원 스토리지를 추가하고 HNSW, IVF 및 DiskANN을 공유 페이지 캐시와 통합했습니다. 구현에서는 캐시 압력 하에서 고정된 읽기, 일괄 페이지 액세스 및 DiskANN 직접 I/O 대체를 지원합니다. (<a href="https://github.com/alibaba/zvec/pull/708">#708</a>, <a href="https://github.com/alibaba/zvec/pull/742">#742</a>, <a href="https://github.com/alibaba/zvec/pull/766">#766</a>)</li>
+</ul>
+<h2>🚀 성능 개선</h2>
+<ul>
+<li><strong>IVF 및 DiskANN 빌드 메모리 감소:</strong> 중복 벡터 복사본 감소, 스트리밍된 병합 입력, 제한된 임시 인코딩 버퍼, 완성된 빌더 및 입력을 더 일찍 릴리스하여 구성 및 최적화 중 최대 메모리를 줄였습니다. (<a href="https://github.com/alibaba/zvec/pull/733">#733</a>, <a href="https://github.com/alibaba/zvec/pull/762">#762</a>)</li>
+<li><strong>빠른 HNSW RaBitQ 구성:</strong> 인접 가지치기 및 일괄 플랫 공급자 조회 및 세그먼트 잠금 중에 원시 벡터를 재사용하여 반복 읽기 및 잠금 획득을 줄였습니다. (<a href="https://github.com/alibaba/zvec/pull/755">#755</a>, <a href="https://github.com/alibaba/zvec/pull/813">#813</a>)</li>
+<li><strong>인덱스 계열 전체의 터보 거리 계산:</strong> Flat, HNSW, IVF 및 DiskANN 거리 계산 또는 양자화 경로를 터보로 마이그레이션하고 AVX2, AVX512, AVX512-FP16, SSE 및 ARM NEON 커널과 런타임 디스패치를 확장했습니다. 이러한 양자화기 및 거리 계산의 광범위한 리팩토링은 양자화 형식 및 거리 측정 전반에 걸쳐 성능을 향상시켜 INT4 커널 및 Linux ARM 워크로드에 대한 상당한 이점을 제공합니다. (<a href="https://github.com/alibaba/zvec/pull/716">#716</a>, <a href="https://github.com/alibaba/zvec/pull/735">#735</a>, <a href="https://github.com/alibaba/zvec/pull/773">#773</a>, <a href="https://github.com/alibaba/zvec/pull/678">#678</a>, <a href="https://github.com/alibaba/zvec/pull/687">#687</a>, <a href="https://github.com/alibaba/zvec/pull/710">#710</a>, <a href="https://github.com/alibaba/zvec/pull/689">#689</a>, <a href="https://github.com/alibaba/zvec/pull/718">#718</a>)</li>
+<li><strong>Vamana 검색 개선:</strong> 분할된 연속 패킹 레이아웃, 최적화된 후보 상태 및 프리페치, 수정된 메도이드 선택이 도입되었습니다. 이제 그래프 품질을 향상시키기 위해 2단계 그래프 구성이 기본적으로 활성화됩니다. (<a href="https://github.com/alibaba/zvec/pull/701">#701</a>, <a href="https://github.com/alibaba/zvec/pull/727">#727</a>, <a href="https://github.com/alibaba/zvec/pull/738">#738</a>, <a href="https://github.com/alibaba/zvec/pull/749">#749</a>, <a href="https://github.com/alibaba/zvec/pull/761">#761</a>)</li>
+<li><strong>낮은 변환 및 잠금 오버헤드:</strong> 일괄 문서 변환, 향상된 CRC32C 및 FP16 디스패치, 세그먼트 캐시 잠금에서 플랫 쿼리 메타데이터 액세스 분리. (<a href="https://github.com/alibaba/zvec/pull/647">#647</a>, <a href="https://github.com/alibaba/zvec/pull/700">#700</a>, <a href="https://github.com/alibaba/zvec/pull/825">#825</a>)</li>
+<li><strong>정제 오버헤드 감소:</strong> 최적화된 개선 커널 및 후보 핸드오프/내보내기; <code>Collection.query_internal_ids()</code>는 읽기 전용 컬렉션을 구체화하는 동안 ID 조회 오버헤드를 줄입니다. HNSW와 Vamana는 이제 FP16 또는 UINT8 벡터로 개선할 수 있으며 <code>scale_factor</code>는 후보 예산을 제어합니다. (<a href="https://github.com/alibaba/zvec/pull/677">#677</a>, <a href="https://github.com/alibaba/zvec/pull/740">#740</a>, <a href="https://github.com/alibaba/zvec/pull/748">#748</a>, <a href="https://github.com/alibaba/zvec/pull/761">#761</a>, <a href="https://github.com/alibaba/zvec/pull/821">#821</a>)</li>
+</ul>
+<h2>🐞 버그 수정</h2>
+<ul>
+<li><strong>동시 읽기 및 세그먼트 전환:</strong> <code>fetch()</code> 또는 <code>query()</code>가 세그먼트 스위치 또는 플러시와 경쟁할 때 발생하는 충돌 및 행 누락을 수정하고, 쓰기 세그먼트 읽기를 동기화하고, 플랫 캐시 동기화 및 키 맵 반복기 수명을 수정했습니다. (<a href="https://github.com/alibaba/zvec/pull/715">#715</a>, <a href="https://github.com/alibaba/zvec/pull/722">#722</a>, <a href="https://github.com/alibaba/zvec/pull/726">#726</a>, <a href="https://github.com/alibaba/zvec/pull/779">#779</a>)</li>
+<li><strong>인덱스 재구축 및 훈련 정확성:</strong> 삭제된 행이 포함된 인덱스를 재구축할 때 벡터-행 매핑을 보존하고, IVF <code>n_iters</code>를 올바르게 전파하고, 병합 훈련 중에 터보 소스를 디코딩하고, 반올림된 값을 사용하도록 INT4 채점 메타데이터를 수정했습니다. (<a href="https://github.com/alibaba/zvec/pull/731">#731</a>, <a href="https://github.com/alibaba/zvec/pull/730">#730</a>, <a href="https://github.com/alibaba/zvec/pull/763">#763</a>, <a href="https://github.com/alibaba/zvec/pull/777">#777</a>)</li>
+<li><strong>동시성 제어 최적화:</strong> 빌더를 위한 최적화 스레드 풀을 재사용하고 중첩된 RaBitQ 및 DiskANN 교육에서 구성된 최적화 동시성을 존중했습니다. (<a href="https://github.com/alibaba/zvec/pull/757">#757</a>, <a href="https://github.com/alibaba/zvec/pull/775">#775</a>)</li>
+<li><strong>SQL 및 필터링된 검색:</strong> 균형 잡힌 깊은 OR 표현식 트리, <code>LIKE</code>에서 접두사/접미사 일치 중복 방지, 역색인 접미사 및 빈 배열 쿼리 수정, 필터링된 IVF 쿼리에 대한 기본 키 무차별 검색 활성화. (<a href="https://github.com/alibaba/zvec/pull/694">#694</a>, <a href="https://github.com/alibaba/zvec/pull/745">#745</a>, <a href="https://github.com/alibaba/zvec/pull/752">#752</a>, <a href="https://github.com/alibaba/zvec/pull/816">#816</a>)</li>
+<li><strong>정확한 부동 소수점 범위 경계:</strong> 반전된 인덱스 조건을 정방향 필터로 변환할 때 FLOAT 및 DOUBLE 경계가 보존되어 배타적 비교에서 경계와 동일한 값이 계속 제외되도록 합니다. (<a href="https://github.com/alibaba/zvec/pull/818">#818</a>)</li>
+<li><strong>FTS 지속성 및 복구:</strong> 사이드 컬럼 패밀리를 삭제하고 WAL 복구, 스키마 처리 및 디코딩을 강화하기 전에 봉인된 전체 텍스트 게시를 유지했습니다. (<a href="https://github.com/alibaba/zvec/pull/759">#759</a>, <a href="https://github.com/alibaba/zvec/pull/756">#756</a>)</li>
+<li><strong>ARM FP16 디스패치:</strong> ARM NEON FP16 커널의 컴파일 시간 감지 및 런타임 선택이 수정되었습니다. (<a href="https://github.com/alibaba/zvec/pull/723">#723</a>)</li>
+</ul>
+<h2>🔧 리팩토링 및 개발자 도구</h2>
+<ul>
+<li><strong>스토리지 읽기 수명:</strong> 인덱스 스토리지 읽기를 <code>MemoryBlock</code>로 마이그레이션하여 인덱스 구현 전반에 걸쳐 평생 안전한 대여 및 일괄 액세스를 확장합니다. (<a href="https://github.com/alibaba/zvec/pull/812">#812</a>)</li>
+<li><strong>SQL 필터 계획:</strong> 확장 가능한 필터 세트 재작성을 추가하고 실행 바인딩에서 필터 유효성 검사를 분리했습니다. (<a href="https://github.com/alibaba/zvec/pull/690">#690</a>, <a href="https://github.com/alibaba/zvec/pull/769">#769</a>)</li>
+<li><strong>RaBitQ 종속성 업데이트:</strong> v0.3.8를 통해 v0.7.0로 RaBitQ-Library를 업그레이드하고 업스트림 모듈식 코어/FastScan 대상을 채택했습니다. (<a href="https://github.com/alibaba/zvec/pull/780">#780</a>, <a href="https://github.com/alibaba/zvec/pull/814">#814</a>)</li>
+<li><strong>핵심 도구 및 정적 분석:</strong> 핵심 벤치마크/빌드 도구에 터보 양자화기 지원을 추가하고, clang-tidy 사전 커밋 후크를 도입하고, 현대화 및 식별자 명명 확인을 확장했습니다. (<a href="https://github.com/alibaba/zvec/pull/684">#684</a>, <a href="https://github.com/alibaba/zvec/pull/571">#571</a>, <a href="https://github.com/alibaba/zvec/pull/734">#734</a>, <a href="https://github.com/alibaba/zvec/pull/751">#751</a>, <a href="https://github.com/alibaba/zvec/pull/764">#764</a>)</li>
+</ul>
+<h2>🤖 CI 및 빌드 개선</h2>
+<ul>
+<li>충돌하는 MSVC 디버그 플래그, 테스트 중 MSVC ARM64 컴파일러 충돌, 사용할 수 없는 레거시 Android SDK 도구 및 빌드 경고가 수정되었습니다. 사용되지 않는 Thrift OpenSSL 지원을 비활성화하고 Android 사전 구축 SDK 라이브러리에서 디버그 기호를 제거했습니다. (<a href="https://github.com/alibaba/zvec/pull/692">#692</a>, <a href="https://github.com/alibaba/zvec/pull/795">#795</a>, <a href="https://github.com/alibaba/zvec/pull/753">#753</a>, <a href="https://github.com/alibaba/zvec/pull/720">#720</a>, <a href="https://github.com/alibaba/zvec/pull/819">#819</a>, <a href="https://github.com/alibaba/zvec/pull/702">#702</a>)</li>
+<li><code>actions/setup-python</code>, <code>actions/setup-java</code> 및 <code>softprops/action-gh-release</code> 업데이트됨(<a href="https://github.com/alibaba/zvec/pull/712">#712</a>, <a href="https://github.com/alibaba/zvec/pull/750">#750</a>, <a href="https://github.com/alibaba/zvec/pull/725">#725</a>)</li>
+</ul>
+<h2>👋 새로운 기여자</h2>
+<p>이번 릴리스에 처음으로 참여해 주신 모든 분들께 감사드립니다!</p>
+<ul>
+<li>@Aanerud는 https://github.com/alibaba/zvec/pull/352에서 첫 번째 기여를 했습니다.</li>
+<li>@Mordris는 https://github.com/alibaba/zvec/pull/571에서 첫 번째 기여를 했습니다.</li>
+<li>@JasonXuDeveloper가 https://github.com/alibaba/zvec/pull/795에 처음으로 기여했습니다.</li>
+<li>@smartworldarafath가 https://github.com/alibaba/zvec/pull/779에 처음으로 기여했습니다.</li>
+<li>@gouyt13이 https://github.com/alibaba/zvec/pull/814에 첫 번째 기여를 했습니다.</li>
+<li>@jak-pan이 https://github.com/alibaba/zvec/pull/818에서 첫 번째 기여를 했습니다.
+<strong>전체 Changelog</strong>: https://github.com/alibaba/zvec/compare/v0.7.0...v0.8.0</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/alibaba/zvec">alibaba/zvec</a> · <code>v0.8.0</code> · 2026-10-21 · <a href="https://github.com/alibaba/zvec/releases/tag/v0.8.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>zvec v0.8.0</h1>
+<h1>🚀 Zvec v0.8.0 Release Notes</h1>
+<p>Zvec v0.8.0 brings <strong>faster queries, lower index build costs, and broader platform support</strong>. Quantizer and distance-kernel improvements benefit multiple formats and metrics, with major gains for INT4 and Linux ARM64. This release also reduces peak memory during IVF/DiskANN builds, accelerates HNSW RaBitQ construction, and makes Chinese FTS ready to use with embedded Jieba resources. Platform coverage expands across desktop and mobile, alongside fixes for concurrent reads, index rebuilding, and filtering correctness.</p>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：zvec v0.8.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">zvec v0.8.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-facing </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="174.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--amber)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Jieba dic</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Global config </text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed; overr</text>
+<text x="340.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#807</text>
+<rect x="368.8" y="54" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Identifie</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Restricted doc</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Doc IDs up to </text>
+<text x="527.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#756</text>
+<rect x="555.6" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Platform </text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No macOS x86_6</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">macOS x86_64 b</text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#713</text>
+<rect x="742.4" y="54" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python wh</text>
+<text x="756.4" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="54" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Release w</text>
+<text x="943.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Index build </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">IVF/DiskA</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Redundant vect</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Streamed merge</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#733</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HNSW RaBi</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Repeated raw v</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Raw vector reu</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#755</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DiskANN W</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No async Windo</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Asynchronous u</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#625</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vamana gr</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Single-pass co</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Two-pass const</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#701</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Concurren</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Concurrency bu</text>
+<text x="932.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixes for conc</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Index bui</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core quantiz</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Turbo qua</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Per-index dist</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Flat/HNSW/IVF/</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#716</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PQ-INT4 /</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No 4-bit PQ Fa</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">PQ-INT4 and 4-</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#664</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OPQ prepr</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No rotation pr</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Optimized Prod</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#717</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Uniform q</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No uniform UIN</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Uniform UINT4/</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#698</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Jieba tok</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">External globa</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Default dictio</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#807</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RaBitQ Wi</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">RaBitQ unsuppo</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Windows x86_64</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#780</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HNSW engi</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">IVF engin</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, cac</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shared pa</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No shared page</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Buffer-backed </text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#708</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Embedded </text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Jieba dictiona</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Embedded as LZ</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#807</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Index fil</text>
+<text x="663.0" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector st</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A substantial performance-and-portability upgrade: Turbo quantization/distance kernels, shared page cache, and embedded Chinese FTS deliver faster queries and lower build costs, but the removal of global Jieba dictionary configuration is a breaking change requiring Python/C/C++ API migration.</text>
+</svg>
+<h2>⚠️ Breaking Changes and Upgrade Notes</h2>
+<ul>
+<li><strong>Jieba global dictionary configuration removed:</strong> Default dictionaries and the HMM model are now embedded in native libraries. Python users must remove <code>init(jieba_dict_dir=...)</code> and calls to <code>set_default_jieba_dict_dir()</code> / <code>get_default_jieba_dict_dir()</code>. The corresponding C configuration accessors, C default-directory APIs, and C++ global configuration field and registration APIs have also been removed. To override the main dictionary, use the field's <code>FtsIndexParam.extra_params.jieba_dict_dir</code> or <code>ZVEC_JIEBA_DICT_DIR</code>; field configuration takes precedence. Use <code>user_dict_path</code> to add business vocabulary. (<a href="https://github.com/alibaba/zvec/pull/807">#807</a>)</li>
+</ul>
+<h2>📦 New Features</h2>
+<ul>
+<li><strong>Intel Mac and Windows ARM64 support:</strong> Added macOS x86_64 builds and Windows ARM64 support with MSVC. Release workflows now include Windows ARM64 SDK packages and native Python 3.11–3.14 wheels. (<a href="https://github.com/alibaba/zvec/pull/713">#713</a>, <a href="https://github.com/alibaba/zvec/pull/352">#352</a>, <a href="https://github.com/alibaba/zvec/pull/824">#824</a>)</li>
+<li><strong>DiskANN on Windows and mobile:</strong> Added asynchronous, unbuffered Windows reads through I/O completion ports and portable <code>pread</code> support for Android and iOS. (<a href="https://github.com/alibaba/zvec/pull/625">#625</a>, <a href="https://github.com/alibaba/zvec/pull/656">#656</a>)</li>
+<li><strong>RaBitQ on Windows x86_64:</strong> Added Windows x86_64 support for RaBitQ indexes. (<a href="https://github.com/alibaba/zvec/pull/780">#780</a>)</li>
+<li><strong>Embedded Chinese FTS dictionary:</strong> Embedded the default Jieba dictionary and HMM model as LZ4-compressed resources for Python wheels and native SDKs. Parsed defaults are shared, while custom user dictionaries remain isolated between tokenizer instances. (<a href="https://github.com/alibaba/zvec/pull/807">#807</a>)</li>
+<li><strong>More flexible identifiers:</strong> Document IDs now accept valid UTF-8 up to 1,024 bytes, and collection names accept valid UTF-8 from 1 to 256 bytes, excluding prohibited control and separator characters. Field names retain their ASCII character set, expand to 64 bytes, and reject reserved internal names. (<a href="https://github.com/alibaba/zvec/pull/756">#756</a>)</li>
+<li><strong>Uniform quantization in collections:</strong> Added uniform UINT4 quantization and integrated uniform UINT4/UINT7/UINT8 quantizers with the database layer and HNSW. A shared quantization range avoids per-datapoint score reconstruction during queries, accelerating search. Using a shared min/max across all indexed points can increase quantization error and reduce recall. (<a href="https://github.com/alibaba/zvec/pull/698">#698</a>, <a href="https://github.com/alibaba/zvec/pull/754">#754</a>)</li>
+<li><strong>Turbo PQ and FastScan:</strong> Added PQ-INT4 and a 4-bit PQ FastScan implementation with packed block scanning, together with SIMD and scalar distance kernels and precomputed residual distance tables for IVF. (<a href="https://github.com/alibaba/zvec/pull/664">#664</a>)</li>
+<li><strong>OPQ preprocessing:</strong> Added Optimized Product Quantization rotation to the Turbo framework and consolidated common training and serialization logic across PQ quantizers. (<a href="https://github.com/alibaba/zvec/pull/717">#717</a>, <a href="https://github.com/alibaba/zvec/pull/765">#765</a>)</li>
+<li><strong>Shared page cache for vector indexes:</strong> Added buffer-backed storage and integrated HNSW, IVF, and DiskANN with a shared page cache. The implementation supports pinned reads, batched page access, and DiskANN direct-I/O fallback under cache pressure. (<a href="https://github.com/alibaba/zvec/pull/708">#708</a>, <a href="https://github.com/alibaba/zvec/pull/742">#742</a>, <a href="https://github.com/alibaba/zvec/pull/766">#766</a>)</li>
+</ul>
+<h2>🚀 Performance Improvements</h2>
+<ul>
+<li><strong>Lower IVF and DiskANN build memory:</strong> Reduced redundant vector copies, streamed merged inputs, bounded temporary encoding buffers, and released completed builders and inputs earlier to reduce peak memory during construction and optimize. (<a href="https://github.com/alibaba/zvec/pull/733">#733</a>, <a href="https://github.com/alibaba/zvec/pull/762">#762</a>)</li>
+<li><strong>Faster HNSW RaBitQ construction:</strong> Reused raw vectors during neighbor pruning and batched Flat provider lookups and segment locking, reducing repeated reads and lock acquisitions. (<a href="https://github.com/alibaba/zvec/pull/755">#755</a>, <a href="https://github.com/alibaba/zvec/pull/813">#813</a>)</li>
+<li><strong>Turbo distance calculation across index families:</strong> Migrated Flat, HNSW, IVF, and DiskANN distance calculation or quantization paths to Turbo and expanded AVX2, AVX512, AVX512-FP16, SSE, and ARM NEON kernels and runtime dispatch. This broad refactoring of quantizers and distance calculation improves performance across quantization formats and distance metrics, with substantial gains for INT4 kernels and Linux ARM workloads. (<a href="https://github.com/alibaba/zvec/pull/716">#716</a>, <a href="https://github.com/alibaba/zvec/pull/735">#735</a>, <a href="https://github.com/alibaba/zvec/pull/773">#773</a>, <a href="https://github.com/alibaba/zvec/pull/678">#678</a>, <a href="https://github.com/alibaba/zvec/pull/687">#687</a>, <a href="https://github.com/alibaba/zvec/pull/710">#710</a>, <a href="https://github.com/alibaba/zvec/pull/689">#689</a>, <a href="https://github.com/alibaba/zvec/pull/718">#718</a>)</li>
+<li><strong>Vamana search improvements:</strong> Introduced a split contiguous packed layout, optimized candidate state and prefetching, and corrected medoid selection. Two-pass graph construction is now enabled by default to improve graph quality. (<a href="https://github.com/alibaba/zvec/pull/701">#701</a>, <a href="https://github.com/alibaba/zvec/pull/727">#727</a>, <a href="https://github.com/alibaba/zvec/pull/738">#738</a>, <a href="https://github.com/alibaba/zvec/pull/749">#749</a>, <a href="https://github.com/alibaba/zvec/pull/761">#761</a>)</li>
+<li><strong>Lower conversion and locking overhead:</strong> Batched document conversion, improved CRC32C and FP16 dispatch, and separated Flat query metadata access from segment-cache locking. (<a href="https://github.com/alibaba/zvec/pull/647">#647</a>, <a href="https://github.com/alibaba/zvec/pull/700">#700</a>, <a href="https://github.com/alibaba/zvec/pull/825">#825</a>)</li>
+<li><strong>Less refinement overhead:</strong> Optimized refinement kernels and candidate handoff/export; <code>Collection.query_internal_ids()</code> reduces ID lookup overhead during refinement for read-only collections. HNSW and Vamana can now refine with FP16 or UINT8 vectors, with <code>scale_factor</code> controlling the candidate budget. (<a href="https://github.com/alibaba/zvec/pull/677">#677</a>, <a href="https://github.com/alibaba/zvec/pull/740">#740</a>, <a href="https://github.com/alibaba/zvec/pull/748">#748</a>, <a href="https://github.com/alibaba/zvec/pull/761">#761</a>, <a href="https://github.com/alibaba/zvec/pull/821">#821</a>)</li>
+</ul>
+<h2>🐞 Bug Fixes</h2>
+<ul>
+<li><strong>Concurrent reads and segment switching:</strong> Fixed crashes and missing rows when <code>fetch()</code> or <code>query()</code> races with a segment switch or flush, synchronized reads of writing segments, and corrected Flat cache synchronization and key-map iterator lifetimes. (<a href="https://github.com/alibaba/zvec/pull/715">#715</a>, <a href="https://github.com/alibaba/zvec/pull/722">#722</a>, <a href="https://github.com/alibaba/zvec/pull/726">#726</a>, <a href="https://github.com/alibaba/zvec/pull/779">#779</a>)</li>
+<li><strong>Index rebuild and training correctness:</strong> Preserved vector-to-row mappings when rebuilding indexes containing deleted rows, propagated IVF <code>n_iters</code> correctly, decoded Turbo sources during merge training, and corrected INT4 scoring metadata to use rounded values. (<a href="https://github.com/alibaba/zvec/pull/731">#731</a>, <a href="https://github.com/alibaba/zvec/pull/730">#730</a>, <a href="https://github.com/alibaba/zvec/pull/763">#763</a>, <a href="https://github.com/alibaba/zvec/pull/777">#777</a>)</li>
+<li><strong>Optimize concurrency controls:</strong> Reused the optimize thread pool for builders and honored configured optimize concurrency in nested RaBitQ and DiskANN training. (<a href="https://github.com/alibaba/zvec/pull/757">#757</a>, <a href="https://github.com/alibaba/zvec/pull/775">#775</a>)</li>
+<li><strong>SQL and filtered retrieval:</strong> Balanced deep OR expression trees, prevented overlapping prefix/suffix matches in <code>LIKE</code>, fixed inverted-index suffix and empty-array queries, and enabled primary-key brute-force search for filtered IVF queries. (<a href="https://github.com/alibaba/zvec/pull/694">#694</a>, <a href="https://github.com/alibaba/zvec/pull/745">#745</a>, <a href="https://github.com/alibaba/zvec/pull/752">#752</a>, <a href="https://github.com/alibaba/zvec/pull/816">#816</a>)</li>
+<li><strong>Exact floating-point range bounds:</strong> Preserved FLOAT and DOUBLE bounds when converting an inverted-index condition into a forward filter, ensuring exclusive comparisons continue to exclude values equal to the bound. (<a href="https://github.com/alibaba/zvec/pull/818">#818</a>)</li>
+<li><strong>FTS persistence and recovery:</strong> Persisted sealed full-text postings before dropping side column families and hardened WAL recovery, schema handling, and decoding. (<a href="https://github.com/alibaba/zvec/pull/759">#759</a>, <a href="https://github.com/alibaba/zvec/pull/756">#756</a>)</li>
+<li><strong>ARM FP16 dispatch:</strong> Fixed compile-time detection and runtime selection of ARM NEON FP16 kernels. (<a href="https://github.com/alibaba/zvec/pull/723">#723</a>)</li>
+</ul>
+<h2>🔧 Refactoring and Developer Tooling</h2>
+<ul>
+<li><strong>Storage read lifetimes:</strong> Migrated index storage reads to <code>MemoryBlock</code>, extending lifetime-safe borrowed and batched access across index implementations. (<a href="https://github.com/alibaba/zvec/pull/812">#812</a>)</li>
+<li><strong>SQL filter planning:</strong> Added extensible filter-set rewriting and separated filter validation from execution binding. (<a href="https://github.com/alibaba/zvec/pull/690">#690</a>, <a href="https://github.com/alibaba/zvec/pull/769">#769</a>)</li>
+<li><strong>RaBitQ dependency updates:</strong> Upgraded RaBitQ-Library through v0.3.8 to v0.7.0 and adopted upstream modular core/FastScan targets. (<a href="https://github.com/alibaba/zvec/pull/780">#780</a>, <a href="https://github.com/alibaba/zvec/pull/814">#814</a>)</li>
+<li><strong>Core tools and static analysis:</strong> Added Turbo quantizer support to core benchmark/build tools, introduced a clang-tidy pre-commit hook, and expanded modernization and identifier-naming checks. (<a href="https://github.com/alibaba/zvec/pull/684">#684</a>, <a href="https://github.com/alibaba/zvec/pull/571">#571</a>, <a href="https://github.com/alibaba/zvec/pull/734">#734</a>, <a href="https://github.com/alibaba/zvec/pull/751">#751</a>, <a href="https://github.com/alibaba/zvec/pull/764">#764</a>)</li>
+</ul>
+<h2>🤖 CI and Build Improvements</h2>
+<ul>
+<li>Fixed conflicting MSVC debug flags, an MSVC ARM64 compiler crash in tests, unavailable legacy Android SDK tooling, and build warnings. Disabled unused Thrift OpenSSL support and stripped debug symbols from Android prebuilt SDK libraries. (<a href="https://github.com/alibaba/zvec/pull/692">#692</a>, <a href="https://github.com/alibaba/zvec/pull/795">#795</a>, <a href="https://github.com/alibaba/zvec/pull/753">#753</a>, <a href="https://github.com/alibaba/zvec/pull/720">#720</a>, <a href="https://github.com/alibaba/zvec/pull/819">#819</a>, <a href="https://github.com/alibaba/zvec/pull/702">#702</a>)</li>
+<li>Updated <code>actions/setup-python</code>, <code>actions/setup-java</code>, and <code>softprops/action-gh-release</code> (<a href="https://github.com/alibaba/zvec/pull/712">#712</a>, <a href="https://github.com/alibaba/zvec/pull/750">#750</a>, <a href="https://github.com/alibaba/zvec/pull/725">#725</a>)</li>
+</ul>
+<h2>👋 New Contributors</h2>
+<p>Thanks to all first-time contributors in this release！</p>
+<ul>
+<li>@Aanerud made their first contribution in https://github.com/alibaba/zvec/pull/352</li>
+<li>@Mordris made their first contribution in https://github.com/alibaba/zvec/pull/571</li>
+<li>@JasonXuDeveloper made their first contribution in https://github.com/alibaba/zvec/pull/795</li>
+<li>@smartworldarafath made their first contribution in https://github.com/alibaba/zvec/pull/779</li>
+<li>@gouyt13 made their first contribution in https://github.com/alibaba/zvec/pull/814</li>
+<li>@jak-pan made their first contribution in https://github.com/alibaba/zvec/pull/818</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/alibaba/zvec/compare/v0.7.0...v0.8.0</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/alibaba/zvec">alibaba/zvec</a> · <code>v0.8.0</code> · 2026-10-21 · <a href="https://github.com/alibaba/zvec/releases/tag/v0.8.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/zvec/0.8.1" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v0.8.1</span> </a> <a href="/releases/zvec/0.7.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v0.7.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/alibaba/zvec/releases/tag/v0.8.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/alibaba/zvec" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>alibaba/zvec</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>⚠️ 주요 변경 사항 및 업그레이드 참고 사항</a><a href="#" class data-astro-cid-leljebqj>📦 새로운 기능</a><a href="#" class data-astro-cid-leljebqj>🚀 성능 개선</a><a href="#" class data-astro-cid-leljebqj>🐞 버그 수정</a><a href="#" class data-astro-cid-leljebqj>🔧 리팩토링 및 개발자 도구</a><a href="#" class data-astro-cid-leljebqj>🤖 CI 및 빌드 개선</a><a href="#" class data-astro-cid-leljebqj>👋 새로운 기여자</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/zvec/0.8.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.8.1</span> <span class="d" data-astro-cid-leljebqj>26-11-06</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/zvec/0.8.0" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.8.0</span> <span class="d" data-astro-cid-leljebqj>26-10-21</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/zvec/0.7.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.7.0</span> <span class="d" data-astro-cid-leljebqj>26-08-24</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/zvec/0.6.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.6.0</span> <span class="d" data-astro-cid-leljebqj>26-07-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/zvec/0.5.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.5.1</span> <span class="d" data-astro-cid-leljebqj>26-06-24</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/zvec/0.5.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.5.0</span> <span class="d" data-astro-cid-leljebqj>26-06-12</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/zvec/0.4.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.4.0</span> <span class="d" data-astro-cid-leljebqj>26-05-09</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/zvec/0.3.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.3.1</span> <span class="d" data-astro-cid-leljebqj>26-04-17</span> </a> </li> </ul> <a href="/ko/releases/zvec" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 13 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

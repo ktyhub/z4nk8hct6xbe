@@ -1,0 +1,923 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>trl v1.11.0 — STAGS NextStack</title><meta name="description" content="trl vllm-serve used to run a custom FastAPI app around vLLM's LLM, with its own data-parallel fan-out and a worker extension for weight sync. vLLM's own server covers all of that."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/trl/1.11.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="trl v1.11.0 — STAGS NextStack"><meta property="og:description" content="trl vllm-serve used to run a custom FastAPI app around vLLM's LLM, with its own data-parallel fan-out and a worker extension for weight sync. vLLM's own server covers all of that."><meta property="og:url" content="https://www.stags.cn/ko/releases/trl/1.11.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/trl/1.11.0/#article","headline":"trl v1.11.0 release notes","datePublished":"2026-08-26","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/huggingface/trl"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/trl/1.11.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/trl/trl_v1.11.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/trl/1.11.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/trl/1.11.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/trl/1.11.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/trl/1.11.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/trl/1.11.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/trl/1.11.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/trl/1.11.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/trl/1.11.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/trl/1.11.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/trl/1.11.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/trl/1.11.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/trl/1.11.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/trl/1.11.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/trl/1.11.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/trl/1.11.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/trl/1.11.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/trl/1.11.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/trl/1.11.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/trl/1.11.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/trl/1.11.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/trl/1.11.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/trl/1.11.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/trl/1.11.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/trl/1.11.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/trl/1.11.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/trl/1.11.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/trl/1.11.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/trl/1.11.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/trl/1.11.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/trl/1.11.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/trl/1.11.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/trl/1.11.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/trl/1.11.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/trl" data-astro-cid-leljebqj>trl</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>trl</span> v1.11.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/huggingface/trl" target="_blank" rel="noopener" data-astro-cid-leljebqj>huggingface/trl ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>17949 단어 · 45 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 8월 26일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/trl/1.11.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：trl v1.11.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">trl v1.11.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="255.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trl vllm-</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">custom FastAPI</text>
+<text x="257.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">thin translato</text>
+<text x="257.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="285.8" y="54" width="91.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="359.6" cy="70" r="5" fill="var(--amber)"/>
+<text x="299.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trl skill</text>
+<text x="299.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">command to ins</text>
+<text x="361.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="299.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">removed; skill</text>
+<text x="361.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6793</text>
+<rect x="389.6" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="403.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">examples/</text>
+<text x="403.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">split by forma</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">one folder per</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6820</text>
+<rect x="493.3" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TRL skill</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CLI-first skil</text>
+<text x="569.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rewritten Pyth</text>
+<text x="569.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6794</text>
+<rect x="597.1" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="70" r="5" fill="var(--live)"/>
+<text x="611.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GKDTraine</text>
+<text x="611.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no hint</text>
+<text x="672.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">emits suggesti</text>
+<text x="672.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6847</text>
+<rect x="700.9" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="714.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dict conf</text>
+<text x="714.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not settable f</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">dict config fi</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6792</text>
+<rect x="804.7" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model &am</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no Muse Glimme</text>
+<text x="880.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added Muse Gli</text>
+<text x="880.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6738</text>
+<rect x="908.4" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trainer d</text>
+<text x="922.4" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">single-tr</text>
+<text x="1026.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">trainer flow</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncDist</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="287.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">experimental a</text>
+<text x="287.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6705</text>
+<rect x="315.4" y="186" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="202" r="5" fill="var(--accent)"/>
+<text x="329.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="329.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">redundant metr</text>
+<text x="420.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reworked metri</text>
+<text x="420.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6715</text>
+<rect x="448.9" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="202" r="5" fill="var(--live)"/>
+<text x="462.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="462.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">resume trigger</text>
+<text x="554.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">resume no long</text>
+<text x="554.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5911</text>
+<rect x="582.3" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="202" r="5" fill="var(--live)"/>
+<text x="596.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distillat</text>
+<text x="596.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no tool callin</text>
+<text x="687.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">supports tool </text>
+<text x="687.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6723</text>
+<rect x="715.7" y="186" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="202" r="5" fill="var(--accent)"/>
+<text x="729.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">packing +</text>
+<text x="729.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">silently allow</text>
+<text x="821.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">raises error w</text>
+<text x="821.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6843</text>
+<rect x="849.1" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="863.1" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GRPO serv</text>
+<text x="996.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vLLM serv</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">custom FastAPI</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">vLLM's own ser</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">weight sy</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">one HTTP reque</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">vLLM NCCL weig</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">distillat</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous sourc</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">from prompt_lo</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SFT colla</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">did not emit p</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">emits position</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6812</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no training dt</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">training dtype</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6774</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">redundant metr</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">simplified: gu</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6378</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GRPOTrain</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">reward fu</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">dependencies</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--amber)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vllm extr</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">included fasta</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">fastapi, uvico</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vllm serv</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">TRL-managed se</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">three flags se</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">teacher_s</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">AsyncDistillat</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6705</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">example a</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">scattered acro</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">co-located per</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6820</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">datasets</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">chat temp</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Major serving-stack simplification: vLLM's own server replaces the custom TRL server with 1.4-1.6x speedup and bit-identical outputs, plus a new async distillation trainer and example reorganization; low migration risk except 404ing old example links.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><p>#trl v1.11.0</p>
+<h2>기능</h2>
+<h3>TRL 대신 vLLM 자체 서버 사용</h3>
+<p><code>trl vllm-serve</code>는 자체 데이터 병렬 팬아웃 및 가중치 동기화를 위한 작업자 확장 기능을 사용하여 vLLM의 <code>LLM</code> 주변에서 사용자 지정 FastAPI 앱을 실행하는 데 사용되었습니다. vLLM의 자체 서버가 이 모든 것을 다룹니다. 사용자 정의 서버가 사라졌습니다. <code>trl/scripts/vllm_serve.py</code>는 <strong>1218줄에서 ~130줄</strong>로 감소하고 이제 해당 플래그를 <code>vllm serve</code>로 변환하고, 해당 명령을 인쇄하고, 추가 인수를 전달하고, TRL에 필요한 세 가지 설정(<code>--weight-transfer-config</code>, <code>--logprobs-mode processed_logprobs</code>, <code>--max-logprobs -1</code>)을 설정합니다. <code>fastapi</code>, <code>uvicorn</code> 및 <code>pydantic</code>는 <code>vllm</code>를 추가로 남겨 둡니다.
+이제 가중치 동기화는 vLLM의 NCCL 가중치 전송 엔진을 사용합니다. 텐서는 하나의 HTTP 요청 + 텐서당 브로드캐스트 대신 한 번 발표되고 단일 압축 브로드캐스트로 스트리밍됩니다. Distillation Teacher logprobs는 <code>prompt_logprobs</code>에서 나왔습니다.
+<strong>벤치마크</strong>(H100의 GRPO 서버 모드, Qwen2.5-1.5B / Qwen2.5-VL-3B, 동일한 시드, 동일한 데이터):
+| 설정 | 전에 | 이후 | 속도 향상 |
+| --- | --- | --- | --- |
+| 텍스트, TP=1 | 1.08, 0.91 s/단계 | <strong>0.63, 0.62 초/단계</strong> | <strong>1.59×</strong> |
+| 텍스트, TP=2 | 0.96, 0.96 s/단계 | <strong>0.62, 0.60 초/단계</strong> | <strong>1.57×</strong> |
+| VLM, TP=1 | 2.14, 2.13 s/단계 | <strong>1.48, 1.48 초/단계</strong> | <strong>1.44×</strong> |
+이전 서버와 비교하여 비트 동일 완료(4개의 프롬프트에 대한 16/16 × n=4, 499개의 토큰에 대한 0.0와 동일한 로그 확률). <code>trl vllm-serve</code>는 여전히 동일한 플래그를 허용합니다. 이제 <code>vllm serve</code>로 전달만 됩니다.
+작성자: https://github.com/huggingface/trl/pull/6765의 @qgallouedec</p>
+<h3>새로운 실험적 <code>AsyncDistillationTrainer</code>(+ 다중 교사 MOPD)</h3>
+<p><code>AsyncGRPOTrainer</code>와 같이 설계된 비동기식 정책 증류: 백그라운드 롤아웃 작업자가 학생의 완료 항목을 생성하고 HTTP를 통해 제공되는 교사에 대해 점수를 매기므로 생성과 훈련이 번갈아가는 대신 중복됩니다. 교사는 로컬로 로드되지 않으며 vLLM 서버 URL만 로드됩니다.
+**MOPD(다중 교사 정책 증류)**도 지원합니다. <code>teacher_server_urls</code>에 두 개 이상의 항목을 전달하고 각 샘플을 <code>teacher_id</code> 열을 통해 교사에게 라우팅합니다(예: 각각 독립적으로 제공되는 수학 교사 및 코드 교사).</p>
+<pre><code class="language-python">from trl.experimental.async_distillation import AsyncDistillationConfig, AsyncDistillationTrainer
+
+trainer = AsyncDistillationTrainer(
+    model=&quot;Qwen/Qwen3-4B&quot;,
+    args=AsyncDistillationConfig(
+        teacher_server_urls=[&quot;http://teacher-math:8000&quot;, &quot;http://teacher-code:8000&quot;],
+        teacher_top_k=16,
+    ),
+    train_dataset=dataset,  # rows carry a `teacher_id` column for MOPD
+)
+trainer.train()
+</code></pre>
+<p>작성자: https://github.com/huggingface/trl/pull/6705의 @kashif</p>
+<h3>새로운 모델 및 템플릿 지원</h3>
+<ul>
+<li><strong>Muse Glimmer</strong> (+ 채팅 템플릿) @qgallouedec의 https://github.com/huggingface/trl/pull/6738 및 https://github.com/huggingface/trl/pull/6739</li>
+<li><strong>Nemotron 3.5 Lightning</strong> 작성자: @qgallouedec, https://github.com/huggingface/trl/pull/6736</li>
+<li><strong>LFM2.5-VL</strong> https://github.com/huggingface/trl/pull/6737의 @qgallouedec 제작</li>
+<li><strong>Qwen3.8</strong> https://github.com/huggingface/trl/pull/6764의 @qgallouedec 작성</li>
+<li><strong>DeepSeek-R1-Distill 채팅 템플릿</strong> https://github.com/huggingface/trl/pull/6766의 @qgallouedec 작성</li>
+</ul>
+<h3>예제는 예제별 폴더로 재구성되었습니다.</h3>
+<p><code>examples/</code>는 형식(<code>scripts/</code> 대 <code>notebooks/</code>)으로 분할되어 관련 파일이 흩어져 있습니다(예: <code>sft_nemotron_3</code>는 서로 다른 폴더에 스크립트 <em>및</em> 노트북으로 존재했습니다. OpenEnv 노트북은 OpenEnv 스크립트와 별개로 존재했습니다). 이제 모든 것이 <strong>스토리당 하나의 폴더</strong>입니다. 이름에는 메서드와 작업(<code>grpo_wordle</code>, <code>sft_gpt_oss</code>, <code>ppo_tldr</code>)이 표시되고 폴더에는 예제에 필요한 모든 파일(스크립트, 노트북, 프롬프트, 채팅 템플릿, 평가 코드)이 보관됩니다. 얇은 단일 트레이너 데모 스크립트가 제거되었습니다(<code>trl/scripts/</code>에 있으며 각 트레이너 문서 페이지에 실행 가능한 스니펫이 있습니다). 이전 <code>examples/scripts/…</code> 및 <code>examples/notebooks/…</code> GitHub / Colab 링크는 404입니다. 다운스트림 게시물에 플래그를 지정할 가치가 있습니다.
+작성자: https://github.com/huggingface/trl/pull/6820의 @qgallouedec</p>
+<h3>AsyncGRPO: 메트릭 재작업, dtype 제어 및 정리</h3>
+<ul>
+<li><strong>https://github.com/huggingface/trl/pull/6715의 @AmineDiro가 AsyncGRPO 측정항목 + 문서 재작업</strong></li>
+<li><strong><code>AsyncGRPOConfig</code>의 dtype 훈련</strong> https://github.com/huggingface/trl/pull/6774의 @AmineDiro 작성</li>
+<li><strong><code>AsyncGRPOTrainer</code> 단순화</strong> — 중복 메트릭 가드를 삭제하고 https://github.com/huggingface/trl/pull/6378에서 @qgallouedec의 열차 시작 콜백을 병합합니다.</li>
+<li><strong>https://github.com/huggingface/trl/pull/5911의 @AmmarHassona가 불필요한 vLLM 추론을 트리거하는 체크포인트 재개 수정</strong></li>
+</ul>
+<h3>TRL 스킬 재작성(Python-API 먼저) + <code>trl skills install</code> 삭제</h3>
+<p>TRL 기술은 이제 CLI를 각주로 사용하여 트레이너 선택, 데이터 세트 형식, 부하 베어링 구성 필드, GRPO 보상 기능 계약 등 Python API를 중심으로 작성되었습니다. <code>trl skills install</code>가 삭제되고 스킬 소스가 패키지 밖으로 이동합니다.</p>
+<ul>
+<li>https://github.com/huggingface/trl/pull/6794의 @qgallouedec이 Python API 주변의 TRL 스킬을 다시 작성합니다.</li>
+<li><code>trl skills install</code>를 삭제하고 https://github.com/huggingface/trl/pull/6793의 @qgallouedec을 통해 스킬 소스를 패키지 밖으로 이동합니다.</li>
+</ul>
+<h3><code>DistillationTrainer</code>는 도구 호출을 지원합니다.</h3>
+<p>v1.10에서 졸업주기를 계속합니다.
+작성자: https://github.com/huggingface/trl/pull/6723의 @qgallouedec</p>
+<h3>GKD 구성이 완전히 포함되면 <code>DistillationTrainer</code>로 마이그레이션하는 것이 좋습니다.</h3>
+<p>이제 <code>GKDTrainer</code>는 안정적인 <code>DistillationTrainer</code>로 구성이 완전히 적용될 때 힌트를 내보냅니다. 동작 변경은 없으며 여전히 이전 API를 사용하는 사용자를 위한 알림일 뿐입니다.
+작성자: https://github.com/huggingface/trl/pull/6847의 @qgallouedec</p>
+<h3>기타</h3>
+<ul>
+<li>https://github.com/huggingface/trl/pull/6792의 @qgallouedec에 의해 명령줄에서 dict 구성 필드를 설정할 수 있도록 허용</li>
+<li>패킹이 https://github.com/huggingface/trl/pull/6843의 @qgallouedec에 의해 컨텍스트 병렬성과 결합될 때 발생</li>
+<li>https://github.com/huggingface/trl/pull/6812의 @qgallouedec에 의해 시퀀스 병렬성이 활성화되면 SFT 대조기에서 <code>position_ids</code>를 내보냅니다.</li>
+<li>https://github.com/huggingface/trl/pull/6842의 @qgallouedec에 의한 SFT <code>chunked_nll</code> 손실에서 하나의 호스트 동기화를 제거합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6744의 @qgallouedec에 의해 SFT와 Distillation 간의 청크 손실 구성 액세스를 정렬합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6599의 @qgallouedec을 통해 원격 측정에 <code>dataset_source</code>를 추가합니다.</li>
+<li>생성이 https://github.com/huggingface/trl/pull/6714의 @albertvillanova에 의해 완료되지 않은 상태로 반환되면 명확한 오류가 발생합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6741의 @qgallouedec을 통해 GPU CI를 T4에서 L40S로 이동합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6342에서 @sergiopaniego의 정책에 따른 다중 모드 GKD 회귀 테스트 추가</li>
+</ul>
+<h3>vLLM 버전 스윕</h3>
+<ul>
+<li>https://github.com/huggingface/trl/pull/6742에서 @qgallouedec의 vLLM 0.27.0 및 0.27.1에 대한 지원 추가</li>
+<li>https://github.com/huggingface/trl/pull/6722에서 @qgallouedec이 vLLM 0.17를 삭제합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6844에서 @qgallouedec이 vLLM 0.18를 삭제합니다.</li>
+<li><code>liger-kernel</code> 0.8.2가 필요하고 https://github.com/huggingface/trl/pull/6768에서 @albertvillanova의 SAPO 경고 필터를 삭제하세요.</li>
+</ul>
+<h2>수정</h2>
+<ul>
+<li><strong>그리드 메타데이터 없이 VLM에 대한 여러 이미지를 사용한 GRPO/RLOO 교육 문제 수정</strong> 작성자: https://github.com/huggingface/trl/pull/6570의 @qgallouedec</li>
+<li><strong>동적 타일링 VLM(InternVL)으로 GRPO/RLOO 수정</strong>(https://github.com/huggingface/trl/pull/6619의 @qgallouedec 작성)</li>
+<li><strong>https://github.com/huggingface/trl/pull/6693의 @behroozazarkhalili가 GRPO 중요도 샘플링에서 vLLM의 <code>None</code> 토큰 로그 문제를 처리합니다</strong></li>
+<li><strong><code>[GRPO]</code> Liger <code>dapo</code> / <code>cispo</code> / <code>vespo</code> 노멀라이저를 Liger가 아닌 경로에 일치시킵니다</strong> — Liger 경로의 v1.10(#6024)에서 수정을 완료합니다. 작성자: https://github.com/huggingface/trl/pull/5890의 @kashif</li>
+<li><strong><code>[SFT]</code> https://github.com/huggingface/trl/pull/6686의 @Hakureirm에 의해 모델 출력에서 <code>past_key_values</code> 및 <code>attentions</code>를 선택 사항으로 처리</strong></li>
+<li><strong>https://github.com/huggingface/trl/pull/6824의 @albertvillanova가 환경 소유 데이터 세트에서 충돌하는 <code>AsyncGRPOTrainer</code> 수정</strong></li>
+<li><strong>SDPO <code>scale_rewards</code> CLI 구문 분석을 수정하고</strong> https://github.com/huggingface/trl/pull/6341에서 @sergiopaniego가 무시한 피드백에 대해 경고합니다.</li>
+<li>OpenEnv가 https://github.com/huggingface/trl/pull/6672의 @sergiopaniego에 의해 기능으로 이동한 후 <code>opencode.py</code> 프록시 추적/로그 경로를 수정합니다.</li>
+</ul>
+<h2>문서 및 예</h2>
+<ul>
+<li>메트릭 재작업과 함께 AsyncGRPO 문서 재작업(@AmineDiro, #6715)</li>
+<li>예제를 독립적인 예제별 폴더로 재구성합니다(위 참조).</li>
+<li>GKD 구성이 다루어지면 <code>DistillationTrainer</code>로 마이그레이션하는 것이 좋습니다(위 참조).</li>
+</ul>
+<h2>CI</h2>
+<p>@albertvillanova의 대규모 CI 위생 주기. 하이라이트:</p>
+<ul>
+<li>https://github.com/huggingface/trl/pull/6763의 @qgallouedec이 매일 밤 PR에서 하나의 Python 버전을 테스트합니다.</li>
+<li>최신 릴리스 테스트가 실패하면 https://github.com/huggingface/trl/pull/6900의 @albertvillanova를 통해 Slack에 알립니다.</li>
+<li>Docker 이미지 빌드 결과를 https://github.com/huggingface/trl/pull/6903의 @albertvillanova가 공유하는 CI Slack 채널에 게시합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6895의 @albertvillanova가 Slack 알림을 로컬 복합 작업으로 고려합니다(+ #6896, #6897, #6908, #6934, #6936의 업데이트).</li>
+<li>https://github.com/huggingface/trl/pull/6752, https://github.com/huggingface/trl/pull/6754, https://github.com/huggingface/trl/pull/6756의 @albertvillanova를 통해 느린 테스트 작업 상태 처리, 종속성 및 보고를 Slack으로 이동합니다.</li>
+<li>다이제스트로 TruffleHog 스캐너 이미지를 고정하고 https://github.com/huggingface/trl/pull/6677, https://github.com/huggingface/trl/pull/6757, https://github.com/huggingface/trl/pull/6758, https://github.com/huggingface/trl/pull/6759에서 @albertvillanova의 비밀 스캐닝을 강화합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6517, https://github.com/huggingface/trl/pull/6835, https://github.com/huggingface/trl/pull/6840, https://github.com/huggingface/trl/pull/6841, https://github.com/huggingface/trl/pull/6838, https://github.com/huggingface/trl/pull/6915, https://github.com/huggingface/trl/pull/6919의 @albertvillanova가 사이클 전반에 걸쳐 다양한 핫픽스 핀 및 되돌리기(bitsandbytes / liger-kernel / peft dev builds / Transformers dev)</li>
+<li>https://github.com/huggingface/trl/pull/6727 및 https://github.com/huggingface/trl/pull/6902에서 @dependentabot[bot]의 8개 업데이트로 1개의 디렉터리에 걸쳐 작업 그룹을 범프합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6783에서 @albertvillanova의 테스트 사이에 Liger Kernel의 글로벌 패치를 복원합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6826의 @albertvillanova가 수행한 AsyncGRPO epoch-stop 테스트에서 체중 이동을 스터브합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6825의 @albertvillanova가 사전 초기화 인수에서 AsyncDistillationTrainer를 AsyncGRPOTrainer와 정렬합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6853 및 https://github.com/huggingface/trl/pull/6854에서 @albertvillanova의 연속 일괄 처리 테스트/비동기 트레이너 테스트에서 Flash Attention 호환 모델을 사용합니다.</li>
+<li>모델 구성이 https://github.com/huggingface/trl/pull/6855의 @albertvillanova에 의해 선언되지 않은 경우 <code>head_dim</code>를 파생시킵니다.</li>
+<li>https://github.com/huggingface/trl/pull/6889의 @albertvillanova에 의한 데이터 세트 다운캐스트 경고를 피하기 위해 GRPO VLM 테스트 이미지를 PIL 이미지로 구축하십시오.</li>
+<li>https://github.com/huggingface/trl/pull/6912에서 @albertvillanova의 느린 GRPO VLM 교육 테스트를 제거합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6850 및 https://github.com/huggingface/trl/pull/6851에서 @albertvillanova가 작성한 CI의 양성 NumPy <code>__array_wrap__</code> 지원 중단 및 토치 인덕터 TF32 권고 경고를 무시합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6920, https://github.com/huggingface/trl/pull/6921(+ #6926)에서 @albertvillanova가 TruffleHog <code>lob</code> / <code>postgres</code> 감지기 제외를 중지합니다.</li>
+<li>잘못된 SFT 단계 이름 수정, 잘못된 테스트 실패 보고서 헤더 수정, https://github.com/huggingface/trl/pull/6726, https://github.com/huggingface/trl/pull/6753, https://github.com/huggingface/trl/pull/6749에서 @albertvillanova의 내장 <code>GITHUB_ACTIONS</code> 사용</li>
+<li>게시 워크플로에서 Python 버전을 고정하고 https://github.com/huggingface/trl/pull/6883, https://github.com/huggingface/trl/pull/6881, https://github.com/huggingface/trl/pull/6882, https://github.com/huggingface/trl/pull/6884에서 @albertvillanova가 실험 테스트 워크플로에서 Python 버전을 정렬합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6784, https://github.com/huggingface/trl/pull/6790에서 @albertvillanova가 작성한 범프 문서 작성기 사전 커밋 개정 + 드롭 러프 해결 방법</li>
+<li>Docker 빌드 단계에서 중복된 <code>VERSION</code> 환경을 제거하고 https://github.com/huggingface/trl/pull/6931, https://github.com/huggingface/trl/pull/6932에서 @albertvillanova가 TRL Docker 이미지 빌드 작업의 Slack 제목을 수정합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6748의 @albertvillanova가 느린 테스트 워크플로에서 사용하지 않은 <code>RUN_SLOW</code> 환경 변수를 제거합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6785의 @albertvillanova를 사용하여 독스트링에서 불필요한 <code>docstyle-ignore</code> 태그를 제거합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6886의 @albertvillanova가 코드 품질 작업에 사전 커밋 작업을 인라인합니다.</li>
+</ul>
+<h2>새로운 기여자</h2>
+<ul>
+<li>@Hakureirm은 https://github.com/huggingface/trl/pull/6686에서 첫 번째 기여를 했습니다.</li>
+<li>@AmmarHassona가 https://github.com/huggingface/trl/pull/5911에 처음으로 기여했습니다.</li>
+</ul>
+<h2>변경된 사항</h2>
+<ul>
+<li>⬆️ https://github.com/huggingface/trl/pull/6725의 @qgallouedec의 Bump 개발 버전</li>
+<li>핫픽스 CI: https://github.com/huggingface/trl/pull/6712의 @albertvillanova가 Ampere 이전 GPU에서 변환기 연속 일괄 처리 테스트를 건너뜁니다.</li>
+<li>https://github.com/huggingface/trl/pull/6714의 @albertvillanova가 생성을 완료하지 못한 채 반환하면 명확한 오류가 발생합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6677에서 @albertvillanova의 다이제스트로 TruffleHog 스캐너 이미지를 고정합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6693의 @behroozazarkhalili에 의한 GRPO 중요도 샘플링에서 vLLM의 없음 토큰 로그 문제를 처리합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6722에서 @qgallouedec의 vLLM 0.17 지원 중단</li>
+<li>https://github.com/huggingface/trl/pull/6726의 @albertvillanova가 느린 테스트 CI 워크플로에서 잘못된 SFT 단계 이름 수정</li>
+<li>https://github.com/huggingface/trl/pull/6727의 @dependentabot[bot]에 의한 8개 업데이트로 1개의 디렉터리에 걸쳐 작업 그룹을 범프합니다.</li>
+<li>[SFT] https://github.com/huggingface/trl/pull/6686의 @Hakureirm에 의한 모델 출력에서 Past_key_values 및 attention을 선택 사항으로 처리합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6742에서 @qgallouedec의 vLLM 0.27.0 및 0.27.1에 대한 지원 추가</li>
+<li>https://github.com/huggingface/trl/pull/6748의 @albertvillanova가 느린 테스트 워크플로에서 사용하지 않는 RUN_SLOW 환경 변수를 제거합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6752의 @albertvillanova에 의해 설정 단계가 실패한 경우 느린 테스트를 실행하지 마십시오.</li>
+<li>https://github.com/huggingface/trl/pull/6753의 @albertvillanova가 실패한 테스트 보고서 테이블에서 잘못 정렬된 헤더를 수정합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6749에서 @albertvillanova의 사용자 정의 IS_GITHUB_CI 대신 내장 GITHUB_ACTIONS 변수를 사용합니다.</li>
+<li>OpenEnv가 https://github.com/huggingface/trl/pull/6672의 @sergiopaniego에 의해 함수로 이동한 후 opencode.py 프록시 추적/로그 경로를 수정합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6766에 @qgallouedec의 DeepSeek-R1-Distill 채팅 템플릿 추가</li>
+<li>https://github.com/huggingface/trl/pull/6754의 @albertvillanova가 작업 상태를 기반으로 느린 테스트 결과를 Slack에 보고합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6756의 @albertvillanova가 추가 테스트에서 테스트 보고서 종속성을 선언합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6750의 @albertvillanova가 Makefile 대신 워크플로에서 pytest 보고서 로그 플래그를 전달합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6738에서 @qgallouedec의 Muse Glimmer 지원 및 테스트 추가</li>
+<li>Nemotron 3.5 Lightning 지원 및 https://github.com/huggingface/trl/pull/6736의 @qgallouedec 테스트 추가</li>
+<li>https://github.com/huggingface/trl/pull/6737에서 @qgallouedec의 LFM2.5-VL 지원 및 테스트 추가</li>
+<li>https://github.com/huggingface/trl/pull/6764에서 @qgallouedec의 Qwen3.8 지원 및 테스트 추가</li>
+<li>https://github.com/huggingface/trl/pull/6739에 @qgallouedec의 Muse Glimmer 채팅 템플릿 추가</li>
+<li>https://github.com/huggingface/trl/pull/6783에서 @albertvillanova의 테스트 사이에 Liger Kernel의 글로벌 패치를 복원합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6784의 @albertvillanova가 문서 작성기 사전 커밋 개정판을 범프합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6757의 @albertvillanova를 통해 비밀 스캐닝 워크플로에서 토큰 액세스를 제한합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6758의 @albertvillanova에 의해 스캔 오류가 발생하면 비밀 스캔 작업이 실패합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6785의 @albertvillanova가 문서 문자열에서 불필요한 docstyle-ignore 태그를 제거합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6715에서 @AmineDiro가 AsyncGRPO 측정항목 및 문서를 재작업합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6759의 @albertvillanova가 비밀 스캔 워크플로에서 푸시된 커밋을 스캔합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6790의 @albertvillanova가 작성한 doc-builder 사전 커밋 후크에서 러프 해결 방법을 삭제합니다.</li>
+<li>라이거 커널 0.8.2가 필요하고 https://github.com/huggingface/trl/pull/6768에서 @albertvillanova의 SAPO 경고 필터를 삭제합니다.</li>
+<li>AsyncGRPOConfig : https://github.com/huggingface/trl/pull/6774에서 @AmineDiro가 수행한 dtype asyncgrpo 교육</li>
+<li>https://github.com/huggingface/trl/pull/6705에 @kashif의 AsyncDistillationTrainer 추가</li>
+<li>AsyncGRPOTrainer 단순화: 중복 메트릭 가드 삭제, https://github.com/huggingface/trl/pull/6378의 @qgallouedec에 의한 열차 시작 콜백 병합</li>
+<li>[GRPO] https://github.com/huggingface/trl/pull/5890의 @kashif를 통해 Liger dapo/cispo/vespo 노멀라이저를 Liger가 아닌 경로와 일치시킵니다.</li>
+<li>https://github.com/huggingface/trl/pull/5911에서 @AmmarHassona에 의해 불필요한 vLLM 추론을 트리거하는 AsyncGRPO 체크포인트 재개 수정</li>
+<li>https://github.com/huggingface/trl/pull/6824의 @albertvillanova가 환경 소유 데이터 세트에서 AsyncGRPOTrainer 충돌을 수정합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6741의 @qgallouedec을 통해 GPU CI를 T4에서 L40S로 이동합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6744의 @qgallouedec에 의해 SFT와 Distillation 간의 청크 손실 구성 액세스를 정렬합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6792의 @qgallouedec에 의해 명령줄에서 dict 구성 필드를 설정할 수 있도록 허용</li>
+<li>핫픽스 CI: https://github.com/huggingface/trl/pull/6835에서 @albertvillanova의 변환기 연속 배치 테스트 실패</li>
+<li>핫픽스 CI: https://github.com/huggingface/trl/pull/6840의 @albertvillanova가 여러 가속기를 볼 때 오프로딩 테스트를 건너뜁니다.</li>
+<li>핫픽스 CI: https://github.com/huggingface/trl/pull/6841의 @albertvillanova가 DataParallel이 여러 GPU에서 중단하는 테스트를 실패하게 합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6599의 @qgallouedec을 통해 원격 측정에 <code>dataset_source</code>를 추가합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6763의 @qgallouedec이 매일 밤 PR에서 하나의 Python 버전을 테스트합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6570의 @qgallouedec에 의해 그리드 메타데이터 없이 VLM에 대한 여러 이미지가 포함된 GRPO/RLOO 교육 수정</li>
+<li>핫픽스 CI: https://github.com/huggingface/trl/pull/6838에서 @albertvillanova의 실험적인 비동기 트레이너 교육 테스트 실패</li>
+<li>https://github.com/huggingface/trl/pull/6619의 @qgallouedec에 의해 동적 타일링 VLM(InternVL)으로 GRPO/RLOO 수정</li>
+<li>https://github.com/huggingface/trl/pull/6850의 @albertvillanova가 작성한 CI의 양성 NumPy <code>__array_wrap__</code> 지원 중단 경고를 무시합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6851의 @albertvillanova가 CI에서 양성 토치 인덕터 TF32 권고 경고를 무시합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6853에서 @albertvillanova의 연속 일괄 처리 테스트에서 Flash Attention 호환 모델을 사용합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6826의 @albertvillanova가 수행한 AsyncGRPO epoch-stop 테스트에서 체중 이동을 스텁합니다.</li>
+<li>모델 구성이 https://github.com/huggingface/trl/pull/6855의 @albertvillanova에 의해 선언되지 않은 경우 head_dim을 파생시킵니다.</li>
+<li>https://github.com/huggingface/trl/pull/6854의 @albertvillanova가 수행한 비동기 트레이너 테스트에서 Flash Attention 호환 모델을 사용하세요.</li>
+<li>SDPO scale_rewards CLI 구문 분석 문제를 수정하고 https://github.com/huggingface/trl/pull/6341에서 @sergiopaniego가 무시한 피드백에 대해 경고합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6342에서 @sergiopaniego의 정책에 따른 다중 모드 GKD 회귀 테스트 추가</li>
+<li>https://github.com/huggingface/trl/pull/6825의 @albertvillanova가 사전 초기화 인수에서 AsyncDistillationTrainer를 AsyncGRPOTrainer와 정렬합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6881의 @albertvillanova가 실험 테스트 워크플로우에서 Python 버전을 정렬합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6882의 @albertvillanova가 테스트 워크플로에서 python 버전 값을 인용합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6884의 @albertvillanova가 느린 테스트 워크플로에서 명시적으로 Python를 설정합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6891의 @albertvillanova가 커밋 SHA에 대한 변경 가능한 사후 작업 참조를 고정합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6892의 @albertvillanova에 의해 고정된 사후 여유 작업 SHA를 현재 메인으로 범프합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6812의 @qgallouedec에 의해 시퀀스 병렬성이 활성화되면 SFT 대조기에서 position_ids를 내보냅니다.</li>
+<li>https://github.com/huggingface/trl/pull/6886의 @albertvillanova가 코드 품질 작업에 사전 커밋 작업을 인라인합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6883의 @albertvillanova가 게시 워크플로에 Python 버전을 고정합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6900의 @albertvillanova를 통해 최신 릴리스 테스트에 실패하면 Slack에 알립니다.</li>
+<li>https://github.com/huggingface/trl/pull/6820의 @qgallouedec에 의해 예제를 독립적인 예제별 폴더로 재구성합니다.</li>
+<li>[DistillationTrainer 리팩터링] https://github.com/huggingface/trl/pull/6723에서 @qgallouedec에 의한 지원 도구 호출</li>
+<li>https://github.com/huggingface/trl/pull/6895의 @albertvillanova를 통해 Slack 알림을 로컬 복합 작업으로 고려</li>
+<li>https://github.com/huggingface/trl/pull/6896의 @albertvillanova가 로컬 Slack 작업에서 slack-github-action을 v1에서 v4로 업데이트합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6897의 @albertvillanova에 의해 로컬 복합 작업에 고정된 종속 작업 업데이트 작업 허용</li>
+<li>https://github.com/huggingface/trl/pull/6889의 @albertvillanova에 의한 데이터 세트 다운캐스트 경고를 피하기 위해 GRPO VLM 테스트 이미지를 PIL 이미지로 구축하십시오.</li>
+<li>핫픽스 CI: https://github.com/huggingface/trl/pull/6915에서 @albertvillanova가 작성한 손상된 peft 개발 빌드에 대한 Xfail MoE LoRA 테스트</li>
+<li>https://github.com/huggingface/trl/pull/6902의 @dependentabot[bot]에 의한 8개의 업데이트로 1개의 디렉터리에 걸쳐 작업 그룹을 범프합니다.</li>
+<li>이제 peft#3602가 https://github.com/huggingface/trl/pull/6919의 @albertvillanova에 의한 자동 캐스트 dtype 버그를 수정했으므로 MoE LoRA 테스트의 xfail을 되돌립니다.</li>
+<li>https://github.com/huggingface/trl/pull/6920의 @albertvillanova가 송로버섯 로브 감지기를 제외하는 것을 중지합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6921의 @albertvillanova가 trufflehog postgres 감지기를 제외하는 것을 중지합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6926에서 @albertvillanova의 오래된 탐지기 제외 주석을 제거합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6912에서 @albertvillanova의 느린 GRPO VLM 교육 테스트를 제거합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6903의 @albertvillanova가 공유하는 CI Slack 채널에 Docker 이미지 빌드 결과를 게시합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6931에서 @albertvillanova의 TRL Docker 이미지 빌드 작업의 Slack 제목 수정</li>
+<li>https://github.com/huggingface/trl/pull/6932의 @albertvillanova에 의해 Docker 빌드 단계에서 중복된 VERSION 환경을 제거합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6908의 @albertvillanova를 통해 로컬 Slack 작업의 작업 컨텍스트에서 작업 상태를 읽습니다.</li>
+<li>https://github.com/huggingface/trl/pull/6844에서 @qgallouedec의 vLLM 0.18 지원 중단</li>
+<li>https://github.com/huggingface/trl/pull/6765의 @qgallouedec이 TRL 대신 vLLM 자체 서버를 사용합니다.</li>
+<li><code>trl skills install</code>를 삭제하고 https://github.com/huggingface/trl/pull/6793의 @qgallouedec을 통해 스킬 소스를 패키지 밖으로 이동합니다.</li>
+<li>https://github.com/huggingface/trl/pull/6934의 @qgallouedec을 통해 Slack CI 보고서를 한눈에 읽을 수 있도록 설정</li>
+<li>https://github.com/huggingface/trl/pull/6936에서 @qgallouedec이 두 번 게시한 Slack 보고서 수정</li>
+<li>https://github.com/huggingface/trl/pull/6794의 @qgallouedec이 Python API 주변의 TRL 스킬을 다시 작성합니다.</li>
+<li>패킹이 https://github.com/huggingface/trl/pull/6843의 @qgallouedec에 의해 컨텍스트 병렬성과 결합될 때 발생</li>
+<li>https://github.com/huggingface/trl/pull/6847의 @qgallouedec에서 GKD 구성이 완전히 처리되면 DistillationTrainer로 마이그레이션하는 것이 좋습니다.</li>
+<li>https://github.com/huggingface/trl/pull/6842의 @qgallouedec에 의한 SFT Chunked_nll 손실에서 하나의 호스트 동기화를 제거합니다.</li>
+<li>릴리스: https://github.com/huggingface/trl/pull/6937의 @qgallouedec에 의한 v1.11
+<strong>전체 Changelog</strong>: https://github.com/huggingface/trl/compare/v1.10.0...v1.11.0</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/huggingface/trl">huggingface/trl</a> · <code>v1.11.0</code> · 2026-08-26 · <a href="https://github.com/huggingface/trl/releases/tag/v1.11.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>trl v1.11.0</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：trl v1.11.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">trl v1.11.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="255.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trl vllm-</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">custom FastAPI</text>
+<text x="257.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">thin translato</text>
+<text x="257.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="285.8" y="54" width="91.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="359.6" cy="70" r="5" fill="var(--amber)"/>
+<text x="299.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trl skill</text>
+<text x="299.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">command to ins</text>
+<text x="361.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="299.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">removed; skill</text>
+<text x="361.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6793</text>
+<rect x="389.6" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="403.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">examples/</text>
+<text x="403.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">split by forma</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">one folder per</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6820</text>
+<rect x="493.3" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TRL skill</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CLI-first skil</text>
+<text x="569.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rewritten Pyth</text>
+<text x="569.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6794</text>
+<rect x="597.1" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="70" r="5" fill="var(--live)"/>
+<text x="611.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GKDTraine</text>
+<text x="611.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no hint</text>
+<text x="672.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">emits suggesti</text>
+<text x="672.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6847</text>
+<rect x="700.9" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="714.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dict conf</text>
+<text x="714.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not settable f</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">dict config fi</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6792</text>
+<rect x="804.7" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model &am</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no Muse Glimme</text>
+<text x="880.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added Muse Gli</text>
+<text x="880.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6738</text>
+<rect x="908.4" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trainer d</text>
+<text x="922.4" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">single-tr</text>
+<text x="1026.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">trainer flow</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncDist</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="287.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">experimental a</text>
+<text x="287.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6705</text>
+<rect x="315.4" y="186" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="202" r="5" fill="var(--accent)"/>
+<text x="329.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="329.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">redundant metr</text>
+<text x="420.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reworked metri</text>
+<text x="420.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6715</text>
+<rect x="448.9" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="202" r="5" fill="var(--live)"/>
+<text x="462.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="462.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">resume trigger</text>
+<text x="554.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">resume no long</text>
+<text x="554.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5911</text>
+<rect x="582.3" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="202" r="5" fill="var(--live)"/>
+<text x="596.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distillat</text>
+<text x="596.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no tool callin</text>
+<text x="687.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">supports tool </text>
+<text x="687.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6723</text>
+<rect x="715.7" y="186" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="202" r="5" fill="var(--accent)"/>
+<text x="729.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">packing +</text>
+<text x="729.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">silently allow</text>
+<text x="821.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">raises error w</text>
+<text x="821.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6843</text>
+<rect x="849.1" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="863.1" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GRPO serv</text>
+<text x="996.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vLLM serv</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">custom FastAPI</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">vLLM's own ser</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">weight sy</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">one HTTP reque</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">vLLM NCCL weig</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">distillat</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous sourc</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">from prompt_lo</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SFT colla</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">did not emit p</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">emits position</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6812</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no training dt</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">training dtype</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6774</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">redundant metr</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">simplified: gu</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6378</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GRPOTrain</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">reward fu</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">dependencies</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--amber)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vllm extr</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">included fasta</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">fastapi, uvico</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vllm serv</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">TRL-managed se</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">three flags se</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6765</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">teacher_s</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">AsyncDistillat</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6705</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">example a</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">scattered acro</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">co-located per</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#6820</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">datasets</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">chat temp</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Major serving-stack simplification: vLLM's own server replaces the custom TRL server with 1.4-1.6x speedup and bit-identical outputs, plus a new async distillation trainer and example reorganization; low migration risk except 404ing old example links.</text>
+</svg>
+<h2>Features</h2>
+<h3>Use vLLM's own server instead of TRL's</h3>
+<p><code>trl vllm-serve</code> used to run a custom FastAPI app around vLLM's <code>LLM</code>, with its own data-parallel fan-out and a worker extension for weight sync. vLLM's own server covers all of that. The custom server is gone: <code>trl/scripts/vllm_serve.py</code> drops from <strong>1218 to ~130 lines</strong> and now translates its flags into <code>vllm serve</code>, prints the equivalent command, forwards any extra argument, and sets the three settings TRL needs (<code>--weight-transfer-config</code>, <code>--logprobs-mode processed_logprobs</code>, <code>--max-logprobs -1</code>). <code>fastapi</code>, <code>uvicorn</code> and <code>pydantic</code> leave the <code>vllm</code> extra.</p>
+<p>Weight sync now uses vLLM's NCCL weight-transfer engine — tensors are announced once and streamed in a single packed broadcast, instead of one HTTP request + broadcast per tensor. Distillation teacher logprobs come from <code>prompt_logprobs</code>.</p>
+<p><strong>Benchmark</strong> (GRPO server-mode on H100, Qwen2.5-1.5B / Qwen2.5-VL-3B, same seed, same data):</p>
+<p>| Setup | before | after | speedup |
+| --- | --- | --- | --- |
+| Text, TP=1 | 1.08, 0.91 s/step | <strong>0.63, 0.62 s/step</strong> | <strong>1.59×</strong> |
+| Text, TP=2 | 0.96, 0.96 s/step | <strong>0.62, 0.60 s/step</strong> | <strong>1.57×</strong> |
+| VLM, TP=1 | 2.14, 2.13 s/step | <strong>1.48, 1.48 s/step</strong> | <strong>1.44×</strong> |</p>
+<p>Bit-identical completions vs the old server (16/16 over 4 prompts × n=4, logprobs identical to 0.0 over 499 tokens). <code>trl vllm-serve</code> still accepts the same flags — it just forwards to <code>vllm serve</code> now.</p>
+<p>by @qgallouedec in https://github.com/huggingface/trl/pull/6765</p>
+<h3>New experimental <code>AsyncDistillationTrainer</code> (+ multi-teacher MOPD)</h3>
+<p>Async on-policy distillation, architected like <code>AsyncGRPOTrainer</code>: a background rollout worker generates the student's own completions and scores them against a teacher served over HTTP, so generation and training overlap instead of alternating. The teacher is never loaded locally — just a vLLM server URL.</p>
+<p>Also supports <strong>MOPD (multi-teacher on-policy distillation)</strong>: pass more than one entry in <code>teacher_server_urls</code> and route each sample to a teacher via a <code>teacher_id</code> column (e.g. a math teacher and a code teacher, each served independently).</p>
+<pre><code class="language-python">from trl.experimental.async_distillation import AsyncDistillationConfig, AsyncDistillationTrainer
+
+trainer = AsyncDistillationTrainer(
+    model=&quot;Qwen/Qwen3-4B&quot;,
+    args=AsyncDistillationConfig(
+        teacher_server_urls=[&quot;http://teacher-math:8000&quot;, &quot;http://teacher-code:8000&quot;],
+        teacher_top_k=16,
+    ),
+    train_dataset=dataset,  # rows carry a `teacher_id` column for MOPD
+)
+trainer.train()
+</code></pre>
+<p>by @kashif in https://github.com/huggingface/trl/pull/6705</p>
+<h3>New model &amp; template support</h3>
+<ul>
+<li><strong>Muse Glimmer</strong> (+ chat template) by @qgallouedec in https://github.com/huggingface/trl/pull/6738 and https://github.com/huggingface/trl/pull/6739</li>
+<li><strong>Nemotron 3.5 Lightning</strong> by @qgallouedec in https://github.com/huggingface/trl/pull/6736</li>
+<li><strong>LFM2.5-VL</strong> by @qgallouedec in https://github.com/huggingface/trl/pull/6737</li>
+<li><strong>Qwen3.8</strong> by @qgallouedec in https://github.com/huggingface/trl/pull/6764</li>
+<li><strong>DeepSeek-R1-Distill chat template</strong> by @qgallouedec in https://github.com/huggingface/trl/pull/6766</li>
+</ul>
+<h3>Examples reorganized into per-example folders</h3>
+<p><code>examples/</code> was split by format (<code>scripts/</code> vs <code>notebooks/</code>), which scattered related files (e.g. <code>sft_nemotron_3</code> existed as both a script <em>and</em> a notebook, in different folders; OpenEnv notebooks lived apart from OpenEnv scripts). Everything is now <strong>one folder per story</strong> — the name says the method and the task (<code>grpo_wordle</code>, <code>sft_gpt_oss</code>, <code>ppo_tldr</code>), and the folder holds every file the example needs (scripts, notebooks, prompts, chat templates, eval code). Thin single-trainer demo scripts are removed (they live in <code>trl/scripts/</code> and each trainer doc page has a runnable snippet). Old <code>examples/scripts/…</code> and <code>examples/notebooks/…</code> GitHub / Colab links will 404 — worth flagging in downstream posts.</p>
+<p>by @qgallouedec in https://github.com/huggingface/trl/pull/6820</p>
+<h3>AsyncGRPO: metrics rework, dtype control, and cleanup</h3>
+<ul>
+<li><strong>Rework AsyncGRPO metrics + docs</strong> by @AmineDiro in https://github.com/huggingface/trl/pull/6715</li>
+<li><strong>Training dtype in <code>AsyncGRPOConfig</code></strong> by @AmineDiro in https://github.com/huggingface/trl/pull/6774</li>
+<li><strong>Simplify <code>AsyncGRPOTrainer</code></strong> — drop redundant metric guards, merge train-begin callbacks by @qgallouedec in https://github.com/huggingface/trl/pull/6378</li>
+<li><strong>Fix checkpoint resume triggering unnecessary vLLM inference</strong> by @AmmarHassona in https://github.com/huggingface/trl/pull/5911</li>
+</ul>
+<h3>Rewritten TRL skill (Python-API first) + drop <code>trl skills install</code></h3>
+<p>The TRL skill is now written around the Python API — trainer selection, dataset format, load-bearing config fields, GRPO reward-function contract — with the CLI as a footnote. <code>trl skills install</code> is dropped and the skill source moves out of the package.</p>
+<ul>
+<li>Rewrite the TRL skill around the Python API by @qgallouedec in https://github.com/huggingface/trl/pull/6794</li>
+<li>Drop <code>trl skills install</code> and move the skill source out of the package by @qgallouedec in https://github.com/huggingface/trl/pull/6793</li>
+</ul>
+<h3><code>DistillationTrainer</code> supports tool calling</h3>
+<p>Continuing the graduation cycle from v1.10.</p>
+<p>by @qgallouedec in https://github.com/huggingface/trl/pull/6723</p>
+<h3>Suggest migrating to <code>DistillationTrainer</code> when the GKD config is fully covered</h3>
+<p><code>GKDTrainer</code> now emits a hint when the config is fully covered by the stable <code>DistillationTrainer</code> — no behavior change, just a nudge for users still on the older API.</p>
+<p>by @qgallouedec in https://github.com/huggingface/trl/pull/6847</p>
+<h3>Other</h3>
+<ul>
+<li>Allow dict config fields to be set from the command line by @qgallouedec in https://github.com/huggingface/trl/pull/6792</li>
+<li>Raise when packing is combined with context parallelism by @qgallouedec in https://github.com/huggingface/trl/pull/6843</li>
+<li>Emit <code>position_ids</code> from the SFT collator when sequence parallelism is enabled by @qgallouedec in https://github.com/huggingface/trl/pull/6812</li>
+<li>Remove one host sync from SFT <code>chunked_nll</code> loss by @qgallouedec in https://github.com/huggingface/trl/pull/6842</li>
+<li>Align the chunked-loss config access between SFT and Distillation by @qgallouedec in https://github.com/huggingface/trl/pull/6744</li>
+<li>Add <code>dataset_source</code> to telemetry by @qgallouedec in https://github.com/huggingface/trl/pull/6599</li>
+<li>Raise a clear error when generation returns no completions by @albertvillanova in https://github.com/huggingface/trl/pull/6714</li>
+<li>Move GPU CI from T4 to L40S by @qgallouedec in https://github.com/huggingface/trl/pull/6741</li>
+<li>Add on-policy multimodal GKD regression test by @sergiopaniego in https://github.com/huggingface/trl/pull/6342</li>
+</ul>
+<h3>vLLM version sweep</h3>
+<ul>
+<li>Add support for vLLM 0.27.0 and 0.27.1 by @qgallouedec in https://github.com/huggingface/trl/pull/6742</li>
+<li>Drop vLLM 0.17 by @qgallouedec in https://github.com/huggingface/trl/pull/6722</li>
+<li>Drop vLLM 0.18 by @qgallouedec in https://github.com/huggingface/trl/pull/6844</li>
+<li>Require <code>liger-kernel</code> 0.8.2 and drop the SAPO warning filter by @albertvillanova in https://github.com/huggingface/trl/pull/6768</li>
+</ul>
+<h2>Fixes</h2>
+<ul>
+<li><strong>Fix GRPO/RLOO training with multiple images for VLMs without grid metadata</strong> by @qgallouedec in https://github.com/huggingface/trl/pull/6570</li>
+<li><strong>Fix GRPO/RLOO with dynamic-tiling VLMs (InternVL)</strong> by @qgallouedec in https://github.com/huggingface/trl/pull/6619</li>
+<li><strong>Handle <code>None</code> token logprobs from vLLM in GRPO importance sampling</strong> by @behroozazarkhalili in https://github.com/huggingface/trl/pull/6693</li>
+<li><strong><code>[GRPO]</code> Match the Liger <code>dapo</code> / <code>cispo</code> / <code>vespo</code> normalizer to the non-Liger path</strong> — completes the fix from v1.10 (#6024) on the Liger path. By @kashif in https://github.com/huggingface/trl/pull/5890</li>
+<li><strong><code>[SFT]</code> Treat <code>past_key_values</code> and <code>attentions</code> as optional on the model output</strong> by @Hakureirm in https://github.com/huggingface/trl/pull/6686</li>
+<li><strong>Fix <code>AsyncGRPOTrainer</code> crashing on environment-owned datasets</strong> by @albertvillanova in https://github.com/huggingface/trl/pull/6824</li>
+<li><strong>Fix SDPO <code>scale_rewards</code> CLI parsing</strong> and warn on ignored feedback by @sergiopaniego in https://github.com/huggingface/trl/pull/6341</li>
+<li>Fix <code>opencode.py</code> proxy trace / log paths after OpenEnv moved them to functions by @sergiopaniego in https://github.com/huggingface/trl/pull/6672</li>
+</ul>
+<h2>Documentation and Examples</h2>
+<ul>
+<li>Rework AsyncGRPO docs alongside the metrics rework (@AmineDiro, #6715)</li>
+<li>Reorganize examples into self-contained per-example folders (see above)</li>
+<li>Suggest migrating to <code>DistillationTrainer</code> when GKD config is covered (see above)</li>
+</ul>
+<h2>CI</h2>
+<p>Big CI-hygiene cycle by @albertvillanova. Highlights:</p>
+<ul>
+<li>Test one Python version on PRs, matrix nightly by @qgallouedec in https://github.com/huggingface/trl/pull/6763</li>
+<li>Notify Slack when the tests of the latest release fail by @albertvillanova in https://github.com/huggingface/trl/pull/6900</li>
+<li>Post the Docker image build results to the shared CI Slack channel by @albertvillanova in https://github.com/huggingface/trl/pull/6903</li>
+<li>Factor the Slack notification into a local composite action by @albertvillanova in https://github.com/huggingface/trl/pull/6895 (+ updates in #6896, #6897, #6908, #6934, #6936)</li>
+<li>Move slow-test job status handling, dependencies, and reporting to Slack by @albertvillanova in https://github.com/huggingface/trl/pull/6752, https://github.com/huggingface/trl/pull/6754, https://github.com/huggingface/trl/pull/6756</li>
+<li>Pin the TruffleHog scanner image by digest + tighten secret scanning by @albertvillanova in https://github.com/huggingface/trl/pull/6677, https://github.com/huggingface/trl/pull/6757, https://github.com/huggingface/trl/pull/6758, https://github.com/huggingface/trl/pull/6759</li>
+<li>Various hotfix pins and reverts across the cycle (bitsandbytes / liger-kernel / peft dev builds / transformers dev) by @albertvillanova in https://github.com/huggingface/trl/pull/6517, https://github.com/huggingface/trl/pull/6835, https://github.com/huggingface/trl/pull/6840, https://github.com/huggingface/trl/pull/6841, https://github.com/huggingface/trl/pull/6838, https://github.com/huggingface/trl/pull/6915, https://github.com/huggingface/trl/pull/6919</li>
+<li>Bump the actions group across 1 directory with 8 updates by @dependabot[bot] in https://github.com/huggingface/trl/pull/6727 and https://github.com/huggingface/trl/pull/6902</li>
+<li>Restore Liger Kernel's global patches between tests by @albertvillanova in https://github.com/huggingface/trl/pull/6783</li>
+<li>Stub the weight transfer in the AsyncGRPO epoch-stop test by @albertvillanova in https://github.com/huggingface/trl/pull/6826</li>
+<li>Align AsyncDistillationTrainer with AsyncGRPOTrainer on pre-init args by @albertvillanova in https://github.com/huggingface/trl/pull/6825</li>
+<li>Use Flash Attention compatible models in the continuous batching test / async trainer tests by @albertvillanova in https://github.com/huggingface/trl/pull/6853 and https://github.com/huggingface/trl/pull/6854</li>
+<li>Derive <code>head_dim</code> when the model config does not declare it by @albertvillanova in https://github.com/huggingface/trl/pull/6855</li>
+<li>Build the GRPO VLM test images as PIL images to avoid a datasets downcast warning by @albertvillanova in https://github.com/huggingface/trl/pull/6889</li>
+<li>Remove the slow GRPO VLM training test by @albertvillanova in https://github.com/huggingface/trl/pull/6912</li>
+<li>Ignore benign NumPy <code>__array_wrap__</code> deprecation and torch inductor TF32 advisory warnings in CI by @albertvillanova in https://github.com/huggingface/trl/pull/6850 and https://github.com/huggingface/trl/pull/6851</li>
+<li>Stop excluding the TruffleHog <code>lob</code> / <code>postgres</code> detectors by @albertvillanova in https://github.com/huggingface/trl/pull/6920, https://github.com/huggingface/trl/pull/6921 (+ #6926)</li>
+<li>Fix misleading SFT step names, misaligned failed-test report headers, use built-in <code>GITHUB_ACTIONS</code> by @albertvillanova in https://github.com/huggingface/trl/pull/6726, https://github.com/huggingface/trl/pull/6753, https://github.com/huggingface/trl/pull/6749</li>
+<li>Pin Python version in the publish workflow / align Python version in the experimental tests workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6883, https://github.com/huggingface/trl/pull/6881, https://github.com/huggingface/trl/pull/6882, https://github.com/huggingface/trl/pull/6884</li>
+<li>Bump doc-builder pre-commit revision + drop ruff workaround by @albertvillanova in https://github.com/huggingface/trl/pull/6784, https://github.com/huggingface/trl/pull/6790</li>
+<li>Remove the redundant <code>VERSION</code> env from the Docker build step / fix the Slack title of the TRL Docker image build job by @albertvillanova in https://github.com/huggingface/trl/pull/6931, https://github.com/huggingface/trl/pull/6932</li>
+<li>Remove unused <code>RUN_SLOW</code> env variable from the slow tests workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6748</li>
+<li>Remove unnecessary <code>docstyle-ignore</code> tag from docstrings by @albertvillanova in https://github.com/huggingface/trl/pull/6785</li>
+<li>Inline the pre-commit action in the code-quality jobs by @albertvillanova in https://github.com/huggingface/trl/pull/6886</li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li>@Hakureirm made their first contribution in https://github.com/huggingface/trl/pull/6686</li>
+<li>@AmmarHassona made their first contribution in https://github.com/huggingface/trl/pull/5911</li>
+</ul>
+<h2>What's Changed</h2>
+<ul>
+<li>⬆️ Bump dev version by @qgallouedec in https://github.com/huggingface/trl/pull/6725</li>
+<li>Hotfix CI: Skip transformers continuous batching test on pre-Ampere GPUs by @albertvillanova in https://github.com/huggingface/trl/pull/6712</li>
+<li>Raise a clear error when generation returns no completions by @albertvillanova in https://github.com/huggingface/trl/pull/6714</li>
+<li>Pin the TruffleHog scanner image by digest by @albertvillanova in https://github.com/huggingface/trl/pull/6677</li>
+<li>Handle None token logprobs from vLLM in GRPO importance sampling by @behroozazarkhalili in https://github.com/huggingface/trl/pull/6693</li>
+<li>Drop vLLM 0.17 support by @qgallouedec in https://github.com/huggingface/trl/pull/6722</li>
+<li>Fix misleading SFT step names in slow tests CI workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6726</li>
+<li>Bump the actions group across 1 directory with 8 updates by @dependabot[bot] in https://github.com/huggingface/trl/pull/6727</li>
+<li>[SFT] Treat past_key_values and attentions as optional on the model output by @Hakureirm in https://github.com/huggingface/trl/pull/6686</li>
+<li>Add support for vLLM 0.27.0 and 0.27.1 by @qgallouedec in https://github.com/huggingface/trl/pull/6742</li>
+<li>Remove unused RUN_SLOW env variable from slow tests workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6748</li>
+<li>Do not run slow tests when the setup steps failed by @albertvillanova in https://github.com/huggingface/trl/pull/6752</li>
+<li>Fix misaligned headers in the failed tests report table by @albertvillanova in https://github.com/huggingface/trl/pull/6753</li>
+<li>Use built-in GITHUB_ACTIONS variable instead of custom IS_GITHUB_CI by @albertvillanova in https://github.com/huggingface/trl/pull/6749</li>
+<li>Fix opencode.py proxy trace/log paths after OpenEnv moved them to functions by @sergiopaniego in https://github.com/huggingface/trl/pull/6672</li>
+<li>Add DeepSeek-R1-Distill chat template by @qgallouedec in https://github.com/huggingface/trl/pull/6766</li>
+<li>Report slow tests results to Slack based on the job status by @albertvillanova in https://github.com/huggingface/trl/pull/6754</li>
+<li>Declare the test report dependencies in the test extra by @albertvillanova in https://github.com/huggingface/trl/pull/6756</li>
+<li>Pass the pytest report log flag from the workflow instead of the Makefile by @albertvillanova in https://github.com/huggingface/trl/pull/6750</li>
+<li>Add Muse Glimmer support and testing by @qgallouedec in https://github.com/huggingface/trl/pull/6738</li>
+<li>Add Nemotron 3.5 Lightning support and testing by @qgallouedec in https://github.com/huggingface/trl/pull/6736</li>
+<li>Add LFM2.5-VL support and testing by @qgallouedec in https://github.com/huggingface/trl/pull/6737</li>
+<li>Add Qwen3.8 support and testing by @qgallouedec in https://github.com/huggingface/trl/pull/6764</li>
+<li>Add Muse Glimmer chat template by @qgallouedec in https://github.com/huggingface/trl/pull/6739</li>
+<li>Restore Liger Kernel's global patches between tests by @albertvillanova in https://github.com/huggingface/trl/pull/6783</li>
+<li>Bump doc-builder pre-commit revision by @albertvillanova in https://github.com/huggingface/trl/pull/6784</li>
+<li>Restrict token access in the secret scanning workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6757</li>
+<li>Fail the secret scanning job when the scan errors out by @albertvillanova in https://github.com/huggingface/trl/pull/6758</li>
+<li>Remove unnecessary docstyle-ignore tag from docstrings by @albertvillanova in https://github.com/huggingface/trl/pull/6785</li>
+<li>Rework AsyncGRPO metrics metrics and docs by @AmineDiro in https://github.com/huggingface/trl/pull/6715</li>
+<li>Scan the pushed commits in the secret scanning workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6759</li>
+<li>Drop ruff workaround from doc-builder pre-commit hook by @albertvillanova in https://github.com/huggingface/trl/pull/6790</li>
+<li>Require liger-kernel 0.8.2 and drop the SAPO warning filter by @albertvillanova in https://github.com/huggingface/trl/pull/6768</li>
+<li>AsyncGRPOConfig : dtype asyncgrpo training by @AmineDiro in https://github.com/huggingface/trl/pull/6774</li>
+<li>Add AsyncDistillationTrainer by @kashif in https://github.com/huggingface/trl/pull/6705</li>
+<li>Simplify AsyncGRPOTrainer: drop redundant metric guards, merge train-begin callbacks by @qgallouedec in https://github.com/huggingface/trl/pull/6378</li>
+<li>[GRPO] Match the Liger dapo/cispo/vespo normalizer to the non-Liger path by @kashif in https://github.com/huggingface/trl/pull/5890</li>
+<li>Fix AsyncGRPO checkpoint resume triggering unnecessary vLLM inference by @AmmarHassona in https://github.com/huggingface/trl/pull/5911</li>
+<li>Fix AsyncGRPOTrainer crashing on environment-owned datasets by @albertvillanova in https://github.com/huggingface/trl/pull/6824</li>
+<li>Move GPU CI from T4 to L40S by @qgallouedec in https://github.com/huggingface/trl/pull/6741</li>
+<li>Align the chunked-loss config access between SFT and Distillation by @qgallouedec in https://github.com/huggingface/trl/pull/6744</li>
+<li>Allow dict config fields to be set from the command line by @qgallouedec in https://github.com/huggingface/trl/pull/6792</li>
+<li>Hotfix CI: xfail the transformers continuous batching test by @albertvillanova in https://github.com/huggingface/trl/pull/6835</li>
+<li>Hotfix CI: skip the offloading test when several accelerators are visible by @albertvillanova in https://github.com/huggingface/trl/pull/6840</li>
+<li>Hotfix CI: xfail the tests that DataParallel breaks on multiple GPUs by @albertvillanova in https://github.com/huggingface/trl/pull/6841</li>
+<li>Add <code>dataset_source</code> to telemetry by @qgallouedec in https://github.com/huggingface/trl/pull/6599</li>
+<li>Test one Python version on PRs, matrix nightly by @qgallouedec in https://github.com/huggingface/trl/pull/6763</li>
+<li>Fix GRPO/RLOO training with multiple images for VLMs without grid metadata by @qgallouedec in https://github.com/huggingface/trl/pull/6570</li>
+<li>Hotfix CI: xfail the experimental async trainer training tests by @albertvillanova in https://github.com/huggingface/trl/pull/6838</li>
+<li>Fix GRPO/RLOO with dynamic-tiling VLMs (InternVL) by @qgallouedec in https://github.com/huggingface/trl/pull/6619</li>
+<li>Ignore benign NumPy <code>__array_wrap__</code> deprecation warning in CI by @albertvillanova in https://github.com/huggingface/trl/pull/6850</li>
+<li>Ignore benign torch inductor TF32 advisory warning in CI by @albertvillanova in https://github.com/huggingface/trl/pull/6851</li>
+<li>Use Flash Attention compatible models in the continuous batching test by @albertvillanova in https://github.com/huggingface/trl/pull/6853</li>
+<li>Stub the weight transfer in the AsyncGRPO epoch-stop test by @albertvillanova in https://github.com/huggingface/trl/pull/6826</li>
+<li>Derive head_dim when the model config does not declare it by @albertvillanova in https://github.com/huggingface/trl/pull/6855</li>
+<li>Use a Flash Attention compatible model in the async trainer tests by @albertvillanova in https://github.com/huggingface/trl/pull/6854</li>
+<li>Fix SDPO scale_rewards CLI parsing and warn on ignored feedback by @sergiopaniego in https://github.com/huggingface/trl/pull/6341</li>
+<li>Add on-policy multimodal GKD regression test by @sergiopaniego in https://github.com/huggingface/trl/pull/6342</li>
+<li>Align AsyncDistillationTrainer with AsyncGRPOTrainer on pre-init args by @albertvillanova in https://github.com/huggingface/trl/pull/6825</li>
+<li>Align Python version in the experimental tests workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6881</li>
+<li>Quote python-version value in the tests workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6882</li>
+<li>Set up Python explicitly in the slow tests workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6884</li>
+<li>Pin the mutable post-slack action reference to a commit SHA by @albertvillanova in https://github.com/huggingface/trl/pull/6891</li>
+<li>Bump the pinned post-slack action SHA to the current main by @albertvillanova in https://github.com/huggingface/trl/pull/6892</li>
+<li>Emit position_ids from the SFT collator when sequence parallelism is enabled by @qgallouedec in https://github.com/huggingface/trl/pull/6812</li>
+<li>Inline the pre-commit action in the code quality jobs by @albertvillanova in https://github.com/huggingface/trl/pull/6886</li>
+<li>Pin Python version in the publish workflow by @albertvillanova in https://github.com/huggingface/trl/pull/6883</li>
+<li>Notify Slack when the tests of the latest release fail by @albertvillanova in https://github.com/huggingface/trl/pull/6900</li>
+<li>Reorganize examples into self-contained per-example folders by @qgallouedec in https://github.com/huggingface/trl/pull/6820</li>
+<li>[DistillationTrainer refactor] Support tool calling by @qgallouedec in https://github.com/huggingface/trl/pull/6723</li>
+<li>Factor the Slack notification into a local composite action by @albertvillanova in https://github.com/huggingface/trl/pull/6895</li>
+<li>Update slack-github-action from v1 to v4 in the local Slack action by @albertvillanova in https://github.com/huggingface/trl/pull/6896</li>
+<li>Let Dependabot update actions pinned in local composite actions by @albertvillanova in https://github.com/huggingface/trl/pull/6897</li>
+<li>Build the GRPO VLM test images as PIL images to avoid a datasets downcast warning by @albertvillanova in https://github.com/huggingface/trl/pull/6889</li>
+<li>Hotfix CI: Xfail MoE LoRA tests against a broken peft dev build by @albertvillanova in https://github.com/huggingface/trl/pull/6915</li>
+<li>Bump the actions group across 1 directory with 8 updates by @dependabot[bot] in https://github.com/huggingface/trl/pull/6902</li>
+<li>Revert xfail for MoE LoRA tests now that peft#3602 fixed the autocast dtype bug by @albertvillanova in https://github.com/huggingface/trl/pull/6919</li>
+<li>Stop excluding the trufflehog lob detector by @albertvillanova in https://github.com/huggingface/trl/pull/6920</li>
+<li>Stop excluding the trufflehog postgres detector by @albertvillanova in https://github.com/huggingface/trl/pull/6921</li>
+<li>Remove the stale detector exclusion comment by @albertvillanova in https://github.com/huggingface/trl/pull/6926</li>
+<li>Remove the slow GRPO VLM training test by @albertvillanova in https://github.com/huggingface/trl/pull/6912</li>
+<li>Post the Docker image build results to the shared CI Slack channel by @albertvillanova in https://github.com/huggingface/trl/pull/6903</li>
+<li>Fix the Slack title of the TRL Docker image build job by @albertvillanova in https://github.com/huggingface/trl/pull/6931</li>
+<li>Remove the redundant VERSION env from the Docker build step by @albertvillanova in https://github.com/huggingface/trl/pull/6932</li>
+<li>Read the job status from the job context in the local Slack action by @albertvillanova in https://github.com/huggingface/trl/pull/6908</li>
+<li>Drop vLLM 0.18 support by @qgallouedec in https://github.com/huggingface/trl/pull/6844</li>
+<li>Use vLLM's own server instead of TRL's by @qgallouedec in https://github.com/huggingface/trl/pull/6765</li>
+<li>Drop <code>trl skills install</code> and move the skill source out of the package by @qgallouedec in https://github.com/huggingface/trl/pull/6793</li>
+<li>Make the Slack CI report readable at a glance by @qgallouedec in https://github.com/huggingface/trl/pull/6934</li>
+<li>Fix the Slack report posting twice by @qgallouedec in https://github.com/huggingface/trl/pull/6936</li>
+<li>Rewrite the TRL skill around the Python API by @qgallouedec in https://github.com/huggingface/trl/pull/6794</li>
+<li>Raise when packing is combined with context parallelism by @qgallouedec in https://github.com/huggingface/trl/pull/6843</li>
+<li>Suggest migrating to DistillationTrainer when the GKD config is fully covered by @qgallouedec in https://github.com/huggingface/trl/pull/6847</li>
+<li>Remove one host sync from SFT chunked_nll loss by @qgallouedec in https://github.com/huggingface/trl/pull/6842</li>
+<li>Release: v1.11 by @qgallouedec in https://github.com/huggingface/trl/pull/6937</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/huggingface/trl/compare/v1.10.0...v1.11.0</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/huggingface/trl">huggingface/trl</a> · <code>v1.11.0</code> · 2026-08-26 · <a href="https://github.com/huggingface/trl/releases/tag/v1.11.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/trl/1.12.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v1.12.0</span> </a> <a href="/releases/trl/1.10.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v1.10.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/huggingface/trl/releases/tag/v1.11.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/huggingface/trl" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>huggingface/trl</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>기능</a><a href="#" class="lv3" data-astro-cid-leljebqj>TRL 대신 vLLM 자체 서버 사용</a><a href="#" class="lv3" data-astro-cid-leljebqj>새로운 실험적 AsyncDistillationTrainer(+ 다중 교사 MOPD)</a><a href="#" class="lv3" data-astro-cid-leljebqj>새로운 모델 및 템플릿 지원</a><a href="#" class="lv3" data-astro-cid-leljebqj>예제는 예제별 폴더로 재구성되었습니다.</a><a href="#" class="lv3" data-astro-cid-leljebqj>AsyncGRPO: 메트릭 재작업, dtype 제어 및 정리</a><a href="#" class="lv3" data-astro-cid-leljebqj>TRL 스킬 재작성(Python-API 먼저) + trl skills install 삭제</a><a href="#" class="lv3" data-astro-cid-leljebqj>DistillationTrainer는 도구 호출을 지원합니다.</a><a href="#" class="lv3" data-astro-cid-leljebqj>GKD 구성이 완전히 포함되면 DistillationTrainer로 마이그레이션하는 것이 좋습니다.</a><a href="#" class="lv3" data-astro-cid-leljebqj>기타</a><a href="#" class="lv3" data-astro-cid-leljebqj>vLLM 버전 스윕</a><a href="#" class data-astro-cid-leljebqj>수정</a><a href="#" class data-astro-cid-leljebqj>문서 및 예</a><a href="#" class data-astro-cid-leljebqj>CI</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/trl/1.18.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.18.2</span> <span class="d" data-astro-cid-leljebqj>26-11-19</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.18.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.18.1</span> <span class="d" data-astro-cid-leljebqj>26-11-17</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.18.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.18.0</span> <span class="d" data-astro-cid-leljebqj>26-11-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.17.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.17.1</span> <span class="d" data-astro-cid-leljebqj>26-10-30</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.17.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.17.0</span> <span class="d" data-astro-cid-leljebqj>26-10-29</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.16.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.16.0</span> <span class="d" data-astro-cid-leljebqj>26-10-15</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.15.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.15.0</span> <span class="d" data-astro-cid-leljebqj>26-10-08</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.14.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.2</span> <span class="d" data-astro-cid-leljebqj>26-10-06</span> </a> </li> </ul> <a href="/ko/releases/trl" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

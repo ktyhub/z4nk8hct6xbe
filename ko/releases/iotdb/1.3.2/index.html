@@ -1,0 +1,495 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>iotdb v1.3.2 — STAGS NextStack</title><meta name="description" content="Storage Module: Performance improvement in the insertRecords interface for writing · Query Module: New Explain Analyze statement added (monitoring the time spent on each stage of a single SQL execution)"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/iotdb/1.3.2/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="iotdb v1.3.2 — STAGS NextStack"><meta property="og:description" content="Storage Module: Performance improvement in the insertRecords interface for writing · Query Module: New Explain Analyze statement added (monitoring the time spent on each stage of a single SQL execution)"><meta property="og:url" content="https://www.stags.cn/ko/releases/iotdb/1.3.2/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/iotdb/1.3.2/#article","headline":"iotdb v1.3.2 release notes","datePublished":"2024-06-27","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/iotdb"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/iotdb/1.3.2/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/iotdb/iotdb_v1.3.2" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/iotdb/1.3.2/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/iotdb/1.3.2/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/iotdb/1.3.2/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/iotdb/1.3.2/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/iotdb/1.3.2/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/iotdb/1.3.2/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/iotdb/1.3.2/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/iotdb/1.3.2/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/iotdb/1.3.2/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/iotdb/1.3.2/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/iotdb/1.3.2/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/iotdb/1.3.2/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/iotdb/1.3.2/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/iotdb/1.3.2/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/iotdb/1.3.2/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/iotdb/1.3.2/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/iotdb/1.3.2/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/iotdb/1.3.2/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/iotdb/1.3.2/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/iotdb/1.3.2/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/iotdb/1.3.2/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/iotdb/1.3.2/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/iotdb/1.3.2/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/iotdb/1.3.2/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/iotdb/1.3.2/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/iotdb/1.3.2/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/iotdb/1.3.2/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/iotdb/1.3.2/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/iotdb/1.3.2/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/iotdb/1.3.2/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/iotdb/1.3.2/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/iotdb/1.3.2/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/iotdb/1.3.2/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/iotdb" data-astro-cid-leljebqj>iotdb</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>iotdb</span> v1.3.2 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>19010 단어 · 48 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--patch" data-astro-cid-leljebqj>반점</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2024년 6월 27일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/iotdb/1.3.2/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div>  <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>Pipe를 사용하거나 새로운 쿼리 기능이 필요하거나 고정된 동시성/메모리 문제가 발생하는 경우</span><span class="tag" data-astro-cid-leljebqj>파이프 사용자는 업그레이드를 우선시해야 합니다.</span> </span> </div> <div class="verdict-row verdict-risk" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>위험 참고 사항</span> <span data-astro-cid-leljebqj>파이프 사용자는 업그레이드 우선순위를 정한 다음 클러스터 ID 및 엔드포인트 구성을 확인해야 합니다.</span> </div>   </section>    <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>iotdb v1.3.2</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>쿼리 및 분석</strong> — <code>EXPLAIN ANALYZE</code>는 각 SQL 실행 단계에서 소요된 시간을 보고하는 반면, 새로운 UDAF 프레임워크와 <code>MaxBy</code>/<code>MinBy</code>는 타임스탬프를 사용하여 사용자 지정 집계 및 극값 검색을 지원합니다. 필터링, 장치별 정렬 집계 계획, <code>insertRecords</code> 및 첫 번째 삽입 경로도 성능이 향상됩니다.</li>
+<li><strong>파이프 및 동기화</strong> — 패턴 기반 경로 일치, 메타데이터 동기화, 클러스터 간 메타데이터 동기화 및 <code>ALTER PIPE</code> 교체/수정 지원을 통해 파이프 작업을 다시 시작하지 않고도 복제를 더 쉽게 관리하고 플러그인을 업데이트할 수 있습니다. 소스 클러스터 감지는 이제 <code>clusterId</code>를 사용하고, 추출기/다시 시작 수정 사항은 최소 1회 의미 체계를 강화하고 데이터 손실 경합, OOM 및 실패한 파이프 작업을 해결합니다. 파이프 사용자는 업그레이드 우선 순위를 정하고 나중에 클러스터 식별 및 엔드포인트 구성을 확인해야 합니다.</li>
+<li><strong>프로덕션 안정성</strong> — 대상 Ratis 정지 및 다시 시작 재시도, PBTree 및 빈 파일 플러시 교착 상태, 동시 데이터베이스 쓰기/생성/삭제 교착 상태, WAL 삭제, 로드/병합 레이스, MQTT 및 파이프 메모리 누수, 루트 권한 손실 및 느린 스토리지 복구를 수정합니다. 이러한 변경 사항은 사용량이 많은 클러스터, 동시 작업 부하, 압축 및 재시작 복구에 특히 유용합니다.</li>
+<li><strong>SQL 및 client 정확성</strong> — <code>GROUP BY TIME</code> 오버플로, 필터/오프셋-푸시다운 병합 오류, 부울 UDTF 필터, Flink 커넥터 NPE, <code>IoTDBPreparedStatement.addBatch</code> 및 삽입 시 시간 열의 임의 배치를 수정했습니다. JDBC <code>getDouble</code>는 이제 유형 검사를 수행하므로 허용 변환에 의존하는 애플리케이션은 회귀 테스트를 받아야 합니다.</li>
+<li><strong>주요 변경 사항 및 업그레이드 결정</strong> — <strong>주요 변경 사항:</strong> SQL <code>merge</code> 및 write mem-control 매개 변수가 제거되었습니다. 업그레이드하기 전에 <code>merge</code>를 사용하여 스크립트나 작업을 다시 작성하고 관련 구성을 감사하세요. 새로운 하드 링크 기반 백업 및 CSV/TsFile/SQL 내보내기/가져오기 도구는 마이그레이션을 지원할 수 있습니다. 이는 태그 재지정 또는 메타데이터 전용 업데이트가 아닌 실질적인 기능 및 안정성 릴리스입니다. Pipe를 사용하거나, 새로운 쿼리 기능이 필요하거나, 고정된 동시성/메모리 문제가 있는 경우 업그레이드하세요. 제거된 기능에 의존하지 않는 안정적이고 가벼운 워크로드 사용자는 건너뛸 수 있습니다.</li>
+</ul>
+<h2>기능 및 개선 사항</h2>
+<ul>
+<li>저장 모듈: 쓰기를 위한 insertRecords 인터페이스 성능 개선</li>
+<li>쿼리 모듈: 새로운 explain Analyze 문 추가(단일 SQL 실행의 각 단계에서 소요되는 시간 모니터링)</li>
+<li>쿼리 모듈: 새로운 UDAF(User-Defined Aggregate Function) 프레임워크 추가</li>
+<li>쿼리 모듈: 새로운 MaxBy/MinBy 함수가 추가되어 해당 타임스탬프와 함께 최대/최소 값 검색을 지원합니다.</li>
+<li>쿼리 모듈: 값 필터링 쿼리 성능 개선</li>
+<li>데이터 동기화: 경로 일치는 경로 패턴을 지원합니다.</li>
+<li>데이터 동기화: 메타데이터 동기화 지원(시계열 및 관련 속성, 권한 등 포함)</li>
+<li>스트림 처리: 파이프 작업용 플러그인의 핫 업데이트를 지원하는 Alter Pipe 문이 추가되었습니다.</li>
+<li>시스템 모듈: 이제 시스템 데이터 포인트 수 통계에 TsFile을 로드하여 가져온 데이터에 대한 통계가 포함됩니다.</li>
+<li>스크립트 및 도구: 새로운 로컬 업그레이드 백업 도구 추가(하드 링크를 통해 원본 데이터 백업)</li>
+<li>스크립트 및 도구: 새로운 데이터 내보내기/가져오기 스크립트가 추가되어 CSV, TsFile 형식 또는 SQL 문으로 데이터 내보내기를 지원합니다.</li>
+<li>스크립트 및 도구: Windows 환경은 이제 창 이름으로 ConfigNode, DataNode 및 Cli 구별을 지원합니다.
+...</li>
+</ul>
+<h2>버그</h2>
+<ul>
+<li>데이터베이스 삭제 시 타임아웃으로 인해 NullPointerException(NPE)이 발생할 경우 오류 메시지를 최적화합니다.</li>
+<li>informLeaderReady, informLeaderChanged 및 절차 작업자에 대한 로그를 추가합니다.</li>
+<li>파일 병합 중 기존 잘못된 데이터에 대한 호환성 처리를 추가합니다.</li>
+<li>쿼리 중 빈 파일을 플러시하여 발생하는 교착 상태 문제를 수정합니다.</li>
+<li>읽기, 쓰기, 삭제 작업 중에 Ratis가 응답하지 않는 문제를 수정합니다.</li>
+<li>로드 및 병합 작업의 동시 버그를 수정합니다.</li>
+<li>특정 시나리오에서 시스템의 압축률이 파일에 음수로 기록되는 문제를 수정합니다.</li>
+<li>병합 작업에 대한 메모리 추정 중 ConcurrentModificationException 문제를 수정합니다.</li>
+<li>데이터베이스 쓰기, 자동 생성, 삭제를 동시에 수행할 때 발생할 수 있는 잠재적인 교착 상태를 수정합니다.
+...</li>
+</ul>
+<h2>변경된 사항</h2>
+<ul>
+<li>https://github.com/apache/iotdb/pull/12007에서 @l2280212로 write mem 제어 매개변수 삭제</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12010에서 @Caideyipi에 의해 파이프를 다시 시작한 후 PipeHistoricalDataRegionTsFileExtractor를 강제로 시작하여 최소 한 번 의미 체계를 보장합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12019에서 @shuwenwei로 AbstractCompactionEstimator 파일 정보 캐시의 동기화된 블록을 분리합니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/11994의 @xuanronaldo에 의해 대상 클러스터가 소스 클러스터인지 판단하기 위해 ClusterId를 사용합니다.</li>
+<li>스토리지 엔진: https://github.com/apache/iotdb/pull/12020의 @caozj1011에 의한 다중 스레드 안전 질문으로 인한 wal 삭제 스레드 예외 수정</li>
+<li>PBTree: https://github.com/apache/iotdb/pull/11985의 @bigreybear가 Dead Lock을 수정하고 쓰기/업데이트 인터페이스를 리팩토링합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12021에서 @shuwenwei가 SQL <code>merge</code>를 제거합니다.</li>
+<li>로드: https://github.com/apache/iotdb/pull/12024에서 @SteveYurongSu가 성공적으로 로드한 후 마지막 플러시 시간 맵 및 tsfile 리소스 저하를 트리거합니다.</li>
+<li>feat(jdbc):getDouble https://github.com/apache/iotdb/pull/12023의 @CritasWang에 의한 추가 유형 확인</li>
+<li>https://github.com/apache/iotdb/pull/12028의 @OneSizeFitsQuorum에 의해 잠재적인 문제를 방지하기 위해 복제본 불일치에 대한 무한 재시도 논리를 제거합니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12017의 @Caideyipi에 의한 수신기 IP 사양에서 &quot;sink.host&quot; 및 &quot;connector.host&quot; 키 지원</li>
+<li>https://github.com/apache/iotdb/pull/12029에서 @OneSizeFitsQuorum에 의해 DataNode가 다시 시작될 때 Ratis 쿼리가 다시 시도되지 않는 문제를 해결했습니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12018의 @VGalaxies가 파이프 SQL 변경에 대한 교체 및 수정 모드를 지원합니다.</li>
+<li>스토리지 엔진: https://github.com/apache/iotdb/pull/12016의 @caozj1011을 통해 스토리지 엔진의 전체 메모리에 DeviceCache를 넣습니다.</li>
+<li>https://github.com/apache/iotdb/pull/12014의 @dependentbot에 의해 jackson.version을 2.15.2에서 2.15.3로 범프합니다.</li>
+<li>IT 프레임워크는 https://github.com/apache/iotdb/pull/12022에서 @l2280212에 의한 클러스터 다시 시작을 지원합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12033에서 @OneSizeFitsQuorum의 dn_multi_dir_strategy 매개변수에 대한 오타 수정</li>
+<li>https://github.com/apache/iotdb/pull/12032에서 @HTHou의 경고를 수정하려면 github 작업 버전을 업그레이드하세요.</li>
+<li>https://github.com/apache/iotdb/pull/12005에 @Sh-Zh-7의 UDAF(User-Defined Aggregation Functions)를 도입했습니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/11965의 @DanielWang2035를 통해 구문 분석 이벤트 논리를 PipeProcessorSubtask로 이동하여 CPU 집약적인 작업과 IO 집약적인 작업을 분리합니다.</li>
+<li>DataNodeDevicePathCache는 https://github.com/apache/iotdb/pull/12034에서 @HTHou에 의해 사용 가능한 memtable 메모리를 사용해야 합니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12031의 @Caideyipi가 하위 작업 예외를 처리하는 동안 불필요한 파이프 삭제를 방지하기 위해 &quot;파이프: WAL 스태킹을 방지하기 위해 wal의 참조 카운트를 고정 해제하기 위해 다시 시작 전략을 사용하여 파이프 중지(#11971)&quot;를 되돌립니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12041의 @Caideyipi에 의해 중단된 재시작 논리에서 mayLinkedTsFileCountReachDangerousThreshold 판단이 제거되었습니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12042의 @Caideyipi가 일정 기간 동안 태블릿의 메모리 부족을 겪을 때 프로세서가 죽는 버그를 수정했습니다.</li>
+<li>파이프: 파이프 로그를 줄이고 로그가 https://github.com/apache/iotdb/pull/11973의 @Caideyipi에 의해 특정 빈도 이하로 인쇄되는 빈도를 제어했습니다.</li>
+<li>[IOTDB-6296] https://github.com/apache/iotdb/pull/12046에서 @JackieTien97이 작성한 MQTTService의 메모리 누수 수정</li>
+<li>파이프: 패턴 구문 분석 프루닝: 패턴이 데이터베이스보다 낮은 수준에 있을 때 tsfiles/tables가 https://github.com/apache/iotdb/pull/12049의 @Cideyipi에 의해 패턴과 완전히 일치하면 구문 분석 로직을 건너뛸 수 있습니다.</li>
+<li>https://github.com/apache/iotdb/pull/12058의 @dependentabot에 의해 1.21에서 1.26.0로 org.apache.commons:commons-compress 범프</li>
+<li>https://github.com/apache/iotdb/pull/12057의 @dependentbot에 의해 /iotdb-connector/grafana-plugin의 2.0.0에서 2.0.1로 IP 범프</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12056의 @Caideyipi에 의한 기록 추출기 플러시 취소로 인해 발생하는 잠재적 손실 포인트 버그 수정</li>
+<li>https://github.com/apache/iotdb/pull/12060에서 @shuwenwei의 '병합' 명령을 사용하는 문제를 수정했습니다.</li>
+<li>파이프: CN이 메타 동기화에서 드롭 파이프 오류를 감지할 수 없고 https://github.com/apache/iotdb/pull/12059의 @Caideyipi에 의해 드롭 파이프를 지속적으로 건너뛸 수 있는 버그를 수정했습니다.</li>
+<li>[IOTDB-6297] https://github.com/apache/iotdb/pull/12043의 @Beyyes가 <code>aggregation with align by device</code> 상황에서 배포 계획을 최적화합니다.</li>
+<li>[IOTDB-6298] https://github.com/apache/iotdb/pull/12065의 @JackieTien97에 의해 시간 간격에 따른 그룹의 번호 오버플로 수정</li>
+<li>[IOTDB-6299] https://github.com/apache/iotdb/pull/12068의 @liuminghui233에 의한 필터 및 오프셋 푸시다운으로 인해 발생하는 중복된 데이터 프로세스 병합 버그 수정</li>
+<li>https://github.com/apache/iotdb/pull/12071에 @lancelly의 집계 함수 MinBy를 도입했습니다.</li>
+<li>Procedure에 대한 복구 IT를 추가하고 https://github.com/apache/iotdb/pull/12045에서 @liyuheng55555로 ProcedureStore를 삭제합니다.</li>
+<li>PBTree: https://github.com/apache/iotdb/pull/12048의 @linxt20을 통해 MNode 관리를 위한 이중 버퍼 컨테이너 구현</li>
+<li>https://github.com/apache/iotdb/pull/12081에서 @HThou에 의한 플러시 메모리 확인 최적화</li>
+<li>[IOTDB-6302] https://github.com/apache/iotdb/pull/12086에서 @HTHou에 의한 ISO_LOCAL_DATE_TIME 타임스탬프 형식 지원 강화</li>
+<li>IT: https://github.com/apache/iotdb/pull/12066의 @l2280212에 의해 다시 시작하지 못한 경우 오류 로그를 지우기 위해 IT 다시 시작의 일부 변경 사항을 되돌립니다.</li>
+<li>https://github.com/apache/iotdb/pull/12073의 @CritasWang에 의해 ci를 github ci로 변경합니다.</li>
+<li>feat(bat): https://github.com/apache/iotdb/pull/12069에서 @CritasWang이 제목을 추가하고 형식을 설정합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12079의 @bigreybear가 PBTree.SchemaFile의 교착 상태를 수정했습니다.</li>
+<li>fix.root 권한이 상실되고 역할이 부여됩니다. 작성자: https://github.com/apache/iotdb/pull/12091의 @ColinLeeo</li>
+<li>[IOTDB-6300] https://github.com/apache/iotdb/pull/12074의 @JackieTien97에 의한 삽입 문의 모든 열 인덱스에서 장소 시간 열 지원</li>
+<li>https://github.com/apache/iotdb/pull/12082의 @Cpaulyz를 통해 Drop 데이터베이스 시간 초과 반환 메시지를 더 자세히 만듭니다.</li>
+<li>새 버퍼의 모든 노드가 https://github.com/apache/iotdb/pull/12093의 @Cpaulyz에 의해 정규화되지 않은 경우 VolatileSubtreeIterator 누락 업데이트 버퍼 수정</li>
+<li>Pbtree: https://github.com/apache/iotdb/pull/12077의 @linxt20에 의해 디스크 및 버퍼에 대한 병합 정렬을 반복하는 MNode</li>
+<li>https://github.com/apache/iotdb/pull/12094에 @liyuheng55555의 FileUtils.moveFileSafe 기능 추가</li>
+<li>https://github.com/apache/iotdb/pull/12090에서 @CRZbulabula에 의한 데이터 파티션 할당에 대한 로그를 추가합니다.</li>
+<li>수정: IoTDBPreparedStatement는 https://github.com/apache/iotdb/pull/12095에서 @CritasWang으로 addBatch 기능을 구현합니다.</li>
+<li>[IOTDB-6303] https://github.com/apache/iotdb/pull/12089에서 @CRZbulabula로 사용자, 역할 및 프로시저 폴더의 기본 경로를 수정합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12053의 @liyuheng55555에 의한 IoTDBConfig의 캐시 클러스터 ID</li>
+<li>새로운 계획 최적화 도구 구현: https://github.com/apache/iotdb/pull/11859의 @liuminghui233에 의한 PredicatePushDown</li>
+<li>https://github.com/apache/iotdb/pull/12098의 @OneSizeFitsQuorum을 통해 ConfigNode ConsensusManager 초기화 로직을 최적화합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12075의 @Pengzna에 의해 configLeader가 존재할 때 재시도를 기다리지 마십시오.</li>
+<li>https://github.com/apache/iotdb/pull/12039의 @shuwenwei가 제공하는 더 빠른 수리 데이터</li>
+<li>https://github.com/apache/iotdb/pull/12104의 @dependentbot에 의해 2.12.18에서 2.12.19로 org.scala-lang:scala-library 범프</li>
+<li>https://github.com/apache/iotdb/pull/12103의 @dependentabot에 의해 1.17.0에서 1.17.2로 flink.version 범프</li>
+<li>[IOTDB-6305] https://github.com/apache/iotdb/pull/12106에 @yx-zhang의 show current_timestamp 문 추가</li>
+<li>[IOTDB-6306] 부울 유형의 UDTF가 https://github.com/apache/iotdb/pull/12105의 @lancelly에 의한 필터에서 지원되지 않는 문제 수정</li>
+<li>[IOTDB-6301] https://github.com/apache/iotdb/pull/12080의 @CRZbulabula를 통해 삽입을 먼저 최적화합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12126에서 @HeimingZ가 DataRegion에 대한 TsFile 제거를 추가했습니다.</li>
+<li>https://github.com/apache/iotdb/pull/12132의 @HTHou가 wal 파일에서 memTable ID를 읽지 못하는 문제 수정</li>
+<li>파이프 구독: https://github.com/apache/iotdb/pull/12121에서 @VGalaxies를 통해 구독 client RPC 페이로드를 초기화합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12135에서 @HTHou가 무시한 udf lib의 일부 IT 수정</li>
+<li>압축 일정 수정 작업 관리자는 https://github.com/apache/iotdb/pull/12125의 @shuwenwei에 의해 로그의 일부 출력을 중지하고 수정할 수 없습니다.</li>
+<li>[IOTDB-6304] 쿼리에서 EXPLAN ANALYZE를 지원합니다. 작성자: https://github.com/apache/iotdb/pull/12100의 @ycycse</li>
+<li>파이프: 출시된 PipeRawTabletInsertionEvent의 태블릿이 여전히 참조되어 https://github.com/apache/iotdb/pull/12117의 @Caideyipi에 의해 OOM이 발생하는 버그를 수정했습니다.</li>
+<li>flink-iotdb-connector: IoTDBSink가 https://github.com/apache/iotdb/pull/12133에서 @xuanronaldo의 NPE를 발생시킵니다.</li>
+<li>[IOTDB-6297] 일부 장치가 https://github.com/apache/iotdb/pull/12102에서 @Beyyes에 의해 데이터 영역을 교차할 때 장치별 집계 정렬에서 배포 계획을 최적화합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12137의 @liyuheng55555를 통해 DataNode 등록 중에 ConfigNode 목록을 조기에 설정합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12140에서 @HTHou가 &quot;ci를 github ci로 변경&quot;을 되돌립니다.</li>
+<li>로그 무시: memtableId -9223372036854775808은 https://github.com/apache/iotdb/pull/12141의 @SteveYurongSu가 MemTableId2Info에서 찾을 수 없습니다.</li>
+<li>[IOTDB-6309] https://github.com/apache/iotdb/pull/12116의 @CRZbulabula에 의한 자동 Ratis Leader Balance의 라거 간격</li>
+<li>https://github.com/apache/iotdb/pull/12143의 @OneSizeFitsQuorum이 SimpleConsensus에서 ConfigNode 시작 오류를 수정했습니다.</li>
+<li>파이프 메타 동기화: https://github.com/apache/iotdb/pull/11794의 @SteveYurongSu를 통해 서로 다른 클러스터 간의 메타 데이터 동기화를 지원합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12111에서 @JackieTien97이 작성한 org.openjdk.jol.jol-core 및 io.airlift.slice에 대한 종속성을 제거합니다.</li>
+<li>버그 수정: https://github.com/apache/iotdb/pull/12147의 @linxt20에 의한 CachedMNodeContainerIterator의 변경 논리 오류</li>
+<li>파이프: <code>PipeRealtimeDataRegionExtractor</code>가 https://github.com/apache/iotdb/pull/12118의 @VGalaxies에 바인딩된 시간 파티션을 가져올 수 없는 문제 수정</li>
+<li>버그 수정: https://github.com/apache/iotdb/pull/12134의 @liyuheng55555가 하위 프로시저를 완료하기 전에 상위 프로시저를 실행하면 안 됩니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12152의 @SteveYurongSu가 작성한 레거시 수신기의 안전하지 않은 실행 경합 문제 수정(IoTDBPipeDataSinkIT.testLegacyConnector 수정)</li>
+<li>파이프 IT: https://github.com/apache/iotdb/pull/12153의 @SteveYurongSu에 의한 임시 수정 CI에 IoTDBPipeNullValueIT에 대한 매개변수 &quot;connector.batch.enable&quot; = &quot;false&quot;를 추가합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12151의 @shuwenwei에 의해 StorageEngine이 느리게 복구되는 문제 수정</li>
+<li>파이프: 닫히지 않은 tsfile이 https://github.com/apache/iotdb/pull/12156의 @Caideyipi에 의해 <code>isEventTimeOverlappedWithTimeRange()</code> 판단(testInsertNullValueTemplate에서 CI 실패)에 도달할 때 잠재적인 손실 포인트 버그 수정</li>
+<li>[IOTDB-6301] https://github.com/apache/iotdb/pull/12136의 @BUAAserein을 통해 먼저 삽입 최적화</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12085에서 @DanielWang2035의 IoTDB 스타일 패턴 지원</li>
+<li>파이프 메타: https://github.com/apache/iotdb/pull/12159의 @Caideyipi가 IT 및 디렉토리의 논리 보기 관련 논리 및 일부 버그 수정을 완료했습니다.</li>
+<li>UDF: https://github.com/apache/iotdb/pull/12158의 @caozj1011에 의해 UDFParameters에 &quot;timestampPrecision&quot;을 추가합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12162의 @HTHou가 Windows에서 cpp client IT를 수정합니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12164의 @Caideyipi가 모든 파이프 IT에 필요한 플러시를 보완하도록 IT를 리팩터링했습니다.</li>
+<li>[IOTDB-6310] https://github.com/apache/iotdb/pull/12160의 @JackieTien97에 의한 쿼리 리소스 초기화 최적화</li>
+<li>https://github.com/apache/iotdb/pull/12142의 @shuwenwei가 작성한 압축 모듈의 ClosedByInterruptException으로 인해 발생한 오류 로그 수정</li>
+<li>https://github.com/apache/iotdb/pull/12157의 @JackieTien97이 향후 테이블 모델을 지원하도록 IQueryExecution을 리팩터링합니다.</li>
+<li>수정(jdbc): 카탈로그가 &quot;Apache IoTDB&quot;인 경우 https://github.com/apache/iotdb/pull/12166의 @CritasWang으로 무시합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12155의 @Beyyes가 datanode_slow_sql.log의 기본 요청 api를 인쇄합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12168의 @dependentbot에 의해 /iotdb-connector/grafana-plugin의 1.31.0에서 1.33.0로 google.golang.org/protobuf를 범프합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12167의 @shuwenwei가 하나의 압축 일정 작업자로 바인딩된 데이터 영역의 무작위 일정 압축</li>
+<li>https://github.com/apache/iotdb/pull/12169의 @Caideyipi에 의한 &quot;into&quot; 패턴 실패 문제로 논리적 뷰 생성이 수정되었습니다.</li>
+<li>스키마 영역 스냅샷 파서를 지원합니다. https://github.com/apache/iotdb/pull/12145의 @ColinLeeo 작성</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12114의 @xuanronaldo에 의해 sdt-sampling-processor 구현 및 리팩터링된 다운 샘플링 프로세서</li>
+<li>UDF: https://github.com/apache/iotdb/pull/12146에 @caozj1011의 봉투 복조 분석을 위한 udf 기능을 추가합니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12170의 @Caideyipi에 의해 누락된 논리적 뷰 멱등성 문제 및 일부 IT 검사 적용 범위 생성 수정</li>
+<li>https://github.com/apache/iotdb/pull/12110의 @liyuheng55555에 의해 통합 테스트 클러스터가 더 빠르게 중지됩니다.</li>
+<li>https://github.com/apache/iotdb/pull/12175의 @JackieTien97이 작성한 NodeSupplier.close()와 run() 사이의 동시 버그 수정</li>
+<li>https://github.com/apache/iotdb/pull/12176에서 @HeimingZ의 wal 삭제 정렬 방법 수정</li>
+<li>https://github.com/apache/iotdb/pull/12173의 @Caideyipi에 의한 단순 합의 복구 문제 수정</li>
+<li>https://github.com/apache/iotdb/pull/12179의 @HTHou가 https://projects.apache.org/project.html?iotdb의 정보를 업데이트하려면 iotdb-doap.rdf를 업데이트하세요.</li>
+<li>https://github.com/apache/iotdb/pull/12050의 @MrQuansy가 TElasticFramedTransport를 위한 Thrift Zero-Copy 최적화를 수행했습니다.</li>
+<li>https://github.com/apache/iotdb/pull/12174의 @Cpaulyz에 의한 카운트 최적화/시계열 삭제 root.** 또는 root.db.**</li>
+<li>구독: https://github.com/apache/iotdb/pull/12149의 @MiniSho가 제공하는 ConfigNode의 구독 관리</li>
+<li>https://github.com/apache/iotdb/pull/12182의 @dependentbot에 의해 /iotdb-connector/grafana-plugin의 1.15.4에서 1.15.6로의 범프 팔로우 리디렉션</li>
+<li>https://github.com/apache/iotdb/pull/12181의 @dependentabot에 의해 9.0.83에서 9.0.86로 org.apache.tomcat.embed:tomcat-embed-core 범프</li>
+<li>https://github.com/apache/iotdb/pull/12180의 @dependentabot에 의해 com.nimbusds:nimbus-jose-jwt를 9.34에서 9.37.2로 범프합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12171에서 @HTHou가 동시에 빈 TsFile을 플러시하고 쿼리할 때 교착 상태 수정</li>
+<li>https://github.com/apache/iotdb/pull/12185의 @HTHou가 마스터 버전을 1.3.2-SNAPSHOT로 업데이트합니다.</li>
+<li>TimeoutChangeableTFastFramedTransport가 사용되지 않아 https://github.com/apache/iotdb/pull/12186의 @Caideyipi에 의한 중고품 전송에서 시간 초과 변경이 비활성화되는 버그를 수정했습니다.</li>
+<li>[IOTDB-6312] https://github.com/apache/iotdb/pull/12191에서 @JackieTien97이 잘못된 비밀번호를 사용하는 동안 올바른 오류 메시지가 표시됩니다.</li>
+<li>https://github.com/apache/iotdb/pull/12194에서 @HTHou에 의한 Ratis 합의를 사용하는 데이터 영역에서 플러시 명령이 실패하는 문제 수정</li>
+<li>https://github.com/apache/iotdb/pull/12172의 @Beyyes가 예상 메모리 및 최대 중복 페이지에 대한 더 많은 쿼리 측정항목을 추가합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12187의 @Beyyes가 느린 쿼리의 기본 임계값을 30초에서 10초로 변경합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12196의 @JackieTien97에 의해 nodeurl의 첫 번째 노드를 사용할 수 없는 동안 SessionConnection의 NPE 수정</li>
+<li>파이프: CreateMultiTimeSeriesStatement로 인해 이미 존재하는 시계열 예외를 처리할 수 없는 문제를 수정하고 https://github.com/apache/iotdb/pull/12198의 @SteveYurongSu가 자동 복구 쇼 케이스를 위해 예외 처리 프로세서를 추가하도록 했습니다.</li>
+<li>https://github.com/apache/iotdb/pull/12199의 @Sh-Zh-7에 의해 매핑 가능한 UDTF의 입력 열 끝에 시간 열을 추가합니다.</li>
+<li>[IOTDB-6313] https://github.com/apache/iotdb/pull/12200의 @JackieTien97에 의한 FILL(LINEAR)의 잘못된 구현 수정</li>
+<li>[IOTDB-6314] https://github.com/apache/iotdb/pull/12204에서 @ycycse의 쿼리로 explainAnalyze를 처리합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12205에서 @JackieTien97이 TsFileResourceManager에 대한 쿼리 메트릭을 추가했습니다.</li>
+<li>https://github.com/apache/iotdb/pull/12207의 @dependentbot에 의해 /iotdb-client/client-py의 22.3.0에서 24.3.0로 검정색 범프</li>
+<li>범프 org.springframework:spring-web 5.3.30에서 5.3.33로 https://github.com/apache/iotdb/pull/12084의 @dependentabot에 의해</li>
+<li>[IOTDB-6301] https://github.com/apache/iotdb/pull/12209의 @BUAAserein에 의해 단일 복제본에 대해 먼저 삽입 최적화</li>
+<li>문자열 장치 ID를 https://github.com/apache/iotdb/pull/12177의 @shuwenwei에 의해 IDeviceID 인터페이스로 대체합니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12213에서 @SteveYurongSu가 시스템을 재부팅한 후 PipeMetaSyncProcedure를 너무 많이 실행하지 마세요.</li>
+<li>https://github.com/apache/iotdb/pull/12193에서 @HThou에 의한 isClusterMode 구성 제거</li>
+<li>https://github.com/apache/iotdb/pull/12214의 @dependentabot에 의해 2.9.0에서 2.10.1로 org.apache.commons:commons-configuration2 범프</li>
+<li>https://github.com/apache/iotdb/pull/12202의 @liyuheng55555에 의한 리팩토링 절차 복구 프레임워크</li>
+<li>CN이 실수로 DN의 기능을 삭제한 경우 <code>SHOW FUNCTIONS</code>에 'UNKNOWN'이 표시됩니다. https://github.com/apache/iotdb/pull/12208의 @Sh-Zh-7 작성</li>
+<li>https://github.com/apache/iotdb/pull/12201의 @Sh-Zh-7에 의해 UDAF의 입력 열 끝으로 시간 열을 왼쪽으로 회전합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12088의 @Pengzna가 IoTDB JVM GC 옵션에 새로운 기능을 소개합니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12216의 @Caideyipi가 구문 분석하거나 보고해서는 안되는 필터링된 빈 tsFiles입니다.</li>
+<li>https://github.com/apache/iotdb/pull/12211에서 @ColinLeeo의 구성 스냅샷 파서 지원</li>
+<li>파이프 구독: https://github.com/apache/iotdb/pull/12138의 @VGalaxies를 통해 DN에서 구독 에이전트를 초기화합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12218의 @ycycse에 의한 EXPLAIN ANALYZE의 NPE 문제 수정</li>
+<li>https://github.com/apache/iotdb/pull/12203의 @shuwenwei에 의한 압축에서 일관성이 없는 계열 데이터 유형 허용</li>
+<li>https://github.com/apache/iotdb/pull/12224의 @MrQuansy가 사전 인코더에서 중복 조회를 제거합니다.</li>
+<li>수정: https://github.com/apache/iotdb/pull/12225의 @ycycse를 통해 TopK-Node 위의 보다 일반적인 노드 유형을 부모로 고려합니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12210의 @Caideyipi에 의해 범용 집계 프레임워크로 집계 프로세서가 도입되었습니다.</li>
+<li>https://github.com/apache/iotdb/pull/12229의 @liyuheng55555에 의한 비원자 프로시저 ID 생성으로 인해 발생하는 프로시저 동시성 문제 수정</li>
+<li>cn 파서 및 코드 스타일을 수정합니다. https://github.com/apache/iotdb/pull/12231의 @ColinLeeo 작성</li>
+<li>UDF: https://github.com/apache/iotdb/pull/12233의 @caozj1011에 의한 주파수 매개변수 없이 엔벨로프 기능 실행 오류 수정</li>
+<li>로그: https://github.com/apache/iotdb/pull/12235에 @SteveYurongSu가 작성한 informLeaderReady, informLeaderChanged 및 프로시저 작업자에 대한 로그를 추가합니다.</li>
+<li>하트비트를 사용하여 https://github.com/apache/iotdb/pull/12232의 @liyuheng55555가 DataNode의 ConfigNodeList를 업데이트합니다.</li>
+<li>[RatisConsensus] https://github.com/apache/iotdb/pull/12236에서 @SzyWilliam이 JavaUtils 종속성을 제거합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12238에서 @liyuheng55555의 GraalVM를 사용하는 경우 사용자에게 경고합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12165의 @liyuheng55555에 의한 지역 마이그레이션 개선</li>
+<li>https://github.com/apache/iotdb/pull/12239의 @Pengzna가 IoTDB JVM 옵션에서 -XX:-UseBiasedLock을 제거합니다.</li>
+<li>위업: 다른 패키지에 BasicAuthorizer 구현을 추가할 수 있도록 일부 메소드의 가시성을 리팩토링했습니다. 작성자: https://github.com/apache/iotdb/pull/12195의 @chrisdutz</li>
+<li>https://github.com/apache/iotdb/pull/12227의 @JackieTien97이 각 Seq 및 Unseq 리소스에 대한 주문 시간과 충족된 정보를 기억하여 SeriesScanUtil을 최적화합니다.</li>
+<li>구독: https://github.com/apache/iotdb/pull/12217의 @DanielWang2035가 CN에서 일부 문제를 수정했습니다.</li>
+<li>https://github.com/apache/iotdb/pull/12237에서 @CritasWang으로 cli 클래스 경로를 변경합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12241의 @liyuheng55555가 작성한 C++ client 빌드 문제 수정</li>
+<li>[RatisConsensus] https://github.com/apache/iotdb/pull/12242에서 @SzyWilliam의 강제 스냅샷을 지원하는 범프 비율 스냅샷 버전</li>
+<li>최적화 문자열 값 유형은 https://github.com/apache/iotdb/pull/12223의 @HThou에 의해 논리를 추론합니다.</li>
+<li>IoTConsensus: https://github.com/apache/iotdb/pull/12243의 @BUAAserein에 의한 TApplicationException으로 인해 발생하는 배치 재시도 건너뛰기</li>
+<li>https://github.com/apache/iotdb/pull/12190의 @dependentbot에 의해 jackson.version을 2.15.3에서 2.15.4로 범프합니다.</li>
+<li>파이프: https://github.com/apache/iotdb/pull/12245의 @SteveYurongSu가 PipeResourceManagerHolder.<clinit> 및 PipePeriodicalJobExecutor로 인해 발생한 교착 상태를 수정합니다.</li>
+<li>[IOTDB-6316] https://github.com/apache/iotdb/pull/12244의 @JackieTien97에 의한 압축과 로드 사이의 잠재적인 동시 버그 수정</li>
+<li>구독: https://github.com/apache/iotdb/pull/12247의 @DanielWang2035에 의한 주제/소비자 그룹이 없을 때 메타 동기화를 올바르게 중지합니다.</li>
+<li>구독: 구독 세션 및 소비자 및 파이프 초기화: https://github.com/apache/iotdb/pull/12228의 @VGalaxies가 기록 추출기로 수신한 닫히지 않은 tsfile로 인해 발생한 데이터 포인트 손실 수정</li>
+<li>https://github.com/apache/iotdb/pull/12250의 @shuwenwei가 RepairDataFileScanUtil에서 압축 해제 바이트 버퍼를 수정함</li>
+<li>파이프: https://github.com/apache/iotdb/pull/11998의 @Caideyipi가 논리를 전송하는 파이프 tsFiles 및 스키마 영역 스냅샷에서 모드 전송을 지원합니다.</li>
+<li>수정: https://github.com/apache/iotdb/pull/12240의 @ycycse에 의한 LimitNode 위의 최적화에서 보다 일반적인 노드 유형을 고려합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12252의 @liyuheng55555에 의해 WAL 업그레이드 절차 시 강제로 스냅샷을 찍습니다.</li>
+<li>https://github.com/apache/iotdb/pull/12255의 @shuwenwei가 압축 작업 우선순위 비교기를 수정합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12248의 @2b3c511에 의한 CSV 가져오기 및 내보내기 스크립트를 기반으로 SQL 파일의 가져오기 및 내보내기 기능을 추가합니다.</li>
+<li>https://github.com/apache/iotdb/pull/12113의 @l2280212에 의해 insertRecords를 insertTablets로 반전</li>
+<li>https://github.com/apache/iotdb/pull/12249의 @jt2594838에 의해 LZ4Uncompressor의 잘못된 인수 수정</li>
+<li>구독: https://github.com/apache/iotdb/pull/12254의 @VGalaxies가 DN 및 세션의 일부 문제를 수정하고 IT를 개선합니다.</li>
+<li>파이프: 수신기 측 데이터 노드 리디렉션으로 인해 구성 수신기가 재설정될 때 핸드셰이크 논리가 추가되었으며 https://github.com/apache/iotdb/pull/12256의 @Caideyipi가 IT 및 리팩터링을 강화했습니다.</li>
+<li>지역 마이그레이션 관련 작업은 https://github.com/apache/iotdb/pull/12246의 @liyuheng55555님이 하셨습니다.</li>
+<li>[IOTDB-6307] https://github.com/apache/iotdb/pull/12183의 @CRZbulabula에 의한 다중 데이터베이스용 GCR 알고리즘</li>
+<li>지역 마이그레이션 관련 작업은 https://github.com/apache/iotdb/pull/12259의 @liyuheng55555님이 하셨습니다.</li>
+<li>[IOTDB-6308] https://github.com/apache/iotdb/pull/12184의 @CRZbulabula에 의한 다중 데이터베이스용 CFD 알고리즘
+<strong>전체 Changelog</strong>: https://github.com/apache/iotdb/compare/v1.3.1...v1.3.2</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>소스</strong> <a href="https://github.com/apache/iotdb">apache/iotdb</a> · <code>v1.3.2</code> · 2024-06-27 · <a href="https://github.com/apache/iotdb/releases/tag/v1.3.2">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>iotdb v1.3.2</h1>
+<h2>Highlights</h2>
+<ul>
+<li>
+<p><strong>Query and analytics</strong> — <code>EXPLAIN ANALYZE</code> reports time spent at each SQL execution stage, while the new UDAF framework and <code>MaxBy</code>/<code>MinBy</code> enable custom aggregates and retrieval of extreme values with their timestamps. Filtering, aligned-by-device aggregation plans, <code>insertRecords</code>, and first-insert paths also receive performance improvements.</p>
+</li>
+<li>
+<p><strong>Pipe and synchronization</strong> — Pattern-based path matching, metadata synchronization, cross-cluster metadata synchronization, and <code>ALTER PIPE</code> replace/modify support make replication easier to manage and plugins updatable without restarting Pipe tasks. Source-cluster detection now uses <code>clusterId</code>, while extractor/restart fixes strengthen at-least-once semantics and address data-loss races, OOMs, and failed Pipe operations. Pipe users should prioritize upgrading and verify cluster identification and endpoint configuration afterward.</p>
+</li>
+<li>
+<p><strong>Production stability</strong> — Fixes target Ratis stalls and restart retries, PBTree and empty-file-flush deadlocks, concurrent write/create/drop database deadlocks, WAL deletion, load/merge races, MQTT and Pipe memory leaks, lost root privileges, and slow storage recovery. These changes are particularly valuable for busy clusters, concurrent workloads, compaction, and restart recovery.</p>
+</li>
+<li>
+<p><strong>SQL and client correctness</strong> — Fixes cover <code>GROUP BY TIME</code> overflow, filter/offset-pushdown merge errors, boolean UDTF filters, Flink connector NPEs, <code>IoTDBPreparedStatement.addBatch</code>, and arbitrary placement of the time column in inserts. JDBC <code>getDouble</code> now performs a type check, so applications relying on permissive conversion should be regression-tested.</p>
+</li>
+<li>
+<p><strong>Breaking changes and upgrade decision</strong> — <strong>Breaking changes:</strong> SQL <code>merge</code> and write mem-control parameters were removed. Rewrite scripts or jobs using <code>merge</code> and audit related configuration before upgrading. New hard-link-based backup and CSV/TsFile/SQL export/import tools can assist migration. This is a substantive feature and reliability release, not a re-tag or metadata-only update; upgrade if you use Pipe, need the new query capabilities, or suffer from the fixed concurrency/memory issues. Users on stable, light workloads who do not depend on removed functionality can skip it.</p>
+</li>
+</ul>
+<h2>Features &amp; Improvements</h2>
+<ul>
+<li>Storage Module: Performance improvement in the insertRecords interface for writing</li>
+<li>Query Module: New Explain Analyze statement added (monitoring the time spent on each stage of a single SQL execution)</li>
+<li>Query Module: New UDAF (User-Defined Aggregate Function) framework added</li>
+<li>Query Module: New MaxBy/MinBy functions added, supporting the retrieval of maximum/minimum values along with the corresponding timestamps</li>
+<li>Query Module: Performance improvement in value filtering queries</li>
+<li>Data Synchronization: Path matching supports path pattern</li>
+<li>Data Synchronization: Supports metadata synchronization (including time series and related attributes, permissions, etc.)</li>
+<li>Stream Processing: Added Alter Pipe statement, supporting hot updates of plugins for Pipe tasks</li>
+<li>System Module: System data point count statistics now include statistics for data imported by loading TsFile</li>
+<li>Scripts and Tools: New local upgrade backup tool added (backing up original data through hard links)</li>
+<li>Scripts and Tools: New export-data/import-data scripts added, supporting data export in CSV, TsFile formats or SQL statements</li>
+<li>Scripts and Tools: Windows environment now supports distinguishing ConfigNode, DataNode, and Cli by window name
+...</li>
+</ul>
+<h2>Bugs</h2>
+<ul>
+<li>Optimize the error message when a NullPointerException (NPE) occurs due to a timeout when dropping a database.</li>
+<li>Add logs for notifyLeaderReady, notifyLeaderChanged, and procedure worker.</li>
+<li>Add compatibility handling for existing erroneous data during file merging.</li>
+<li>Fix the deadlock issue caused by flushing empty files during querying.</li>
+<li>Fix the issue where Ratis becomes unresponsive during read, write, and delete operations.</li>
+<li>Fix the concurrent bug in load and merge operations.</li>
+<li>Fix the issue where the system's compression ratio is recorded as a negative number in the file for certain scenarios.</li>
+<li>Fix the ConcurrentModificationException issue during memory estimation for merge tasks.</li>
+<li>Fix potential deadlocks that may occur when writing, automatically creating, and deleting databases concurrently.
+...</li>
+</ul>
+<h2>What's Changed</h2>
+<ul>
+<li>Delete write mem control parameters by @l2280212 in https://github.com/apache/iotdb/pull/12007</li>
+<li>Pipe: Ensure at-least-once semantic by forcibly starting PipeHistoricalDataRegionTsFileExtractor after pipe restart by @Caideyipi in https://github.com/apache/iotdb/pull/12010</li>
+<li>Separate the synchronized block of AbstractCompactionEstimator file info cache by @shuwenwei in https://github.com/apache/iotdb/pull/12019</li>
+<li>Pipe: using clusterId to judge whether the target cluster is source cluster by @xuanronaldo in https://github.com/apache/iotdb/pull/11994</li>
+<li>Storage Engine: fix wal delete thread exception because multi thread safety question by @caozj1011 in https://github.com/apache/iotdb/pull/12020</li>
+<li>PBTree: Fix Dead Lock and Refactor write/update inteface by @bigreybear in https://github.com/apache/iotdb/pull/11985</li>
+<li>Remove sql <code>merge</code> by @shuwenwei in https://github.com/apache/iotdb/pull/12021</li>
+<li>Load: Trigger last flush time map &amp; tsfile resource degrading after successful load by @SteveYurongSu in https://github.com/apache/iotdb/pull/12024</li>
+<li>feat(jdbc):getDouble add type check by @CritasWang in https://github.com/apache/iotdb/pull/12023</li>
+<li>Remove infinite retry logic for replica inconsistency to avoid potential problems by @OneSizeFitsQuorum in https://github.com/apache/iotdb/pull/12028</li>
+<li>Pipe: Support &quot;sink.host&quot; and &quot;connector.host&quot; key in receiver IP specification by @Caideyipi in https://github.com/apache/iotdb/pull/12017</li>
+<li>Fixed Ratis query not retrying when DataNode restarts by @OneSizeFitsQuorum in https://github.com/apache/iotdb/pull/12029</li>
+<li>Pipe: support replace and modify mode for alter pipe sql by @VGalaxies in https://github.com/apache/iotdb/pull/12018</li>
+<li>Storage Engine: put DeviceCache into the total memory of the storage engine by @caozj1011 in https://github.com/apache/iotdb/pull/12016</li>
+<li>Bump jackson.version from 2.15.2 to 2.15.3 by @dependabot in https://github.com/apache/iotdb/pull/12014</li>
+<li>IT framework supports restarting cluster by @l2280212 in https://github.com/apache/iotdb/pull/12022</li>
+<li>Fix typo for parameter dn_multi_dir_strategy by @OneSizeFitsQuorum in https://github.com/apache/iotdb/pull/12033</li>
+<li>Upgrade github action version to fix the warning by @HTHou in https://github.com/apache/iotdb/pull/12032</li>
+<li>Introduce UDAF(User-Defined Aggregation Functions) by @Sh-Zh-7 in https://github.com/apache/iotdb/pull/12005</li>
+<li>Pipe: Move parsing event logic into PipeProcessorSubtask to separate CPU intensive and IO intensive tasks by @DanielWang2035 in https://github.com/apache/iotdb/pull/11965</li>
+<li>DataNodeDevicePathCache should use free memory of memtable by @HTHou in https://github.com/apache/iotdb/pull/12034</li>
+<li>Pipe: Revert &quot;Pipe: stop pipe using restarting strategy to unpin the wal's reference count to avoid WAL stacking (#11971)&quot; to avoid unnecessary pipe drop during subtask exception handling by @Caideyipi in https://github.com/apache/iotdb/pull/12031</li>
+<li>Pipe: Removed mayLinkedTsFileCountReachDangerousThreshold judgement from stuck restart logic by @Caideyipi in https://github.com/apache/iotdb/pull/12041</li>
+<li>Pipe: fixed the bug that processor dies when encountered memory shortage for tablets in a period of time by @Caideyipi in https://github.com/apache/iotdb/pull/12042</li>
+<li>Pipe: Reduced pipe logs and controlled how often the log is printed below a certain frequency by @Caideyipi in https://github.com/apache/iotdb/pull/11973</li>
+<li>[IOTDB-6296] Fix memory leak in MQTTService by @JackieTien97 in https://github.com/apache/iotdb/pull/12046</li>
+<li>Pipe: Pattern parsing pruning: When pattern is at the level below database, the parsing logic can be skipped if tsfiles / tablets completely match with the pattern by @Caideyipi in https://github.com/apache/iotdb/pull/12049</li>
+<li>Bump org.apache.commons:commons-compress from 1.21 to 1.26.0 by @dependabot in https://github.com/apache/iotdb/pull/12058</li>
+<li>Bump ip from 2.0.0 to 2.0.1 in /iotdb-connector/grafana-plugin by @dependabot in https://github.com/apache/iotdb/pull/12057</li>
+<li>Pipe: fixed potential lose point bug caused by cancelled flush of historical extractor by @Caideyipi in https://github.com/apache/iotdb/pull/12056</li>
+<li>Fix it which use 'merge' command by @shuwenwei in https://github.com/apache/iotdb/pull/12060</li>
+<li>Pipe: Fixed the bug that CN cannot sense drop pipe failure in meta sync and may lead to constantly skip of drop pipe by @Caideyipi in https://github.com/apache/iotdb/pull/12059</li>
+<li>[IOTDB-6297] Optimize the distribute plan in the situation of <code>aggregation with align by device</code> by @Beyyes in https://github.com/apache/iotdb/pull/12043</li>
+<li>[IOTDB-6298] Fix number overflow in group by time interval by @JackieTien97 in https://github.com/apache/iotdb/pull/12065</li>
+<li>[IOTDB-6299] Fix bug in merging overlapped data process caused by filter &amp; offset push down by @liuminghui233 in https://github.com/apache/iotdb/pull/12068</li>
+<li>Introduce Aggregation Function MinBy by @lancelly in https://github.com/apache/iotdb/pull/12071</li>
+<li>Add recover IT for Procedure, and delete ProcedureStore by @liyuheng55555 in https://github.com/apache/iotdb/pull/12045</li>
+<li>PBTree: Implement dual-buffer container for MNode management by @linxt20 in https://github.com/apache/iotdb/pull/12048</li>
+<li>Optimize flushing memtable check by @HTHou in https://github.com/apache/iotdb/pull/12081</li>
+<li>[IOTDB-6302] Enhance the support of ISO_LOCAL_DATE_TIME timestamp format by @HTHou in https://github.com/apache/iotdb/pull/12086</li>
+<li>IT: revert some changes in restart IT to make the error log clear when failed to restart by @l2280212 in https://github.com/apache/iotdb/pull/12066</li>
+<li>change ci to github ci by @CritasWang in https://github.com/apache/iotdb/pull/12073</li>
+<li>feat(bat): add title and set format by @CritasWang in https://github.com/apache/iotdb/pull/12069</li>
+<li>Fix dead lock in PBTree.SchemaFile by @bigreybear in https://github.com/apache/iotdb/pull/12079</li>
+<li>fix.root privileges lost and grant role. by @ColinLeeo in https://github.com/apache/iotdb/pull/12091</li>
+<li>[IOTDB-6300] Support place time column at any column index in insert statement by @JackieTien97 in https://github.com/apache/iotdb/pull/12074</li>
+<li>Make Drop database timeout return message more detailed by @Cpaulyz in https://github.com/apache/iotdb/pull/12082</li>
+<li>Fix VolatileSubtreeIterator missing update buffer if all nodes in new buffer are not qualified by @Cpaulyz in https://github.com/apache/iotdb/pull/12093</li>
+<li>Pbtree: MNode iterating with merge sort upon disk and buffer by @linxt20 in https://github.com/apache/iotdb/pull/12077</li>
+<li>Add FileUtils.moveFileSafe function by @liyuheng55555 in https://github.com/apache/iotdb/pull/12094</li>
+<li>Add logs for data partition allocation by @CRZbulabula in https://github.com/apache/iotdb/pull/12090</li>
+<li>fix: IoTDBPreparedStatement implement  addBatch function by @CritasWang in https://github.com/apache/iotdb/pull/12095</li>
+<li>[IOTDB-6303] Correct the default path of user, role and procedure folder by @CRZbulabula in https://github.com/apache/iotdb/pull/12089</li>
+<li>Cache clusterId in IoTDBConfig by @liyuheng55555 in https://github.com/apache/iotdb/pull/12053</li>
+<li>Implement new plan optimizer: PredicatePushDown by @liuminghui233 in https://github.com/apache/iotdb/pull/11859</li>
+<li>Optimize ConfigNode ConsensusManager init logic by @OneSizeFitsQuorum in https://github.com/apache/iotdb/pull/12098</li>
+<li>Do not wait to retry when configLeader exists by @Pengzna in https://github.com/apache/iotdb/pull/12075</li>
+<li>Faster repair data by @shuwenwei in https://github.com/apache/iotdb/pull/12039</li>
+<li>Bump org.scala-lang:scala-library from 2.12.18 to 2.12.19 by @dependabot in https://github.com/apache/iotdb/pull/12104</li>
+<li>Bump flink.version from 1.17.0 to 1.17.2 by @dependabot in https://github.com/apache/iotdb/pull/12103</li>
+<li>[IOTDB-6305] Add show current_timestamp statement  by @yx-zhang in https://github.com/apache/iotdb/pull/12106</li>
+<li>[IOTDB-6306] Fix the issue that UDTF with boolean type is not supported in filter by @lancelly in https://github.com/apache/iotdb/pull/12105</li>
+<li>[IOTDB-6301] Optimize insert first by @CRZbulabula in https://github.com/apache/iotdb/pull/12080</li>
+<li>Add remove TsFile for DataRegion by @HeimingZ in https://github.com/apache/iotdb/pull/12126</li>
+<li>Fix fail to read memTable ids from the wal file by @HTHou in https://github.com/apache/iotdb/pull/12132</li>
+<li>Pipe Subscription: initialize the subscription client RPC payload by @VGalaxies in https://github.com/apache/iotdb/pull/12121</li>
+<li>Fix some ignored ITs of udf lib by @HTHou in https://github.com/apache/iotdb/pull/12135</li>
+<li>Fix compaction schedule task manager cannot stop and modify some output in log by @shuwenwei in https://github.com/apache/iotdb/pull/12125</li>
+<li>[IOTDB-6304] Support EXPLAN ANALYZE in query. by @ycycse in https://github.com/apache/iotdb/pull/12100</li>
+<li>Pipe: fixed the bug that released PipeRawTabletInsertionEvent's tablet is still referenced and causing OOM by @Caideyipi in https://github.com/apache/iotdb/pull/12117</li>
+<li>flink-iotdb-connector: IoTDBSink throws NPE by @xuanronaldo in https://github.com/apache/iotdb/pull/12133</li>
+<li>[IOTDB-6297] Optimize the distribute plan in aggregation align by device when some device cross data regions by @Beyyes in https://github.com/apache/iotdb/pull/12102</li>
+<li>Set ConfigNode list early during DataNode registration by @liyuheng55555 in https://github.com/apache/iotdb/pull/12137</li>
+<li>Revert &quot;change ci to github ci&quot; by @HTHou in https://github.com/apache/iotdb/pull/12140</li>
+<li>Ignore log: memtableId -9223372036854775808 not found in MemTableId2Info by @SteveYurongSu in https://github.com/apache/iotdb/pull/12141</li>
+<li>[IOTDB-6309] Lager interval for auto ratis leader balance by @CRZbulabula in https://github.com/apache/iotdb/pull/12116</li>
+<li>Fixed ConfigNode startup error in SimpleConsensus by @OneSizeFitsQuorum in https://github.com/apache/iotdb/pull/12143</li>
+<li>Pipe meta sync: support meta data sync between different clusters by @SteveYurongSu in https://github.com/apache/iotdb/pull/11794</li>
+<li>Remove dependency on org.openjdk.jol.jol-core and io.airlift.slice by @JackieTien97 in https://github.com/apache/iotdb/pull/12111</li>
+<li>fix bug : the change logic error of the CachedMNodeContainerIterator by @linxt20 in https://github.com/apache/iotdb/pull/12147</li>
+<li>Pipe: fix <code>PipeRealtimeDataRegionExtractor</code> cannot fetch time partition bound by @VGalaxies in https://github.com/apache/iotdb/pull/12118</li>
+<li>Fix bug: parent procedure should not execute before sub-procedure finished by @liyuheng55555 in https://github.com/apache/iotdb/pull/12134</li>
+<li>Pipe: fix legacy receiver's unsafe execution race problem (fix IoTDBPipeDataSinkIT.testLegacyConnector) by @SteveYurongSu in https://github.com/apache/iotdb/pull/12152</li>
+<li>Pipe IT: add parameter &quot;connector.batch.enable&quot; = &quot;false&quot; for IoTDBPipeNullValueIT to temp fix CI by @SteveYurongSu in https://github.com/apache/iotdb/pull/12153</li>
+<li>Fix StorageEngine recover slowly by @shuwenwei in https://github.com/apache/iotdb/pull/12151</li>
+<li>Pipe: Fixed potential lose point bug when an unclosed tsfile reaches <code>isEventTimeOverlappedWithTimeRange()</code> judgement (CI fails on testInsertNullValueTemplate) by @Caideyipi in https://github.com/apache/iotdb/pull/12156</li>
+<li>[IOTDB-6301] Optimize insert first by @BUAAserein in https://github.com/apache/iotdb/pull/12136</li>
+<li>Pipe: support IoTDB-style pattern by @DanielWang2035 in https://github.com/apache/iotdb/pull/12085</li>
+<li>Pipe Meta: Completed the logical view related logics &amp; some bug fixes in IT and dirs by @Caideyipi in https://github.com/apache/iotdb/pull/12159</li>
+<li>UDF: add &quot;timestampPrecision&quot; on UDFParameters by @caozj1011 in https://github.com/apache/iotdb/pull/12158</li>
+<li>Fix cpp client IT on windows by @HTHou in https://github.com/apache/iotdb/pull/12162</li>
+<li>Pipe: Refactored IT to complement necessary flush to all the pipe ITs by @Caideyipi in https://github.com/apache/iotdb/pull/12164</li>
+<li>[IOTDB-6310] Optimize for query resource init by @JackieTien97 in https://github.com/apache/iotdb/pull/12160</li>
+<li>fix error log caused by ClosedByInterruptException in compaction module by @shuwenwei in https://github.com/apache/iotdb/pull/12142</li>
+<li>Refactor IQueryExecution to support Table Model in the future by @JackieTien97 in https://github.com/apache/iotdb/pull/12157</li>
+<li>fix(jdbc): when catalog is &quot;Apache IoTDB&quot;, ignore it by @CritasWang in https://github.com/apache/iotdb/pull/12166</li>
+<li>Print native request api in datanode_slow_sql.log by @Beyyes in https://github.com/apache/iotdb/pull/12155</li>
+<li>Bump google.golang.org/protobuf from 1.31.0 to 1.33.0 in /iotdb-connector/grafana-plugin by @dependabot in https://github.com/apache/iotdb/pull/12168</li>
+<li>Random schedule compaction of bound data regions in one compaction schedule worker by @shuwenwei in https://github.com/apache/iotdb/pull/12167</li>
+<li>Fixed logical view creation with &quot;into&quot; pattern failure problem by @Caideyipi in https://github.com/apache/iotdb/pull/12169</li>
+<li>Support schema region snapshot parser. by @ColinLeeo in https://github.com/apache/iotdb/pull/12145</li>
+<li>Pipe: implemented sdt-sampling-processor &amp; refactored down-sampling-processor by @xuanronaldo in https://github.com/apache/iotdb/pull/12114</li>
+<li>UDF: add an udf function for envelope demodulation analysis by @caozj1011 in https://github.com/apache/iotdb/pull/12146</li>
+<li>Pipe: Fixed create logical view idempotency problem &amp; some IT check coverage missing by @Caideyipi in https://github.com/apache/iotdb/pull/12170</li>
+<li>Integration test cluster stop faster by @liyuheng55555 in https://github.com/apache/iotdb/pull/12110</li>
+<li>Fix Concurrent bug between NodeSupplier.close() and its run() by @JackieTien97 in https://github.com/apache/iotdb/pull/12175</li>
+<li>Fix wal delete sort method by @HeimingZ in https://github.com/apache/iotdb/pull/12176</li>
+<li>Fixed simple consensus recover problem by @Caideyipi in https://github.com/apache/iotdb/pull/12173</li>
+<li>Update iotdb-doap.rdf to update the info in https://projects.apache.org/project.html?iotdb by @HTHou in https://github.com/apache/iotdb/pull/12179</li>
+<li>Thrift zero-copy optimization for TElasticFramedTransport by @MrQuansy in https://github.com/apache/iotdb/pull/12050</li>
+<li>Optimize Count/Delete Timeseries root.** or root.db.** by @Cpaulyz in https://github.com/apache/iotdb/pull/12174</li>
+<li>Subscription: Subscription Management On ConfigNode by @MiniSho in https://github.com/apache/iotdb/pull/12149</li>
+<li>Bump follow-redirects from 1.15.4 to 1.15.6 in /iotdb-connector/grafana-plugin by @dependabot in https://github.com/apache/iotdb/pull/12182</li>
+<li>Bump org.apache.tomcat.embed:tomcat-embed-core from 9.0.83 to 9.0.86 by @dependabot in https://github.com/apache/iotdb/pull/12181</li>
+<li>Bump com.nimbusds:nimbus-jose-jwt from 9.34 to 9.37.2 by @dependabot in https://github.com/apache/iotdb/pull/12180</li>
+<li>Fix deadlock when flush an empty TsFile and query concurrently by @HTHou in https://github.com/apache/iotdb/pull/12171</li>
+<li>Update master verison to 1.3.2-SNAPSHOT by @HTHou in https://github.com/apache/iotdb/pull/12185</li>
+<li>Fixed the bug that TimeoutChangeableTFastFramedTransport is unused so that timeout changing is disabled in thrift transferring by @Caideyipi in https://github.com/apache/iotdb/pull/12186</li>
+<li>[IOTDB-6312] Throw correct error msg while using wrong password by @JackieTien97 in https://github.com/apache/iotdb/pull/12191</li>
+<li>Fix flush command failed when dataregion using ratis consensus by @HTHou in https://github.com/apache/iotdb/pull/12194</li>
+<li>Add more query metrics for estimated memory and max overlapped page by @Beyyes in https://github.com/apache/iotdb/pull/12172</li>
+<li>Change default threshold of slow query from 30s to 10s by @Beyyes in https://github.com/apache/iotdb/pull/12187</li>
+<li>Fix NPE in SessionConnection while first node in nodeurls is unavailable by @JackieTien97 in https://github.com/apache/iotdb/pull/12196</li>
+<li>Pipe: fix unable to handle timeseries already existed exception caused by CreateMultiTimeSeriesStatement &amp; add throwing-exception-processor for auto recovery show cases by @SteveYurongSu in https://github.com/apache/iotdb/pull/12198</li>
+<li>Append time column at the end of input columns in mappable UDTF by @Sh-Zh-7 in https://github.com/apache/iotdb/pull/12199</li>
+<li>[IOTDB-6313] Fix uncorrect implementation in FILL(LINEAR) by @JackieTien97 in https://github.com/apache/iotdb/pull/12200</li>
+<li>[IOTDB-6314] Treat ExplainAnalyze as a query by @ycycse in https://github.com/apache/iotdb/pull/12204</li>
+<li>Add Query Metric for TsFileResourceManager by @JackieTien97 in https://github.com/apache/iotdb/pull/12205</li>
+<li>Bump black from 22.3.0 to 24.3.0 in /iotdb-client/client-py by @dependabot in https://github.com/apache/iotdb/pull/12207</li>
+<li>Bump org.springframework:spring-web from 5.3.30 to 5.3.33 by @dependabot in https://github.com/apache/iotdb/pull/12084</li>
+<li>[IOTDB-6301] Optimize insert first for single replica by @BUAAserein in https://github.com/apache/iotdb/pull/12209</li>
+<li>Replace string device id with interface IDeviceID by @shuwenwei in https://github.com/apache/iotdb/pull/12177</li>
+<li>Pipe: avoid executing too many PipeMetaSyncProcedure after system reboot by @SteveYurongSu in https://github.com/apache/iotdb/pull/12213</li>
+<li>Remove isClusterMode configuration by @HTHou in https://github.com/apache/iotdb/pull/12193</li>
+<li>Bump org.apache.commons:commons-configuration2 from 2.9.0 to 2.10.1 by @dependabot in https://github.com/apache/iotdb/pull/12214</li>
+<li>Refactor Procedure recover framework by @liyuheng55555 in https://github.com/apache/iotdb/pull/12202</li>
+<li>Display 'UNKNOWN' in <code>SHOW FUNCTIONS</code> when CN accidentally drop DN's function. by @Sh-Zh-7 in https://github.com/apache/iotdb/pull/12208</li>
+<li>Left rotate time column to the end of input columns in UDAF by @Sh-Zh-7 in https://github.com/apache/iotdb/pull/12201</li>
+<li>Introducing new features to IoTDB JVM GC options by @Pengzna in https://github.com/apache/iotdb/pull/12088</li>
+<li>Pipe: filtered empty tsFiles which should not be parsed or reported by @Caideyipi in https://github.com/apache/iotdb/pull/12216</li>
+<li>support config snapshot parser by @ColinLeeo in https://github.com/apache/iotdb/pull/12211</li>
+<li>Pipe Subscription: initialize the subscription agent on DN by @VGalaxies in https://github.com/apache/iotdb/pull/12138</li>
+<li>Fix NPE problem in EXPLAIN ANALYZE by @ycycse in https://github.com/apache/iotdb/pull/12218</li>
+<li>Allow series data type not consistent in compaction by @shuwenwei in https://github.com/apache/iotdb/pull/12203</li>
+<li>Remove duplicate lookups in dictionary encoder by @MrQuansy in https://github.com/apache/iotdb/pull/12224</li>
+<li>fix: consider more general type of nodes above TopK-Node as parent by @ycycse in https://github.com/apache/iotdb/pull/12225</li>
+<li>Pipe: Introduced aggregate processor as the universal aggregation framework by @Caideyipi in https://github.com/apache/iotdb/pull/12210</li>
+<li>Fix procedure concurrency problem caused by non-atomic procedure Id generation by @liyuheng55555 in https://github.com/apache/iotdb/pull/12229</li>
+<li>fix cn parser and code style. by @ColinLeeo in https://github.com/apache/iotdb/pull/12231</li>
+<li>UDF: Fix envelope function execution error without frequency parameter by @caozj1011 in https://github.com/apache/iotdb/pull/12233</li>
+<li>Log: add logs for notifyLeaderReady, notifyLeaderChanged and procedure workers by @SteveYurongSu in https://github.com/apache/iotdb/pull/12235</li>
+<li>Use heartbeat to update DataNode's ConfigNodeList by @liyuheng55555 in https://github.com/apache/iotdb/pull/12232</li>
+<li>[RatisConsensus] Remove JavaUtils dependencies by @SzyWilliam in https://github.com/apache/iotdb/pull/12236</li>
+<li>Warn user if they use GraalVM by @liyuheng55555 in https://github.com/apache/iotdb/pull/12238</li>
+<li>Region migration improvement by @liyuheng55555 in https://github.com/apache/iotdb/pull/12165</li>
+<li>Remove -XX:-UseBiasedLock in IoTDB JVM options by @Pengzna in https://github.com/apache/iotdb/pull/12239</li>
+<li>feat: Refactored the visibility of some methods to make it possible to add BasicAuthorizer implementations in other packages. by @chrisdutz in https://github.com/apache/iotdb/pull/12195</li>
+<li>Optimize SeriesScanUtil by memorizing the order time and satisfied information for each Seq and Unseq Resource by @JackieTien97 in https://github.com/apache/iotdb/pull/12227</li>
+<li>Subscription: fix some issues on CN by @DanielWang2035 in https://github.com/apache/iotdb/pull/12217</li>
+<li>change cli classpath by @CritasWang in https://github.com/apache/iotdb/pull/12237</li>
+<li>Fix C++ client build problem by @liyuheng55555 in https://github.com/apache/iotdb/pull/12241</li>
+<li>[RatisConsensus] Bump ratis snapshot version to support force snapshot by @SzyWilliam in https://github.com/apache/iotdb/pull/12242</li>
+<li>Optimize String value type infer logic by @HTHou in https://github.com/apache/iotdb/pull/12223</li>
+<li>IoTConsensus: Skip retry sending batch caused by TApplicationException by @BUAAserein in https://github.com/apache/iotdb/pull/12243</li>
+<li>Bump jackson.version from 2.15.3 to 2.15.4 by @dependabot in https://github.com/apache/iotdb/pull/12190</li>
+<li>Pipe: fix deadlock caused by PipeResourceManagerHolder.<clinit> and PipePeriodicalJobExecutor by @SteveYurongSu in https://github.com/apache/iotdb/pull/12245</li>
+<li>[IOTDB-6316] Fix potential concurrent bug between compaction and load by @JackieTien97 in https://github.com/apache/iotdb/pull/12244</li>
+<li>Subscription: stop meta sync properly when no topic/consumer group by @DanielWang2035 in https://github.com/apache/iotdb/pull/12247</li>
+<li>Subscription: initialize the subscription session and consumer &amp; Pipe: fix data points loss caused by unclosed tsfile listened by historical extractor by @VGalaxies in https://github.com/apache/iotdb/pull/12228</li>
+<li>Fix uncompress byte buffer in RepairDataFileScanUtil by @shuwenwei in https://github.com/apache/iotdb/pull/12250</li>
+<li>Pipe: Support mod transfer in pipe tsFiles &amp; schema region snapshot transferring logic by @Caideyipi in https://github.com/apache/iotdb/pull/11998</li>
+<li>fix: consider more general type of nodes in optimization above LimitNode by @ycycse in https://github.com/apache/iotdb/pull/12240</li>
+<li>Forcibly take snapshot when upgrade procedure WAL by @liyuheng55555 in https://github.com/apache/iotdb/pull/12252</li>
+<li>Modify compaction task priority comparator by @shuwenwei in https://github.com/apache/iotdb/pull/12255</li>
+<li>Add the import and export function of SQl files on the basis of CSV import and export scripts by @2b3c511 in https://github.com/apache/iotdb/pull/12248</li>
+<li>invert insertRecords to insertTablets by @l2280212 in https://github.com/apache/iotdb/pull/12113</li>
+<li>Fix the mistaken argument in LZ4Uncompressor by @jt2594838 in https://github.com/apache/iotdb/pull/12249</li>
+<li>Subscription: fix some issues on DN and session &amp; improve IT by @VGalaxies in https://github.com/apache/iotdb/pull/12254</li>
+<li>Pipe: Added handshake logic when config receiver is reset due to receiver side DataNode redirection &amp; Enhance IT &amp; Refactor by @Caideyipi in https://github.com/apache/iotdb/pull/12256</li>
+<li>Region migration related work by @liyuheng55555 in https://github.com/apache/iotdb/pull/12246</li>
+<li>[IOTDB-6307] GCR algorithm for multi-database by @CRZbulabula in https://github.com/apache/iotdb/pull/12183</li>
+<li>Region migration related work by @liyuheng55555 in https://github.com/apache/iotdb/pull/12259</li>
+<li>[IOTDB-6308] CFD algorithm for multi-database by @CRZbulabula in https://github.com/apache/iotdb/pull/12184</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/apache/iotdb/compare/v1.3.1...v1.3.2</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/apache/iotdb">apache/iotdb</a> · <code>v1.3.2</code> · 2024-06-27 · <a href="https://github.com/apache/iotdb/releases/tag/v1.3.2">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/iotdb/1.3.3" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v1.3.3</span> </a> <a href="/releases/iotdb/1.3.1" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v1.3.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/apache/iotdb/releases/tag/v1.3.2" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/apache/iotdb" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>apache/iotdb</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class data-astro-cid-leljebqj>기능 및 개선 사항</a><a href="#" class data-astro-cid-leljebqj>버그</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/iotdb/2.0.12" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.0.12</span> <span class="d" data-astro-cid-leljebqj>26-11-23</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/iotdb/2.0.11" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.0.11</span> <span class="d" data-astro-cid-leljebqj>26-09-11</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/iotdb/2.0.10" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.0.10</span> <span class="d" data-astro-cid-leljebqj>26-07-04</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/iotdb/2.0.8" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.0.8</span> <span class="d" data-astro-cid-leljebqj>26-04-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/iotdb/2.0.7" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.0.7</span> <span class="d" data-astro-cid-leljebqj>26-03-04</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/iotdb/1.3.7" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.3.7</span> <span class="d" data-astro-cid-leljebqj>26-03-04</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/iotdb/2.0.6" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.0.6</span> <span class="d" data-astro-cid-leljebqj>26-01-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/iotdb/1.3.6" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.3.6</span> <span class="d" data-astro-cid-leljebqj>26-01-07</span> </a> </li> </ul> <a href="/ko/releases/iotdb" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 55 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

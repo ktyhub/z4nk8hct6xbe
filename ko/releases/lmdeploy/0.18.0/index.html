@@ -1,0 +1,797 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>lmdeploy v0.18.0 — STAGS NextStack</title><meta name="description" content="[Feat]: Support output input logprobs · Expand SM90 quantized GEMMs and unify TurboMind linear execution · [ascend] support glm52 · Support dflash for qwen3.5"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/lmdeploy/0.18.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="lmdeploy v0.18.0 — STAGS NextStack"><meta property="og:description" content="[Feat]: Support output input logprobs · Expand SM90 quantized GEMMs and unify TurboMind linear execution · [ascend] support glm52 · Support dflash for qwen3.5"><meta property="og:url" content="https://www.stags.cn/ko/releases/lmdeploy/0.18.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/lmdeploy/0.18.0/#article","headline":"lmdeploy v0.18.0 release notes","datePublished":"2026-09-28","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/InternLM/lmdeploy"},"opinion":"도구 스트리밍 또는 가중치 업데이트 사용자는 업그레이드되어 이전 클라이언트로 마이그레이션됩니다. 나머지는 기다릴 수 있습니다."}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/lmdeploy/0.18.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/lmdeploy/lmdeploy_v0.18.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/lmdeploy/0.18.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/lmdeploy/0.18.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/lmdeploy/0.18.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/lmdeploy/0.18.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/lmdeploy/0.18.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/lmdeploy/0.18.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/lmdeploy/0.18.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/lmdeploy/0.18.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/lmdeploy/0.18.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/lmdeploy/0.18.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/lmdeploy/0.18.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/lmdeploy/0.18.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/lmdeploy/0.18.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/lmdeploy/0.18.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/lmdeploy/0.18.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/lmdeploy/0.18.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/lmdeploy/0.18.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/lmdeploy/0.18.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/lmdeploy/0.18.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/lmdeploy/0.18.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/lmdeploy/0.18.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/lmdeploy/0.18.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/lmdeploy/0.18.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/lmdeploy/0.18.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/lmdeploy/0.18.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/lmdeploy/0.18.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/lmdeploy/0.18.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/lmdeploy/0.18.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/lmdeploy/0.18.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/lmdeploy/0.18.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/lmdeploy/0.18.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/lmdeploy/0.18.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/lmdeploy/0.18.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/lmdeploy" data-astro-cid-leljebqj>lmdeploy</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>lmdeploy</span> v0.18.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>5942 단어 · 15 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 9월 28일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/lmdeploy/0.18.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div> <p class="verdict-text" data-astro-cid-leljebqj>도구 스트리밍 또는 가중치 업데이트 사용자는 업그레이드되어 이전 클라이언트로 마이그레이션됩니다. 나머지는 기다릴 수 있습니다.</p> <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>도구 스트리밍</span><span class="tag" data-astro-cid-leljebqj>온라인 체중 업데이트</span><span class="tag" data-astro-cid-leljebqj>logprobs</span> </span> </div>  <div class="verdict-row verdict-evidence" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>근거</span> <span class="verdict-links" data-astro-cid-leljebqj> <a href="https://github.com/InternLM/lmdeploy/pull/4793" target="_blank" rel="noopener" data-astro-cid-leljebqj>근거 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：lmdeploy v0.18.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">lmdeploy v0.18.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Serving API </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="72.9" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="236.9" cy="70" r="5" fill="var(--amber)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OpenAI AP</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Legacy built-i</text>
+<text x="238.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed; users</text>
+<text x="238.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4993</text>
+<rect x="266.9" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="321.8" cy="70" r="5" fill="var(--live)"/>
+<text x="280.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Serving A</text>
+<text x="280.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Output logprob</text>
+<text x="323.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="280.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Input logprobs</text>
+<text x="323.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4793</text>
+<rect x="351.8" y="54" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="406.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="365.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tool para</text>
+<text x="365.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Non-incrementa</text>
+<text x="408.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="365.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Incremental st</text>
+<text x="408.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4802</text>
+<rect x="436.7" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="491.6" cy="70" r="5" fill="var(--live)"/>
+<text x="450.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tool_choi</text>
+<text x="450.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken tool_ch</text>
+<text x="493.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="450.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed</text>
+<text x="493.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4909</text>
+<rect x="521.6" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="576.5" cy="70" r="5" fill="var(--live)"/>
+<text x="535.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Multimoda</text>
+<text x="535.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Multimodal req</text>
+<text x="578.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="535.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reject multimo</text>
+<text x="578.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4926</text>
+<rect x="606.5" y="54" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="661.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="620.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">xgrammar </text>
+<text x="620.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unconstrained</text>
+<text x="663.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="620.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Must satisfy x</text>
+<rect x="691.5" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="746.4" cy="70" r="5" fill="var(--live)"/>
+<text x="705.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Cache usa</text>
+<text x="705.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No request-onl</text>
+<text x="748.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="705.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Request-only c</text>
+<text x="748.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4940</text>
+<rect x="776.4" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="70" r="5" fill="var(--live)"/>
+<text x="790.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Generatio</text>
+<text x="790.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing genera</text>
+<text x="833.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Falls back to </text>
+<text x="833.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4929</text>
+<rect x="861.3" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="916.2" cy="70" r="5" fill="var(--live)"/>
+<text x="875.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Proxy ter</text>
+<text x="875.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">node_url not i</text>
+<text x="918.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="875.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">node_url inter</text>
+<text x="918.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4941</text>
+<rect x="946.2" y="54" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat serv</text>
+<text x="960.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="54" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI entry</text>
+<text x="1045.1" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Serving orch</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="255.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PyTorch s</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Old scheduler </text>
+<text x="257.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Refactored own</text>
+<text x="257.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4921</text>
+<rect x="285.8" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="202" r="5" fill="var(--live)"/>
+<text x="299.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Disagg ZM</text>
+<text x="299.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Asynchronous z</text>
+<text x="361.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Synchronous zm</text>
+<text x="361.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4916</text>
+<rect x="389.6" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="403.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Health RP</text>
+<text x="403.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Health RPC int</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Delay avoided</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4966</text>
+<rect x="493.3" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat serv</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Per-instance c</text>
+<text x="569.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Shared chat se</text>
+<text x="569.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4876</text>
+<rect x="597.1" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="202" r="5" fill="var(--live)"/>
+<text x="611.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="611.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No live weight</text>
+<text x="672.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Checkpoint-eng</text>
+<text x="672.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4913</text>
+<rect x="700.9" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="714.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MoE FFN p</text>
+<text x="714.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Shared expert </text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="714.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Shared expert </text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4973</text>
+<rect x="804.7" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MLA atten</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MLA attention </text>
+<text x="880.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sharded under </text>
+<text x="880.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4908</text>
+<rect x="908.4" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Disagg pr</text>
+<text x="922.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session m</text>
+<text x="1026.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="210.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TurboMind</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Fragmented lin</text>
+<text x="212.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Unified linear</text>
+<text x="212.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4943</text>
+<rect x="240.4" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="254.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TurboMind</text>
+<text x="254.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Pre-C++20 buil</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="254.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Migrated to C+</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4946</text>
+<rect x="298.8" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="327.1" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TurboMind</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Workspace over</text>
+<text x="329.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Overflows fixe</text>
+<text x="329.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4924</text>
+<rect x="357.1" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="371.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PyTorch b</text>
+<text x="371.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Backend operat</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="371.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Replaced with </text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4890</text>
+<rect x="415.5" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="443.9" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AWQ W4A16</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="445.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Prototype Turb</text>
+<text x="445.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4897</text>
+<rect x="473.9" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="487.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Piecewise</text>
+<text x="487.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="487.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Added piecewis</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4895</text>
+<rect x="532.2" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="560.6" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sparse ML</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="562.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">XTuner TileLan</text>
+<text x="562.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4904</text>
+<rect x="590.6" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="604.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Online FP</text>
+<text x="604.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MLA KV-B not i</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="604.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">KV-B initializ</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4925</text>
+<rect x="649.0" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="677.4" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tool-call</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">xgrammar struc</text>
+<text x="679.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Combined xgram</text>
+<text x="679.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4907</text>
+<rect x="707.4" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="721.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ascend mo</text>
+<text x="721.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No GLM-5.2 on </text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="721.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">GLM-5.2 suppor</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4928</text>
+<rect x="765.8" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="794.1" cy="334" r="5" fill="var(--live)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dflash (Q</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not supported</text>
+<text x="796.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">dflash support</text>
+<text x="796.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4789</text>
+<rect x="824.1" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="838.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cuBLAS GE</text>
+<text x="838.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">cuBLAS grouped</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="838.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Grouped GEMM r</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4975</text>
+<rect x="882.5" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="910.9" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LM-head a</text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Standard LM-he</text>
+<text x="912.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Symmetric-memo</text>
+<text x="912.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4915</text>
+<rect x="940.9" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="969.2" cy="334" r="5" fill="var(--live)"/>
+<text x="954.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">InternViT</text>
+<text x="954.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Static input b</text>
+<text x="971.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="954.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Pinned input b</text>
+<text x="971.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4982</text>
+<rect x="999.2" y="318" width="46.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TurboMind</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1057.6" y="318" width="46.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1071.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Harmony p</text>
+<text x="1071.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">KV cache sto</text>
+<rect x="182.0" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CacheEngi</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Old CacheEngin</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Redesigned aro</text>
+<text x="340.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4862</text>
+<rect x="368.8" y="450" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--live)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV connec</text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Mooncake store</text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Mooncake store</text>
+<text x="527.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4948</text>
+<rect x="555.6" y="450" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--live)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model gen</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not used as fa</text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Used as fallba</text>
+<text x="714.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4929</text>
+<rect x="742.4" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV cache </text>
+<text x="756.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model wei</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Substantive release: strong gains for tool calling, multimodal, FP8/MLA, MoE multi-GPU, SM90/Ascend, and live weight updates, but breaking changes (legacy OpenAI client removal, C++20, xgrammar pin, CacheEngine/scheduler refactors) require migration and retesting; stable text-only workloads can skip.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>lmdeploy v0.18.0</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>API 기능 제공</strong> — 출력 logprob와 함께 입력 logprob, 도구 매개변수의 증분 스트리밍, 체크포인트 엔진 가중치 업데이트 및 요청 전용 캐시 사용량 측정항목을 추가합니다. 이를 통해 평가, 대화형 도구 호출 UI, 실시간 모델 업데이트 및 캐시 관찰 가능성이 향상됩니다.</li>
+<li><strong>성능 및 모델 적용 범위</strong> — SM90 양자화된 GEMM을 확장하고 TurboMind 선형 실행을 통합하며 조각별 CUDA 그래프 사전 채우기 및 수정된 MoE FFN 배치/샤딩을 추가합니다. 또한 Ascend에서 Qwen3.5 및 GLM-5.2 지원을 위한 dflash를 추가합니다. AWQ W4A16 백엔드는 명시적으로 프로토타입이며 changelog는 측정된 속도 향상을 제공하지 않으므로 성능에 민감한 배포는 벤치마킹해야 합니다.</li>
+<li><strong>신뢰성 제공</strong> — 수정 사항에는 <code>tool_choice='required'</code> 및 Intern-S/GPT-OSS 도구 처리, 온라인 FP8 양자화 후 MLA KV-B 초기화, GLM-5.2 MTP FP8 제외, 다중 모드 전처리 및 비전 작업 영역 오버플로가 포함됩니다. 동기식 ZMQ 연결 해제 및 상태 RPC 예약 지연 감소로 인해 장기 실행 분산 서비스도 향상됩니다.</li>
+<li><strong>주요 변경 사항/마이그레이션</strong> — 레거시 OpenAI API client가 제거되었습니다. 종속 호출자는 OpenAI SDK로 마이그레이션해야 합니다. TurboMind에는 이제 C++20 빌드 지원이 필요하며 설치는 <code>xgrammar &lt; 0.2.5.post1</code>를 충족해야 합니다. 내부 및 API 경계가 리팩터링되었으므로 사용자 정의 CacheEngine, 백엔드 빌더 또는 스케줄러 통합을 다시 테스트해야 합니다.</li>
+<li><strong>업그레이드 권장 사항</strong> — 도구 호출, 멀티모달 서비스, 온라인 FP8/MLA, MoE 다중 GPU 배포, SM90/Ascend, logprobs 또는 실시간 가중치 업데이트를 사용하는 경우 업그레이드하세요. 사용자 정의 통합이 없는 안정적인 텍스트 전용 워크로드는 이 주기를 건너뛸 수 있습니다. 이는 태그 재지정이나 메타데이터 전용 업데이트가 아닌 실질적인 릴리스입니다.</li>
+</ul>
+<!-- 메인의 .github/release.yml 구성을 사용하여 생성된 Release note -->
+<h2>변경된 사항</h2>
+<h3>🚀 기능</h3>
+<ul>
+<li>[특징]: https://github.com/InternLM/lmdeploy/pull/4793에서 @RunningLeon의 출력 입력 logprobs 지원</li>
+<li>SM90 양자화된 GEMM을 확장하고 https://github.com/InternLM/lmdeploy/pull/4943에서 @lzhangzz를 통해 TurboMind 선형 실행을 통합합니다.</li>
+<li>[ascend] https://github.com/InternLM/lmdeploy/pull/4928에서 @wanfengcxz의 glm52 지원</li>
+<li>https://github.com/InternLM/lmdeploy/pull/4789의 @RunningLeon이 qwen3.5에 대해 dflash를 지원합니다.</li>
+<li>공유 전문가를 MoE FFN 계층으로 이동합니다. https://github.com/InternLM/lmdeploy/pull/4973의 @lzhangzz가 MoE 모델에서 로컬로 샤드 밀도 FFN 노드를 생성했습니다.</li>
+</ul>
+<h3>품 개선 사항</h3>
+<ul>
+<li>수정: https://github.com/InternLM/lmdeploy/pull/4908의 @CUHKSZzxy에 의해 하이브리드 DP 및 TP에서 MLA 주의를 샤딩합니다.</li>
+<li>리팩터링(서빙): https://github.com/InternLM/lmdeploy/pull/4876에서 @lvhan028이 채팅 서빙 러너를 공유합니다.</li>
+<li>feat(pytorch): https://github.com/InternLM/lmdeploy/pull/4897의 @qescccczmr이 제작한 AWQ 선형용 TurboMind W4A16 백엔드 프로토타입</li>
+<li>리팩터링(pytorch): https://github.com/InternLM/lmdeploy/pull/4862의 @grimoire에 의한 계획 및 할당을 중심으로 CacheEngine을 재설계합니다.</li>
+<li>수정: https://github.com/InternLM/lmdeploy/pull/4926에서 @CUHKSZzxy의 텍스트 모델에 대한 다중 모달 요청을 거부합니다.</li>
+<li>리팩터링(pytorch): 백엔드 운영자 빌더를 https://github.com/InternLM/lmdeploy/pull/4890의 @grimoire가 입력한 빌드 사양으로 교체합니다.</li>
+<li>https://github.com/InternLM/lmdeploy/pull/4946의 @lzhangzz를 통해 TurboMind를 C++20으로 마이그레이션합니다.</li>
+<li>feat(pytorch): https://github.com/InternLM/lmdeploy/pull/4895에 @grimoire로 조각별 CUDA 그래프 미리 채우기 추가</li>
+<li>위업: https://github.com/InternLM/lmdeploy/pull/4904에 @CUHKSZzxy의 XTuner TileLang 스파스 MLA 백엔드 추가</li>
+<li>위업: https://github.com/InternLM/lmdeploy/pull/4940에 @grimoire의 요청 전용 캐시 사용량 측정항목 추가</li>
+<li>리팩터링: https://github.com/InternLM/lmdeploy/pull/4802에서 @lvhan028에 의해 도구 매개변수를 점진적으로 스트리밍합니다.</li>
+<li>특징: https://github.com/InternLM/lmdeploy/pull/4913에서 @lvhan028의 체크포인트 엔진 가중치 업데이트 지원</li>
+<li>위업: https://github.com/InternLM/lmdeploy/pull/4915에서 @qescccczmr의 대칭 메모리 LM 헤드 올게더 추가</li>
+<li>https://github.com/InternLM/lmdeploy/pull/4921의 @grimoire에 의해 PyTorch 스케줄러 소유권과 API 경계를 리팩터링</li>
+<li>feat(gpt-oss): https://github.com/InternLM/lmdeploy/pull/4907에서 @windreamer의 Harmony 파서와 xgrammar의structural_tag 문법을 결합합니다.</li>
+<li>https://github.com/InternLM/lmdeploy/pull/4978의 @lzhangzz에 의해 선형 핸들에서 GEMM 작업공간 분리</li>
+<li>feat(kv_connector): https://github.com/InternLM/lmdeploy/pull/4948의 @caikun-pjlab에 의한 월병 매장 지원 mtp</li>
+<li>수정(pytorch): https://github.com/InternLM/lmdeploy/pull/4966에서 @lvhan028에 의한 상태 RPC 예약 지연 방지</li>
+<li>리팩터링: https://github.com/InternLM/lmdeploy/pull/4993에서 @lvhan028을 통해 레거시 OpenAI API client 제거</li>
+</ul>
+<h3>🐞 버그 수정</h3>
+<ul>
+<li>수정: https://github.com/InternLM/lmdeploy/pull/4929에서 @CUHKSZzxy의 모델 생성 구성으로 대체</li>
+<li>수정: https://github.com/InternLM/lmdeploy/pull/4925에서 @CUHKSZzxy를 통해 온라인 FP8 양자화 후 MLA KV-B를 초기화합니다.</li>
+<li>https://github.com/InternLM/lmdeploy/pull/4909에서 @lvhan028의 tool_choice='required' 수정</li>
+<li>수정: https://github.com/InternLM/lmdeploy/pull/4945의 @CUHKSZzxy에 의해 온라인 fp8에서 glm-5.2 mtp 프로젝션을 제외합니다.</li>
+<li>https://github.com/InternLM/lmdeploy/pull/4924의 @irexyc에 의한 TurboMind 비전 작업 공간 오버플로 수정</li>
+<li>수정(프록시): https://github.com/InternLM/lmdeploy/pull/4941에서 @Anai-Guo의 quit_node 실패 응답에 node_url을 삽입합니다.</li>
+<li>수정(disagg): zmq_disconnect를 동기식으로 만들어 p2p_drop_connect가 실제로 https://github.com/InternLM/lmdeploy/pull/4916의 @Anai-Guo에 의해 소켓을 닫도록 합니다.</li>
+<li>cuBLAS 그룹화된 GEMM을 제거하고 https://github.com/InternLM/lmdeploy/pull/4975의 @lzhangzz를 통해 기본 BF16/FP16 커널보다 cuBLAS 밀집 우선순위를 부여합니다.</li>
+<li>수정(internvit): https://github.com/InternLM/lmdeploy/pull/4982에서 @irexyc의 요청에 따라 고정된 입력 버퍼를 할당합니다.</li>
+<li>수정(서브): https://github.com/InternLM/lmdeploy/pull/4994의 @matrix72c에 의한 다중 모드 전처리에서 콘텐츠 키가 없는 메시지를 허용합니다.</li>
+<li>수정: https://github.com/InternLM/lmdeploy/pull/4988의 @lvhan028을 통해 MemDecode 라우터 체크포인트에 가중치 전용 로딩을 적용합니다.</li>
+<li>수정(dlinfer): https://github.com/InternLM/lmdeploy/pull/4986의 @li-lizhe가 비 CUDA 가속기에 대한 NTK 로터리 임베딩에서 CUDA 하드코드를 제거합니다.</li>
+<li>수정: https://github.com/InternLM/lmdeploy/pull/4998의 @lvhan028에 의해 공용 장치 API 헤더로 NCCL 스텁 빌드</li>
+<li>수정: https://github.com/InternLM/lmdeploy/pull/4997의 @lvhan028이 Intern-S 및 GPT-OSS에 대한 올바른 도구 선택 처리</li>
+<li>수정: https://github.com/InternLM/lmdeploy/pull/5000의 @adenzhou1350에 의한 환경 구문 분석 오류 후 getenv를 복원합니다.</li>
+</ul>
+<h3>🌐 기타</h3>
+<ul>
+<li>[문서] https://github.com/InternLM/lmdeploy/pull/4919에서 @BingH225로 A100 FP16 벤치마크 라벨 수정</li>
+<li>수정(deps): 0.2.5.post1 아래에 xgrammar를 고정하여 https://github.com/InternLM/lmdeploy/pull/4931의 @windreamer에 의한 단위 테스트 CI를 해제합니다.</li>
+<li>https://github.com/InternLM/lmdeploy/pull/4934의 @David-Wu1119가 수행한 편안한 반환 검사에서 logprobs 수를 확인합니다.</li>
+<li>docs: https://github.com/InternLM/lmdeploy/pull/4938의 @simpleqt에 의한 서명과 독스트링 매개변수 이름을 정렬합니다.</li>
+<li>[문서] https://github.com/InternLM/lmdeploy/pull/4959의 @BingH225에 의한 중국어 출력 로지트 예제의 구문 수정</li>
+<li>문서: https://github.com/InternLM/lmdeploy/pull/4937의 @simpleqt에 의해 CONTRIBUTING 및 get_started 페이지의 데드 헤딩 앵커 수정</li>
+<li>개선(자동 테스트): APIClient를 OpenAI SDK로 교체하고 https://github.com/InternLM/lmdeploy/pull/4887에서 @littlegy로 엄격한 매개변수 검사를 수행합니다.</li>
+<li>ci: https://github.com/InternLM/lmdeploy/pull/4974에서 @lvhan028의 CUDA 릴리스 빌드에 대한 스왑을 추가합니다.</li>
+<li>[ci] 리팩터링(자동 테스트): https://github.com/InternLM/lmdeploy/pull/4881에서 @zhulinJulia24가 레이아웃 기반 pytest 사례를 통합합니다.</li>
+<li>테스트: https://github.com/InternLM/lmdeploy/pull/4528에서 @littlegy를 통해 절전/깨우기 및 중단 시나리오 업데이트</li>
+<li>문서: https://github.com/InternLM/lmdeploy/pull/4939의 @simpleqt에 의해 README 빠른 시작 python 버전을 en/zh(3.10 -&gt; 3.12)와 동기화합니다.</li>
+<li>https://github.com/InternLM/lmdeploy/pull/4990의 @lvhan028에 의한 v0.18.0 범프 버전</li>
+</ul>
+<h2>새로운 기여자</h2>
+<ul>
+<li>@BingH225가 https://github.com/InternLM/lmdeploy/pull/4919에 첫 번째 기여를 했습니다.</li>
+<li>@David-Wu1119가 https://github.com/InternLM/lmdeploy/pull/4934에 첫 번째 기여를 했습니다.</li>
+<li>@simpleqt가 https://github.com/InternLM/lmdeploy/pull/4938에 첫 번째 기여를 했습니다.</li>
+<li>@li-lizhe가 https://github.com/InternLM/lmdeploy/pull/4986에 첫 번째 기여를 했습니다.</li>
+<li>@adenzhou1350이 https://github.com/InternLM/lmdeploy/pull/5000에 첫 번째 기여를 했습니다.
+<strong>전체 Changelog</strong>: https://github.com/InternLM/lmdeploy/compare/v0.17.0...v0.18.0</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>소스</strong> <a href="https://github.com/InternLM/lmdeploy">InternLM/lmdeploy</a> · <code>v0.18.0</code> · 2026-09-28 · <a href="https://github.com/InternLM/lmdeploy/releases/tag/v0.18.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>lmdeploy v0.18.0</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：lmdeploy v0.18.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">lmdeploy v0.18.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Serving API </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="72.9" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="236.9" cy="70" r="5" fill="var(--amber)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OpenAI AP</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Legacy built-i</text>
+<text x="238.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed; users</text>
+<text x="238.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4993</text>
+<rect x="266.9" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="321.8" cy="70" r="5" fill="var(--live)"/>
+<text x="280.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Serving A</text>
+<text x="280.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Output logprob</text>
+<text x="323.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="280.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Input logprobs</text>
+<text x="323.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4793</text>
+<rect x="351.8" y="54" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="406.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="365.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tool para</text>
+<text x="365.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Non-incrementa</text>
+<text x="408.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="365.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Incremental st</text>
+<text x="408.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4802</text>
+<rect x="436.7" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="491.6" cy="70" r="5" fill="var(--live)"/>
+<text x="450.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tool_choi</text>
+<text x="450.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Broken tool_ch</text>
+<text x="493.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="450.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed</text>
+<text x="493.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4909</text>
+<rect x="521.6" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="576.5" cy="70" r="5" fill="var(--live)"/>
+<text x="535.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Multimoda</text>
+<text x="535.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Multimodal req</text>
+<text x="578.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="535.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reject multimo</text>
+<text x="578.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4926</text>
+<rect x="606.5" y="54" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="661.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="620.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">xgrammar </text>
+<text x="620.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unconstrained</text>
+<text x="663.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="620.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Must satisfy x</text>
+<rect x="691.5" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="746.4" cy="70" r="5" fill="var(--live)"/>
+<text x="705.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Cache usa</text>
+<text x="705.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No request-onl</text>
+<text x="748.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="705.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Request-only c</text>
+<text x="748.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4940</text>
+<rect x="776.4" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="70" r="5" fill="var(--live)"/>
+<text x="790.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Generatio</text>
+<text x="790.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing genera</text>
+<text x="833.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Falls back to </text>
+<text x="833.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4929</text>
+<rect x="861.3" y="54" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="916.2" cy="70" r="5" fill="var(--live)"/>
+<text x="875.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Proxy ter</text>
+<text x="875.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">node_url not i</text>
+<text x="918.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="875.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">node_url inter</text>
+<text x="918.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4941</text>
+<rect x="946.2" y="54" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat serv</text>
+<text x="960.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="54" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI entry</text>
+<text x="1045.1" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Serving orch</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="255.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PyTorch s</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Old scheduler </text>
+<text x="257.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Refactored own</text>
+<text x="257.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4921</text>
+<rect x="285.8" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="202" r="5" fill="var(--live)"/>
+<text x="299.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Disagg ZM</text>
+<text x="299.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Asynchronous z</text>
+<text x="361.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Synchronous zm</text>
+<text x="361.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4916</text>
+<rect x="389.6" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="403.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Health RP</text>
+<text x="403.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Health RPC int</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Delay avoided</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4966</text>
+<rect x="493.3" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chat serv</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Per-instance c</text>
+<text x="569.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Shared chat se</text>
+<text x="569.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4876</text>
+<rect x="597.1" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="202" r="5" fill="var(--live)"/>
+<text x="611.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="611.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No live weight</text>
+<text x="672.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Checkpoint-eng</text>
+<text x="672.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4913</text>
+<rect x="700.9" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="714.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MoE FFN p</text>
+<text x="714.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Shared expert </text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="714.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Shared expert </text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4973</text>
+<rect x="804.7" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MLA atten</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MLA attention </text>
+<text x="880.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sharded under </text>
+<text x="880.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4908</text>
+<rect x="908.4" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Disagg pr</text>
+<text x="922.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="186" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session m</text>
+<text x="1026.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="210.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TurboMind</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Fragmented lin</text>
+<text x="212.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Unified linear</text>
+<text x="212.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4943</text>
+<rect x="240.4" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="254.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TurboMind</text>
+<text x="254.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Pre-C++20 buil</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="254.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Migrated to C+</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4946</text>
+<rect x="298.8" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="327.1" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TurboMind</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Workspace over</text>
+<text x="329.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Overflows fixe</text>
+<text x="329.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4924</text>
+<rect x="357.1" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="371.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">PyTorch b</text>
+<text x="371.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Backend operat</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="371.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Replaced with </text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4890</text>
+<rect x="415.5" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="443.9" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AWQ W4A16</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="445.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Prototype Turb</text>
+<text x="445.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4897</text>
+<rect x="473.9" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="487.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Piecewise</text>
+<text x="487.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="487.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Added piecewis</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4895</text>
+<rect x="532.2" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="560.6" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sparse ML</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="562.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">XTuner TileLan</text>
+<text x="562.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4904</text>
+<rect x="590.6" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="604.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Online FP</text>
+<text x="604.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MLA KV-B not i</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="604.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">KV-B initializ</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4925</text>
+<rect x="649.0" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="677.4" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tool-call</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">xgrammar struc</text>
+<text x="679.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Combined xgram</text>
+<text x="679.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4907</text>
+<rect x="707.4" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="721.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ascend mo</text>
+<text x="721.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No GLM-5.2 on </text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="721.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">GLM-5.2 suppor</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4928</text>
+<rect x="765.8" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="794.1" cy="334" r="5" fill="var(--live)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">dflash (Q</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not supported</text>
+<text x="796.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">dflash support</text>
+<text x="796.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4789</text>
+<rect x="824.1" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="838.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cuBLAS GE</text>
+<text x="838.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">cuBLAS grouped</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="838.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Grouped GEMM r</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4975</text>
+<rect x="882.5" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="910.9" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LM-head a</text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Standard LM-he</text>
+<text x="912.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Symmetric-memo</text>
+<text x="912.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4915</text>
+<rect x="940.9" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="969.2" cy="334" r="5" fill="var(--live)"/>
+<text x="954.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">InternViT</text>
+<text x="954.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Static input b</text>
+<text x="971.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="954.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Pinned input b</text>
+<text x="971.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4982</text>
+<rect x="999.2" y="318" width="46.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TurboMind</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1057.6" y="318" width="46.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1071.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Harmony p</text>
+<text x="1071.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">KV cache sto</text>
+<rect x="182.0" y="450" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CacheEngi</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Old CacheEngin</text>
+<text x="340.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Redesigned aro</text>
+<text x="340.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4862</text>
+<rect x="368.8" y="450" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="466" r="5" fill="var(--live)"/>
+<text x="382.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV connec</text>
+<text x="382.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Mooncake store</text>
+<text x="527.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Mooncake store</text>
+<text x="527.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4948</text>
+<rect x="555.6" y="450" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="466" r="5" fill="var(--live)"/>
+<text x="569.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model gen</text>
+<text x="569.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not used as fa</text>
+<text x="714.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Used as fallba</text>
+<text x="714.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#4929</text>
+<rect x="742.4" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV cache </text>
+<text x="756.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="450" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model wei</text>
+<text x="943.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Substantive release: strong gains for tool calling, multimodal, FP8/MLA, MoE multi-GPU, SM90/Ascend, and live weight updates, but breaking changes (legacy OpenAI client removal, C++20, xgrammar pin, CacheEngine/scheduler refactors) require migration and retesting; stable text-only workloads can skip.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li>
+<p><strong>Serving API capabilities</strong> — Adds input logprobs alongside output logprobs, incremental streaming of tool parameters, checkpoint-engine weight updates, and a request-only cache usage metric. These improve evaluation, interactive tool-calling UIs, live model updates, and cache observability.</p>
+</li>
+<li>
+<p><strong>Performance and model coverage</strong> — Expands SM90 quantized GEMMs, unifies TurboMind linear execution, and adds piecewise CUDA graph prefill and revised MoE FFN placement/sharding. It also adds dflash for Qwen3.5 and GLM-5.2 support on Ascend. The AWQ W4A16 backend is explicitly a prototype, and the changelog provides no measured speedups, so performance-sensitive deployments should benchmark.</p>
+</li>
+<li>
+<p><strong>Serving reliability</strong> — Fixes include <code>tool_choice='required'</code> and Intern-S/GPT-OSS tool handling, MLA KV-B initialization after online FP8 quantization, GLM-5.2 MTP FP8 exclusion, multimodal preprocessing, and vision workspace overflows. Synchronous ZMQ disconnects and reduced health-RPC scheduling delay also improve long-running distributed serving.</p>
+</li>
+<li>
+<p><strong>Breaking changes / migration</strong> — The legacy OpenAI API client was removed; dependent callers must migrate to the OpenAI SDK. TurboMind now requires C++20 build support, and installations must satisfy <code>xgrammar &lt; 0.2.5.post1</code>. Custom CacheEngine, backend-builder, or scheduler integrations should be retested because their internals and API boundaries were refactored.</p>
+</li>
+<li>
+<p><strong>Upgrade recommendation</strong> — Upgrade if you use tool calling, multimodal serving, online FP8/MLA, MoE multi-GPU deployments, SM90/Ascend, logprobs, or live weight updates. Stable text-only workloads without custom integrations can skip this cycle; this is a substantive release, not a re-tag or metadata-only update.</p>
+</li>
+</ul>
+<!-- Release notes generated using configuration in .github/release.yml at main -->
+<h2>What's Changed</h2>
+<h3>🚀 Features</h3>
+<ul>
+<li>[Feat]: Support output input logprobs  by @RunningLeon in https://github.com/InternLM/lmdeploy/pull/4793</li>
+<li>Expand SM90 quantized GEMMs and unify TurboMind linear execution by @lzhangzz in https://github.com/InternLM/lmdeploy/pull/4943</li>
+<li>[ascend] support glm52 by @wanfengcxz in https://github.com/InternLM/lmdeploy/pull/4928</li>
+<li>Support dflash for qwen3.5  by @RunningLeon in https://github.com/InternLM/lmdeploy/pull/4789</li>
+<li>Move shared expert into the MoE FFN layer; shard dense FFN node-locally in MoE models by @lzhangzz in https://github.com/InternLM/lmdeploy/pull/4973</li>
+</ul>
+<h3>💥 Improvements</h3>
+<ul>
+<li>fix: shard MLA attention under hybrid DP and TP by @CUHKSZzxy in https://github.com/InternLM/lmdeploy/pull/4908</li>
+<li>refactor(serving): share chat serving runner by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4876</li>
+<li>feat(pytorch): prototype TurboMind W4A16 backend for AWQ linear by @qescccczmr in https://github.com/InternLM/lmdeploy/pull/4897</li>
+<li>refactor(pytorch): redesign CacheEngine around plans and allocations by @grimoire in https://github.com/InternLM/lmdeploy/pull/4862</li>
+<li>fix: reject multimodal requests for text models by @CUHKSZzxy in https://github.com/InternLM/lmdeploy/pull/4926</li>
+<li>refactor(pytorch): replace backend operator builders with typed build specs by @grimoire in https://github.com/InternLM/lmdeploy/pull/4890</li>
+<li>Migrate TurboMind to C++20 by @lzhangzz in https://github.com/InternLM/lmdeploy/pull/4946</li>
+<li>feat(pytorch): add piecewise CUDA graph prefill by @grimoire in https://github.com/InternLM/lmdeploy/pull/4895</li>
+<li>feat: add XTuner TileLang sparse MLA backend by @CUHKSZzxy in https://github.com/InternLM/lmdeploy/pull/4904</li>
+<li>feat: add request-only cache usage metric by @grimoire in https://github.com/InternLM/lmdeploy/pull/4940</li>
+<li>refactor: stream tool parameters incrementally by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4802</li>
+<li>feat: support checkpoint-engine weight updates by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4913</li>
+<li>feat: add symmetric-memory LM-head all-gather by @qescccczmr in https://github.com/InternLM/lmdeploy/pull/4915</li>
+<li>Refactor PyTorch scheduler ownership and API boundaries by @grimoire in https://github.com/InternLM/lmdeploy/pull/4921</li>
+<li>feat(gpt-oss): combine xgrammar structural_tag grammar with Harmony parser by @windreamer in https://github.com/InternLM/lmdeploy/pull/4907</li>
+<li>Decouple GEMM workspace from Linear handle by @lzhangzz in https://github.com/InternLM/lmdeploy/pull/4978</li>
+<li>feat(kv_connector): mooncake store support mtp by @caikun-pjlab in https://github.com/InternLM/lmdeploy/pull/4948</li>
+<li>fix(pytorch): avoid health RPC scheduling delay by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4966</li>
+<li>refactor: remove legacy OpenAI API client by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4993</li>
+</ul>
+<h3>🐞 Bug fixes</h3>
+<ul>
+<li>fix: fall back to model generation config by @CUHKSZzxy in https://github.com/InternLM/lmdeploy/pull/4929</li>
+<li>fix: initialize MLA KV-B after online FP8 quantization by @CUHKSZzxy in https://github.com/InternLM/lmdeploy/pull/4925</li>
+<li>fix tool_choice='required' by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4909</li>
+<li>fix: exclude glm-5.2 mtp projection from online fp8 by @CUHKSZzxy in https://github.com/InternLM/lmdeploy/pull/4945</li>
+<li>Fix TurboMind vision workspace overflows by @irexyc in https://github.com/InternLM/lmdeploy/pull/4924</li>
+<li>fix(proxy): interpolate node_url in the terminate_node failure response by @Anai-Guo in https://github.com/InternLM/lmdeploy/pull/4941</li>
+<li>fix(disagg): make zmq_disconnect synchronous so p2p_drop_connect actually closes the sockets by @Anai-Guo in https://github.com/InternLM/lmdeploy/pull/4916</li>
+<li>Remove cuBLAS grouped GEMM and give cuBLAS dense priority over native BF16/FP16 kernels by @lzhangzz in https://github.com/InternLM/lmdeploy/pull/4975</li>
+<li>fix(internvit): allocate pinned input buffers on demand by @irexyc in https://github.com/InternLM/lmdeploy/pull/4982</li>
+<li>fix(serve): tolerate messages without a content key in multimodal preprocessing by @matrix72c in https://github.com/InternLM/lmdeploy/pull/4994</li>
+<li>fix: enforce weights-only loading for MemDecode router checkpoints by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4988</li>
+<li>fix(dlinfer): remove CUDA hardcode in NTK rotary embedding for non-CUDA accelerators by @li-lizhe in https://github.com/InternLM/lmdeploy/pull/4986</li>
+<li>fix: build NCCL stub with public device API header by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4998</li>
+<li>fix: correct tool choice handling for Intern-S and GPT-OSS by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4997</li>
+<li>fix: restore getenv after environment parsing errors by @adenzhou1350 in https://github.com/InternLM/lmdeploy/pull/5000</li>
+</ul>
+<h3>🌐 Other</h3>
+<ul>
+<li>[Docs] Fix A100 FP16 benchmark labels by @BingH225 in https://github.com/InternLM/lmdeploy/pull/4919</li>
+<li>fix(deps): pin xgrammar below 0.2.5.post1 to unbreak unit-test CI by @windreamer in https://github.com/InternLM/lmdeploy/pull/4931</li>
+<li>Assert the logprobs count in the restful return checks by @David-Wu1119 in https://github.com/InternLM/lmdeploy/pull/4934</li>
+<li>docs: align docstring parameter names with signatures by @simpleqt in https://github.com/InternLM/lmdeploy/pull/4938</li>
+<li>[Docs] Fix syntax in the Chinese output logits example by @BingH225 in https://github.com/InternLM/lmdeploy/pull/4959</li>
+<li>docs: fix dead heading anchors in CONTRIBUTING and get_started pages by @simpleqt in https://github.com/InternLM/lmdeploy/pull/4937</li>
+<li>improve(autotest): replace APIClient with OpenAI SDK and strict param checks by @littlegy in https://github.com/InternLM/lmdeploy/pull/4887</li>
+<li>ci: add swap for CUDA release builds by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4974</li>
+<li>[ci] refactor(autotest): consolidate layout-based pytest cases by @zhulinJulia24 in https://github.com/InternLM/lmdeploy/pull/4881</li>
+<li>Test: update sleep/wakeup and abort scenarios by @littlegy in https://github.com/InternLM/lmdeploy/pull/4528</li>
+<li>docs: sync ja README quickstart python version with en/zh (3.10 -&gt; 3.12) by @simpleqt in https://github.com/InternLM/lmdeploy/pull/4939</li>
+<li>bump version to v0.18.0 by @lvhan028 in https://github.com/InternLM/lmdeploy/pull/4990</li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li>@BingH225 made their first contribution in https://github.com/InternLM/lmdeploy/pull/4919</li>
+<li>@David-Wu1119 made their first contribution in https://github.com/InternLM/lmdeploy/pull/4934</li>
+<li>@simpleqt made their first contribution in https://github.com/InternLM/lmdeploy/pull/4938</li>
+<li>@li-lizhe made their first contribution in https://github.com/InternLM/lmdeploy/pull/4986</li>
+<li>@adenzhou1350 made their first contribution in https://github.com/InternLM/lmdeploy/pull/5000</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/InternLM/lmdeploy/compare/v0.17.0...v0.18.0</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/InternLM/lmdeploy">InternLM/lmdeploy</a> · <code>v0.18.0</code> · 2026-09-28 · <a href="https://github.com/InternLM/lmdeploy/releases/tag/v0.18.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj></span> <a href="/releases/lmdeploy/0.17.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v0.17.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/InternLM/lmdeploy/releases/tag/v0.18.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/InternLM/lmdeploy" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>InternLM/lmdeploy</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a><a href="#" class="lv3" data-astro-cid-leljebqj>🚀 기능</a><a href="#" class="lv3" data-astro-cid-leljebqj>품 개선 사항</a><a href="#" class="lv3" data-astro-cid-leljebqj>🐞 버그 수정</a><a href="#" class="lv3" data-astro-cid-leljebqj>🌐 기타</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/lmdeploy/0.18.0" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.18.0</span> <span class="d" data-astro-cid-leljebqj>26-09-28</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/lmdeploy/0.17.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.17.0</span> <span class="d" data-astro-cid-leljebqj>26-09-01</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/lmdeploy/0.16.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.16.0</span> <span class="d" data-astro-cid-leljebqj>26-08-19</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/lmdeploy/0.15.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.15.0</span> <span class="d" data-astro-cid-leljebqj>26-07-31</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/lmdeploy/0.14.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.14.0</span> <span class="d" data-astro-cid-leljebqj>26-06-24</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/lmdeploy/0.13.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.13.0</span> <span class="d" data-astro-cid-leljebqj>26-05-12</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/lmdeploy/0.12.3" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.12.3</span> <span class="d" data-astro-cid-leljebqj>26-04-08</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/lmdeploy/0.12.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.12.2</span> <span class="d" data-astro-cid-leljebqj>26-03-18</span> </a> </li> </ul> <a href="/ko/releases/lmdeploy" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 40 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

@@ -1,0 +1,333 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ragflow v0.25.3 — STAGS NextStack</title><meta name="description" content="Data source and parsing: Added column-level semantic/metadata control for the spreadsheet file parser; introduced ETag optimization for incremental synchronization of S3 data sources to avoid unnecessary file transfers."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/ragflow/0.25.3/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="ragflow v0.25.3 — STAGS NextStack"><meta property="og:description" content="Data source and parsing: Added column-level semantic/metadata control for the spreadsheet file parser; introduced ETag optimization for incremental synchronization of S3 data sources to avoid unnecessary file transfers."><meta property="og:url" content="https://www.stags.cn/ko/releases/ragflow/0.25.3/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/ragflow/0.25.3/#article","headline":"ragflow v0.25.3 release notes","datePublished":"2026-05-13","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/infiniflow/ragflow"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/ragflow/0.25.3/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/ragflow/ragflow_v0.25.3" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/ragflow/0.25.3/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/ragflow/0.25.3/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/ragflow/0.25.3/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/ragflow/0.25.3/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/ragflow/0.25.3/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/ragflow/0.25.3/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/ragflow/0.25.3/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/ragflow/0.25.3/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/ragflow/0.25.3/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/ragflow/0.25.3/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/ragflow/0.25.3/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/ragflow/0.25.3/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/ragflow/0.25.3/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/ragflow/0.25.3/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/ragflow/0.25.3/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/ragflow/0.25.3/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/ragflow/0.25.3/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/ragflow/0.25.3/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/ragflow/0.25.3/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/ragflow/0.25.3/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/ragflow/0.25.3/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/ragflow/0.25.3/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/ragflow/0.25.3/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/ragflow/0.25.3/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/ragflow/0.25.3/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/ragflow/0.25.3/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/ragflow/0.25.3/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/ragflow/0.25.3/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/ragflow/0.25.3/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/ragflow/0.25.3/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/ragflow/0.25.3/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/ragflow/0.25.3/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/ragflow/0.25.3/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/ragflow" data-astro-cid-leljebqj>ragflow</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>ragflow</span> v0.25.3 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener" data-astro-cid-leljebqj>infiniflow/ragflow ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>10659 단어 · 27 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--patch" data-astro-cid-leljebqj>반점</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 5월 13일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/ragflow/0.25.3/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>      <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><h1>래그플로우 v0.25.3</h1>
+<h1>요약</h1>
+<h2>새로운 기능</h2>
+<ul>
+<li>데이터 소스 및 구문 분석: 스프레드시트 파일 구문 분석기에 대한 열 수준 의미 체계/메타데이터 제어가 추가되었습니다. 불필요한 파일 전송을 피하기 위해 S3 데이터 소스의 증분 동기화를 위한 ETag 최적화를 도입했습니다.</li>
+<li>콘텐츠, 메타데이터, 기본 키와 같은 특정 역할을 테이블 열에 할당할 수 있습니다. <a href="https://github.com/infiniflow/ragflow/pull/13710">#13710</a></li>
+</ul>
+<h2>개선 사항</h2>
+<ul>
+<li>API 리팩토링 및 보안
+<ul>
+<li>웹 API를 RESTful 규칙으로 계속 전환하여 모든 레거시 엔드포인트에 대한 이전 버전과의 호환성을 보장합니다.</li>
+<li><code>POST /api/v1/messages</code>의 <code>user_id</code>를 인증된 JWT 주체에 바인딩합니다. <a href="https://github.com/infiniflow/ragflow/pull/14745">#14745</a></li>
+<li>동적 및 간접 코드 실행 우회로부터 샌드박스 실행기를 보호합니다. <a href="https://github.com/infiniflow/ragflow/pull/14690">#14690</a></li>
+<li>LLM 요청 시간 초과 제어</li>
+<li>높은 동시성 차단 호출 스레드 풀</li>
+</ul>
+</li>
+<li>수집 서버 부팅 시간을 단축합니다. <a href="https://github.com/infiniflow/ragflow/pull/14894">#14894</a></li>
+</ul>
+<h2>버그 수정</h2>
+<ul>
+<li>여러 시트로 구성된 Excel 통합 문서의 이미지 범위가 시트별로 지정되지 않아 여러 워크시트에서 이미지가 잘못 지정되었습니다. <a href="https://github.com/infiniflow/ragflow/pull/14120">#14120</a></li>
+<li>반복 항목 별칭 전달</li>
+<li>도구 매개변수 템플릿 구문 분석</li>
+<li>코드 실행 첨부 출력</li>
+<li>화산 모델 추가 수정</li>
+</ul>
+<h2>변경된 사항</h2>
+<ul>
+<li>이동: 구현 공급자: Baidu(by @Haruko386 in https://github.com/infiniflow/ragflow/pull/14741)</li>
+<li>feat(커넥터): https://github.com/infiniflow/ragflow/pull/14677의 @hunnyboy1217이 증분 S3 수집을 위한 ETag 기반 우회(#14628)</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14742에서 @JinHai-CN의 Baidu 재순위 문제 수정</li>
+<li>Go: https://github.com/infiniflow/ragflow/pull/14743에서 @JinHai-CN의 Siliconflow 재순위 문제 수정</li>
+<li>Go: https://github.com/infiniflow/ragflow/pull/14630의 @pandadev66이 OpenAI 드라이버에 인코딩(임베딩)을 구현합니다.</li>
+<li>수정: Radio.Group cloneElement가 https://github.com/infiniflow/ragflow/pull/14407의 @JimZhang-lab에 의해 요소가 아닌 하위 항목에서 충돌합니다.</li>
+<li>수정(인증): https://github.com/infiniflow/ragflow/pull/14569의 @mhtkarakose에 의해 _load_user의 세션 기반 인증으로 대체됩니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14601에서 @wanghualoong이 도구 구성요소 매개변수의 템플릿 문자열을 확인합니다.</li>
+<li>https://github.com/infiniflow/ragflow/pull/14555의 @Qwerrty574가 HuggingfaceRerank에서 base_url 처리 문제를 수정했습니다.</li>
+<li>https://github.com/infiniflow/ragflow/pull/13710에서 @ahmadintisar의 기능/테이블 파서 열 역할</li>
+<li>특징: https://github.com/infiniflow/ragflow/pull/14705의 @vincentlambert가 LiteLLM을 통해 비전/image2text 추론을 위해 BedrockCV를 추가했습니다.</li>
+<li>Go: https://github.com/infiniflow/ragflow/pull/14702의 @bittoby가 Volcengine 드라이버에 ListModels를 구현합니다.</li>
+<li>위업: https://github.com/infiniflow/ragflow/pull/14553의 @ParasSondhi가 ARG를 사용하여 샌드박스 Docker 파일 미러를 선택 사항으로 만듭니다.</li>
+<li>수정(llm): https://github.com/infiniflow/ragflow/pull/14313의 @Ricardo-M-L을 통해 LLM 통합 계층의 HTTP 요청에 시간 제한을 추가합니다.</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14682의 @Joseff531이 Google Gemini 드라이버에 인코딩(임베딩)을 구현합니다.</li>
+<li>수정(이동): https://github.com/infiniflow/ragflow/pull/14660의 @zeus1959에 의해 Google CheckConnection을 ListModels에 연결</li>
+<li>수정(이동): https://github.com/infiniflow/ragflow/pull/14673의 @Joseff531에 의한 Aliyun 드라이버의 올바른 Name() 및 지역 URL 대체</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14690의 @Sp1kyss에 의해 샌드박스 실행기에서 두 개의 보안 분석기 우회 경로를 닫습니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14556의 @vincentlambert가 retrieval_by_children에서 누락된 상위 청크를 처리합니다.</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14698의 @bittoby를 통해 Gitee AI 드라이버에 인코딩(임베딩)을 구현합니다.</li>
+<li>수정(keyword_extraction): https://github.com/infiniflow/ragflow/pull/14540에서 @Qinsanz를 사용하여 중국어 쉼표/세미콜론/줄바꿈을 키워드 구분 기호로 허용합니다.</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14688의 @pandadev66을 통해 vLLM 드라이버에 인코딩(임베딩)을 구현합니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14265에서 @07heco의 모든 검토 의견을 처리하는 재순위 모듈에 대한 완전한 견고성 수정</li>
+<li>수정(프롬프트): https://github.com/infiniflow/ragflow/pull/14164의 @hyl64가 message_fit_in에 시스템 예산을 예약합니다.</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14664의 @jack-stormentswe가 Ollama 드라이버에 인코딩(임베딩)을 구현합니다.</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14700의 @bittoby를 통해 NVIDIA 드라이버에 인코딩(임베딩)을 구현합니다.</li>
+<li>Perf(Go): https://github.com/infiniflow/ragflow/pull/14719의 @Joseff531에 의한 32개 항목 청킹을 통한 일괄 SiliconFlow Encode 요청</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14694의 @pandadev66을 통해 LM Studio 드라이버에서 인코딩(임베딩)을 구현합니다.</li>
+<li>수정(이동): https://github.com/infiniflow/ragflow/pull/14717에서 @Joseff531의 잘못된 응답으로 인해 OpenRouter Encode가 크게 실패하도록 설정</li>
+<li>리팩터링: https://github.com/infiniflow/ragflow/pull/14668의 @web-dev0521을 통해 file_service 및 작업 실행기의 ThreadPoolExecutor 수명 주기를 정리합니다.</li>
+<li>GraphRAG 기능 - 1부 - https://github.com/infiniflow/ragflow/pull/14670의 @wangq8이 엔터티 및 관계를 추출하기 위해 spacy를 추가합니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14120의 @fplust를 사용하여 Excel 파서에서 시트별로 Pending_cell_images 범위를 지정합니다.</li>
+<li>수정(dify): https://github.com/infiniflow/ragflow/pull/14169의 @Achieve3318에 의한 가드 검색 인수 오류 동작</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14745의 @jony376에 의한 JWT 인증을 위해 인증된 사용자에게 메모리 메시지 <code>user_id</code>를 바인딩합니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14759에서 @buua436을 기준으로 데이터세트 검색 ID 유형 재순위 지정</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14764에서 @buua436으로 공유 데이터 세트 청크 인덱스 조회</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14144의 @Ricardo-M-L이 만든 file_service.py의 ThreadPoolExecutor에 대한 컨텍스트 관리자 사용</li>
+<li>Go: https://github.com/infiniflow/ragflow/pull/14757의 @JinHai-CN에 의한 임베딩 인터페이스 리팩터링</li>
+<li>수정: 안전한 인수를 보호하고 https://github.com/infiniflow/ragflow/pull/14060에서 @paulhuiseismic의 중복 redis 호출을 제거합니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/13941의 @tmimmanuel에 의해 높은 동시성 지원(#13825)을 위해 스레드 풀에 대한 DB/Redis 호출을 차단하는 오프로드</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/13627에 @Sank-WoT가 개인 도우미 _visibility_and_status_filter를 추가했습니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/13352의 @as-ondewo가 청크를 검색하기 전에 문서 구문 분석 상태가 DONE으로 설정되었습니다.</li>
+<li>수정(웹): https://github.com/infiniflow/ragflow/pull/14122의 @yshchm에 의한 인용 참조에서 불완전한 Docx 미리보기 수정</li>
+<li>수정: OCR.Detect()는 https://github.com/infiniflow/ragflow/pull/13951의 @octo-patch에 의해 NoneType 첨자 충돌을 일으키는 진실한 None-tuple을 반환합니다.</li>
+<li>잡일: https://github.com/infiniflow/ragflow/pull/14756의 @box4wangjing이 가독성을 높이기 위해 일부 주석을 수정합니다.</li>
+<li>수정(opensearch): https://github.com/infiniflow/ragflow/pull/14577의 @tmimmanuel에 의해 OSConnection에 문서-메타 디스패치 표면을 구현합니다.</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14785에 @JinHai-CN의 개발 가이드 문서 추가</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14778의 @RenzoMXD를 통해 NVIDIA 드라이버에서 Rerank를 구현합니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14787에 @buua436이 출력한 codeexec 첨부 파일을 추가하세요.</li>
+<li>이동: 제공자 구현: https://github.com/infiniflow/ragflow/pull/14790의 @Haruko386의 CoHere 및 FishAudio</li>
+<li>Go: https://github.com/infiniflow/ragflow/pull/14794에서 @JinHai-CN의 검색 테스트 오류 수정</li>
+<li>[버그]: https://github.com/infiniflow/ragflow/pull/13875의 @raminmardani에 의한 REDIS 오류 #12870</li>
+<li>수정(dify): https://github.com/infiniflow/ragflow/pull/13837에서 @Lntanohuang의 상태 확인을 위해 /dify/retrieval에 GET 메서드 지원을 추가합니다.</li>
+<li>feat(raptor): 원래 공간 순위를 갖춘 Psi 트리 빌더를 추가하고 https://github.com/infiniflow/ragflow/pull/14679에서 @CaptainTimon의 안전한 마이그레이션을 추가합니다.</li>
+<li>집안일(deps): https://github.com/infiniflow/ragflow/pull/14824의 @dependentabot[bot]에 의해 /agent/sandbox의 2.6.3에서 2.7.0로 urllib3 범프</li>
+<li>리팩터링(Go): https://github.com/infiniflow/ragflow/pull/14822의 @Haruko386이 허깅페이스 제공자에서 하드코드를 제거합니다.</li>
+<li>수정(에이전트): https://github.com/infiniflow/ragflow/pull/14146에서 @hyl64를 통해 하위 노드의 반복 항목 별칭을 지원합니다.</li>
+<li>이동: 공급자 구현: https://github.com/infiniflow/ragflow/pull/14815의 @tmimmanuel의 StepFun</li>
+<li>수정(문서): https://github.com/infiniflow/ragflow/pull/13838의 @majiayu000이 깨진 지식 그래프 구성 링크를 수정했습니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14829의 @buua436에 의한 일부 에이전트 버그</li>
+<li>Refact: 샌드박스 Quickstart.md 및 https://github.com/infiniflow/ragflow/pull/14786의 @Magicbook1108이 작성한 코드 실행 구성 요소에 대한 튜토리얼 추가</li>
+<li>테스트: https://github.com/infiniflow/ragflow/pull/14170의 @Achieve3318에 의한 목록 및 스칼라 값에 대한 집계 엣지 케이스</li>
+<li>이동: 구현 공급자: https://github.com/infiniflow/ragflow/pull/14832의 @Haruko386의 Baichuan</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14819의 @tmimmanuel이 Upstage 드라이버에 Embed(임베딩)를 구현합니다.</li>
+<li>https://github.com/infiniflow/ragflow/pull/14833에서 @wangq8로 시작 시간 속도를 높입니다.</li>
+<li>GO: https://github.com/infiniflow/ragflow/pull/14834에서 @buua436으로 GET /api/v1/datasets/:dataset_id를 구현합니다.</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14836에 @JinHai-CN의 ASR, TTS, OCR 명령 추가</li>
+<li>Go: https://github.com/infiniflow/ragflow/pull/14837에서 @buua436으로 데이터 세트 시간 단위 수정</li>
+<li>Go: https://github.com/infiniflow/ragflow/pull/14807의 @tmimmanuel이 Mistral 드라이버에 Embed(임베딩)를 구현합니다.</li>
+<li>이동: 제공자 구현: https://github.com/infiniflow/ragflow/pull/14838의 @Haruko386님의 Jina</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14828의 @oxtensor를 통해 OpenAI 모델 목록에 gpt-5.5 및 gpt-5.4를 노출합니다.</li>
+<li>특징: 루프 노드 내에서 대기 노드가 메시지 노드 앞에 오면 나가는 메시지가 두 개의 별도 메시지로 분할됩니다. 작성자: https://github.com/infiniflow/ragflow/pull/14839의 @cike8899</li>
+<li>https://github.com/infiniflow/ragflow/pull/14841에 @wangq8이 추가할 때 검색 데이터세트 목록을 허용하도록 #14801 수정</li>
+<li>Go: https://github.com/infiniflow/ragflow/pull/14843에서 @JinHai-CN의 모델을 사용할 때 모델 유형 확인 문제 수정</li>
+<li>문서: Bitbucket을 데이터 소스로 추가하는 방법. https://github.com/infiniflow/ragflow/pull/14846의 @writinwaters 작성</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14791의 @yaoper가 오디오 지원 확장자 목록에서 중복된 .wav 및 .aac를 제거합니다.</li>
+<li>수정(api): https://github.com/infiniflow/ragflow/pull/14775에서 @dale053을 통해 목록 채팅 및 검색 앱에 대해 owner_ids를 승인합니다.</li>
+<li>https://github.com/infiniflow/ragflow/pull/14872에 @wangq8을 통해 REST API 이전 버전과의 호환성을 추가했습니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/13938에 @shawnxiao105-afk를 사용하여 삽입하기 전에 공백 전용 청크를 보호하세요.</li>
+<li>수정(이동): https://github.com/infiniflow/ragflow/pull/14721에서 @Joseff531의 잘못된 응답으로 인해 Baidu 인코딩이 크게 실패하도록 설정</li>
+<li>https://github.com/infiniflow/ragflow/pull/14879의 @wangq8이 UI에 삭제 그래프가 적용되지 않는 문제 수정</li>
+<li>수정: 지식 블록 생성 시 텍스트 필드 크기 조정 기능… https://github.com/infiniflow/ragflow/pull/14212의 @stardyun 작성</li>
+<li>이동: 공급자 구현: Novita.ai(https://github.com/infiniflow/ragflow/pull/14850의 @tmimmanuel 작성)</li>
+<li>집안일: https://github.com/infiniflow/ragflow/pull/14871의 @6ba3i를 통해 편안한 api로 테스트를 마이그레이션합니다.</li>
+<li>https://github.com/infiniflow/ragflow/pull/14883에서 @wangq8의 중복 경로 삭제</li>
+<li>이동: 공급자 구현: LongCat(https://github.com/infiniflow/ragflow/pull/14809의 @tmimmanuel 작성)</li>
+<li>수정: 양식 초기화 중에 임베디드 모델을 설정합니다. 작성자: https://github.com/infiniflow/ragflow/pull/14889의 @dcc123456</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14886의 @pandadev66에 의해 ZhipuAI 드라이버에서 ListModels 구현</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14885에서 @buua436으로 재정의된 api 키를 추가합니다.</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14891에서 @JinHai-CN의 OCR 명령 수정</li>
+<li>https://github.com/infiniflow/ragflow/pull/14894에서 @wangq8을 사용하여 래그플로우 서버 속도를 높입니다.</li>
+<li>문서: README의 v0.25.3에 대한 버전 참조 및 https://github.com/infiniflow/ragflow/pull/14896의 @asiroliu의 문서 업데이트</li>
+<li>이동: https://github.com/infiniflow/ragflow/pull/14813의 @tmimmanuel이 LocalAI 드라이버에서 Rerank를 구현합니다.</li>
+<li>문서: https://github.com/infiniflow/ragflow/pull/14898의 @writinwaters가 작성한 0.25.3 release note 초안</li>
+<li>https://github.com/infiniflow/ragflow/pull/14897에서 @JinHai-CN이 무한대 v0.7.0-dev7로 이동합니다.</li>
+<li>문서: https://github.com/infiniflow/ragflow/pull/14899의 @writinwaters가 v0.25.3 release note 초안을 업데이트했습니다.</li>
+<li>수정: https://github.com/infiniflow/ragflow/pull/14782의 @jony376에 의한 검색 흐름에서 <code>tenant_rerank_id</code>에 대한 테넌트 인증을 시행합니다.</li>
+<li>https://github.com/infiniflow/ragflow/pull/14900에서 @JinHai-CN의 go 컴파일 수정</li>
+</ul>
+<h2>새로운 기여자</h2>
+<ul>
+<li>@hunnyboy1217이 https://github.com/infiniflow/ragflow/pull/14677에 첫 번째 기여를 했습니다.</li>
+<li>@JimZhang-lab은 https://github.com/infiniflow/ragflow/pull/14407에서 첫 번째 기여를 했습니다.</li>
+<li>@mhtkarakose는 https://github.com/infiniflow/ragflow/pull/14569에서 첫 번째 기여를 했습니다.</li>
+<li>@Qwerrty574가 https://github.com/infiniflow/ragflow/pull/14555에 첫 번째 기여를 했습니다.</li>
+<li>@zeus1959가 https://github.com/infiniflow/ragflow/pull/14660에 처음으로 기여했습니다.</li>
+<li>@Sp1kyss가 https://github.com/infiniflow/ragflow/pull/14690에 처음으로 기여했습니다.</li>
+<li>@Qinsanz는 https://github.com/infiniflow/ragflow/pull/14540에서 첫 번째 기여를 했습니다.</li>
+<li>@07heco가 https://github.com/infiniflow/ragflow/pull/14265에서 첫 번째 기여를 했습니다.</li>
+<li>@fplust가 https://github.com/infiniflow/ragflow/pull/14120에 첫 번째 기여를 했습니다.</li>
+<li>@yshchm이 https://github.com/infiniflow/ragflow/pull/14122에 처음으로 기여했습니다.</li>
+<li>@box4wangjing이 https://github.com/infiniflow/ragflow/pull/14756에 첫 번째 기여를 했습니다.</li>
+<li>@CaptainTimon이 https://github.com/infiniflow/ragflow/pull/14679에서 첫 번째 기여를 했습니다.</li>
+<li>@oxtensor가 https://github.com/infiniflow/ragflow/pull/14828에 처음으로 기여했습니다.</li>
+<li>@yaoper는 https://github.com/infiniflow/ragflow/pull/14791에서 첫 번째 기여를 했습니다.</li>
+<li>@shawnxiao105-afk가 https://github.com/infiniflow/ragflow/pull/13938에 첫 번째 기여를 했습니다.</li>
+<li>@stardyun이 https://github.com/infiniflow/ragflow/pull/14212에 처음으로 기여했습니다.
+<strong>전체 Changelog</strong>: https://github.com/infiniflow/ragflow/compare/v0.25.2...v0.25.3</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>소스</strong> <a href="https://github.com/infiniflow/ragflow">infiniflow/ragflow</a> · <code>v0.25.3</code> · 2026-05-13 · <a href="https://github.com/infiniflow/ragflow/releases/tag/v0.25.3">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>ragflow v0.25.3</h1>
+<h1>Summary</h1>
+<h2>New features</h2>
+<ul>
+<li>Data source and parsing: Added column-level semantic/metadata control for the spreadsheet file parser; introduced ETag optimization for incremental synchronization of S3 data sources to avoid unnecessary file transfers.</li>
+<li>Enables assigning specific roles like content, metadata, and primary key, to table columns. <a href="https://github.com/infiniflow/ragflow/pull/13710">#13710</a></li>
+</ul>
+<h2>Improvements</h2>
+<ul>
+<li>API refactoring and security
+<ul>
+<li>Continues the transition of web APIs to RESTful conventions, ensuring backward compatibility for all legacy endpoints.</li>
+<li>Binds the <code>user_id</code> in <code>POST /api/v1/messages</code> to the authenticated JWT principal. <a href="https://github.com/infiniflow/ragflow/pull/14745">#14745</a></li>
+<li>Secures the sandbox executor against dynamic and indirect code execution bypasses. <a href="https://github.com/infiniflow/ragflow/pull/14690">#14690</a></li>
+<li>LLM request timeout control</li>
+<li>High concurrency blocking call thread pool</li>
+</ul>
+</li>
+<li>Reduces ingestion server boot time. <a href="https://github.com/infiniflow/ragflow/pull/14894">#14894</a></li>
+</ul>
+<h2>Bug fixes</h2>
+<ul>
+<li>Images in multi-sheet Excel workbooks were not scoped by sheet, causing images to be incorrectly attributed across different worksheets. <a href="https://github.com/infiniflow/ragflow/pull/14120">#14120</a></li>
+<li>Iteration item alias passing</li>
+<li>Tool parameter template parsing</li>
+<li>Code execution attachment output</li>
+<li>Volcano model addition fix</li>
+</ul>
+<h2>What's Changed</h2>
+<ul>
+<li>Go: implement provider: Baidu by @Haruko386 in https://github.com/infiniflow/ragflow/pull/14741</li>
+<li>feat(connectors): ETag-based bypass for incremental S3 ingestion (#14628) by @hunnyboy1217 in https://github.com/infiniflow/ragflow/pull/14677</li>
+<li>Go: fix Baidu rerank issue by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14742</li>
+<li>Go: fix siliconflow rerank issue by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14743</li>
+<li>Go: implement Encode (embeddings) in OpenAI driver by @pandadev66 in https://github.com/infiniflow/ragflow/pull/14630</li>
+<li>Fix: Radio.Group cloneElement crashes on non-element children by @JimZhang-lab in https://github.com/infiniflow/ragflow/pull/14407</li>
+<li>fix(auth): fall back to session-based auth in _load_user by @mhtkarakose in https://github.com/infiniflow/ragflow/pull/14569</li>
+<li>Fix: resolve template strings in tool component parameters by @wanghualoong in https://github.com/infiniflow/ragflow/pull/14601</li>
+<li>fix base_url handling in HuggingfaceRerank by @Qwerrty574 in https://github.com/infiniflow/ragflow/pull/14555</li>
+<li>Feature/table parser column roles by @ahmadintisar in https://github.com/infiniflow/ragflow/pull/13710</li>
+<li>Feat: add BedrockCV for vision/image2text inference via LiteLLM by @vincentlambert in https://github.com/infiniflow/ragflow/pull/14705</li>
+<li>Go: implement ListModels in Volcengine driver by @bittoby in https://github.com/infiniflow/ragflow/pull/14702</li>
+<li>feat: make sandbox Dockerfile mirrors optional with ARG by @ParasSondhi in https://github.com/infiniflow/ragflow/pull/14553</li>
+<li>fix(llm): add timeout to HTTP requests in LLM integration layer by @Ricardo-M-L in https://github.com/infiniflow/ragflow/pull/14313</li>
+<li>Go: implement Encode (embeddings) in Google Gemini driver by @Joseff531 in https://github.com/infiniflow/ragflow/pull/14682</li>
+<li>fix(go): wire Google CheckConnection to ListModels by @zeus1959 in https://github.com/infiniflow/ragflow/pull/14660</li>
+<li>Fix(Go): correct Name() and region URL fallback in Aliyun driver by @Joseff531 in https://github.com/infiniflow/ragflow/pull/14673</li>
+<li>fix: close two security analyzer bypass paths in sandbox executor by @Sp1kyss in https://github.com/infiniflow/ragflow/pull/14690</li>
+<li>fix: handle missing parent chunk in retrieval_by_children by @vincentlambert in https://github.com/infiniflow/ragflow/pull/14556</li>
+<li>Go: implement Encode (embeddings) in Gitee AI driver by @bittoby in https://github.com/infiniflow/ragflow/pull/14698</li>
+<li>fix(keyword_extraction): accept Chinese commas/semicolons/newlines as keyword delimiters by @Qinsanz in https://github.com/infiniflow/ragflow/pull/14540</li>
+<li>Go: implement Encode (embeddings) in vLLM driver by @pandadev66 in https://github.com/infiniflow/ragflow/pull/14688</li>
+<li>fix: complete robustness fixes for rerank module addressing all review comments by @07heco in https://github.com/infiniflow/ragflow/pull/14265</li>
+<li>fix(prompt): reserve system budget in message_fit_in by @hyl64 in https://github.com/infiniflow/ragflow/pull/14164</li>
+<li>Go: implement Encode (embeddings) in Ollama driver by @jack-stormentswe in https://github.com/infiniflow/ragflow/pull/14664</li>
+<li>Go: implement Encode (embeddings) in NVIDIA driver by @bittoby in https://github.com/infiniflow/ragflow/pull/14700</li>
+<li>Perf(Go): batch SiliconFlow Encode requests with 32-item chunking by @Joseff531 in https://github.com/infiniflow/ragflow/pull/14719</li>
+<li>Go: implement Encode (embeddings) in LM Studio driver by @pandadev66 in https://github.com/infiniflow/ragflow/pull/14694</li>
+<li>Fix(Go): make OpenRouter Encode fail loudly on malformed responses by @Joseff531 in https://github.com/infiniflow/ragflow/pull/14717</li>
+<li>Refactor: tidy up ThreadPoolExecutor lifecycle in file_service and task executor by @web-dev0521 in https://github.com/infiniflow/ragflow/pull/14668</li>
+<li>GraphRAG feature - Part 1 - add spacy to extract entity and relation by @wangq8 in https://github.com/infiniflow/ragflow/pull/14670</li>
+<li>fix: scope pending_cell_images by sheet in excel parser by @fplust in https://github.com/infiniflow/ragflow/pull/14120</li>
+<li>fix(dify): guard retrieval argument error behavior by @Achieve3318 in https://github.com/infiniflow/ragflow/pull/14169</li>
+<li>Fix: bind memory message <code>user_id</code> to authenticated user for JWT auth by @jony376 in https://github.com/infiniflow/ragflow/pull/14745</li>
+<li>Fix: dataset search rerank id type by @buua436 in https://github.com/infiniflow/ragflow/pull/14759</li>
+<li>Fix: shared dataset chunk index lookup by @buua436 in https://github.com/infiniflow/ragflow/pull/14764</li>
+<li>fix: use context manager for ThreadPoolExecutor in file_service.py by @Ricardo-M-L in https://github.com/infiniflow/ragflow/pull/14144</li>
+<li>Go: refactor embedding interface by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14757</li>
+<li>Fix: safe argument guard and remove redundant redis call by @paulhuiseismic in https://github.com/infiniflow/ragflow/pull/14060</li>
+<li>fix: offload blocking DB/Redis calls to thread pool for high-concurrency support (#13825) by @tmimmanuel in https://github.com/infiniflow/ragflow/pull/13941</li>
+<li>Refact: Added a private helper _visibility_and_status_filter by @Sank-WoT in https://github.com/infiniflow/ragflow/pull/13627</li>
+<li>Fix: Document parse status set to DONE before chunks are retrievable by @as-ondewo in https://github.com/infiniflow/ragflow/pull/13352</li>
+<li>fix(web): fix incomplete Docx preview in citation reference by @yshchm in https://github.com/infiniflow/ragflow/pull/14122</li>
+<li>fix: OCR.detect() returns truthy None-tuple causing NoneType subscript crash by @octo-patch in https://github.com/infiniflow/ragflow/pull/13951</li>
+<li>chore: fix some comments to improve readability by @box4wangjing in https://github.com/infiniflow/ragflow/pull/14756</li>
+<li>fix(opensearch): implement doc-meta dispatch surface on OSConnection by @tmimmanuel in https://github.com/infiniflow/ragflow/pull/14577</li>
+<li>Go: add development guide document by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14785</li>
+<li>Go: implement Rerank in NVIDIA driver by @RenzoMXD in https://github.com/infiniflow/ragflow/pull/14778</li>
+<li>Fix: add codeexec attachments output by @buua436 in https://github.com/infiniflow/ragflow/pull/14787</li>
+<li>Go: implement provider: CoHere and FishAudio by @Haruko386 in https://github.com/infiniflow/ragflow/pull/14790</li>
+<li>Go: fix retrieval test error by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14794</li>
+<li>[Bug]: REDIS error #12870 by @raminmardani in https://github.com/infiniflow/ragflow/pull/13875</li>
+<li>fix(dify): add GET method support to /dify/retrieval for health check by @Lntanohuang in https://github.com/infiniflow/ragflow/pull/13837</li>
+<li>feat(raptor): add Psi tree builder with original-space ranking and safe migration by @CaptainTimon in https://github.com/infiniflow/ragflow/pull/14679</li>
+<li>Chore(deps): Bump urllib3 from 2.6.3 to 2.7.0 in /agent/sandbox by @dependabot[bot] in https://github.com/infiniflow/ragflow/pull/14824</li>
+<li>Refactor(Go): remove hardcode in huggingface provider by @Haruko386 in https://github.com/infiniflow/ragflow/pull/14822</li>
+<li>fix(agent): support iteration item aliases in child nodes by @hyl64 in https://github.com/infiniflow/ragflow/pull/14146</li>
+<li>Go: implement provider: StepFun by @tmimmanuel in https://github.com/infiniflow/ragflow/pull/14815</li>
+<li>fix(docs): correct broken knowledge graph construction link by @majiayu000 in https://github.com/infiniflow/ragflow/pull/13838</li>
+<li>Fix: some agent bug by @buua436 in https://github.com/infiniflow/ragflow/pull/14829</li>
+<li>Refact: sandbox quickstart.md &amp; add tutorial for code exec component by @Magicbook1108 in https://github.com/infiniflow/ragflow/pull/14786</li>
+<li>Test : aggregation edge cases for list and scalar values by @Achieve3318 in https://github.com/infiniflow/ragflow/pull/14170</li>
+<li>Go: implement provider: Baichuan by @Haruko386 in https://github.com/infiniflow/ragflow/pull/14832</li>
+<li>Go: implement Embed (embeddings) in Upstage driver by @tmimmanuel in https://github.com/infiniflow/ragflow/pull/14819</li>
+<li>Speed up start time by @wangq8 in https://github.com/infiniflow/ragflow/pull/14833</li>
+<li>GO: implement GET /api/v1/datasets/:dataset_id by @buua436 in https://github.com/infiniflow/ragflow/pull/14834</li>
+<li>Go: add ASR, TTS, OCR command by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14836</li>
+<li>Go: fix dataset time unit by @buua436 in https://github.com/infiniflow/ragflow/pull/14837</li>
+<li>Go: implement Embed (embeddings) in Mistral driver by @tmimmanuel in https://github.com/infiniflow/ragflow/pull/14807</li>
+<li>Go: implement provider: Jina by @Haruko386 in https://github.com/infiniflow/ragflow/pull/14838</li>
+<li>fix: expose gpt-5.5 and gpt-5.4 in OpenAI model list by @oxtensor in https://github.com/infiniflow/ragflow/pull/14828</li>
+<li>Feat: When a Wait Node precedes a Message Node within a Loop Node, the outgoing message is split into two separate messages. by @cike8899 in https://github.com/infiniflow/ragflow/pull/14839</li>
+<li>Fix #14801 to allow search dataset list when add by @wangq8 in https://github.com/infiniflow/ragflow/pull/14841</li>
+<li>Go: fix model type check when use the model by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14843</li>
+<li>Docs: How to add Bitbucket as data source. by @writinwaters in https://github.com/infiniflow/ragflow/pull/14846</li>
+<li>fix: remove duplicate .wav and .aac in audio supported extensions list by @yaoper in https://github.com/infiniflow/ragflow/pull/14791</li>
+<li>fix(api): authorize owner_ids for list chats and search apps by @dale053 in https://github.com/infiniflow/ragflow/pull/14775</li>
+<li>Add REST API backward compatibility by @wangq8 in https://github.com/infiniflow/ragflow/pull/14872</li>
+<li>fix: guard whitespace-only chunks before embedding by @shawnxiao105-afk in https://github.com/infiniflow/ragflow/pull/13938</li>
+<li>Fix(Go): make Baidu Encode fail loudly on malformed responses by @Joseff531 in https://github.com/infiniflow/ragflow/pull/14721</li>
+<li>Fix delete graphrag not take effect in UI by @wangq8 in https://github.com/infiniflow/ragflow/pull/14879</li>
+<li>Fix: The text field resizing function in the knowledge block creation… by @stardyun in https://github.com/infiniflow/ragflow/pull/14212</li>
+<li>Go: implement provider: Novita.ai by @tmimmanuel in https://github.com/infiniflow/ragflow/pull/14850</li>
+<li>Chore: migrate tests to restful api by @6ba3i in https://github.com/infiniflow/ragflow/pull/14871</li>
+<li>Delete duplicate route by @wangq8 in https://github.com/infiniflow/ragflow/pull/14883</li>
+<li>Go: implement provider: LongCat by @tmimmanuel in https://github.com/infiniflow/ragflow/pull/14809</li>
+<li>Fix: Set embedded models during form initialization. by @dcc123456 in https://github.com/infiniflow/ragflow/pull/14889</li>
+<li>Go: implement ListModels in ZhipuAI driver by @pandadev66 in https://github.com/infiniflow/ragflow/pull/14886</li>
+<li>Fix: llm add api key overridden by @buua436 in https://github.com/infiniflow/ragflow/pull/14885</li>
+<li>Go: fix OCR command by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14891</li>
+<li>Speed up ragflow server by @wangq8 in https://github.com/infiniflow/ragflow/pull/14894</li>
+<li>Docs: Update version references to v0.25.3 in READMEs and docs by @asiroliu in https://github.com/infiniflow/ragflow/pull/14896</li>
+<li>Go: implement Rerank in LocalAI driver by @tmimmanuel in https://github.com/infiniflow/ragflow/pull/14813</li>
+<li>Docs: Draft 0.25.3 release notes by @writinwaters in https://github.com/infiniflow/ragflow/pull/14898</li>
+<li>Bump to infinity v0.7.0-dev7 by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14897</li>
+<li>Docs: Updated v0.25.3 release notes draft by @writinwaters in https://github.com/infiniflow/ragflow/pull/14899</li>
+<li>Fix: enforce tenant authorization for <code>tenant_rerank_id</code> in retrieval flows by @jony376 in https://github.com/infiniflow/ragflow/pull/14782</li>
+<li>Fix go compilation by @JinHai-CN in https://github.com/infiniflow/ragflow/pull/14900</li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li>@hunnyboy1217 made their first contribution in https://github.com/infiniflow/ragflow/pull/14677</li>
+<li>@JimZhang-lab made their first contribution in https://github.com/infiniflow/ragflow/pull/14407</li>
+<li>@mhtkarakose made their first contribution in https://github.com/infiniflow/ragflow/pull/14569</li>
+<li>@Qwerrty574 made their first contribution in https://github.com/infiniflow/ragflow/pull/14555</li>
+<li>@zeus1959 made their first contribution in https://github.com/infiniflow/ragflow/pull/14660</li>
+<li>@Sp1kyss made their first contribution in https://github.com/infiniflow/ragflow/pull/14690</li>
+<li>@Qinsanz made their first contribution in https://github.com/infiniflow/ragflow/pull/14540</li>
+<li>@07heco made their first contribution in https://github.com/infiniflow/ragflow/pull/14265</li>
+<li>@fplust made their first contribution in https://github.com/infiniflow/ragflow/pull/14120</li>
+<li>@yshchm made their first contribution in https://github.com/infiniflow/ragflow/pull/14122</li>
+<li>@box4wangjing made their first contribution in https://github.com/infiniflow/ragflow/pull/14756</li>
+<li>@CaptainTimon made their first contribution in https://github.com/infiniflow/ragflow/pull/14679</li>
+<li>@oxtensor made their first contribution in https://github.com/infiniflow/ragflow/pull/14828</li>
+<li>@yaoper made their first contribution in https://github.com/infiniflow/ragflow/pull/14791</li>
+<li>@shawnxiao105-afk made their first contribution in https://github.com/infiniflow/ragflow/pull/13938</li>
+<li>@stardyun made their first contribution in https://github.com/infiniflow/ragflow/pull/14212</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/infiniflow/ragflow/compare/v0.25.2...v0.25.3</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/infiniflow/ragflow">infiniflow/ragflow</a> · <code>v0.25.3</code> · 2026-05-13 · <a href="https://github.com/infiniflow/ragflow/releases/tag/v0.25.3">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/ragflow/0.25.4" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v0.25.4</span> </a> <a href="/releases/ragflow/0.25.2" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v0.25.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/infiniflow/ragflow/releases/tag/v0.25.3" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/infiniflow/ragflow" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>infiniflow/ragflow</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>새로운 기능</a><a href="#" class data-astro-cid-leljebqj>개선 사항</a><a href="#" class data-astro-cid-leljebqj>버그 수정</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/ragflow/1.0.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.0.0</span> <span class="d" data-astro-cid-leljebqj>26-11-06</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/ragflow/1.0.0-rc3" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.0.0-rc3</span> <span class="d" data-astro-cid-leljebqj>26-10-30</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/ragflow/0.27.3" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.27.3</span> <span class="d" data-astro-cid-leljebqj>26-10-23</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/ragflow/1.0.0-rc2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.0.0-rc2</span> <span class="d" data-astro-cid-leljebqj>26-10-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/ragflow/1.0.0-rc1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.0.0-rc1</span> <span class="d" data-astro-cid-leljebqj>26-09-29</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/ragflow/0.27.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.27.2</span> <span class="d" data-astro-cid-leljebqj>26-09-10</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/ragflow/0.27.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.27.1</span> <span class="d" data-astro-cid-leljebqj>26-08-28</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/ragflow/0.27.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.27.0</span> <span class="d" data-astro-cid-leljebqj>26-08-19</span> </a> </li> </ul> <a href="/ko/releases/ragflow" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 32 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

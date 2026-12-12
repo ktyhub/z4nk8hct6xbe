@@ -1,0 +1,831 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>rust 1.99.0 — STAGS NextStack</title><meta name="description" content="Add allow-by-default raw_borrows_via_references lint that checks for references that decay immediately into raw borrows · Extend unconditional_panic lint to function calls that panic when the chunks/windows size is zero"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/rust/1.99.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="rust 1.99.0 — STAGS NextStack"><meta property="og:description" content="Add allow-by-default raw_borrows_via_references lint that checks for references that decay immediately into raw borrows · Extend unconditional_panic lint to function calls that panic when the chunks/windows size is zero"><meta property="og:url" content="https://www.stags.cn/ko/releases/rust/1.99.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/rust/1.99.0/#article","headline":"rust 1.99.0 release notes","datePublished":"2026-10-01","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/rust-lang/rust"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/rust/1.99.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/rust/rust_1.99.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/rust/1.99.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/rust/1.99.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/rust/1.99.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/rust/1.99.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/rust/1.99.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/rust/1.99.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/rust/1.99.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/rust/1.99.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/rust/1.99.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/rust/1.99.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/rust/1.99.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/rust/1.99.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/rust/1.99.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/rust/1.99.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/rust/1.99.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/rust/1.99.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/rust/1.99.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/rust/1.99.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/rust/1.99.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/rust/1.99.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/rust/1.99.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/rust/1.99.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/rust/1.99.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/rust/1.99.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/rust/1.99.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/rust/1.99.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/rust/1.99.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/rust/1.99.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/rust/1.99.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/rust/1.99.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/rust/1.99.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/rust/1.99.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/rust/1.99.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/rust" data-astro-cid-leljebqj>rust</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>rust</span> 1.99.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/rust-lang/rust" target="_blank" rel="noopener" data-astro-cid-leljebqj>rust-lang/rust ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>3575 단어 · 9 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 10월 1일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/rust/1.99.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：rust 1.99.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">rust 1.99.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Developer-fa</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="198.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">raw_borro</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="200.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">allow-by-defau</text>
+<text x="200.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#138230</text>
+<rect x="228.7" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="245.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="242.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">unconditi</text>
+<text x="242.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">did not cover </text>
+<text x="247.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="242.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">extended to fu</text>
+<text x="247.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#153563</text>
+<rect x="275.4" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="292.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="289.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">C-variadi</text>
+<text x="289.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable featu</text>
+<text x="294.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="289.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized</text>
+<text x="294.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#155697</text>
+<rect x="322.1" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="336.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">#[unsafe(</text>
+<text x="336.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable featu</text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="336.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized for</text>
+<text x="340.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159746</text>
+<rect x="368.8" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">#[my_macr</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unsupported in</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized any</text>
+<text x="387.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#157857</text>
+<rect x="415.5" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="70" r="5" fill="var(--live)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">overflowi</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">false positive</text>
+<text x="434.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed; overlap</text>
+<text x="434.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158302</text>
+<rect x="462.2" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="478.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="476.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">invalid/s</text>
+<text x="476.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no POSIX symbo</text>
+<text x="480.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="476.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">POSIX symbols </text>
+<text x="480.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158522</text>
+<rect x="508.9" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--live)"/>
+<text x="522.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">unused #[</text>
+<text x="522.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">silently ignor</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="522.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">linted</text>
+<text x="527.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158835</text>
+<rect x="555.6" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="572.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">unreachab</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not in unused </text>
+<text x="574.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">enabled as par</text>
+<text x="574.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159179</text>
+<rect x="602.3" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="616.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">asm! 128-</text>
+<text x="616.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="616.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159525</text>
+<rect x="649.0" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="665.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UnsafeCel</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">contents requi</text>
+<text x="667.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">guaranteed dir</text>
+<text x="667.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159730</text>
+<rect x="695.7" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="709.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">global_as</text>
+<text x="709.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ignored global</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="709.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">accounts for g</text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#160594</text>
+<rect x="742.4" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="759.1" cy="70" r="5" fill="var(--live)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">doc attri</text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">invalid doc at</text>
+<text x="761.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">warns on inval</text>
+<text x="761.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#161003</text>
+<rect x="789.1" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="805.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="803.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">-Ctarget-</text>
+<text x="803.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">regular codege</text>
+<text x="807.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="803.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">converted to t</text>
+<text x="807.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#150732</text>
+<rect x="835.8" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="849.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trait met</text>
+<text x="849.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">resolved on un</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="849.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">resolved on ad</text>
+<text x="854.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#156047</text>
+<rect x="882.5" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--accent)"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">inference</text>
+<text x="896.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not coerced wh</text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">coercion enabl</text>
+<text x="901.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#157820</text>
+<rect x="929.2" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="945.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">allocatio</text>
+<text x="943.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">undocumented</text>
+<text x="947.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="943.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">explicitly doc</text>
+<text x="947.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159729</text>
+<rect x="975.9" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="992.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="989.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">rustc met</text>
+<text x="989.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">similarity sea</text>
+<text x="994.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="989.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">prefers exact </text>
+<text x="994.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#160369</text>
+<rect x="1022.6" y="54" width="34.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">platform </text>
+<text x="1036.6" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1069.3" y="54" width="34.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1083.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">rustdoc d</text>
+<text x="1083.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Compilation </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">static PI</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not enabled</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">static_positio</text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158510</text>
+<rect x="368.8" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">riscv64-u</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">lower tier wit</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">promoted to Ti</text>
+<text x="527.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158766</text>
+<rect x="555.6" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--accent)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trait sol</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">never type met</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">adjusted never</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#156047</text>
+<rect x="742.4" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">target ti</text>
+<text x="756.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">compilati</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core compile</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RangeIncl</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">suboptimal ite</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">optimized in s</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#155114</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">transmute</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">required Sized</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">accepts ?Sized</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#155989</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">escape_de</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">escaped U+FF9E</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">no longer esca</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158057</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NumBuffer</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">internal to co</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">re-exported in</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#161430</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">stabilize</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable or ab</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">stabilized</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">invalid_r</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">flagged direct</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">adjusted to ma</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159960</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">lint engi</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">asm! code</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Underlying d</text>
+<rect x="182.0" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UnsafeCel</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">contents acces</text>
+<text x="287.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">contents guara</text>
+<text x="287.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159730</text>
+<rect x="315.4" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="466" r="5" fill="var(--accent)"/>
+<text x="329.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">128-bit i</text>
+<text x="329.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not passable v</text>
+<text x="420.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized pas</text>
+<text x="420.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159525</text>
+<rect x="448.9" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="466" r="5" fill="var(--live)"/>
+<text x="462.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vec/Box i</text>
+<text x="462.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">into_parts/fro</text>
+<text x="554.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">exposed as sta</text>
+<rect x="582.3" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="685.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="596.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">allocatio</text>
+<text x="596.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unspecified in</text>
+<text x="687.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">documented: so</text>
+<text x="687.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159729</text>
+<rect x="715.7" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="466" r="5" fill="var(--accent)"/>
+<text x="729.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core::ffi</text>
+<text x="729.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable</text>
+<text x="821.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized as </text>
+<text x="821.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#155697</text>
+<rect x="849.1" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">slice ind</text>
+<text x="863.1" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">integer t</text>
+<text x="996.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A substantial language-stabilization release: C-variadics, naked functions, and outlined macro modules stabilize, several lints improve, gnu targets gain static PIE, riscv64-musl reaches Tier 2, and memory/ABI contracts (UnsafeCell, asm! 128-bit) are firmed up with minor non-breaking library behavior shifts.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><h1>rust 1.99.0</h1>
+<p><a id="1.99.0-Language"></a></p>
+<h2>언어</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/138230">원시 차용으로 즉시 붕괴되는 참조를 확인하는 기본 허용 <code>raw_borrows_via_references</code> 린트 추가</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/153563">청크/창 크기가 0일 때 패닉이 발생하는 함수 호출로 <code>unconditional_panic</code> 린트 확장</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/155697">C 가변 함수 정의 안정화</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159746"><code>#[unsafe(naked)]</code> 함수를 사용하여 C 가변 함수(<code>#![feature(c_variadic_naked_functions)]</code>)를 정의하는 기능을 안정화합니다.</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/156047">특성 방법은 이제 조정된 Never 유형(FCW 생성)에서 해결됩니다.</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/157820">추론 변수가 하위 유형 지정을 통해 <code>Sized</code>로 알려진 유형과 관련된 경우 추론 변수를 특성 개체로 강제 변환</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/157857"><code>#[my_macro] mod foo;</code></a>를 안정화합니다. 이를 통해 사용자 정의 속성 본문이나 파생 매크로의 어디에서나 윤곽선 모듈(<code>mod foo;</code>)이 허용됩니다.</li>
+<li><a href="https://github.com/rust-lang/rust/pull/158302">반복적인 부정으로 인한 <code>overflowing_literals</code> 린트 수정</a>. 예를 들어 이제 <code>arithmetic_overflow</code> 린트에 의해 이미 감지된 <code>--128_i8</code>에서는 더 이상 린트가 발생하지 않습니다.</li>
+<li><a href="https://github.com/rust-lang/rust/pull/158522"><code>invalid_runtime_symbol_definitions</code> 및 <code>suspicious_runtime_symbol_definitions</code> 린트에 POSIX 기호 추가</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158835">인라인 모듈의 린트 미사용 <code>#[path]</code> 속성</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159179"><code>unused</code> 린트 그룹의 일부로 <code>unreachable_cfg_select_predicates</code> 린트 활성화</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159525">x86에서 <code>asm!</code>를 사용하여 벡터 레지스터를 통해 128비트 정수 전달 안정화</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159729">일부 할당은 내부 확장이 허용되지만 축소는 허용되지 않음을 명시적으로 문서화합니다.</a></li>
+<li>이제 <code>get</code>를 거치지 않고도 <code>UnsafeCell</code>의 콘텐츠에 액세스할 수 있음을 <a href="https://github.com/rust-lang/rust/pull/159730">보장</a>합니다.
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/159960"><code>invalid_reference_casting</code> 린트가 그에 따라 조정되었습니다</a></li>
+</ul>
+</li>
+<li><a href="https://github.com/rust-lang/rust/pull/160594"><code>global_asm!</code>에서 전역적으로 활성화된 대상 기능에 대한 계정</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/161003">매크로 호출에 잘못된 <code>doc</code> 속성이 사용되는 경우 경고</a>
+<a id="1.99.0-Compiler"></a></li>
+</ul>
+<h2>컴파일러</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/150732"><code>-Ctarget-cpu</code>를 AVR, AMDGCN 및 NVPTX용 대상 수정자로 변환</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158510">모든 GNU 대상에서 <code>static_position_independent_executables</code> 활성화</a></li>
+<li>누락된 메서드에 대한 제안을 제공할 때 rustc는 이제 다른 메서드 이름의 유사성 검색보다 <a href="https://doc.rust-lang.org/rustdoc/advanced-features.html#add-aliases-for-an-item-in-documentation-search">문서 별칭 속성</a>에서 정확히 일치하는 이름을 선호합니다. 새로운 사용자가 때때로 다른 이름의 메서드를 기대하는 경우 문서 별칭을 추가하면 이제 rustdoc 검색을 통해 찾을 수 있을 뿐만 아니라 rustc 제안을 통해 메서드를 찾는 데 도움이 됩니다. <a href="https://github.com/rust-lang/rust/pull/160369">메서드 이름을 제안할 때 비슷한 이름보다 <em>정확한</em> 문서 별칭을 선호하세요</a>
+<a id="1.99.0-Platform-Support"></a></li>
+</ul>
+<h2>플랫폼 지원</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/158766">호스트 도구를 사용하여 <code>riscv64-unknown-linux-musl</code>를 Tier 2로 승격</a>
+Rust의 계층형 플랫폼 지원에 대한 자세한 내용은 Rust의 <a href="https://doc.rust-lang.org/rustc/platform-support.html">플랫폼 지원 페이지</a>를 참조하세요.
+<a id="1.99.0-Libraries"></a></li>
+</ul>
+<h2>라이브러리</h2>
+<ul>
+<li><code>RangeInclusive</code>(<code>a..=b</code> 범위)에 대한 반복은 이제 <a href="https://github.com/rust-lang/rust/pull/155114">일부 상황에서는 더 잘 최적화</a>됩니다. 이에 대한 부작용으로 이미 소진된(반복자로서) <code>RangeInclusive</code> 값의 동작이 변경되었습니다. 예를 들어 이러한 범위에 대한 <code>start()</code> 및 <code>end()</code>의 반환 값은 다른 값을 반환할 수 있으며 해당 범위를 슬라이스 인덱스로 사용하면 동작이 다를 수 있습니다. 이러한 동작은 안정성을 보장하지 않으므로 이러한 변경 사항은 주요 변경 사항이 아닌 것으로 간주됩니다.</li>
+<li><a href="https://github.com/rust-lang/rust/pull/155989"><code>?Sized</code> 유형을 수용하려면 <code>transmute_copy</code>를 완화하세요</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/155989">풀리지 않는 패닉을 사용하도록 <code>transmute_copy</code> 업데이트</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158057"><code>escape_debug_ext</code>에서 U+FF9E 및 U+FF9F를 탈출하지 마세요</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/161430"><code>core::fmt::NumBuffer</code>를 <code>alloc</code>(및 <code>std</code>)로 다시 내보내기</a>
+<a id="1.99.0-Stabilized-APIs"></a></li>
+</ul>
+<h2>안정화된 API</h2>
+<ul>
+<li><a href="https://doc.rust-lang.org/stable/std/iter/trait.IntoIterator.html#impl-IntoIterator-for-Box%3C%5BT;+N%5D,+A%3E"><code>Box&lt;[T; N]&gt;</code>용 <code>IntoIterator</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/iter/trait.IntoIterator.html#impl-IntoIterator-for-%26Box%3C%5BT;+N%5D,+A%3E"><code>&amp;Box&lt;[T; N]&gt;</code>용 <code>IntoIterator</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/iter/trait.IntoIterator.html#impl-IntoIterator-for-%26mut+Box%3C%5BT;+N%5D,+A%3E"><code>&amp;mut Box&lt;[T; N]&gt;</code>용 <code>IntoIterator</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/collections/struct.VecDeque.html#method.retain_back"><code>VecDeque::retain_back</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/core/ffi/struct.VaList.html"><code>core::ffi::VaList</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/boxed/struct.Box.html#method.into_non_null"><code>Box::into_non_null</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/boxed/struct.Box.html#method.from_non_null"><code>Box::from_non_null</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/vec/struct.Vec.html#method.into_parts"><code>Vec::into_parts</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/vec/struct.Vec.html#method.from_parts"><code>Vec::from_parts</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/core/mem/fn.size_of_val_raw.html"><code>core::mem::size_of_val_raw</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/core/mem/fn.align_of_val_raw.html"><code>core::mem::align_of_val_raw</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/core/alloc/struct.Layout.html#method.for_value_raw"><code>core::alloc::Layout::for_value_raw</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/string/struct.String.html#method.from_utf8_lossy_owned"><code>String::from_utf8_lossy_owned</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/string/struct.FromUtf8Error.html#method.into_utf8_lossy"><code>string::FromUtf8Error::into_utf8_lossy</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/iter/struct.StepBy.html#impl-FusedIterator-for-StepBy%3CI%3E"><code>FusedIterator for StepBy&lt;I&gt;</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/fs/fn.set_times.html"><code>std::fs::set_times</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/fs/fn.set_times_nofollow.html"><code>std::fs::set_times_nofollow</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/thread/struct.LocalKey.html#method.update"><code>&lt;LocalKey&lt;Cell&lt;T&gt;&gt;&gt;::update</code></a>
+<a id="1.99.0-Cargo"></a></li>
+</ul>
+<h2>화물</h2>
+<ul>
+<li>새로운 내장 프로필 <code>debug</code>를 추가합니다. 이는 더 빠른 개발 반복을 위해 보다 올바른 기본값을 제공하기 위해 디버깅에서 <code>dev</code> 프로필을 전환하기 위한 준비입니다. 현재 <code>dev</code>와 <code>debug</code> 프로필 간에는 차이가 없습니다. <a href="https://doc.rust-lang.org/nightly/cargo/reference/profiles.html#debug-1">문서</a> <a href="https://github.com/rust-lang/cargo/pull/17214">#17214</a></li>
+<li>버전 2024 이상의 작업 공간 구성원은 이제 상속된 작업 공간 종속성의 <code>default-features</code> 필드를 재정의할 수 있습니다. 예를 들어, 이제 <code>serde = { workspace = true, default-features = false }</code>는 작업 공간 정의에서 기본 기능을 활성화하더라도 기본 기능을 끕니다. 이전 버전에서는 <code>default-features = false</code>가 경고와 함께 무시됩니다. (<a href="https://github.com/rust-lang/rfcs/pull/3945">RFC 3945</a>) <a href="https://github.com/rust-lang/cargo/pull/17126">#17126</a>
+<a href="https://doc.rust-lang.org/nightly/cargo/CHANGELOG.html#cargo-199-2026-10-01">전체 화물 changelog</a>도 참조하세요.
+<a id="1.99.0-Rustdoc"></a></li>
+</ul>
+<h2>Rustdoc</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/137858">새 <code>unused_footnote_definition</code> rustdoc 린트 추가</a></li>
+<li>특성 암시의 더 스마트한 필터링으로 성능이 평균 20% 향상되고 일부 실제 상자에서는 최대 40% 향상됩니다. (<a href="https://github.com/rust-lang/rust/pull/159623">1</a>, <a href="https://github.com/rust-lang/rust/pull/159721">2</a>, <a href="https://github.com/rust-lang/rust/pull/159779">3</a>, <a href="https://github.com/rust-lang/rust/pull/159854">4</a>, <a href="https://github.com/rust-lang/rust/pull/159091">5</a>)
+<a id="1.99.0-Compatibility-Notes"></a></li>
+</ul>
+<h2>호환성 참고 사항</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/146882">기존 통합 모듈을 완전히 지원하지 않습니다</a>. 예를 들어 <code>std::i32::MAX</code>는 대신 <code>i32::MAX</code>를 통해 액세스해야 합니다.</li>
+<li><a href="https://github.com/rust-lang/rust/pull/154585"><code>no_mangle_generic_items</code>를 하드 오류로 업그레이드</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/156935"><code>Pin::new_unchecked</code>의 안전 불변성이 약간 변경되었습니다.</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/157641">외부 정적에 대한 참조를 홍보하지 마세요</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/157841">유추된 <code>let</code> 패턴 유형 유형 확인</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158247">hermit/fs: <code>from_raw_os_error(22)</code> 대신 <code>unsupported()</code> 반환</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158523">안정적인 Rust에서 매크로 호출 시 <code>#[repr(simd)]</code>가 실수로 허용되는 버그 수정</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159504">생성되는 값의 유형에 제네릭이 있는 경우 const-eval 중단</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159849">아무 것에도 적용되지 않는 속성은 이제 문서 주석의 코드 블록에서 오류가 됩니다.</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/160323"><code>Box::leak</code>: 유출을 피하라고 알려주세요</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/160441">PowerPC 인라인 ASM: 리틀 엔디안에서 잘못된 벡터 레인에 있는 스칼라 부동 수정</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159014">doctest를 필터링할 때 <code>doc(cfg())</code>를 고려하지 마세요</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/156508">연관된 const 유형의 익명 수명을 <code>'static</code>로 추론</a></li>
+<li>세미콜론으로 확장되는 매크로는 이제 매크로가 다른 상자에서 오는 경우에도 경고 린트(<code>semicolon_in_expressions_from_non_local_macros</code>)를 생성합니다. 이전에는 이러한 경고가 동일한 크레이트의 매크로에 대해서만 표시되어 로컬에서 수정할 수 없는 경고가 표시되는 것을 방지했습니다. 그러나 매크로를 제공하는 크레이트의 통합 테스트가 별도의 크레이트로 컴파일되므로 이 숨겨진 문제가 발생하므로 테스트에서 이 문제가 드러나지 않는 경우가 많습니다. 이와 같은 보풀이 발생하면 매크로를 제공하는 상자에 보고하여 수정할 수 있도록 하십시오. 자신의 상자에서 침묵하지 마십시오.
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/159222"><code>semicolon_in_expressions_from_macros</code>: 로컬이 아닌 매크로에도 린트</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159700">비로컬 <code>semicolon_in_expressions_from_macros</code>를 별도의 린트로 분할</a></li>
+</ul>
+</li>
+<li>Cargo에서는 이제 CI에서 실행할 때 증분 컴파일이 기본적으로 비활성화됩니다. CI는 <code>CI</code> 환경 변수를 통해 감지됩니다. <a href="https://github.com/rust-lang/cargo/pull/17220">#17220</a></li>
+<li><a href="https://github.com/rust-lang/reference/pull/2303">Rust 참조에서는 수동으로 작성된 태그 통합과 같이 다른 값과 함께 통합을 일치시키기 위해 단일 패턴을 사용하는 것을 더 이상 권장하지 않습니다</a>. 이는 그러한 코드가 일부 상황에서 컴파일러가 나머지 조사 대상이 패턴의 나머지 부분과 일치하는지 확인하기 전에 공용체의 내용을 읽는 결과를 낳는다는 것이 발견되었기 때문입니다. 이로 인해 이전에 참조에서 권장한 것과 유사한 코드에서 정의되지 않은 동작이 발생할 수 있습니다.
+<a id="1.99.0-Internal-Changes"></a></li>
+</ul>
+<h2>내부 변경 사항</h2>
+<p>이러한 변경 사항은 Rust의 공개 인터페이스에 영향을 미치지 않지만 rustc 및 관련 도구의 성능이나 내부 기능이 크게 향상되었음을 나타냅니다.</p>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/158734">LLVM 23 업데이트</a></li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/rust-lang/rust">rust-lang/rust</a> · <code>1.99.0</code> · 2026-10-01 · <a href="https://github.com/rust-lang/rust/releases/tag/1.99.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>rust 1.99.0</h1>
+<p><a id="1.99.0-Language"></a></p>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：rust 1.99.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">rust 1.99.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Developer-fa</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="198.7" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">raw_borro</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="200.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">allow-by-defau</text>
+<text x="200.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#138230</text>
+<rect x="228.7" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="245.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="242.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">unconditi</text>
+<text x="242.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">did not cover </text>
+<text x="247.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="242.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">extended to fu</text>
+<text x="247.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#153563</text>
+<rect x="275.4" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="292.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="289.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">C-variadi</text>
+<text x="289.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable featu</text>
+<text x="294.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="289.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized</text>
+<text x="294.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#155697</text>
+<rect x="322.1" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="336.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">#[unsafe(</text>
+<text x="336.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable featu</text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="336.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized for</text>
+<text x="340.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159746</text>
+<rect x="368.8" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">#[my_macr</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unsupported in</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized any</text>
+<text x="387.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#157857</text>
+<rect x="415.5" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="70" r="5" fill="var(--live)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">overflowi</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">false positive</text>
+<text x="434.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed; overlap</text>
+<text x="434.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158302</text>
+<rect x="462.2" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="478.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="476.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">invalid/s</text>
+<text x="476.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no POSIX symbo</text>
+<text x="480.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="476.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">POSIX symbols </text>
+<text x="480.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158522</text>
+<rect x="508.9" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--live)"/>
+<text x="522.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">unused #[</text>
+<text x="522.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">silently ignor</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="522.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">linted</text>
+<text x="527.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158835</text>
+<rect x="555.6" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="572.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">unreachab</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not in unused </text>
+<text x="574.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">enabled as par</text>
+<text x="574.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159179</text>
+<rect x="602.3" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="616.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">asm! 128-</text>
+<text x="616.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="616.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized</text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159525</text>
+<rect x="649.0" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="665.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UnsafeCel</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">contents requi</text>
+<text x="667.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">guaranteed dir</text>
+<text x="667.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159730</text>
+<rect x="695.7" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="709.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">global_as</text>
+<text x="709.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ignored global</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="709.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">accounts for g</text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#160594</text>
+<rect x="742.4" y="54" width="34.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="759.1" cy="70" r="5" fill="var(--live)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">doc attri</text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">invalid doc at</text>
+<text x="761.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">warns on inval</text>
+<text x="761.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#161003</text>
+<rect x="789.1" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="805.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="803.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">-Ctarget-</text>
+<text x="803.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">regular codege</text>
+<text x="807.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="803.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">converted to t</text>
+<text x="807.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#150732</text>
+<rect x="835.8" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="849.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trait met</text>
+<text x="849.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">resolved on un</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="849.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">resolved on ad</text>
+<text x="854.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#156047</text>
+<rect x="882.5" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--accent)"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">inference</text>
+<text x="896.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not coerced wh</text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">coercion enabl</text>
+<text x="901.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#157820</text>
+<rect x="929.2" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="945.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">allocatio</text>
+<text x="943.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">undocumented</text>
+<text x="947.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="943.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">explicitly doc</text>
+<text x="947.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159729</text>
+<rect x="975.9" y="54" width="34.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="992.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="989.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">rustc met</text>
+<text x="989.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">similarity sea</text>
+<text x="994.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="989.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">prefers exact </text>
+<text x="994.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#160369</text>
+<rect x="1022.6" y="54" width="34.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">platform </text>
+<text x="1036.6" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1069.3" y="54" width="34.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1083.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">rustdoc d</text>
+<text x="1083.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Compilation </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">static PI</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not enabled</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">static_positio</text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158510</text>
+<rect x="368.8" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">riscv64-u</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">lower tier wit</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">promoted to Ti</text>
+<text x="527.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158766</text>
+<rect x="555.6" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--accent)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trait sol</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">never type met</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">adjusted never</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#156047</text>
+<rect x="742.4" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">target ti</text>
+<text x="756.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">compilati</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core compile</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RangeIncl</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">suboptimal ite</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">optimized in s</text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#155114</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">transmute</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">required Sized</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">accepts ?Sized</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#155989</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">escape_de</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">escaped U+FF9E</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">no longer esca</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158057</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NumBuffer</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">internal to co</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">re-exported in</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#161430</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">stabilize</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable or ab</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">stabilized</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">invalid_r</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">flagged direct</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">adjusted to ma</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159960</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">lint engi</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">asm! code</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Underlying d</text>
+<rect x="182.0" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UnsafeCel</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">contents acces</text>
+<text x="287.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">contents guara</text>
+<text x="287.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159730</text>
+<rect x="315.4" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="466" r="5" fill="var(--accent)"/>
+<text x="329.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">128-bit i</text>
+<text x="329.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not passable v</text>
+<text x="420.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized pas</text>
+<text x="420.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159525</text>
+<rect x="448.9" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="466" r="5" fill="var(--live)"/>
+<text x="462.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vec/Box i</text>
+<text x="462.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">into_parts/fro</text>
+<text x="554.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">exposed as sta</text>
+<rect x="582.3" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="685.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="596.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">allocatio</text>
+<text x="596.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unspecified in</text>
+<text x="687.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">documented: so</text>
+<text x="687.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159729</text>
+<rect x="715.7" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="466" r="5" fill="var(--accent)"/>
+<text x="729.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core::ffi</text>
+<text x="729.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable</text>
+<text x="821.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="729.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stabilized as </text>
+<text x="821.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#155697</text>
+<rect x="849.1" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">slice ind</text>
+<text x="863.1" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">integer t</text>
+<text x="996.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A substantial language-stabilization release: C-variadics, naked functions, and outlined macro modules stabilize, several lints improve, gnu targets gain static PIE, riscv64-musl reaches Tier 2, and memory/ABI contracts (UnsafeCell, asm! 128-bit) are firmed up with minor non-breaking library behavior shifts.</text>
+</svg>
+<h2>Language</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/138230">Add allow-by-default <code>raw_borrows_via_references</code> lint that checks for references that decay immediately into raw borrows</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/153563">Extend <code>unconditional_panic</code> lint to function calls that panic when the chunks/windows size is zero</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/155697">Stabilize C-variadic function definitions</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159746">Stabilize the ability to use <code>#[unsafe(naked)]</code> functions to define C-variadic functions (<code>#![feature(c_variadic_naked_functions)]</code>).</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/156047">Trait methods are now resolved on an adjusted never type (producing a FCW)</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/157820">Coerce from inference variables to trait objects if the inference variable is related via subtyping to a type that is known to be <code>Sized</code></a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/157857">Stabilize <code>#[my_macro] mod foo;</code></a>. This allows outlined modules (<code>mod foo;</code>) anywhere in the body of a custom attribute or derive macro.</li>
+<li><a href="https://github.com/rust-lang/rust/pull/158302">Fix the <code>overflowing_literals</code> lint with repeated negation</a>. For instance, it will now no longer lint on <code>--128_i8</code>, which is already detected by the <code>arithmetic_overflow</code> lint.</li>
+<li><a href="https://github.com/rust-lang/rust/pull/158522">Add POSIX symbols to the <code>invalid_runtime_symbol_definitions</code> and <code>suspicious_runtime_symbol_definitions</code> lints</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158835">Lint unused <code>#[path]</code> attributes on inline modules</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159179">Enable <code>unreachable_cfg_select_predicates</code> lint as part of <code>unused</code> lint group</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159525">Stabilize passing 128-bit integers via vector registers with <code>asm!</code> on x86</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159729">Explicitly document that some allocations are allowed to grow in-place (but none are allowed to shrink)</a></li>
+<li>We now <a href="https://github.com/rust-lang/rust/pull/159730">guarantee</a> that the contents of an <code>UnsafeCell</code> can be accessed without going through <code>get</code>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/159960">The <code>invalid_reference_casting</code> lint was adjusted accordingly</a></li>
+</ul>
+</li>
+<li><a href="https://github.com/rust-lang/rust/pull/160594">Account for globally enabled target features in <code>global_asm!</code></a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/161003">Warn if an invalid <code>doc</code> attribute is used on a macro invocation</a></li>
+</ul>
+<p><a id="1.99.0-Compiler"></a></p>
+<h2>Compiler</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/150732">Convert <code>-Ctarget-cpu</code> into a target-modifier for AVR, AMDGCN and NVPTX</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158510">Enable <code>static_position_independent_executables</code> on all gnu targets</a></li>
+<li>When providing a suggestion about a missing method, rustc now prefers an exactly matching name from a <a href="https://doc.rust-lang.org/rustdoc/advanced-features.html#add-aliases-for-an-item-in-documentation-search">doc alias attribute</a> over a similarity search from other method names. If your new users sometimes expect a method under a different name, adding a doc alias will now help them find it via rustc suggestions, in addition to helping them find it via rustdoc search: <a href="https://github.com/rust-lang/rust/pull/160369">When suggesting method names, prefer <em>exact</em> doc aliases over similar names</a></li>
+</ul>
+<p><a id="1.99.0-Platform-Support"></a></p>
+<h2>Platform Support</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/158766">Promote <code>riscv64-unknown-linux-musl</code> to Tier 2 with host tools</a></li>
+</ul>
+<p>Refer to Rust's <a href="https://doc.rust-lang.org/rustc/platform-support.html">platform support page</a> for more information on Rust's tiered platform support.</p>
+<p><a id="1.99.0-Libraries"></a></p>
+<h2>Libraries</h2>
+<ul>
+<li>Iteration on <code>RangeInclusive</code> (<code>a..=b</code> ranges) is now <a href="https://github.com/rust-lang/rust/pull/155114">optimized better in some circumstances</a>. As a side effect of this, the behavior of <code>RangeInclusive</code> values that has already been exhausted (as an iterator) has changed. For example, the return values of <code>start()</code> and <code>end()</code> on such ranges may return different values, and using such ranges as slice indexes may have different behavior. These behaviors were not guaranteed to be stable, so these changes are considered to not be breaking changes.</li>
+<li><a href="https://github.com/rust-lang/rust/pull/155989">Relax <code>transmute_copy</code> to accept <code>?Sized</code> types</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/155989">Update <code>transmute_copy</code> to use a non-unwinding panic</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158057">Don't escape U+FF9E and U+FF9F in <code>escape_debug_ext</code></a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/161430">Re-export <code>core::fmt::NumBuffer</code> in <code>alloc</code> (and <code>std</code>)</a></li>
+</ul>
+<p><a id="1.99.0-Stabilized-APIs"></a></p>
+<h2>Stabilized APIs</h2>
+<ul>
+<li><a href="https://doc.rust-lang.org/stable/std/iter/trait.IntoIterator.html#impl-IntoIterator-for-Box%3C%5BT;+N%5D,+A%3E"><code>IntoIterator</code> for <code>Box&lt;[T; N]&gt;</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/iter/trait.IntoIterator.html#impl-IntoIterator-for-%26Box%3C%5BT;+N%5D,+A%3E"><code>IntoIterator</code> for <code>&amp;Box&lt;[T; N]&gt;</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/iter/trait.IntoIterator.html#impl-IntoIterator-for-%26mut+Box%3C%5BT;+N%5D,+A%3E"><code>IntoIterator</code> for <code>&amp;mut Box&lt;[T; N]&gt;</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/collections/struct.VecDeque.html#method.retain_back"><code>VecDeque::retain_back</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/core/ffi/struct.VaList.html"><code>core::ffi::VaList</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/boxed/struct.Box.html#method.into_non_null"><code>Box::into_non_null</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/boxed/struct.Box.html#method.from_non_null"><code>Box::from_non_null</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/vec/struct.Vec.html#method.into_parts"><code>Vec::into_parts</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/vec/struct.Vec.html#method.from_parts"><code>Vec::from_parts</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/core/mem/fn.size_of_val_raw.html"><code>core::mem::size_of_val_raw</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/core/mem/fn.align_of_val_raw.html"><code>core::mem::align_of_val_raw</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/core/alloc/struct.Layout.html#method.for_value_raw"><code>core::alloc::Layout::for_value_raw</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/string/struct.String.html#method.from_utf8_lossy_owned"><code>String::from_utf8_lossy_owned</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/string/struct.FromUtf8Error.html#method.into_utf8_lossy"><code>string::FromUtf8Error::into_utf8_lossy</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/iter/struct.StepBy.html#impl-FusedIterator-for-StepBy%3CI%3E"><code>FusedIterator for StepBy&lt;I&gt;</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/fs/fn.set_times.html"><code>std::fs::set_times</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/fs/fn.set_times_nofollow.html"><code>std::fs::set_times_nofollow</code></a></li>
+<li><a href="https://doc.rust-lang.org/stable/std/thread/struct.LocalKey.html#method.update"><code>&lt;LocalKey&lt;Cell&lt;T&gt;&gt;&gt;::update</code></a></li>
+</ul>
+<p><a id="1.99.0-Cargo"></a></p>
+<h2>Cargo</h2>
+<ul>
+<li>Add a new built-in profile <code>debug</code>. This is a preparation for transitioning the <code>dev</code> profile away from debugging to give a saner default for faster development iterations. Currently there is no difference between <code>dev</code> and <code>debug</code> profiles. <a href="https://doc.rust-lang.org/nightly/cargo/reference/profiles.html#debug-1">docs</a> <a href="https://github.com/rust-lang/cargo/pull/17214">#17214</a></li>
+<li>Workspace members on edition 2024 or later can now override an inherited workspace dependency's <code>default-features</code> field. For example, <code>serde = { workspace = true, default-features = false }</code> now turns off default features even when the workspace definition enables them. On earlier editions, <code>default-features = false</code> is ignored with a warning. (<a href="https://github.com/rust-lang/rfcs/pull/3945">RFC 3945</a>) <a href="https://github.com/rust-lang/cargo/pull/17126">#17126</a></li>
+</ul>
+<p>See also the <a href="https://doc.rust-lang.org/nightly/cargo/CHANGELOG.html#cargo-199-2026-10-01">full Cargo changelog</a></p>
+<p><a id="1.99.0-Rustdoc"></a></p>
+<h2>Rustdoc</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/137858">Add new <code>unused_footnote_definition</code> rustdoc lint</a></li>
+<li>Smarter filtering of trait impls yields performance improvements of 20% on average and up to 40% on some real-world crates. (<a href="https://github.com/rust-lang/rust/pull/159623">1</a>, <a href="https://github.com/rust-lang/rust/pull/159721">2</a>, <a href="https://github.com/rust-lang/rust/pull/159779">3</a>, <a href="https://github.com/rust-lang/rust/pull/159854">4</a>, <a href="https://github.com/rust-lang/rust/pull/159091">5</a>)</li>
+</ul>
+<p><a id="1.99.0-Compatibility-Notes"></a></p>
+<h2>Compatibility Notes</h2>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/146882">Fully deprecate the legacy integral modules</a>. For example, <code>std::i32::MAX</code> should be accessed via <code>i32::MAX</code> instead.</li>
+<li><a href="https://github.com/rust-lang/rust/pull/154585">Upgrade <code>no_mangle_generic_items</code> into hard error</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/156935">The <code>Pin::new_unchecked</code> has had its safety invariants changed slightly</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/157641">Do not promote references to extern statics</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/157841">Ensure that the inferred types of <code>let</code> patterns typecheck</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158247">hermit/fs: Return <code>unsupported()</code> instead of <code>from_raw_os_error(22)</code></a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/158523">Fixed a bug where <code>#[repr(simd)]</code> was accidentally allowed on macro invocations on stable Rust</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159504">Abort const-eval when there are generics in the type of the value being produced</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159849">Attributes not applying to anything are now an error in code blocks in doc comments</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/160323"><code>Box::leak</code>: tell people to avoid unleaking</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/160441">PowerPC inline ASM: Fix scalar floats being in the wrong vector lane on little endian</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159014">Do not take <code>doc(cfg())</code> into account when filtering doctests</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/156508">Infer anonymous lifetimes in the types of associated consts as <code>'static</code></a></li>
+<li>Macros that expand to a semicolon now produce a warning lint (<code>semicolon_in_expressions_from_non_local_macros</code>) even when the macro comes from another crate. Previously, such warnings only appeared for macros from the same crate, to avoid showing warnings that can't be fixed locally; however, this masked problems, as integration tests from the crate providing the macro get compiled as a separate crate, so tests often wouldn't reveal this issue. If you encounter a lint like this, please make sure to report it to the crate providing the macro so they can fix it; don't just silence it in your own crate.
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/159222"><code>semicolon_in_expressions_from_macros</code>: Lint on non-local macros too</a></li>
+<li><a href="https://github.com/rust-lang/rust/pull/159700">Split non-local <code>semicolon_in_expressions_from_macros</code> into a separate lint</a></li>
+</ul>
+</li>
+<li>In Cargo, incremental compilation is now disabled by default when running in CI. CI is detected via the <code>CI</code> environment variable. <a href="https://github.com/rust-lang/cargo/pull/17220">#17220</a></li>
+<li><a href="https://github.com/rust-lang/reference/pull/2303">The Rust Reference no longer recommends using a single pattern to match a union alongside another value, such as in a manually-written tagged union</a>. This was because it was found that such code would, in some circumstances, result in the compiler reading the contents of the union before checking if the rest of the scrutinee matches the rest of the pattern. This can cause undefined behavior in code similar to what the reference previously recommended.</li>
+</ul>
+<p><a id="1.99.0-Internal-Changes"></a></p>
+<h2>Internal Changes</h2>
+<p>These changes do not affect any public interfaces of Rust, but they represent significant improvements to the performance or internals of rustc and related tools.</p>
+<ul>
+<li><a href="https://github.com/rust-lang/rust/pull/158734">Update to LLVM 23</a></li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/rust-lang/rust">rust-lang/rust</a> · <code>1.99.0</code> · 2026-10-01 · <a href="https://github.com/rust-lang/rust/releases/tag/1.99.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/rust/1.99.1" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>1.99.1</span> </a> <a href="/releases/rust/1.98.1" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>1.98.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/rust-lang/rust/releases/tag/1.99.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/rust-lang/rust" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>rust-lang/rust</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>언어</a><a href="#" class data-astro-cid-leljebqj>컴파일러</a><a href="#" class data-astro-cid-leljebqj>플랫폼 지원</a><a href="#" class data-astro-cid-leljebqj>라이브러리</a><a href="#" class data-astro-cid-leljebqj>안정화된 API</a><a href="#" class data-astro-cid-leljebqj>화물</a><a href="#" class data-astro-cid-leljebqj>Rustdoc</a><a href="#" class data-astro-cid-leljebqj>호환성 참고 사항</a><a href="#" class data-astro-cid-leljebqj>내부 변경 사항</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/rust/1.100.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>1.100.0</span> <span class="d" data-astro-cid-leljebqj>26-11-12</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/rust/1.99.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>1.99.1</span> <span class="d" data-astro-cid-leljebqj>26-10-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/rust/1.99.0" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>1.99.0</span> <span class="d" data-astro-cid-leljebqj>26-10-01</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/rust/1.98.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>1.98.1</span> <span class="d" data-astro-cid-leljebqj>26-09-03</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/rust/1.98.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>1.98.0</span> <span class="d" data-astro-cid-leljebqj>26-08-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/rust/1.97.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>1.97.1</span> <span class="d" data-astro-cid-leljebqj>26-07-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/rust/1.97.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>1.97.0</span> <span class="d" data-astro-cid-leljebqj>26-07-09</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/rust/1.96.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>1.96.1</span> <span class="d" data-astro-cid-leljebqj>26-07-05</span> </a> </li> </ul> <a href="/ko/releases/rust" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

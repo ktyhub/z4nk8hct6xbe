@@ -1,0 +1,491 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>vitess v23.0.7 — STAGS NextStack</title><meta name="description" content="The lz4 compression engine now uses the pierrec/lz4/v4 library instead of pierrec/lz4 v2. This fixes broken block decoding on amd64 in the v2 library."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/vitess/23.0.7/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="vitess v23.0.7 — STAGS NextStack"><meta property="og:description" content="The lz4 compression engine now uses the pierrec/lz4/v4 library instead of pierrec/lz4 v2. This fixes broken block decoding on amd64 in the v2 library."><meta property="og:url" content="https://www.stags.cn/ko/releases/vitess/23.0.7/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/vitess/23.0.7/#article","headline":"vitess v23.0.7 release notes","datePublished":"2026-10-01","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/vitessio/vitess"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/vitess/23.0.7/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/vitess/vitess_v23.0.7" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/vitess/23.0.7/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/vitess/23.0.7/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/vitess/23.0.7/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/vitess/23.0.7/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/vitess/23.0.7/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/vitess/23.0.7/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/vitess/23.0.7/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/vitess/23.0.7/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/vitess/23.0.7/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/vitess/23.0.7/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/vitess/23.0.7/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/vitess/23.0.7/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/vitess/23.0.7/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/vitess/23.0.7/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/vitess/23.0.7/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/vitess/23.0.7/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/vitess/23.0.7/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/vitess/23.0.7/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/vitess/23.0.7/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/vitess/23.0.7/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/vitess/23.0.7/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/vitess/23.0.7/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/vitess/23.0.7/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/vitess/23.0.7/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/vitess/23.0.7/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/vitess/23.0.7/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/vitess/23.0.7/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/vitess/23.0.7/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/vitess/23.0.7/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/vitess/23.0.7/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/vitess/23.0.7/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/vitess/23.0.7/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/vitess/23.0.7/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/vitess" data-astro-cid-leljebqj>vitess</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>vitess</span> v23.0.7 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/vitessio/vitess" target="_blank" rel="noopener" data-astro-cid-leljebqj>vitessio/vitess ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>8717 단어 · 22 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--patch" data-astro-cid-leljebqj>반점</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 10월 1일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/vitess/23.0.7/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vitess v23.0.7" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vitess v23.0.7 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI flags, d</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--compres</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Values 0-9 use</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">0/1 select fas</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">*-crl fla</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CRLs silently </text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">CRLs enforced </text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SSL mode </text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Server chain n</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Client builds </text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gRPC clie</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Connected in p</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Connects with </text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Release n</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No guidance on</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Documents fram</text>
+<text x="932.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--grpc-ca</text>
+<text x="974.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Could be omitt</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Matching CA (a</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Backup/resto</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">lz4 backu</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Used pierrec/l</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Uses pierrec/l</text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="368.8" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TLS sessi</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Resumed TLS se</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Every certific</text>
+<rect x="555.6" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--accent)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Peer chai</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Every verified</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Peer passes wh</text>
+<rect x="742.4" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Other com</text>
+<text x="756.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vitess st</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core compres</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">lz4 compr</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pierrec/lz4 v2</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">pierrec/lz4/v4</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Certifica</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CRL checks ski</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Full CRL valid</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gRPC TLS </text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Plaintext fall</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">TLS enforced w</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MySQL ser</text>
+<text x="756.4" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">X.509 cer</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CRL/CA data </text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CRL file </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Empty/invalid/</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Must contain a</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pierrec/l</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pierrec/lz4 v2</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">pierrec/lz4/v4</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CA certif</text>
+<text x="663.0" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backup st</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Security-hardening and compression-fix release: lz4 engine upgraded to v4 with changed compression-level semantics, and CRL revocation checking is now strictly enforced everywhere, with new startup refusals and rejected connections requiring configuration review before upgrade.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><h1>비테스 v23.0.7</h1>
+<h1>비테스 v23.0.7 출시</h1>
+<h2>요약</h2>
+<h3>lz4 백업 엔진: 라이브러리 업그레이드 및 <code>--compression-level</code> 매핑</h3>
+<p><code>lz4</code> 압축 엔진은 이제 <code>pierrec/lz4</code> v2 대신 <code>pierrec/lz4/v4</code> 라이브러리를 사용합니다. 이는 v2 라이브러리의 amd64에서 깨진 블록 디코딩을 수정합니다. 프레임 형식은 변경되지 않으므로 이전 Vitess 버전에서 작성된 백업은 복원 가능하며 이 버전에서 작성된 백업은 이전 버전에서 복원 가능합니다.
+업그레이드는 lz4 엔진에 대해 <code>--compression-level</code>가 해석되는 방식을 변경합니다. <code>1</code>의 기본값을 포함하여 <code>0</code> 및 <code>1</code> 값은 빠른 압축기를 선택합니다. <code>1</code>는 이전에 해시 체인 검색 깊이 1을 요청했습니다. <code>2</code>부터 <code>9</code>까지의 값은 이제 원시 값을 해시 체인 검색 깊이로 사용하는 대신 lz4의 명명된 해시 체인 수준(<code>Level2</code>부터 <code>Level9</code>)을 선택하므로 값이 높을수록 더 많은 CPU 비용으로 더 나은 비율이 생성됩니다. 이전에 무제한 검색을 요청한 음수 값과 검색 깊이로 사용된 <code>9</code> 이상의 값은 <code>Level9</code>를 선택합니다. 다른 압축 엔진은 영향을 받지 않습니다.
+자세한 내용은 <a href="https://github.com/vitessio/vitess/pull/20778">#20778</a>을 참조하세요.</p>
+<h3>구성된 CRL에 대해 인증서 해지를 확인할 수 없는 연결은 거부됩니다.</h3>
+<p><code>--grpc-crl</code>, <code>--mysql-server-ssl-crl</code>, <code>--tablet-grpc-crl</code>, <code>--vtgate-grpc-crl</code> 및 기타 <code>*-crl</code> 플래그로 구성된 인증서 해지 목록은 이제 모든 SSL 모드와 재개된 TLS 세션에서 시행됩니다. <a href="https://github.com/vitessio/vitess/security/advisories/GHSA-fxqj-c35w-x6rq">GHSA-fxqj-c35w-x6rq</a>를 참조하세요. 체인이 끝나는 trust 앵커를 제외하고 피어의 검증된 체인의 각 인증서는 체인의 다음 인증서인 발급자가 서명한 CRL과 비교하여 확인됩니다.</p>
+<h4>현재 거부된 연결</h4>
+<p><code>preferred</code> 및 <code>required</code> SSL 모드에서는 서버의 인증서 체인이 확인되지 않습니다. 이제 CRL이 있는 client는 구성된 CA에 해당 체인을 구축하거나 CA가 구성되지 않은 경우 시스템 루트에 구축하고, CRL을 선택하지 않은 상태로 두는 대신 체인을 구축하거나 확인할 수 없으면 연결을 거부합니다. 예를 들면:</p>
+<ul>
+<li>CRL은 있지만 CA 파일은 없는 <code>required</code> 모드의 client, 개인 CA가 발급한 인증서가 있는 서버에 연결됩니다.</li>
+<li>CRL 및 루트 CA가 구성된 client는 인증서를 발급한 중간 CA 없이 인증서를 제공하는 서버에 연결됩니다.</li>
+<li>인증서가 만료되었거나 서버 인증에 유효하지 않은 서버에 연결하는 CRL이 있는 client. 이러한 모드는 CRL 없이 허용됩니다.
+이러한 연결이 계속 작동하도록 하려면 서버 체인이 연결되는 CA를 구성하고, 서버가 전체 체인과 유효한 인증서를 제공하도록 하거나 CRL을 삭제하십시오.
+CRL이 구성되었지만(<code>--tablet-grpc-crl</code>, <code>--vtgate-grpc-crl</code>, <code>--vtctld-grpc-crl</code> 및 기타 <code>*-grpc-crl</code> 플래그) gRPC client는 이제 TLS와 연결되어 CRL을 자동으로 무시하는 일반 텍스트가 아닌 시스템 루트에 대해 서버를 확인합니다. CRL과 함께 CA를 구성하거나 CRL을 삭제합니다.</li>
+</ul>
+<h4>시작 시 거부되는 구성</h4>
+<p>CRL을 구성된 대로 적용할 수 없기 때문에 이제 TLS 구성을 빌드할 때 시작 시 다음 구성이 거부됩니다. 대부분은 CRL을 자동으로 무시한 상태로 실행되었습니다.</p>
+<ul>
+<li>일치하는 CA(<code>--grpc-ca</code>, <code>--mysql-server-ssl-ca</code>)가 없는 서버측 CRL(<code>--grpc-crl</code>, <code>--mysql-server-ssl-crl</code>). CA가 없으면 client 인증서가 요청되지 않으므로 CRL을 적용할 수 없습니다. CA를 구성하거나 CRL을 삭제하십시오.</li>
+<li>일치하는 인증서와 키(<code>--grpc-cert</code> 및 <code>--grpc-key</code>, <code>--mysql-server-ssl-cert</code> 및 <code>--mysql-server-ssl-key</code>)가 없는 서버측 CRL(<code>--grpc-crl</code>, <code>--mysql-server-ssl-crl</code>). 그런 다음 서버는 TLS에 대해 전혀 구성되지 않습니다. 일반 텍스트로 시작하는 데 사용되는 gRPC 서버와 TLS가 없는 MySQL 서버는 CRL을 자동으로 무시합니다. CA와 함께 인증서와 키를 구성하거나 CRL을 삭제합니다.</li>
+<li>CRL이 없는 <code>*-crl</code> 파일입니다. 하나 이상의 <code>X509 CRL</code> 블록이 있는 파일에 플래그를 지정하거나 플래그를 삭제합니다.</li>
+<li>CA 파일에 있는 발급자의 인증서가 유효성을 검사하지 않는 CRL: 서명이 해당 인증서에 대해 확인되지 않거나 해당 인증서에 <code>cRLSign</code> 키 사용이 부족합니다. <code>cRLSign</code>를 사용하여 CRL 또는 CA 인증서를 다시 발급하십시오. 이러한 발급자가 피어의 체인에서만 발견되면 피어가 제공하는 중간 CA로서 해당 피어의 연결이 대신 거부됩니다.</li>
+<li>해당 인증서의 키가 서명했지만 기관 키 식별자가 발급 CA 인증서와 다른 키를 명명하는 CRL입니다. 그렇지 않으면 전달될 것입니다. 인증서의 주체 키 식별자를 기관 키 식별자로 사용하여 재발급하세요.</li>
+<li>지원되지 않는 알고리즘으로 서명된 CRL입니다.</li>
+<li>발급자 이름이 CA가 아닌 다른 도구로 작성된 CRL과 같이 서명한 CA 파일의 CA 인증서 제목과 다르게 인코딩된 CRL입니다. 이름은 바이트별로 일치하므로 CRL이 적용되지 않습니다. 인증서 주체를 발급자로 지정하여 CRL을 다시 발급합니다.</li>
+<li>델타 CRL, 간접 CRL 또는 발급 배포 지점이 최종 엔터티 인증서, CA 인증서, 속성 인증서 또는 일부 해지 사유로 제한하는 CRL: 완전한 CRL만 지원됩니다. 달리 제한하지 않고 배포 지점의 이름을 지정하는 CRL이 허용되며 발급자 CRL의 모든 파티션이 적용됩니다.</li>
+<li>목록이나 항목에서 발급 배포 지점 이외의 중요한 확장을 전달하는 CRL입니다.</li>
+<li><code>thisUpdate</code>가 5분 이상 미래에 있는 CRL이므로 미리 준비된 CRL이 현재 CRL을 대체할 수 없습니다. 현재 CRL을 제공하고 시계를 확인하십시오.</li>
+</ul>
+<h4>CRL 적용 방법에 대한 기타 변경 사항</h4>
+<ul>
+<li>검증 자체가 유효한 체인의 피어를 수락하므로 검증된 체인 중 하나라도 취소된 인증서를 보유하지 않으면 피어가 통과합니다. 모든 체인은 깨끗해야 했습니다. 두 개의 루트에 의해 교차 서명되고 CA 롤오버 중에 그 중 하나에 의해 취소된 중간 CA는 여전히 다른 루트를 통해 피어를 전달합니다.</li>
+<li>trust 앵커, 즉 체인이 끝나는 CA 파일의 CA 인증서는 구성된 대로 trust로 지정되며 발급자의 CRL에 대해 확인되지 않습니다. 발행자가 CA 파일에도 있고 발행자의 CRL에 이를 나열하는 앵커 또는 그런 식으로 나열된 CA 인증서 아래 CA 파일의 CA 인증서를 통해 발행된 앵커는 예외입니다. 그러한 앵커에서 끝나는 모든 체인은 피어의 제시 여부에 관계없이 거부되며 구성이 구축될 때 경고 이름이 CA 인증서로 표시됩니다. 루트 없이 구성된 중간 CA는 루트의 CRL에 대해 확인되지 않습니다.</li>
+<li>CRL 파일이 하나의 발급자로부터 여러 개의 완전한 CRL을 보유하고 있는 경우 완전한 CRL이 이전에 발급된 CRL을 대체하므로 최신 CRL만 적용됩니다. 그들은 결합되곤 했습니다.</li>
+<li>CRL은 체인에 있는 발급자의 인증서가 유효성을 검사하는 경우에만 적용됩니다. 따라서 동일한 이름으로 별도의 인증서를 사용하여 CRL에 서명하는 CA는 지원되지 않습니다.</li>
+<li>키를 다시 입력한 CA의 이전 CRL과 마찬가지로 기관 키 식별자가 CA 인증서와 다른 키를 명명하는 CRL은 해당 CA 인증서에 보관되지 않습니다.
+자세한 내용은 <a href="https://github.com/vitessio/vitess/pull/21054">#21054</a> 및 <a href="https://github.com/vitessio/vitess/pull/21153">#21153</a>를 참조하세요.</li>
+</ul>
+<h3>테이블 ACL: 테이블을 확인할 수 없는 명령문은 엄격한 테이블 ACL에 따라 거부됩니다.</h3>
+<p>엄격한 테이블 ACL(<code>--queryserver-config-strict-table-acl</code>)에서 vttablet는 플래너가 파생한 테이블에 대해 명령문을 확인합니다. <code>DO</code>, <code>CALL</code>, <code>REPAIR</code>, <code>OPTIMIZE</code> 및 <code>LOAD DATA</code>는 테이블 포함 텍스트를 삭제하는 노드로 구문 분석되므로 이에 대한 권한이 파생되지 않았으며 검사에 적용할 사항이 없습니다. 인증된 호출자는 vttablet의 자체 MySQL 권한(테이블 읽기를 전달하는 <code>DO</code>)을 사용하여 ACL이 거부하는 테이블에 대해 이를 실행할 수 있습니다. 하위 쿼리 또는 <code>CALL</code>를 프로시저 본문에 사용하여 읽고, 서버측 <code>LOAD DATA INFILE</code>를 사용하여 작성합니다. <a href="https://github.com/vitessio/vitess/security/advisories/GHSA-w6mx-2f8x-pqf4">GHSA-w6mx-2f8x-pqf4</a>를 참조하세요.
+vttablet는 이제 실패 시 종료됩니다. 명령문의 테이블을 확인할 수 없는 경우 검사를 건너뛰는 대신 엄격한 테이블 ACL에 따라 명령문을 거부합니다. 엄격한 테이블 ACL이 설정된 경우 테이블 권한 부여가 충분했을 호출자를 포함하여 면제 ACL(<code>--queryserver-config-acl-exempt-acl</code>) 외부의 모든 호출자에 대해 이 5개 명령문이 거부됩니다. 태블릿은 명령문이 어떤 테이블에 접촉하는지 확인할 수 없기 때문입니다. 이를 필요로 하는 운영자는 면제 ACL의 호출자로 발행해야 합니다. 테스트 실행(<code>--queryserver-config-enable-table-acl-dry-run</code>)을 사용하면 거부만 기록되고 명령문이 실행됩니다. 엄격한 테이블 ACL을 꺼도 아무런 변화가 없습니다.
+이러한 거부에는 이름을 지정할 테이블이 없으므로 <code>TableACLDenied</code>의 새로운 <code>TableName</code> 레이블 <code>undetermined-table-set</code>(빈 <code>TableGroup</code> 포함) 아래에 계산됩니다. 연습 실행을 사용하면 엄격한 테이블 ACL이 켜져 있는지 여부에 관계없이 발신자 ID를 전달하는 요청의 모든 비면제 <code>DO</code>, <code>CALL</code>, <code>REPAIR</code>, <code>OPTIMIZE</code> 및 <code>LOAD DATA</code>가 해당 레이블 아래에서 <code>TableACLPseudoDenied</code>를 증가시키므로 엄격한 ACL 롤아웃 크기를 조정하는 운영자는 새 시리즈가 나타나는 것을 볼 수 있습니다.
+내보낸 <code>planbuilder.BuildPermissions</code>는 이제 권한과 함께 두 번째 결과인 <code>tablesUndetermined bool</code>를 반환합니다. 이는 의도적으로 트리 외부 호출자를 중단시킵니다. 단일 결과 호환성 래퍼는 테이블 세트가 결정되지 않았음을 알 수 있는 방법 없이 정확히 이러한 명령문에 대해 &quot;권한 없음&quot;을 계속 반환하므로 남아 있는 호출자는 이 수정이 종료되는 동작을 자동으로 유지합니다. 호출자는 새로운 결과를 가져와서 결과가 참인 경우 해당 명령문을 거부해야 합니다.
+여기에는 진술이 포함됩니다. 표현식(<code>SELECT f()</code>, <code>WHERE</code> 절, DML의 <code>SET</code>) 내에서 호출된 저장된 <strong>함수</strong>는 <code>CALL</code>ed가 아니므로 ACL은 문 자체에서 이름을 지정하는 테이블만 확인하는 동안 vttablet의 MySQL 권한으로 본문을 계속 실행합니다. Vitess는 <code>CREATE FUNCTION</code>를 구문 분석하지 않으므로 이는 MySQL에 직접 정의된 함수에 적용됩니다. 그 격차는 <a href="https://github.com/vitessio/vitess/issues/21134">#21134</a>에서 추적됩니다.
+자세한 내용은 <a href="https://github.com/vitessio/vitess/pull/21053">#21053</a>을 참조하세요.</p>
+<h3>테이블 ACL: DDL, <code>EXPLAIN</code>, <code>SHOW</code>, <code>SET</code>에 포함된 읽기와 <code>dual</code>에 대한 쿼리는 엄격한 테이블 ACL에서 확인됩니다.</h3>
+<p>이로써 <a href="#table-acl-statements-whose-tables-cannot-be-determined-are-denied-under-strict-table-acl">위</a>에 시작된 <a href="https://github.com/vitessio/vitess/security/advisories/GHSA-w6mx-2f8x-pqf4">GHSA-w6mx-2f8x-pqf4</a>에 대한 수정이 완료되었습니다. 해당 변경 사항은 파서가 테이블을 삭제한 문에서 닫히지 못했습니다. 이는 플래너가 구문 분석하지만 확인하지 않은 문에 포함된 읽기에 대한 권한을 파생하므로 테이블에 대한 권한이 없는 호출자가 이를 통해 읽을 수 있습니다. 이제 각 읽기는 다른 테이블 ACL 검사와 동일한 테스트 실행 및 면제 ACL 동작을 사용하여 엄격한 테이블 ACL(<code>--queryserver-config-strict-table-acl</code>)에서 동일한 테이블의 일반 <code>SELECT</code>처럼 검사됩니다.</p>
+<ul>
+<li><code>CREATE TABLE ... AS SELECT</code>에는 생성하는 테이블의 <code>ADMIN</code> 외에도 <code>SELECT</code>가 읽는 테이블(CTE, 조인 및 공용체 포함)에 <code>READER</code>가 필요합니다. <code>CREATE VIEW ... AS SELECT</code> 및 <code>ALTER VIEW ... AS SELECT</code>는 소스 테이블에 동일한 <code>READER</code>가 필요합니다. 뷰는 정의될 때 아무것도 읽지 않지만 쿼리될 때마다 태블릿의 MySQL 사용자로 소스를 읽고 ACL은 뷰의 이름만 표시하므로 MySQL에는 <code>SELECT</code>가 필요하므로 뷰가 정의될 ​​때 소스가 확인됩니다.</li>
+<li><code>EXPLAIN</code>(모든 형식) 및 <code>DESCRIBE &lt;statement&gt;</code>에는 이제 설명된 문의 권한이 필요하며, MySQL에는 설명된 문의 권한이 필요하므로 포함된 DML 대상에 대한 <code>WRITER</code>가 필요합니다. <code>EXPLAIN ANALYZE</code>는 문을 실행하고 일반 <code>EXPLAIN</code>도 읽습니다. MySQL는 최적화하는 동안 단일 행 테이블을 읽고 상관되지 않은 하위 쿼리를 평가하며 계획에는 결과(<code>Impossible WHERE</code>)가 표시되므로 <code>EXPLAIN</code>는 데이터에 대한 예/아니요 질문에 대답합니다.</li>
+<li><code>SHOW ... WHERE &lt;expr&gt;</code>에는 MySQL가 평가하는 필터의 하위 쿼리로 읽은 테이블에 <code>READER</code>가 필요합니다. <code>SHOW</code> 자체의 주제(<code>SHOW COLUMNS FROM t</code> 테이블)는 선택되지 않은 상태로 유지됩니다. 여기에는 <code>SHOW VITESS_MIGRATIONS ... WHERE</code>도 포함됩니다.</li>
+<li><code>SET</code>에는 표현식의 하위 쿼리가 읽는 테이블에 <code>READER</code>가 필요합니다.</li>
+<li><code>dual</code>에 대한 쿼리에는 <code>SELECT (SELECT v FROM t) FROM dual</code>와 같은 하위 쿼리가 읽는 테이블에 <code>READER</code>가 필요합니다. vttablet는 테이블 ACL에서 <code>dual</code>에 대한 쿼리를 완전히 제외했으며 하위 쿼리도 포함되었습니다. 이제 <code>dual</code> 외에 아무것도 읽지 않는 쿼리만 면제됩니다.
+vttablet의 파서가 완전히 구문 분석할 수 없는 <code>CREATE TABLE</code>는 플래너에게 알려진 <code>CREATE TABLE &lt;name&gt;</code> 접두사만 포함하여 client의 원시 텍스트로 MySQL에 전달됩니다. 이러한 명령문 중 일부는 플래너가 볼 수 없는 테이블(<code>CREATE TABLE t (SELECT ...)</code>, <code>CREATE TABLE t AS TABLE src</code>, <code>EXCEPT</code> 또는 <code>INTERSECT</code> 소스)에서 행을 복사하며 플래너는 Vitess에 없는 구문의 유효한 명령문에서 해당 행을 알 수 없습니다. 따라서 부분적으로 구문 분석된 모든 <code>CREATE TABLE</code>는 면제 ACL 외부의 호출자에 대해 동일한 방식으로 결정 및 거부될 수 없는 테이블이 있는 명령문으로 처리됩니다. 구문 분석되지 않는 vttablet 구문의 <code>CREATE TABLE</code>는 면제 ACL의 호출자가 실행해야 합니다. 이러한 소스를 구문 분석하는 내용은 <a href="https://github.com/vitessio/vitess/issues/21138">#21138</a>에서 추적됩니다.
+이 방식으로 플래그가 지정된 문에는 이제 플래너가 파생한 권한이 먼저 확인되므로 부분 <code>CREATE TABLE</code>가 생성하는 테이블에 <code>ADMIN</code>가 없는 호출자는 해당 테이블에서 이름으로 거부되고 연습 실행에서는 해당 거부와 결정되지 않은 거부를 모두 기록합니다.
+연결 설정(vtgate가 세션 쿼리에 연결하는 SET 문 및 예약 사전 쿼리)은 테이블 ACL 검사가 없는 연결에 적용됩니다. 엄격한 테이블 ACL에서 vttablet는 이제 표현식에 하위 쿼리가 포함된 설정과 <code>SET</code>로 구문 분석할 수 없는 예약 사전 쿼리를 거부합니다. 설정은 상수를 전달하고 vtgate는 값만 보냅니다. 엄격한 테이블 ACL이 없으면 검사에서 보호할 항목이 없으므로 모든 설정이 이전과 같이 허용됩니다. 테이블 ACL 연습 실행(<code>--queryserver-config-enable-table-acl-dry-run</code>)을 사용하면 설정도 허용됩니다. 연습 실행은 테이블 ACL이 거부하는 모든 요청을 통과하도록 허용하고, vttablet는 엄격한 테이블 ACL이 거부할 설정의 이름을 지정하는 조절 경고를 기록합니다(<code>--sanitize-log-messages</code>를 사용하면 설정한 변수만). 대상 세션의 설정도 상수이므로 vtgate는 이제 시스템 변수의 대상 <code>SET</code>를 저장하기 전에 평가합니다. <a href="#vtgate-a-targeted-sessions-set-of-a-system-variable-is-evaluated-once">아래</a>를 참조하세요.
+자세한 내용은 <a href="https://github.com/vitessio/vitess/pull/21139">#21139</a>를 참조하세요.</li>
+</ul>
+<h3>VTGate: 대상 세션의 시스템 변수 <code>SET</code>가 한 번 평가됩니다.</h3>
+<p>샤드(<code>use ks:-80</code>)를 대상으로 하는 세션에 있는 시스템 변수의 <code>SET</code>는 이제 대상 샤드에서 한 번 평가되며 태블릿의 테이블 ACL은 모든 읽기를 확인하고 세션은 대상이 지정되지 않은 세션과 마찬가지로 결과 값을 적용하고 저장합니다. 이전에는 이러한 세션이 표현식을 작성된 대로 저장하고 모든 예약된 연결에서 이를 다시 평가했습니다. 결과적으로:</p>
+<ul>
+<li>상수가 아닌 대상 <code>SET</code> 이후의 <code>SELECT @@var</code>는 이제 저장된 텍스트 평가에 실패하는 대신 값을 반환합니다.</li>
+<li>실패한 대상 <code>SET</code>는 더 이상 세션에 해당 값을 남기지 않습니다.</li>
+<li>대상 <code>SET</code>마다 샤드까지 왕복 1회 추가 비용이 발생합니다.
+<strong>호환성 참고 사항:</strong> 이 변경 사항이 없는 vtgate(v23.0.7 또는 v24.0.4 이전)는 여전히 대상 세션의 <code>SET</code> 표현식을 작성된 대로 저장합니다. 연습 실행 없이 엄격한 테이블 ACL을 실행하는 v23.0.7 vttablet에 대해 대상으로 지정된 동안 <code>SET @@var = (&lt;subquery&gt;)</code>를 실행하는 vtgate의 세션은 client가 다시 연결될 때까지 모든 이후 쿼리에서 해당 설정을 거부합니다. 일반적인 업그레이드 순서(vtgates 이전 vttablets)에서는 업그레이드가 지속되는 동안 적용됩니다. 모든 vtgate가 업그레이드될 때까지 대상 <code>SET</code> 문에서 하위 쿼리를 피하거나 vtgates를 먼저 업그레이드합니다. 엄격한 테이블 ACL이 없으면 해당 세션에 대해 아무 것도 변경되지 않습니다.
+자세한 내용은 <a href="https://github.com/vitessio/vitess/pull/21139">#21139</a>를 참조하세요.</li>
+</ul>
+<h3>레거시 vtctld HTTP API가 제거됨</h3>
+<p><code>/api/</code>에서 vtctld가 제공되는 HTTP API는 보안 공격 표면을 노출한 데드 코드였기 때문에 제거되었습니다. v16에서 VTAdmin이 대체한 vtctld 웹 UI용으로 구축되었습니다. 그 이후로 아무것도 제공되거나 호출되지 않았으며 VTAdmin은 gRPC를 통해 vtctld에 도달합니다. 남은 것은 토폴로지 데이터, 태블릿 상태, ​​임의 vtctl 명령, 스키마 변경, 키스페이스 및 샤드 유효성 검사를 제공하는 인증되지 않은 HTTP 표면이었습니다. <code>--security-policy</code> 적용 범위는 엔드포인트마다 다양했습니다. 이를 제거하면 끝점별로 패치하는 대신 해당 표면이 제거됩니다.
+제거된 엔드포인트는 <code>cells</code>, <code>keyspaces</code>, <code>keyspace</code>, <code>shards</code>, <code>srv_keyspace</code>, <code>tablets</code>, <code>tablet_statuses</code>, <code>tablet_health</code>, <code>topology_info</code>, <code>topodata</code>, <code>vtctl</code>, <code>schema/apply</code> 및 <code>features</code> 및 그 뒤에 있는 키스페이스, 샤드 및 태블릿 작업 엔드포인트. API를 구성한 vtctld 및 vtcombo의 <code>--cell</code>, <code>--proxy-tablets</code>, <code>--action-timeout</code> 및 <code>--tablet-health-keep-alive</code> 플래그는 이제 더 이상 사용되지 않는 no-ops이므로 해당 플래그로 시작된 프로세스는 계속 시작됩니다. v26에서는 제거될 예정입니다.
+<strong>마이그레이션</strong>: 스크립트가 <code>/api/</code>에 대해 수행한 모든 작업에 대해 <code>vtctldclient</code> 또는 호출하는 <code>VtctldServer</code> gRPC 서비스를 사용합니다. vtctld 및 vtcombo 시작 인수에서 <code>--cell</code>, <code>--proxy-tablets</code>, <code>--action-timeout</code> 및 <code>--tablet-health-keep-alive</code>를 제거합니다. <code>/debug/health</code> 및 <code>/debug/status</code> 엔드포인트는 변경되지 않습니다.
+<strong>영향</strong>: vtctld의 HTTP 포트에서 <code>/api/</code>에 대한 요청은 <code>404 Not Found</code>를 반환합니다. 네 가지 플래그 중 하나를 전달하면 지원 중단 경고가 기록되며 아무런 효과가 없습니다. Go 패키지를 기반으로 빌드하는 사람이라면 <code>vtctld.InitVtctld</code>, <code>vtctld.ActionRepository</code>, <code>vtctld.ActionResult</code> 및 <code>vtctld.TabletWithURL</code>가 사라졌습니다.
+v26에서 플래그를 제거하려면 <a href="https://github.com/vitessio/vitess/pull/21171">#21171</a>을 참조하고, <a href="https://github.com/vitessio/vitess/issues/21170">#21170</a>을 참조하세요.</p>
+<h3>선택적 gRPC TLS: 연결은 전송별로 계산됩니다.</h3>
+<h2><code>--grpc-enable-optional-tls</code>로 시작된 gRPC 서버는 이제 두 가지 새로운 통계인 <code>tls</code> 또는 <code>plaintext</code> 전송을 통해 연결을 보고합니다. 현재 열려 있는 연결인 <code>GrpcOptionalTlsOpenConnections</code>와 지금까지 핸드셰이크된 연결인 <code>GrpcOptionalTlsConnections</code>입니다. 선택적 TLS는 client 인증서 확인이 TLS 연결에만 적용되는 <code>--grpc-ca</code>가 설정된 경우를 포함하여 clients가 한 번에 하나씩 TLS로 이동할 수 있도록 인증되지 않은 일반 텍스트 연결을 제공합니다. 통계는 <code>--grpc-enable-optional-tls</code>를 삭제하기 전에 확인해야 할 증거입니다. 첫 번째는 일반 텍스트 client가 지금 연결되어 있는지 여부를 보여줍니다. 이는 gRPC 연결이 오래 지속되고 오래 전에 연결된 client가 다시 핸드셰이크를 하지 않기 때문에 중요하며, 두 번째는 최근에 연결된 것이 있는지 여부를 보여줍니다. 오프라인 상태이거나 가끔씩만 연결되는 client도 표시되지 않으므로 결정을 증명하기보다는 지지합니다. 두 플래그가 모두 있는 서버는 이제 시작 경고에서도 그렇게 말합니다.
+자세한 내용은 <a href="https://github.com/vitessio/vitess/pull/21162">#21162</a>를 참조하세요.</h2>
+<h2>이번 릴리스의 전체 changelog는 <a href="https://github.com/vitessio/vitess/blob/main/changelog/23.0/23.0.7/changelog.md">여기</a>에서 확인할 수 있습니다.
+이 릴리스에는 43개의 병합된 Pull Request가 포함되어 있습니다.
+모든 기여자에게 감사드립니다: @app/promptless, @app/vitess-bot, @arthurschreiber, @mattlord</h2>
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/vitessio/vitess">vitessio/vitess</a> · <code>v23.0.7</code> · 2026-10-01 · <a href="https://github.com/vitessio/vitess/releases/tag/v23.0.7">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>vitess v23.0.7</h1>
+<h1>Release of Vitess v23.0.7</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vitess v23.0.7" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vitess v23.0.7 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI flags, d</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--compres</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Values 0-9 use</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">0/1 select fas</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">*-crl fla</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CRLs silently </text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">CRLs enforced </text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SSL mode </text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Server chain n</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Client builds </text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gRPC clie</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Connected in p</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Connects with </text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Release n</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No guidance on</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Documents fram</text>
+<text x="932.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--grpc-ca</text>
+<text x="974.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Could be omitt</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Matching CA (a</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Backup/resto</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">lz4 backu</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Used pierrec/l</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Uses pierrec/l</text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="368.8" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TLS sessi</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Resumed TLS se</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Every certific</text>
+<rect x="555.6" y="186" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--accent)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Peer chai</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Every verified</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Peer passes wh</text>
+<rect x="742.4" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Other com</text>
+<text x="756.4" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="186" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vitess st</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core compres</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">lz4 compr</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pierrec/lz4 v2</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">pierrec/lz4/v4</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Certifica</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CRL checks ski</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Full CRL valid</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gRPC TLS </text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Plaintext fall</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">TLS enforced w</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MySQL ser</text>
+<text x="756.4" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">X.509 cer</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CRL/CA data </text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CRL file </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Empty/invalid/</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Must contain a</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pierrec/l</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pierrec/lz4 v2</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">pierrec/lz4/v4</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#20778</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CA certif</text>
+<text x="663.0" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backup st</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Security-hardening and compression-fix release: lz4 engine upgraded to v4 with changed compression-level semantics, and CRL revocation checking is now strictly enforced everywhere, with new startup refusals and rejected connections requiring configuration review before upgrade.</text>
+</svg>
+<h2>Summary</h2>
+<h3>lz4 backup engine: library upgrade and <code>--compression-level</code> mapping</h3>
+<p>The <code>lz4</code> compression engine now uses the <code>pierrec/lz4/v4</code> library instead of <code>pierrec/lz4</code> v2. This fixes broken block decoding on amd64 in the v2 library. The frame format is unchanged, so backups written by older Vitess versions remain restorable and backups written by this version are restorable by older versions.</p>
+<p>The upgrade changes how <code>--compression-level</code> is interpreted for the lz4 engine. Values <code>0</code> and <code>1</code>, including the default of <code>1</code>, select the fast compressor; <code>1</code> previously requested a hash-chain search depth of 1. Values <code>2</code> through <code>9</code> now select lz4's named hash-chain levels (<code>Level2</code> through <code>Level9</code>) instead of using the raw value as the hash-chain search depth, so higher values produce a better ratio at more CPU cost. Negative values, which previously requested an unlimited search, and values above <code>9</code>, which were used as the search depth, select <code>Level9</code>. Other compression engines are not affected.</p>
+<p>See <a href="https://github.com/vitessio/vitess/pull/20778">#20778</a> for details.</p>
+<h3>Connections whose certificate revocation cannot be checked against a configured CRL are rejected</h3>
+<p>The certificate revocation lists configured with <code>--grpc-crl</code>, <code>--mysql-server-ssl-crl</code>, <code>--tablet-grpc-crl</code>, <code>--vtgate-grpc-crl</code>, and the other <code>*-crl</code> flags are now enforced in every SSL mode and on resumed TLS sessions, see <a href="https://github.com/vitessio/vitess/security/advisories/GHSA-fxqj-c35w-x6rq">GHSA-fxqj-c35w-x6rq</a>. Each certificate of the peer's verified chain, except the trust anchor the chain ends at, is checked against the CRLs signed by its issuer, the next certificate of the chain.</p>
+<h4>Connections that are now rejected</h4>
+<p>In the <code>preferred</code> and <code>required</code> SSL modes, the server's certificate chain is otherwise not verified. A client with a CRL now builds that chain to the configured CA, or to the system roots when no CA is configured, and rejects the connection when the chain cannot be built or verified, rather than leave the CRL unchecked. For example:</p>
+<ul>
+<li>A client in <code>required</code> mode with a CRL but no CA file, connecting to a server whose certificate a private CA issued.</li>
+<li>A client with a CRL and the root CA configured, connecting to a server that presents its certificate without the intermediate CA that issued it.</li>
+<li>A client with a CRL connecting to a server whose certificate has expired or is not valid for server authentication, which these modes accept without a CRL.</li>
+</ul>
+<p>To keep such connections working, configure the CA that the server's chain leads to, have the server present its whole chain and a valid certificate, or drop the CRL.</p>
+<p>A gRPC client with a CRL configured (<code>--tablet-grpc-crl</code>, <code>--vtgate-grpc-crl</code>, <code>--vtctld-grpc-crl</code>, and the other <code>*-grpc-crl</code> flags) but neither a client certificate nor a CA now connects with TLS, verifying the server against the system roots, rather than in plaintext with the CRL silently ignored. Configure the CA along with the CRL, or drop the CRL.</p>
+<h4>Configurations that are refused at startup</h4>
+<p>The following configurations are now refused when the TLS configuration is built, at startup, because the CRL cannot be applied as configured. Most of them used to run with the CRL silently ignored.</p>
+<ul>
+<li>A server-side CRL (<code>--grpc-crl</code>, <code>--mysql-server-ssl-crl</code>) without the matching CA (<code>--grpc-ca</code>, <code>--mysql-server-ssl-ca</code>). Without a CA no client certificate is requested, so the CRL could not apply. Configure the CA, or drop the CRL.</li>
+<li>A server-side CRL (<code>--grpc-crl</code>, <code>--mysql-server-ssl-crl</code>) without the matching certificate and key (<code>--grpc-cert</code> and <code>--grpc-key</code>, <code>--mysql-server-ssl-cert</code> and <code>--mysql-server-ssl-key</code>). The server is then not configured for TLS at all: the gRPC server used to start in plaintext, and the MySQL server without TLS, with the CRL silently ignored. Configure the certificate and the key along with the CA, or drop the CRL.</li>
+<li>A <code>*-crl</code> file that holds no CRL. Point the flag at a file with at least one <code>X509 CRL</code> block, or drop the flag.</li>
+<li>A CRL that the certificate of its issuer in the CA file does not validate: its signature does not verify against that certificate, or that certificate lacks the <code>cRLSign</code> key usage. Re-issue the CRL, or the CA certificate with <code>cRLSign</code>. When such an issuer is only found in a peer's chain, as an intermediate CA the peer presents, that peer's connections are rejected instead.</li>
+<li>A CRL whose authority key identifier names a different key than its issuing CA certificate's, although that certificate's key signed it. It would otherwise be passed over. Re-issue it with the certificate's subject key identifier as its authority key identifier.</li>
+<li>A CRL signed with an algorithm that is not supported.</li>
+<li>A CRL whose issuer name is encoded differently from the subject of the CA certificate in the CA file that signed it, as a CRL written by another tool than the CA's can be. The names are matched byte for byte, so the CRL would not be applied. Re-issue the CRL with the certificate's subject as its issuer.</li>
+<li>A delta CRL, an indirect CRL, or a CRL that its issuing distribution point limits to end-entity certificates, to CA certificates, to attribute certificates, or to some revocation reasons: only complete CRLs are supported. A CRL that names its distribution point without limiting itself otherwise is accepted, and every such partition of an issuer's CRL is applied.</li>
+<li>A CRL that carries a critical extension other than the issuing distribution point, on the list or on an entry.</li>
+<li>A CRL whose <code>thisUpdate</code> lies more than five minutes in the future, so that a CRL staged ahead of time cannot supersede the current one. Provide the current CRL, and check the clocks.</li>
+</ul>
+<h4>Other changes to how CRLs are applied</h4>
+<ul>
+<li>A peer passes when any of its verified chains holds no revoked certificate, as verification itself accepts the peer on any valid chain; every chain used to have to be clean. An intermediate CA cross-signed by two roots and revoked by one of them, as during a CA rollover, still carries the peer through the other root.</li>
+<li>A trust anchor, that is, a CA certificate in the CA file that a chain ends at, is trusted as configured and not checked against its issuer's CRL. The exception is an anchor whose issuer is in the CA file as well and whose issuer's CRL lists it, or an anchor issued, through CA certificates in the CA file, under a CA certificate listed that way. Every chain that ends at such an anchor is rejected, whether or not the peer presents it, and a warning names the CA certificate when the configuration is built. An intermediate CA configured without its root is not checked against the root's CRL.</li>
+<li>When a CRL file holds several complete CRLs from one issuer, only the newest applies, as a complete CRL supersedes the ones issued before it; they used to be combined.</li>
+<li>A CRL only applies when the certificate of its issuer in the chain validates it. A CA that signs its CRLs with a separate certificate under the same name is therefore not supported.</li>
+<li>A CRL whose authority key identifier names a different key than the CA certificate's, as the CRL of a re-keyed CA's predecessor does, is not held against that CA's certificates.</li>
+</ul>
+<p>See <a href="https://github.com/vitessio/vitess/pull/21054">#21054</a> and <a href="https://github.com/vitessio/vitess/pull/21153">#21153</a> for details.</p>
+<h3>Table ACL: statements whose tables cannot be determined are denied under strict table ACL</h3>
+<p>Under strict table ACL (<code>--queryserver-config-strict-table-acl</code>), vttablet checks a statement against the tables its planner derives for it. <code>DO</code>, <code>CALL</code>, <code>REPAIR</code>, <code>OPTIMIZE</code> and <code>LOAD DATA</code> are parsed into nodes that discard their table-bearing text, so no permission was derived for them and the check had nothing to enforce: any authenticated caller could run them against tables the ACL denies, with vttablet's own MySQL privileges — a <code>DO</code> carrying a table-reading subquery or a <code>CALL</code> into a procedure body to read, and a server-side <code>LOAD DATA INFILE</code> to write. See <a href="https://github.com/vitessio/vitess/security/advisories/GHSA-w6mx-2f8x-pqf4">GHSA-w6mx-2f8x-pqf4</a>.</p>
+<p>vttablet now fails closed: when it cannot determine a statement's tables, it denies the statement under strict table ACL rather than skip the check. With strict table ACL on, these five statements are denied for every caller outside the exempt ACL (<code>--queryserver-config-acl-exempt-acl</code>), including callers whose table grants would otherwise have sufficed, since the tablet cannot confirm which tables the statement touches. Operators who need them should issue them as a caller in the exempt ACL. With dry-run (<code>--queryserver-config-enable-table-acl-dry-run</code>) the denial is only recorded and the statement runs. Nothing changes with strict table ACL off.</p>
+<p>These denials have no table to name, so they are counted under a new <code>TableName</code> label, <code>undetermined-table-set</code> (with an empty <code>TableGroup</code>), in <code>TableACLDenied</code>. With dry-run on, every non-exempt <code>DO</code>, <code>CALL</code>, <code>REPAIR</code>, <code>OPTIMIZE</code> and <code>LOAD DATA</code> from a request carrying a caller id increments <code>TableACLPseudoDenied</code> under that label whether or not strict table ACL is on, so operators sizing a strict-ACL rollout will see a new series appear.</p>
+<p>The exported <code>planbuilder.BuildPermissions</code> now returns a second result, <code>tablesUndetermined bool</code>, alongside the permissions. This breaks any out-of-tree caller on purpose: a one-result compatibility wrapper would keep returning &quot;no permissions&quot; for exactly these statements with no way to learn the table set was undetermined, so a caller left on it would silently keep the behavior this fix closes. Callers should take the new result and deny the statement when it is true.</p>
+<p>This covers statements. A stored <strong>function</strong> invoked inside an expression (<code>SELECT f()</code>, a <code>WHERE</code> clause, a <code>SET</code> in DML) is not <code>CALL</code>ed, so it still runs its body with vttablet's MySQL privileges while the ACL checks only the tables the statement itself names; Vitess does not parse <code>CREATE FUNCTION</code>, so this applies to functions defined directly in MySQL. That gap is tracked in <a href="https://github.com/vitessio/vitess/issues/21134">#21134</a>.</p>
+<p>See <a href="https://github.com/vitessio/vitess/pull/21053">#21053</a> for details.</p>
+<h3>Table ACL: reads embedded in DDL, <code>EXPLAIN</code>, <code>SHOW</code>, <code>SET</code>, and queries against <code>dual</code> are checked under strict table ACL</h3>
+<p>This completes the fix for <a href="https://github.com/vitessio/vitess/security/advisories/GHSA-w6mx-2f8x-pqf4">GHSA-w6mx-2f8x-pqf4</a> begun <a href="#table-acl-statements-whose-tables-cannot-be-determined-are-denied-under-strict-table-acl">above</a>: that change fails closed on statements whose tables the parser discards; this one derives permissions for reads embedded in statements the planner does parse but never checked, so a caller with no grant on a table could read it through them. Each read is now checked like a plain <code>SELECT</code> of the same tables, under strict table ACL (<code>--queryserver-config-strict-table-acl</code>), with the same dry-run and exempt-ACL behavior as any other table ACL check:</p>
+<ul>
+<li><code>CREATE TABLE ... AS SELECT</code> requires <code>READER</code> on the tables the <code>SELECT</code> reads (through CTEs, joins and unions included), in addition to <code>ADMIN</code> on the table it creates. <code>CREATE VIEW ... AS SELECT</code> and <code>ALTER VIEW ... AS SELECT</code> require the same <code>READER</code> on their source tables: a view reads nothing when it is defined, but it reads its sources as the tablet's MySQL user whenever it is queried, and the ACL then sees only the view's name, so the source is checked when the view is defined, as MySQL requires <code>SELECT</code> on it.</li>
+<li><code>EXPLAIN</code>, in any format, and <code>DESCRIBE &lt;statement&gt;</code> now require the explained statement's permissions, <code>WRITER</code> on the target of a DML included, as MySQL requires the explained statement's privileges. <code>EXPLAIN ANALYZE</code> executes the statement, and a plain <code>EXPLAIN</code> reads too: MySQL reads single-row tables and evaluates uncorrelated subqueries while it optimizes, and the plan shows the outcome (<code>Impossible WHERE</code>), so an <code>EXPLAIN</code> answers a yes/no question about the data.</li>
+<li><code>SHOW ... WHERE &lt;expr&gt;</code> requires <code>READER</code> on the tables read by any subquery in the filter, which MySQL evaluates. The <code>SHOW</code>'s own subject (the table of <code>SHOW COLUMNS FROM t</code>) remains unchecked. This covers <code>SHOW VITESS_MIGRATIONS ... WHERE</code> as well.</li>
+<li><code>SET</code> requires <code>READER</code> on the tables read by any subquery in its expressions.</li>
+<li>A query against <code>dual</code> requires <code>READER</code> on the tables read by any subquery in it, such as <code>SELECT (SELECT v FROM t) FROM dual</code>. vttablet exempted a query against <code>dual</code> from the table ACL entirely, subqueries included; only a query that reads nothing but <code>dual</code> is exempt now.</li>
+</ul>
+<p>A <code>CREATE TABLE</code> that vttablet's parser cannot fully parse is forwarded to MySQL as the client's raw text, with only the <code>CREATE TABLE &lt;name&gt;</code> prefix known to the planner. Some such statements copy rows from a table the planner never sees (<code>CREATE TABLE t (SELECT ...)</code>, <code>CREATE TABLE t AS TABLE src</code>, an <code>EXCEPT</code> or <code>INTERSECT</code> source), and the planner cannot tell them from a valid statement in syntax Vitess lacks. Every partially parsed <code>CREATE TABLE</code> is therefore treated as a statement whose tables cannot be determined and denied the same way, for callers outside the exempt ACL; a <code>CREATE TABLE</code> in syntax vttablet does not parse must be issued by a caller in the exempt ACL. Parsing these sources is tracked in <a href="https://github.com/vitessio/vitess/issues/21138">#21138</a>.</p>
+<p>A statement flagged this way now has the permissions the planner did derive checked first, so a caller lacking <code>ADMIN</code> on the table a partial <code>CREATE TABLE</code> creates is denied on that table by name, and a dry run records both that denial and the undetermined one.</p>
+<p>Connection settings — the SET statements vtgate attaches to a session's queries, and the pre-queries of a reservation — are applied to a connection with no table ACL check. Under strict table ACL, vttablet now rejects a setting whose expressions contain a subquery, and a reservation pre-query it cannot parse as a <code>SET</code>: settings carry constants, and vtgate only sends values. Without strict table ACL every setting is accepted as before, since there is nothing for the check to protect. With table ACL dry run (<code>--queryserver-config-enable-table-acl-dry-run</code>), the setting is accepted as well, as dry run lets through any request the table ACL would deny, and vttablet logs a throttled warning naming the setting that strict table ACL would reject (with <code>--sanitize-log-messages</code>, only the variables it sets). So that a targeted session's settings are constants too, vtgate now evaluates a targeted <code>SET</code> of a system variable before storing it; see <a href="#vtgate-a-targeted-sessions-set-of-a-system-variable-is-evaluated-once">below</a>.</p>
+<p>See <a href="https://github.com/vitessio/vitess/pull/21139">#21139</a> for details.</p>
+<h3>VTGate: a targeted session's <code>SET</code> of a system variable is evaluated once</h3>
+<p>A <code>SET</code> of a system variable in a session targeted at a shard (<code>use ks:-80</code>) is now evaluated once on the target shard, with the tablet's table ACL checking any read, and the session applies and stores the resulting value, as an untargeted session does. Previously such a session stored the expression as written and re-evaluated it on every reserved connection. As a result:</p>
+<ul>
+<li><code>SELECT @@var</code> after a non-constant targeted <code>SET</code> now returns the value instead of failing to evaluate the stored text.</li>
+<li>A targeted <code>SET</code> that fails no longer leaves its value in the session.</li>
+<li>Each targeted <code>SET</code> costs one additional round trip to the shard.</li>
+</ul>
+<p><strong>Compatibility note:</strong> a vtgate without this change (before v23.0.7 or v24.0.4) still stores a targeted session's <code>SET</code> expression as written. Against a v23.0.7 vttablet running strict table ACL without dry run, a session on such a vtgate that runs <code>SET @@var = (&lt;subquery&gt;)</code> while targeted has that setting rejected on every later query until the client reconnects. In the usual upgrade order, vttablets before vtgates, this applies for as long as the upgrade lasts: avoid subqueries in targeted <code>SET</code> statements until every vtgate is upgraded, or upgrade vtgates first. Without strict table ACL nothing changes for such a session.</p>
+<p>See <a href="https://github.com/vitessio/vitess/pull/21139">#21139</a> for details.</p>
+<h3>Legacy vtctld HTTP API removed</h3>
+<p>The HTTP API that vtctld served under <code>/api/</code> has been removed because it was dead code that exposed a security attack surface. It was built for the vtctld web UI, which VTAdmin replaced in v16. Nothing has served or called it since, and VTAdmin reaches vtctld over gRPC. What remained was an unauthenticated HTTP surface that served topology data, tablet health, arbitrary vtctl commands, schema changes, and keyspace and shard validations. Its <code>--security-policy</code> coverage varied from one endpoint to the next. Removing it removes that surface, rather than patching it endpoint by endpoint.</p>
+<p>The removed endpoints are <code>cells</code>, <code>keyspaces</code>, <code>keyspace</code>, <code>shards</code>, <code>srv_keyspace</code>, <code>tablets</code>, <code>tablet_statuses</code>, <code>tablet_health</code>, <code>topology_info</code>, <code>topodata</code>, <code>vtctl</code>, <code>schema/apply</code>, and <code>features</code>, and the keyspace, shard, and tablet action endpoints behind them. The <code>--cell</code>, <code>--proxy-tablets</code>, <code>--action-timeout</code>, and <code>--tablet-health-keep-alive</code> flags of vtctld and vtcombo that configured the API are now deprecated no-ops, so a process started with them still starts. They will be removed in v26.</p>
+<p><strong>Migration</strong>: use <code>vtctldclient</code>, or the <code>VtctldServer</code> gRPC service it calls, for anything a script did against <code>/api/</code>. Remove <code>--cell</code>, <code>--proxy-tablets</code>, <code>--action-timeout</code>, and <code>--tablet-health-keep-alive</code> from vtctld and vtcombo startup arguments. The <code>/debug/health</code> and <code>/debug/status</code> endpoints are unchanged.</p>
+<p><strong>Impact</strong>: requests to <code>/api/</code> on vtctld's HTTP port return <code>404 Not Found</code>. Passing one of the four flags logs a deprecation warning and has no effect. For anyone who builds on the Go packages, <code>vtctld.InitVtctld</code>, <code>vtctld.ActionRepository</code>, <code>vtctld.ActionResult</code>, and <code>vtctld.TabletWithURL</code> are gone.</p>
+<p>See <a href="https://github.com/vitessio/vitess/pull/21171">#21171</a> for the removal and <a href="https://github.com/vitessio/vitess/issues/21170">#21170</a> for the removal of the flags in v26.</p>
+<h3>Optional gRPC TLS: connections are counted by transport</h3>
+<p>A gRPC server started with <code>--grpc-enable-optional-tls</code> now reports its connections by transport, <code>tls</code> or <code>plaintext</code>, in two new stats: <code>GrpcOptionalTlsOpenConnections</code>, the connections currently open, and <code>GrpcOptionalTlsConnections</code>, the connections handshaken so far. Optional TLS serves plain-text connections unauthenticated so that clients can be moved to TLS one at a time, including when <code>--grpc-ca</code> is set, whose client certificate check only applies to the TLS connections. The stats are the evidence to check before dropping <code>--grpc-enable-optional-tls</code>: the first shows whether a plain-text client is connected right now, which matters because gRPC connections are long-lived and a client that connected long ago does not handshake again, and the second whether any has connected lately. Neither shows a client that is offline or connects only now and then, so they support the decision rather than prove it. A server that has both flags also says so in its startup warning now.</p>
+<p>See <a href="https://github.com/vitessio/vitess/pull/21162">#21162</a> for details.</p>
+<hr />
+<p>The entire changelog for this release can be found <a href="https://github.com/vitessio/vitess/blob/main/changelog/23.0/23.0.7/changelog.md">here</a>.</p>
+<p>The release includes 43 merged Pull Requests.</p>
+<p>Thanks to all our contributors: @app/promptless, @app/vitess-bot, @arthurschreiber, @mattlord</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/vitessio/vitess">vitessio/vitess</a> · <code>v23.0.7</code> · 2026-10-01 · <a href="https://github.com/vitessio/vitess/releases/tag/v23.0.7">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/vitess/24.0.4" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v24.0.4</span> </a> <a href="/releases/vitess/24.0.3" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v24.0.3</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/vitessio/vitess/releases/tag/v23.0.7" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/vitessio/vitess" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>vitessio/vitess</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>요약</a><a href="#" class="lv3" data-astro-cid-leljebqj>lz4 백업 엔진: 라이브러리 업그레이드 및 --compression-level 매핑</a><a href="#" class="lv3" data-astro-cid-leljebqj>구성된 CRL에 대해 인증서 해지를 확인할 수 없는 연결은 거부됩니다.</a><a href="#" class="lv3" data-astro-cid-leljebqj>테이블 ACL: 테이블을 확인할 수 없는 명령문은 엄격한 테이블 ACL에 따라 거부됩니다.</a><a href="#" class="lv3" data-astro-cid-leljebqj>테이블 ACL: DDL, EXPLAIN, SHOW, SET에 포함된 읽기와 dual에 대한 쿼리는 엄격한 테이블 ACL에서 확인됩니다.</a><a href="#" class="lv3" data-astro-cid-leljebqj>VTGate: 대상 세션의 시스템 변수 SET가 한 번 평가됩니다.</a><a href="#" class="lv3" data-astro-cid-leljebqj>레거시 vtctld HTTP API가 제거됨</a><a href="#" class="lv3" data-astro-cid-leljebqj>선택적 gRPC TLS: 연결은 전송별로 계산됩니다.</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/vitess/24.0.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v24.0.5</span> <span class="d" data-astro-cid-leljebqj>26-10-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/vitess/23.0.8" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v23.0.8</span> <span class="d" data-astro-cid-leljebqj>26-10-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/vitess/24.0.4" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v24.0.4</span> <span class="d" data-astro-cid-leljebqj>26-10-01</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/vitess/23.0.7" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v23.0.7</span> <span class="d" data-astro-cid-leljebqj>26-10-01</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/vitess/24.0.3" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v24.0.3</span> <span class="d" data-astro-cid-leljebqj>26-09-03</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/vitess/23.0.6" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v23.0.6</span> <span class="d" data-astro-cid-leljebqj>26-09-03</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/vitess/24.0.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v24.0.2</span> <span class="d" data-astro-cid-leljebqj>26-06-24</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/vitess/23.0.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v23.0.5</span> <span class="d" data-astro-cid-leljebqj>26-06-24</span> </a> </li> </ul> <a href="/ko/releases/vitess" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

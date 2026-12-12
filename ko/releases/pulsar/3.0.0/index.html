@@ -1,0 +1,908 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pulsar v3.0.0 — STAGS NextStack</title><meta name="description" content="Upgrade the RocksDB version to 7.9.2 to keep sync with BookKeeper's RocksDB dependency in #20072 · Introduce consistent hash ring to distribute the load of multiple topics subscription in #19502"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/pulsar/3.0.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pulsar v3.0.0 — STAGS NextStack"><meta property="og:description" content="Upgrade the RocksDB version to 7.9.2 to keep sync with BookKeeper's RocksDB dependency in #20072 · Introduce consistent hash ring to distribute the load of multiple topics subscription in #19502"><meta property="og:url" content="https://www.stags.cn/ko/releases/pulsar/3.0.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/pulsar/3.0.0/#article","headline":"pulsar v3.0.0 release notes","datePublished":"2023-05-03","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/pulsar"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/pulsar/3.0.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/pulsar/pulsar_v3.0.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/pulsar/3.0.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/pulsar/3.0.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/pulsar/3.0.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/pulsar/3.0.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/pulsar/3.0.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/pulsar/3.0.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/pulsar/3.0.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/pulsar/3.0.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/pulsar/3.0.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/pulsar/3.0.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/pulsar/3.0.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/pulsar/3.0.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/pulsar/3.0.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/pulsar/3.0.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/pulsar/3.0.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/pulsar/3.0.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/pulsar/3.0.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/pulsar/3.0.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/pulsar/3.0.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/pulsar/3.0.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/pulsar/3.0.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/pulsar/3.0.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/pulsar/3.0.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/pulsar/3.0.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/pulsar/3.0.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/pulsar/3.0.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/pulsar/3.0.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/pulsar/3.0.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/pulsar/3.0.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/pulsar/3.0.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/pulsar/3.0.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/pulsar/3.0.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/pulsar/3.0.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/pulsar" data-astro-cid-leljebqj>pulsar</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>pulsar</span> v3.0.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/apache/pulsar" target="_blank" rel="noopener" data-astro-cid-leljebqj>apache/pulsar ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>22978 단어 · 58 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--major" data-astro-cid-leljebqj>주요한</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2023년 5월 3일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/pulsar/3.0.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>      <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><h1>펄서 v3.0.0</h1>
+<h3>중요 공지</h3>
+<ul>
+<li><a href="https://github.com/apache/pulsar/pull/20072">#20072</a>에서 BookKeeper의 RocksDB 종속성과 동기화를 유지하려면 RocksDB 버전을 7.9.2로 업그레이드하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19502">#19502</a>에서 여러 주제 구독의 로드를 분산하기 위해 일관된 해시 링을 도입합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19486">#19486</a>에서 Java 소비자에 대한 DLQ 정책을 설정할 때 기본 30초 ackTimeout을 제거합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19455">#19455</a>에서 OriginalPrincipal을 설정하려면 authRole이 ProxyRole이어야 합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19377">#19377</a>에서 Elasticsearch 싱크 유휴 cnx 시간 제한을 30초로 업데이트합니다.</li>
+<li>newTransaction 시 확인된 예외를 빌더로 이동합니다. <a href="https://github.com/apache/pulsar/pull/19356">#19356</a>에서</li>
+<li>TokenAuthenticationState: <a href="https://github.com/apache/pulsar/pull/19314">#19314</a>에서 한 번만 토큰을 인증합니다.</li>
+<li>OneStageAuth 상태: <a href="https://github.com/apache/pulsar/pull/19295">#19295</a>의 생성자에서 인증을 이동합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19197">#19197</a>에서 HTTP 인증을 단순화하기 위해 AuthenticationProvider를 업데이트합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19182">#19182</a>의 2.7 및 2.9에서 더 이상 사용되지 않는 AuthorizationProvider 메서드를 제거합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19180">#19180</a>에서 AuthorizationService, AuthorizationProvider 메서드 차단을 더 이상 사용하지 않습니다.</li>
+<li>존재하지 않는 영구 파티션 생성을 거부합니다. <a href="https://github.com/apache/pulsar/pull/19086">#19086</a>에서</li>
+<li><a href="https://github.com/apache/pulsar/pull/18997">#18997</a>에 브로커 인터셉터가 없으면 CommandAck 복사본 만들기를 생략합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/18712">#18712</a>의 tls trust 인증서에 올바른 파일 경로를 사용하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/18097">#18097</a>에서 쿼럼 및 Netty 서버에 대한 인증서 새로 고침을 활성화합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/17419">#17419</a>의 Prometheus 측정항목에서 타임스탬프를 제거합니다.</li>
+<li>되돌리기 5895: <a href="https://github.com/apache/pulsar/pull/17060">#17060</a>의 재전송 횟수 수정</li>
+<li>수정 생산자/소비 권한이 <a href="https://github.com/apache/pulsar/pull/16018">#16018</a>에서 v1/스키마를 가져올 수 없습니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/15640">#15640</a>의 ZkBookieRackAffinityMapping에 대한 자동 복구 기본 reppDnsResolverClass</li>
+<li><a href="https://github.com/apache/pulsar/pull/19432">#19432</a>에서 멀티 아키텍처 Docker 이미지를 빌드하고 푸시할 수 있습니다.</li>
+</ul>
+<h3>PIP</h3>
+<ul>
+<li>트랜잭션 버퍼링 작성자의 PIP-160 메트릭 통계 <a href="https://github.com/apache/pulsar/issues/15370">#15370</a></li>
+<li>PIP-167 구독 권한을 요구하도록 구성 가능 <a href="https://github.com/apache/pulsar/pull/15576">#15576</a></li>
+<li>PIP-169 흐름 또는 qps별 분할 번들 지원 <a href="https://github.com/apache/pulsar/pull/16782">#16782</a></li>
+<li>PIP-188: Pulsar에서 클러스터 마이그레이션 또는 Blue-Green 클러스터 배포 지원 <a href="https://github.com/apache/pulsar/pull/16551">#16551</a></li>
+<li>PIP-192: 새로운 Pulsar Broker 로드 밸런서 <a href="https://github.com/apache/pulsar/pull/16691">#16691</a></li>
+<li>PIP-214: 브로커 수준 메트릭 통계를 추가하고 prometheus <a href="https://github.com/apache/pulsar/pull/18056">#18056</a>에 노출합니다.</li>
+<li>PIP-218: 수신할 때마다 소비자 배치Receive() 단일 파티션 <a href="https://github.com/apache/pulsar/pull/18182">#18182</a></li>
+<li>PIP-229: MessageIdData #18950(https://github.com/apache/pulsar/pull/18950)의 필드를 가져오기 위한 공통 인터페이스를 추가합니다.</li>
+<li>PIP-250: CommandConnect #19623(https://github.com/apache/pulsar/pull/19623)에 프록시 버전 추가</li>
+<li>PIP-257: 서버 구성 요소에 Open ID Connect 지원 추가 <a href="https://github.com/apache/pulsar/pull/19771">#19771</a></li>
+</ul>
+<h3>브로커</h3>
+<ul>
+<li>[브로커] 불완전한 PIP-97: 비동기 인증 공급자 <a href="https://github.com/apache/pulsar/pull/12105">#12105</a>
+<ul>
+<li><a href="https://github.com/apache/pulsar/pull/19409">#19409</a>에서 @michaeljmarshall이 ServerCnx를 구현합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19292">#19292</a>에서 @michaeljmarshall이 ProxyConnection을 구현합니다.</li>
+</ul>
+</li>
+<li>[Broker] 불완전한 PIP-180: Shadow Topic, 읽기 전용 주제 소유권을 지원하는 대체 방법입니다. <a href="https://github.com/apache/pulsar/pull/16153">#16153</a>
+<ul>
+<li><a href="https://github.com/apache/pulsar/pull/18265">#18265</a>에 @Jason918의 ShadowManagedLedgerImpl을 추가합니다.</li>
+<li>섀도우 토픽 생성을 지원합니다. 작성자: <a href="https://github.com/apache/pulsar/pull/17711">#17711</a>의 @Jason918</li>
+<li><a href="https://github.com/apache/pulsar/pull/17371">#17371</a>에 @Jason918의 Shadow Replicator 추가</li>
+</ul>
+</li>
+<li>[브로커] PIP-192: 새로운 Pulsar Broker 로드 밸런서 <a href="https://github.com/apache/pulsar/pull/16691">#16691</a>
+<ul>
+<li><a href="https://github.com/apache/pulsar/pull/20087">#20087</a>의 @heesung-sn에 의해 압축된 페이로드에 대한 getLastMessageId 수정(그리고 로드 밸런싱 시스템 항목에 대한 압축 및 maxBatchSize 추가)</li>
+</ul>
+</li>
+<li><a href="https://github.com/apache/pulsar/pull/20059">#20059</a>의 @heesung-sn이 대규모 클러스터의 과부하 이상값에 대해 TransferSheder를 개선합니다.
+<ul>
+<li><a href="https://github.com/apache/pulsar/pull/19999">#19999</a>에서 @Demogorgon314의 배포 및 롤백을 지원하도록 조회 데이터 경로를 업데이트합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19958">#19958</a>에서 @Demogorgon314로 전송 대상 브로커를 필터링합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19945">#19945</a>에서 @heesung-sn이 측정항목 및 정리 브로커 선택기를 업데이트했습니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19851">#19851</a>에서 @Demogorgon314의 네임스페이스 번들 관리자 API 삭제 지원</li>
+<li><a href="https://github.com/apache/pulsar/pull/19813">#19813</a>의 @heesung-sn님이 자동 언로드 로직을 개선했습니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19592">#19592</a>에서 @Demogorgon314의 브로커 격리 정책 지원</li>
+<li><a href="https://github.com/apache/pulsar/pull/19613">#19613</a>에 @Demogorgon314의 대규모 주제 수 필터를 추가합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19620">#19620</a>에서 @heesung-sn이 ServiceUnitStateData에 VersionId를 추가했습니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19546">#19546</a>에서 @heesung-sn이 ServiceUnitState에 삭제 및 초기화 상태를 추가했습니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19471">#19471</a>에 @heesung-sn의 브로커 및 상위 번들 로드 리포터를 추가했습니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/18865">#18865</a>에 @heesung-sn님의 TransferShedder를 추가했습니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19045">#19045</a>에 @heesung-sn의 ServiceUnitStateCompactionStrategy를 추가했습니다.</li>
+<li>StrategicTwoPhaseCompactor 및 TableView에 대한 TopicCompactionStrategy가 추가되었습니다. by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/18195">#18195</a></li>
+<li><a href="https://github.com/apache/pulsar/pull/18777">#18777</a>에서 @Demogorgon314로 로드 데이터 저장소를 구현합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/18810">#18810</a>의 @Demogorgon314를 통해 새 로드 관리자에 대한 브로커 레지스트리 구현</li>
+<li><a href="https://github.com/apache/pulsar/pull/18489">#18489</a>에 @heesung-sn의 ServiceUnitStateChannelImpl을 추가했습니다.</li>
+</ul>
+</li>
+<li>[브로커] Pip-257: <a href="https://github.com/apache/pulsar/pull/19849">#19849</a>에 @michaeljmarshall의 AuthenticationProviderOpenID 추가</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/20159">#20159</a>에서 @lifepuzzlefun이 <code>LeastResourceUsageWithWeight</code> 스레드를 안전하게 만듭니다.</li>
+<li>[브로커] 지연된 버킷 병합 비활성화를 지원합니다. 작성자: @mattisonchao, <a href="https://github.com/apache/pulsar/pull/20155">#20155</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/20144">#20144</a>에서 @michaeljmarshall이 k8s 런타임에 대해 제공하는 경우 다운로드 인증 매개변수를 제공합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/20135">#20135</a>에서 @michaeljmarshall이 작성한 AuthenticationProviderOpenID k8s 오류 로그</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/20132">#20132</a>에서 @michaeljmarshall이 AuthenticationProviderList에 대한 authenticateAsync를 구현합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/20113">#20113</a>에서 @wolfstudy의 브로커 재시작 로직 수정</li>
+<li>[브로커] 이전에 지연된 인덱스가 snapshotSegmentLastIndexTable에서 제거되었는지 확인하고 로드가 <a href="https://github.com/apache/pulsar/pull/20086">#20086</a>에서 @coderzc를 통해 비동기식으로 작동하도록 합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/20075">#20075</a>에서 @coderzc가 지연된 메시지 지우기를 완료할 수 없는 문제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/20067">#20067</a>에서 @michaeljmarshall이 ProxyLookupRequest를 요청하는 경우 인증 데이터 새로 고침</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/20037">#20037</a>에서 @BewareMyPower가 불안정한 testCreateTopicWithZombieReplicatorCursor를 수정합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/20026">#20026</a>에서 @lhotari에 의해 TCP/IP 연결이 고아가 되는 경우 키 공유 고정 소비자와의 범위 충돌을 방지합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19987">#19987</a>에서 @nicoloboschi의 리더 브로커 로그 수정</li>
+<li>[Broker] Make LedgerOffloaderFactory는 이전 nar를 로드할 수 있습니다. 작성자: @horizonzy, <a href="https://github.com/apache/pulsar/pull/19913">#19913</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19972">#19972</a>에서 @BewareMyPower에 의해 원격 클러스터가 없을 때 복제기 커서를 무시하고 제거합니다.</li>
+<li>[브로커] client io 스레드를 차단하는 DeadLetterProducer 생성 콜백을 수정합니다. 작성자: <a href="https://github.com/apache/pulsar/pull/19930">#19930</a>의 @lifepuzzlefun</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19927">#19927</a>에서 @coderzc를 통해 여러 버킷을 한 번에 병합합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19887">#19887</a>에서 @lordcheng10에 의해 updateStats 메서드가 실행될 때 zookeeper에 보고된 번들 통계 데이터가 손실되는 문제를 수정합니다.</li>
+<li>[브로커] 구독 취소 시 지연된 메시지 지우기 및 <a href="https://github.com/apache/pulsar/pull/19901">#19901</a>의 @coderzc를 통해 비동기식 지우기 작업 수행</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19899">#19899</a>에서 @coderzc에 의해 메시지가 null 값인 경우 ErrorCommand를 보낼 수 없는 문제 수정</li>
+<li>[브로커] PIP-240: <a href="https://github.com/apache/pulsar/pull/19737">#19737</a>의 @poorbarcode에 의한 PertantTopic의 새로운 공개 메소드 unloadSubscription</li>
+<li>[브로커] PIP-250: <a href="https://github.com/apache/pulsar/pull/19618">#19618</a>에서 @michaeljmarshall이 CommandConnect에 프록시 버전을 추가합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19873">#19873</a>에서 @coderzc를 통해 버킷 병합 작업을 비동기식으로 만듭니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19778">#19778</a>에서 @massakam에 의해 메시지 만료가 실패할 경우 오류 로깅을 억제합니다.</li>
+<li>[브로커] 프록시가 <a href="https://github.com/apache/pulsar/pull/19557">#19557</a>의 @michaeljmarshall에 의해 authRole 및 OriginalRole에 대해 동일한 역할을 전달하도록 허용합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19506">#19506</a>에서 @michaeljmarshall이 인증 새로 고침을 스레드로부터 안전하게 만듭니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19777">#19777</a>에서 @nodece의 RetentionPolicies 생성자 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19716">#19716</a>에서 @coderzc의 버킷 지연 메시지 추적기에 대한 메트릭을 추가합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19802">#19802</a>에서 @coderzc가 작성한 버킷 스냅샷의 원장 메타데이터에 대한 topicName 및cursorName을 추가합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19801">#19801</a>에서 @coderzc에 의해 모든 소비자의 연결이 끊어지면 BucketDelayedDeliveryTracker를 정리하지 마세요.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19762">#19762</a>에서 @nodece가 빈 URL을 사용하여 클러스터를 생성하는 문제 수정</li>
+<li>[Broker] 정책 서비스 초기화 실패를 유발할 수 있는 잠재적인 예외를 수정합니다. 작성자: @Technoboy- in <a href="https://github.com/apache/pulsar/pull/19746">#19746</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19270">#19270</a>에서 @michaeljmarshall이 ServerCnx에서 이전에 OriginalPrincipal을 검증합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19759">#19759</a>에서 @massakam에 의해 msgRateExpired가 영원히 새로 고쳐지지 않을 수 있는 문제 수정</li>
+<li>[브로커] 항목 추가 실패 후 인덱스 생성기가 롤백되지 않는 문제를 수정했습니다. 작성자: <a href="https://github.com/apache/pulsar/pull/19727">#19727</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19706">#19706</a>에서 @coderzc의 maxIndexesPerBucketSnapshotSegment에 따라 스냅샷 세그먼트를 잘라냅니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18814">#18814</a>에서 @yuruguo에 의해 <code>allowAutoTopicCreationType</code> 유형을 TopicType으로 변경합니다.</li>
+<li>[브로커] @nodece의 원본 인증 데이터를 <a href="https://github.com/apache/pulsar/pull/19519">#19519</a>에 저장합니다.</li>
+<li>[Broker] <a href="https://github.com/apache/pulsar/pull/18877">#18877</a>에서 @poorbarcode로 압축된 읽기를 활성화한 경우 GetLastMessageId가 마지막 메시지의 잘못된 일괄 색인을 반환합니다.</li>
+<li>[브로커] PIP-188은 <a href="https://github.com/apache/pulsar/pull/17962">#17962</a>의 @rdhabalia에 의한 청록색 클러스터 마이그레이션[1부]을 지원합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19633">#19633</a>에서 @massakam이 작성한 로그 메시지의 자리 표시자에 문자열화된 예외를 포함합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19615">#19615</a>에서 @coderzc의 BucketDelayedDeliveryTracker 병합 문제 수정</li>
+<li>[브로커] Make BucketDelayedDeliveryTracker는 <a href="https://github.com/apache/pulsar/pull/19577">#19577</a>에서 @coderzc를 통해 스냅샷 작업을 다시 시도하고 로그를 개선할 수 있습니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18833">#18833</a>의 @poorbarcode에 의해 readNext에 의해 차단된 트랜잭션 버퍼 복구</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19548">#19548</a>에서 @nodece의 지역 복제 관리자 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19242">#19242</a>의 @poorbarcode에 의해 스키마 미래가 완료되지 않은 경우 Replicator에서 보류 중인 보내기 메시지의 카운터가 올바르지 않습니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19595">#19595</a>에서 @coderzc를 통해 구독 수준의 <code>pulsar_delayed_message_index_size_bytes</code> 내보내기</li>
+<li>[브로커] @michaeljmarshall이 공백이 있는 nonBlank clientVersions를 <a href="https://github.com/apache/pulsar/pull/19616">#19616</a>에 저장합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19455">#19455</a>에서 @michaeljmarshall이 OriginalPrincipal을 설정하려면 authRole이 ProxyRole이어야 합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19593">#19593</a>의 @wangjialing218에 의해 ServerCnx에서 예외가 발생하면 스택 추적을 인쇄합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19532">#19532</a>에서 @poorbarcode로 액세스한 후 PulsarWebResource의 서비스 이름 확인자 캐시가 만료되도록 합니다.</li>
+<li>[브로커] OneStageAuth 상태: <a href="https://github.com/apache/pulsar/pull/19295">#19295</a>에서 @michaeljmarshall이 생성자 밖으로 인증을 이동합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18995">#18995</a>에서 @labuladong이 관리자 API로 BYTES 스키마 업로드를 금지합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19430">#19430</a>에서 @michaeljmarshall이 authRole을 변경할 수 없는지 확인하는 테스트를 추가합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19444">#19444</a>에서 @poorbarcode에 의해 손실된 원장으로 인해 주제 로드 실패</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19541">#19541</a>의 @lhotari에 의해 ResetCursor에 대한 조건이 충족되지 않을 때 비동기 호출 체인을 종료합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19507">#19507</a>에서 @michaeljmarshall이 ServerCnx#originalAuthData를 휘발성으로 만듭니다.</li>
+<li>[Broker] <a href="https://github.com/apache/pulsar/pull/19497">#19497</a>의 @AnonHxy에 의한 asyncFindPosition의 finalPosition null 확인 정리</li>
+<li>[브로커] ServerCnx: <a href="https://github.com/apache/pulsar/pull/19312">#19312</a>에서 @michaeljmarshall이 인증에 실패하면 실패 상태로 이동합니다.</li>
+<li>[브로커] 업데이트 주제 파티션 엔드포인트를 리팩터링합니다. 작성자: @mattisonchao, <a href="https://github.com/apache/pulsar/pull/19166">#19166</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17911">#17911</a>에서 @315157973으로 트리밍할 때 뮤텍스가 해제되지 않는 문제 수정</li>
+<li>[Broker] PIP-214 브로커 수준 메트릭 통계를 추가하고 <a href="https://github.com/apache/pulsar/pull/19047">#19047</a>에서 @yyj8을 통해 prometheus에 노출합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18823">#18823</a>에서 @liangyepianzhou의 시스템 주제 정리 주제 삭제 정책 수정</li>
+<li>[브로커] zookeeper 읽기 전용 구성을 지원합니다. 작성자: @horizonzy, <a href="https://github.com/apache/pulsar/pull/19156">#19156</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19439">#19439</a>의 @michaeljmarshall에 의해 휘발성(#12615)을 사용하여 waitForPingResponse 확인 수정</li>
+<li>[브로커] 서버가 <a href="https://github.com/apache/pulsar/pull/19446">#19446</a>에서 @michaeljmarshall에 의해 CloseProducer를 시작한 후 메시지를 예상합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19157">#19157</a>에서 @tjiuming에 의해 MessageDeduplication#checkStatus가 실패한 후 transactionBuffer를 닫습니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19129">#19129</a>에서 @nicoloboschi가 삭제에 실패하면 주제가 영원히 차단된 상태가 될 수 있습니다.</li>
+<li>[브로커] BucketDelayedDeliveryTrackerFactory 구현 및 BucketDelayedDeliveryTracker 로드 - <a href="https://github.com/apache/pulsar/pull/17756">#17756</a>에서 @coderzc의 6부</li>
+<li>[Broker] <a href="https://github.com/apache/pulsar/pull/19404">#19404</a>에서 @poorbarcode로 ML 인터셉터를 사용할 경우 잘못된 전체 크기를 수정합니다.</li>
+<li>[브로커] BucketDelayedDeliveryTracker#recoverBucketSnapshot(<a href="https://github.com/apache/pulsar/pull/19394">#19394</a>에서 @lhotari의 통화 버그 수정)</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19341">#19341</a>의 @heesung-sn이 ManagedCursorImpl에 isActive를 추가했습니다.</li>
+<li>[브로커] InternalSetBacklogQuota의 비동기 호출 체인에 있는 동기화 메서드를 <a href="https://github.com/apache/pulsar/pull/19398">#19398</a>의 @lhotari로 교체합니다.</li>
+<li>[브로커] AdminResource#internalCreatePartitionedTopic의 비동기 호출 체인에서 동기화 호출을 <a href="https://github.com/apache/pulsar/pull/19399">#19399</a>의 @lhotari로 대체합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19388">#19388</a>에서 @lhotari가 PertantTopic의 메타데이터 저장소/ZK 이벤트 스레드 및 Netty 스레드에 대한 호출을 줄입니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19395">#19395</a>의 @lhotari에 의해 ServerCnx#handleLastMessageIdFromCompactedLedger의 finally 블록에서 Netty 버퍼를 해제합니다.</li>
+<li>[브로커] NamespacesBase#internalDeleteNamespaceBundleAsync의 동기화 방법을 <a href="https://github.com/apache/pulsar/pull/19391">#19391</a>의 @lhotari로 교체</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19389">#19389</a>에서 @lhotari의 PertantTopicsBase#internalGetReplicatedSubscriptionStatus의 동시성 버그 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19387">#19387</a>의 @lhotari에 의해 PertantTopicsBase의 비동기 호출 체인에서 동기 메서드 호출을 제거합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18940">#18940</a>에서 @tuteng에 의한 인터셉터 핸들러 예외 업데이트</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19351">#19351</a>에 @crossoverJie의 lowerBoundarySheddingEnabled conf 추가</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18824">#18824</a>에서 @liangyepianzhou가 삭제한 주제의 주제 정책을 가져올 때 완료되지 않은 미래 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18729">#18729</a>의 @lifepuzzlefun을 통해 filterEntriesForConsumer의 추출 항목 메타데이터 코드를 단순화합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19147">#19147</a>에서 @aloyszhang의 BrokerInterceptor에 대한 예외를 포착합니다.</li>
+<li>[브로커] RetentionPolicy 유형 불일치를 수정합니다. by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/18114">#18114</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18662">#18662</a>에서 @Shawyeok이 소비자#equals를 더욱 효과적으로 만듭니다.</li>
+<li>[브로커] TokenAuthenticationState: <a href="https://github.com/apache/pulsar/pull/19314">#19314</a>에서 @michaeljmarshall을 통해 토큰을 한 번만 인증합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18804">#18804</a>에서 @nicoloboschi가 __change_events 주제를 아직 생성하지 않은 경우 네임스페이스 삭제 문제를 수정합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18307">#18307</a>에서 @liangyepianzhou에 의해 강제로 네임스페이스를 삭제할 수 없는 문제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19323">#19323</a>에서 @lhotari의 테스트에서 게터를 재정의하기 위한 PulsarService Mockito 스파이 솔루션을 교체합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17401">#17401</a>에서 @lhotari가 10분 후에 리더 브로커 정보를 사용할 수 없는 문제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18211">#18211</a>에서 @315157973을 통해 모든 스레드 풀에 대해 UncaughtExceptionHandler를 추가합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19313">#19313</a>에서 @michaeljmarshall의 authenticateAsync로 인증을 교체합니다.</li>
+<li>[브로커] 주제 통계에 msgBacklog가 표시되지만 실제로는 <a href="https://github.com/apache/pulsar/pull/19275">#19275</a>의 @poorbarcode에 의한 백로그가 없습니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17349">#17349</a>에서 @AnonHxy로 파티션 번호를 업데이트하는 경우에만 확장 파티션을 생성합니다.</li>
+<li>[브로커] TokenAuthState가 <a href="https://github.com/apache/pulsar/pull/19282">#19282</a>에서 @michaeljmarshall을 통해 인증 데이터 소스를 업데이트하도록 허용</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17915">#17915</a>에서 @dlg99의 주제 삭제 시 오프로드된 세그먼트를 적극적으로 삭제합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19283">#19283</a>에서 @michaeljmarshall이 작성한 AuthenticationState 계약에 대한 문서</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18385">#18385</a>에서 @coderzc가 epoll 대신 io_uring을 사용하도록 허용합니다.</li>
+<li>[브로커] <code>getTopic</code>의 매개변수로 String 대신 TopicName을 사용합니다. by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/17416">#17416</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/16618">#16618</a>에서 @lhotari가 브로커에서 주제를 활성화한 후 메시지가 게시되지 않은 경우 구독 복제 스냅샷 생성을 건너뜁니다.</li>
+<li>[브로커] 번들 언로드 대상 브로커를 비활성 브로커로 설정하지 마세요. 작성자: @Nicklee007, <a href="https://github.com/apache/pulsar/pull/19244">#19244</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19197">#19197</a>에서 @michaeljmarshall이 HTTP 인증을 단순화하도록 AuthenticationProvider를 업데이트합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/16946">#16946</a>에서 @AnonHxy의 GetReplicatedSubscriptionStatus 로컬 REST 호출을 줄입니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17295">#17295</a>에서 @nodece를 통해 복제 client 및 클러스터 cli에 대한 TLS 구성을 개선합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18237">#18237</a>에서 @michaeljmarshall이 메시지 손실을 방지하기 위해 올바른 markDeletePosition을 유지합니다.</li>
+<li>[브로커] 지연된 메시지 인덱스 버킷 스냅샷(병합/삭제) 구현 - part8 by @coderzc in <a href="https://github.com/apache/pulsar/pull/19138">#19138</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19180">#19180</a>에서 @michaeljmarshall의 AuthorizationService, AuthorizationProvider 메서드 차단을 더 이상 사용하지 않습니다.</li>
+<li>[브로커] <code>-partition-</code>를 사용하여 사용자 조회 주제 이름을 허용하지만 <a href="https://github.com/apache/pulsar/pull/19171">#19171</a>에서 @mattisonchao의 메타데이터는 허용하지 않습니다.</li>
+<li>[브로커] 고정 해시에 대한 참조 수를 추가하여 <a href="https://github.com/apache/pulsar/pull/19167">#19167</a>의 @codelipenghui가 Key_Shared 구독 성능을 최적화하도록 했습니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18987">#18987</a>에서 @michaeljmarshall이 proto 명령 필드를 ServerCnx의 최종 변수에 복사합니다.</li>
+<li>[브로커] 클러스터 생성/업데이트를 위한 매개변수 확인을 추가합니다. 작성자: @mattisonchao, <a href="https://github.com/apache/pulsar/pull/19151">#19151</a></li>
+<li>[Broker] TrimDeletedEntries 메소드에서 @lordcheng10이 제거한 항목을 <a href="https://github.com/apache/pulsar/pull/18305">#18305</a>에서 해제합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18197">#18197</a>에서 @leizhiyuan이 소유권을 제거할 때 localAcquiredLock을 제거합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18192">#18192</a>에서 @Technoboy-에 의해 동적으로 <code>forceDeleteTenantAllowed</code> 설정 지원</li>
+<li>[브로커] ChannelVoidPromise를 사용하여 <a href="https://github.com/apache/pulsar/pull/19141">#19141</a>에서 @nicoloboschi에 의한 쓸모 없는 promise 개체 생성을 방지하세요.</li>
+<li>[브로커] ClusterDataImpl#clone을 수정하고 <a href="https://github.com/apache/pulsar/pull/19126">#19126</a>에서 @michaeljmarshall의 테스트를 추가합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18129">#18129</a>에서 @coderzc의 잘못된 메트릭 유형 &quot;게이지&quot; 수정</li>
+<li>[Broker] <a href="https://github.com/apache/pulsar/pull/19132">#19132</a>에서 @aloyszhang에 의해 autoSkipNonRecoverableData=true인 경우에도 복구할 수 없는 예외로 인한 ttl 만료 블록 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18024">#18024</a>에서 @Pomelongan의 createSubscriptions 로그 인쇄 내용 업데이트</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18000">#18000</a>의 @coderzc를 통해 InMemoryDelayedDeliveryTracker에서 리소스 종료 순서를 수정합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17970">#17970</a>에서 @Shawyeok의 잘못된 번들 분할 수 측정항목 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17787">#17787</a>에서 @tuteng이 작성한 인증 실패 지표 보고서 업데이트</li>
+<li>[브로커] ManagedLedger: <a href="https://github.com/apache/pulsar/pull/17736">#17736</a>에서 @eolibelli에 의해 BadVersionException이 발생한 경우 FENCED 상태로 이동합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19130">#19130</a>의 @codelipenghui가 404에 대한 스택 추적을 사용하여 오류 로그를 인쇄하지 않음</li>
+<li>[Broker] <a href="https://github.com/apache/pulsar/pull/17694">#17694</a>에서 @coderzc에 의해 ExecuteWithRetry 결과가 null인 문제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19124">#19124</a>에서 @coderzc가 읽은 커서 건너뛰기 문제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17393">#17393</a>에서 @TakaHiR07이 주제 파티션을 업데이트한 후 권한을 취소할 수 없는 문제 수정</li>
+<li>[브로커] OS 리소스 제어에 도움이 되는 oshi 라이브러리를 추가합니다. 작성자: @mattisonchao, <a href="https://github.com/apache/pulsar/pull/18990">#18990</a></li>
+<li>[브로커] 지연된 모든 메시지를 필터링하고 마권업자의 메시지를 읽을 때 건너뛰기 구현 - part7 by @coderzc in <a href="https://github.com/apache/pulsar/pull/19035">#19035</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19054">#19054</a>에서 @HQebupt에 의해 내부 GetReplicatedSubscriptionStatus가 반환될 때 반환이 누락되는 문제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19055">#19055</a>에서 @codelipenghui가 폐쇄된 메타데이터 저장소에 요청하는 동안 AlmostClosedException이 발생합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19021">#19021</a>에서 @lhotari가 분할한 주제에 대한 info-internal admin api의 스레드 안전 문제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19022">#19022</a>의 @michaeljmarshall에 의해 인터셉터가 null이 아닌 경우에만 소비자 미래를 가져옵니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/19016">#19016</a>의 @lhotari가 모든 경우에 verifyTopicOperationAsync 메서드를 사용합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18989">#18989</a>의 @nicoloboschi에 의해 PendingAckHandleImpl의 교착 상태 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18998">#18998</a>에서 @lhotari의 PulsarDecoder 핸들* 메서드 매개 변수 수명 주기에 대한 javadoc을 추가합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18928">#18928</a>의 @lhotari가 RawReaderImpl에서 직접 메모리 누수 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/15576">#15576</a>에서 @michaeljmarshall의 구독 허가를 요구하도록 구성 가능하게 만듭니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18801">#18801</a>에서 @coderzc가 <code>RocksdbMetadataStore</code>에 대한 구성 <code>fsyncEnable</code>를 추가합니다.</li>
+<li>[브로커] 지연된 메시지 버킷 스냅샷 복구 구현 - <a href="https://github.com/apache/pulsar/pull/18420">#18420</a>에서 @coderzc의 5부</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18775">#18775</a>의 @codelipenghui에 의해 PertantTopicsBase에서 사용되지 않는 내부 GetList 메소드를 제거합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18701">#18701</a>에서 @codelipenghui가 생성한 중복된 스키마를 수정합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18712">#18712</a>에서 @michaeljmarshall의 tls trust 인증서에 올바른 파일 경로를 사용하세요.</li>
+<li>[브로커] 예약된 작업의 간격은 <a href="https://github.com/apache/pulsar/pull/18728">#18728</a>의 @yuruguo에 의해 0보다 커야 합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18709">#18709</a>에서 @labuladong이 작성한 섀도우 토픽 오류 메시지 개선</li>
+<li>[브로커] 활성 소비자와 함께 분할된 주제의 자동 생성 + 강제 삭제 조합으로 인해 주제 메타데이터가 일관되지 않습니다. 작성자: <a href="https://github.com/apache/pulsar/pull/18193">#18193</a>의 @dlg99</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18603">#18603</a>의 @yuruguo에 의해 시스템 토픽 작성자/리더 연결이 계산되지 않습니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18681">#18681</a>에서 @yuruguo에 의해 독립 실행형 시작 시 구성이 null인지 먼저 판단합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17868">#17868</a>에서 @lhotari의 currentLedgerEntries 및 currentLedgerSize 필드 관련 스레드 안전성 문제 수정</li>
+<li>[브로커] 수정 네임스페이스를 찾을 수 없으면 <a href="https://github.com/apache/pulsar/pull/18512">#18512</a>에서 @labuladong에 의해 요청 시간 초과가 발생합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18660">#18660</a>의 @Shawyeok의 성능 문제로 인해 멀티 스레드에서 동일한 랜덤을 공유하지 마십시오.</li>
+<li>[브로커] 시스템 토픽 작성자/리더 연결은 계산되지 않습니다. by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/18369">#18369</a></li>
+<li>[브로커] BookkeeperBucketSnapshotStorage 구현 - <a href="https://github.com/apache/pulsar/pull/17677">#17677</a>에서 @coderzc의 3부</li>
+<li>[브로커] 내부 커서 속성 지원 - <a href="https://github.com/apache/pulsar/pull/17712">#17712</a>에서 @coderzc의 part4</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17998">#17998</a>에서 @lordcheng10이 BitSetRecyclable 객체를 불필요하게 생성하지 않도록 방지하세요.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17273">#17273</a>에서 @lhotari가 활성 커서로 읽은 항목의 브로커 캐시 제거 문제를 수정합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17816">#17816</a>에서 @Pomelongan에 의한 PertantMessageExpiryMonitor#findEntryFailed에 대한 반환을 추가합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17864">#17864</a>에서 @nodece가 ns를 생성하는 문제 수정</li>
+<li>[브로커] DnsResolverUtil.TTL은 <a href="https://github.com/apache/pulsar/pull/18565">#18565</a>에서 @Technoboy-에 의해 0보다 커야 합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17803">#17803</a>의 @ethqunzhong이 브로커 속성과 호환되는 ManagedLedgerOffloadedReadPriority를 만듭니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18330">#18330</a>에서 @aloyszhang의 레거시 코드 제거</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/15347">#15347</a>에서 @nodece의 구독 삭제 개선을 위해 중복 코드를 제거합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17589">#17589</a>에서 @lhotari가 프로세스를 종료하기 위해 Runtime.halt를 사용할 때 로그가 잘리는 문제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18528">#18528</a>에 @michaeljmarshall의 누락된 @Test 주석 추가</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18502">#18502</a>에서 @zzccctv의 불합리한 인증 예외 참조</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18473">#18473</a>에서 @poorbarcode를 통해 PertantTopicBase.internalSkipAllMessagesForNonPartitionedTopicAsync에 대한 불필요한 인수를 제거합니다.</li>
+<li>[브로커] <code>handleAsync</code> 대신 <code>handle</code>를 사용하여 <a href="https://github.com/apache/pulsar/pull/17403">#17403</a>에서 @Technoboy의 공통 풀 스레드 사용을 방지합니다.</li>
+<li>[브로커] OverloadShedder에서 <a href="https://github.com/apache/pulsar/pull/18463">#18463</a>의 @lordcheng10으로 로컬 번들을 반복적으로 필터링합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18337">#18337</a>에서 @labuladong이 zk를 사용하여 독립형에서 OutOfDirectMemoryError를 수정합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18402">#18402</a>의 @coderzc에 의한 ENABLE_IO_URING 속성 이름</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/14251">#14251</a>에서 @rdhabalia를 통해 읽을 수 있는 소비자 통계 시간 제공</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18283">#18283</a>에서 @codelipenghui가 활성 소비자가 있는 동안 delete_when_subscriptions_caught_up이 작동하지 않는 문제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17720">#17720</a>의 @yuruguo가 주제 수준에서 <code>autoSubscriptionCreation</code>를 지원합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18352">#18352</a>의 @lifepuzzlefun이 <code>RedeliveryTracker.getRedeliveryCount</code>에서 객체 생성을 방지합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18333">#18333</a>에서 @AnonHxy의 누적 승인에 대한 확인 ack.getMessageIdsCount() == 1 제거</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18289">#18289</a>에서 @poorbarcode에 의한 공유 스트리밍 디스패처의 반복 메시지 수정</li>
+<li>[브로커] 사용되지 않은 정리 방법: <a href="https://github.com/apache/pulsar/pull/18306">#18306</a>에서 @lordcheng10의 isSlowestReader</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18278">#18278</a>의 @lifepuzzlefun을 통해 NavigableSet에서 가장 낮은 PositionImpl을 가져옵니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18250">#18250</a>에서 @lifepuzzlefun이 PulsarCommandSender에서 중복된 sendSuccess 및 sendError를 제거합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18258">#18258</a>의 @AnonHxy가 NamespaceResources에서 localStore를 정리합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18259">#18259</a>에서 @AnonHxy의 Cleanup NamespaceService</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17976">#17976</a>의 @poorbarcode를 통해 CompactedTopicImpl.findStartPointLoop가 더 효율적으로 작동하도록 만듭니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18150">#18150</a>에서 @thetumbled를 통해 필드 BundleStats를 직렬화하지 마세요.</li>
+<li>[브로커] 지연된 메시지 인덱스 버킷 스냅샷 구현(생성/로드) - part2 by @coderzc in <a href="https://github.com/apache/pulsar/pull/17611">#17611</a></li>
+<li>[브로커] 불안정한 테스트 수정: <a href="https://github.com/apache/pulsar/pull/18077">#18077</a>에서 @nicoloboschi의 PrometheusMetricsTest.testDuplicateMetricTypeDefinitions</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/18066">#18066</a>의 @AnonHxy에 의한 EntryFilterSupport의 런타임 검사 hasFilter 방지</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17969">#17969</a>의 @Pomelongan이 AdminResource #7에서 더 이상 사용하지 않는 메서드를 제거합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17505">#17505</a>에서 @liangyuanpeng에 의해 zk_write_latency 및 zk_read_latency의 사용되지 않은 측정항목을 삭제합니다.</li>
+<li>[브로커] ServerCnx: <a href="https://github.com/apache/pulsar/pull/16225">#16225</a>에서 @michaeljmarshall이 항목을 찾을 수 없는 경우 경고 수준에서 로그합니다.</li>
+<li>[Broker] 주제 정책 리더가 @Technoboy에 의해 PreviousClosedException이 발생하는 경우 로그 수준을 <code>warn</code>로 설정합니다. - in <a href="https://github.com/apache/pulsar/pull/17841">#17841</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17686">#17686</a>에서 @michaeljmarshall의 속도 제한에 따라 필터링된 항목을 계산하는 구성을 추가합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17573">#17573</a>에서 @dragonls가 업데이트하지 않은 커서의 마지막 활성 시간으로 인해 발생하는 예기치 않은 구독 삭제 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17511">#17511</a>의 @poorbarcode를 통해 PertantTopic에서 불필요한 변수를 제거합니다.</li>
+<li>[브로커] 커서 속성이 단일 값을 동시에 수정하도록 지원합니다. 작성자: <a href="https://github.com/apache/pulsar/pull/17164">#17164</a></li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17432">#17432</a>에서 @eolibelli의 '표시 삭제 위치 플러시 실패' 사례에 대한 스택 추적을 기록하지 않습니다.</li>
+<li>[브로커] 새로운 버킷 기반 지연 메시지 추적기 - 인터페이스&amp;구성&amp;프로토 -1부(<a href="https://github.com/apache/pulsar/pull/17344">#17344</a>의 @coderzc 작성)</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17347">#17347</a>의 @HQebupt에 의한 지연 및 서비스 모듈의 리팩터링 반영 방법</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17378">#17378</a>에서 @Pomelongan을 통해 불필요한 매개변수(reusefuture) 및 관련 로직을 제거했습니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17352">#17352</a>에서 @Flowermin으로 주제 속성을 업데이트할 때 NPE 수정</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17313">#17313</a>의 @HQebupt에 의한 로드밸런싱 모듈의 리팩터링 반영 방법</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17206">#17206</a>의 @Pomelongan을 통해 네임스페이스에서 deletePersistence 메서드를 비동기화하도록 설정</li>
+<li>[브로커] PIP-169: <a href="https://github.com/apache/pulsar/pull/16557">#16557</a>에서 @lordcheng10의 흐름 또는 qps별 분할 번들 지원</li>
+<li>[브로커] pulsar-broker에 Maven Modernizer 플러그인을 추가하고 <a href="https://github.com/apache/pulsar/pull/16993">#16993</a>에서 @youzipi가 <code>test: broker/admin</code> 위반을 수정합니다.</li>
+<li>[브로커] <a href="https://github.com/apache/pulsar/pull/17036">#17036</a>에서 @lordcheng10이 사용하지 않는 코드를 제거합니다.</li>
+</ul>
+<h3>Pulsar IO 및 Pulsar 기능</h3>
+<ul>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/20144">#20144</a>에서 @michaeljmarshall이 k8s 런타임에 대해 제공하는 경우 다운로드 인증 매개변수를 제공합니다.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/20047">#20047</a>에서 @michaeljmarshall이 /version을 올바른 버전으로 반환하도록 합니다.</li>
+<li>[함수] <a href="https://github.com/apache/pulsar/pull/19975">#19975</a>의 @michaeljmarshall이 작성한 Function Worker API에서 AuthorizationServer를 더 많이 사용하세요.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/19750">#19750</a>에서 @vanhtuan0409의 기본 인증으로 다운로드 링크 허용</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/19481">#19481</a>에서 @michaeljmarshall이 작성한 k8s 병합 런타임 선택 버그 수정</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/19304">#19304</a>의 @lhotari가 명시적인 디렉토리 항목 없이 .nar 파일을 지원합니다.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/19290">#19290</a>에서 @nicoloboschi에 의해 인증이 비활성화된 경우 fn 작업자가 브로커에 대한 TLS 구성을 수정합니다.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/18951">#18951</a>의 @tpiperatgod가 Function Python Runner의 파일에서 구성 옵션 읽기 지원</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/18929">#18929</a>에서 @tpiperatgod가 python 함수에서 &quot;EFFECTIVELY_ONCE&quot; 처리를 보장하도록 지원합니다.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/18844">#18844</a>에서 @tisonkun이 메소드 이름에 오타가 있음</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/18738">#18738</a>에서 @jiangpengcheng의 python 인스턴스에서 e2e 암호화 지원</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/18432">#18432</a>의 @jiangpengcheng이 python 인스턴스에서 스키마 지원</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/18431">#18431</a>의 @jiangpengcheng이 python 인스턴스에서 SubscriptionPosition을 지원합니다.</li>
+<li>[기능] KCA 커넥터: <a href="https://github.com/apache/pulsar/pull/18370">#18370</a>에서 @nicoloboschi가 누락된 런타임 종속성을 수정합니다.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/18111">#18111</a>에서 @freeznet이 <code>FunctionDetails</code>에 제공한 <code>typeClassName</code>가 없는 경우 수정 기능이 시작되지 못했습니다.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/18030">#18030</a>에서 @jiangpengcheng의 기능을 삭제할 때 관리되는 패키지를 삭제하지 않음</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/18019">#18019</a>에서 @cbornet에 의한 k8s의 내장 싱크 변환 수정</li>
+<li>[기능] JDBC 싱크: <a href="https://github.com/apache/pulsar/pull/18008">#18008</a>에서 @nicoloboschi가 선언하지 않은 필드를 제외하는 플래그를 추가합니다.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/17877">#17877</a>에서 @cbornet의 내장 기능 다운로드 문제를 수정합니다.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/17597">#17597</a>에서 @nicoloboschi에 의해 활성화된 인증으로 K8S 다운로드 기능 방법 수정</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/16822">#16822</a>에서 @cbornet이 사용 가능한 내장 기능을 가져오도록 admin CLI 명령을 추가합니다.</li>
+<li>[기능] <a href="https://github.com/apache/pulsar/pull/16472">#16472</a>에서 @cbornet이 사용하지 않는 코드를 제거합니다.</li>
+<li>[커넥터] <a href="https://github.com/apache/pulsar/pull/19468">#19468</a>에서 @tisonkun이 kafka-connect-avro-converter-shaded를 제거합니다.</li>
+<li>[커넥터] <a href="https://github.com/apache/pulsar/pull/19082">#19082</a>에서 @aymkhalil이 싱크 구성을 업데이트할 때 새 inputSpec을 유지합니다.</li>
+<li>[커넥터] Kafka client를 업그레이드하고 <a href="https://github.com/apache/pulsar/pull/19010">#19010</a>에서 @lhotari를 통해 런타임을 2.8.2에 연결하고 Confluent 버전을 6.2.8에 연결합니다.</li>
+<li>[커넥터] <a href="https://github.com/apache/pulsar/pull/19000">#19000</a>의 @nicoloboschi에 의해 pulsar-io-common 모듈의 종속성을 줄입니다.</li>
+<li>[커넥터] Elasticsearch 싱크: <a href="https://github.com/apache/pulsar/pull/18986">#18986</a>의 @alpreu를 통해 비밀에서 구성 로드 지원</li>
+<li>[커넥터] KCA 커넥터: <a href="https://github.com/apache/pulsar/pull/18370">#18370</a>에서 @nicoloboschi가 누락된 런타임 종속성을 수정합니다.</li>
+<li>[커넥터] JDBC 싱크: <a href="https://github.com/apache/pulsar/pull/18017">#18017</a>에서 @nicoloboschi가 JDBC 배치 API를 구현합니다.</li>
+<li>[커넥터] <a href="https://github.com/apache/pulsar/pull/17829">#17829</a>에서 @aymkhalil이 Kafka 헤더를 Pulsar 속성에 복사하는 옵션을 추가했습니다.</li>
+<li>[커넥터] <a href="https://github.com/apache/pulsar/pull/17727">#17727</a>에서 @codelipenghui를 통해 hadoop client를 3.3.3 및 2.10.2로 업그레이드합니다.</li>
+<li>[커넥터] <a href="https://github.com/apache/pulsar/pull/17445">#17445</a>에서 @cbornet의 LocalRunner를 통한 변환 기능 지원</li>
+<li>[커넥터] <a href="https://github.com/apache/pulsar/pull/17434">#17434</a>에서 @cbornet의 OutputRecordSinkRecord getValue 및 getSchema 수정</li>
+<li>[커넥터] ElasticSearch 싱크: <a href="https://github.com/apache/pulsar/pull/17117">#17117</a>에서 @nicoloboschi의 값에 키 필드를 복사하는 옵션을 추가합니다.</li>
+<li>[커넥터] <a href="https://github.com/apache/pulsar/pull/16740">#16740</a>에서 @cbornet의 싱크에 변환 기능에 대한 지원 추가</li>
+<li>[커넥터] KCA: <a href="https://github.com/apache/pulsar/pull/16485">#16485</a>에서 @dlg99로 kafka의 논리 스키마를 처리합니다.</li>
+<li>[커넥터] <a href="https://github.com/apache/pulsar/pull/16003">#16003</a>에서 @shink를 통한 전체 메시지 동기화 지원 추가</li>
+</ul>
+<h3>관찰 가능성</h3>
+<ul>
+<li>[측정항목] <a href="https://github.com/apache/pulsar/pull/18807">#18807</a>에서 @heesung-sn의 분할된 게시자 주제 통계 집계 버그 수정</li>
+<li>[측정항목] <a href="https://github.com/apache/pulsar/pull/18621">#18621</a>에서 @aymkhalil의 pulsar_subscription_blocked_on_unacked_messages 측정항목 보고 수정</li>
+<li>[측정항목] <a href="https://github.com/apache/pulsar/pull/18451">#18451</a>에서 @pgier가 구독당 바이트 및 메시지 출력 총계를 올바르게 설정했습니다.</li>
+<li>[메트릭] <a href="https://github.com/apache/pulsar/pull/17704">#17704</a>에서 @poorbarcode로 label_cluster를 지정한 경우 잘못된 메트릭 텍스트가 생성되었습니다.</li>
+<li>[측정항목] <a href="https://github.com/apache/pulsar/pull/17419">#17419</a>에서 @michaeljmarshall이 Prometheus 측정항목에서 타임스탬프를 제거합니다.</li>
+<li>[메트릭] <a href="https://github.com/apache/pulsar/pull/17072">#17072</a>에서 @tjiuming을 통해 BatchMetadataStore에 대한 메트릭을 추가합니다.</li>
+<li>[메트릭] <a href="https://github.com/apache/pulsar/pull/17041">#17041</a>에서 @tjiuming을 통해 메타데이터 저장소 메트릭을 추가합니다.</li>
+<li>[메트릭] <a href="https://github.com/apache/pulsar/pull/16758">#16758</a>의 @poorbarcode에 의한 트랜잭션 버퍼링 작성자의 PIP-160 메트릭 통계</li>
+<li>[측정항목] <a href="https://github.com/apache/pulsar/pull/16734">#16734</a>에서 @TakaHiR07이 장부를 활성화할 때 LimitStatsLogging 구성을 추가합니다.ClientExposeStatsToPrometheus</li>
+<li>[측정항목] prometheus 측정항목이 <a href="https://github.com/apache/pulsar/pull/15558">#15558</a>에서 @marksilcox를 기준으로 유형(#8407, #13865)별로 그룹화되었는지 확인하세요.</li>
+<li>[메트릭] <a href="https://github.com/apache/pulsar/pull/15140">#15140</a>에서 @tjiuming의 트랜잭션에 대한 메트릭을 추가합니다.</li>
+</ul>
+<h3>CLI</h3>
+<ul>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/20046">#20046</a>의 @michaeljmarshall이 나머지 생산자에 대해 AuthenticationParameters를 사용합니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/19975">#19975</a>의 @michaeljmarshall이 함수 작업자 API에서 AuthorizationServer를 더 많이 사용합니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/19942">#19942</a>의 @poorbarcode에 의해 API 분할 주제 통계에서 잘못된 상태 복제 수정.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/19925">#19925</a>에서 @nodece에 의한 테넌트 삭제 수정</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/19719">#19719</a>에서 @gaoran10의 네임스페이스를 삭제하는 동안 보류 중인 확인 주제를 필터링합니다.</li>
+<li>[Pulsar Admin] create-subscription 명령 수정 - <a href="https://github.com/apache/pulsar/pull/19591">#19591</a>에서 @yangl의 구독 설명 수정</li>
+<li>[Pulsar Admin] 프록시가 <a href="https://github.com/apache/pulsar/pull/19557">#19557</a>의 @michaeljmarshall에 의해 authRole 및 OriginalRole에 대해 동일한 역할을 전달하도록 허용합니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/19397">#19397</a>에서 @lhotari의 관리자 client's NamespacesImpl의 비동기 메서드 구성 수정</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/19302">#19302</a>에서 @poorbarcode를 통해 관리자 API 주제 통계의 param --get-subscription-backlog-size 기본값을 true로 설정합니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/19199">#19199</a>에서 @mattisonchao가 파티션 번호를 업데이트하는 동안 경합 상태 수정</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/19015">#19015</a>에서 @gaozhangmin의 분할된 주제 조건 평가 개선</li>
+<li>[Pulsar Admin] InternalGetMessageById는 <a href="https://github.com/apache/pulsar/pull/19013">#19013</a>에서 @gaozhangmin에 의해 분할된 주제에 허용되어서는 안 됩니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/18666">#18666</a>에서 @Pomelongan의 InternalCreatePartitionedTopic 논리 최적화</li>
+<li>[Pulsar Admin] client에서 loadConf를 사용하고 <a href="https://github.com/apache/pulsar/pull/18358">#18358</a>에서 @onobc를 통해 admin client를 사용할 때 인증을 설정합니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/18218">#18218</a>에서 @tjiuming을 통해 오프로드 관리 LedgerOffloadThreshold RestAPI 및 CLI 도구 추가</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/18153">#18153</a>에서 @coderzc로 네임스페이스를 삭제할 때 <code>force</code> 매개변수를 <code>deleteNamespaceBundle</code>에 전달</li>
+<li>[Pulsar Admin] pulsar-worker-service가 비활성화되어 있고 <a href="https://github.com/apache/pulsar/pull/17901">#17901</a>에서 @heesung-sn이 액세스하려고 하면 4xx 오류를 반환합니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/17522">#17522</a>에 @nicoloboschi의 트랜잭션 코디네이터를 나열하는 명령 추가</li>
+<li>[Pulsar Admin] 네임스페이스 CLI set-offload-policy의 ThresholdBytes는 <a href="https://github.com/apache/pulsar/pull/17502">#17502</a>에서 @ethqunzhong에 의해 음수 및 0을 지원합니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/17421">#17421</a>의 @Pomelongan이 네임스페이스에서 setPersistence 메서드를 비동기화하도록 만듭니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/17402">#17402</a>에서 @Technoboy-로 <code>getBundleRange</code>를 비동기화합니다.</li>
+<li>[Pulsar Admin] <code>backlogQuota</code> 엔드포인트를 순수 비동기식으로 개선합니다. 작성자: @mattisonchao, <a href="https://github.com/apache/pulsar/pull/17383">#17383</a></li>
+<li>[Pulsar Admin] <code>replicatorDispacherRate</code> 엔드포인트를 순수 비동기식으로 개선합니다. 작성자: @mattisonchao, <a href="https://github.com/apache/pulsar/pull/17377">#17377</a></li>
+<li>[Pulsar Admin] PulsarAdminBuilderImpl은 <a href="https://github.com/apache/pulsar/pull/17375">#17375</a>에서 @Technoboy가 구성 맵을 통해 전달한 시간 초과 속성을 재정의합니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/17370">#17370</a>에서 @gaozhangmin이 SplitBundle에 의해 발생한 Npe 수정</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/17337">#17337</a>에서 @yuruguo의 주제 속성을 제거하려면 cmd를 추가하세요.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/17238">#17238</a>에서 @AnonHxy가 업데이트 주제 속성에 대해 api를 추가합니다.</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/17230">#17230</a>에서 @gaozhangmin이 deleteNamesapce api를 비동기화하도록 설정</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/17156">#17156</a>에서 @AnonHxy가 제공하는 ProvisionPartitionedTopicPath에서 사용되지 않는 매개변수 정리</li>
+<li>[Pulsar Admin] <a href="https://github.com/apache/pulsar/pull/16377">#16377</a>의 @andrasbeni가 관리자 client에서 코드 중복을 줄입니다.</li>
+<li>[Pulsar Admin] Pulsar Admin: 코드 중복 줄이기 - <a href="https://github.com/apache/pulsar/pull/13086">#13086</a>에서 @eolibelli의 4부</li>
+<li>[Pulsar CLI] Pulsar 관리 도구가 <a href="https://github.com/apache/pulsar/pull/19696">#19696</a>에서 @rdhabalia의 tls-trust-cert 경로 인수를 무시하는 문제 수정</li>
+<li>[Pulsar CLI] <a href="https://github.com/apache/pulsar/pull/19298">#19298</a>에서 @massakam이 pulsar-client-tools에 읽기 명령을 추가했습니다.</li>
+<li>[Pulsar CLI] Pulsar cli: <a href="https://github.com/apache/pulsar/pull/18946">#18946</a>에서 @pgier에 의한 일반 오류에 대해 반환 코드 1을 사용합니다.</li>
+<li>[Pulsar CLI] <a href="https://github.com/apache/pulsar/pull/18806">#18806</a>의 @nicoloboschi에 의해 jdk17에서 Pulsar-perf가 실패함</li>
+<li>[Pulsar CLI] <a href="https://github.com/apache/pulsar/pull/17882">#17882</a>에서 @labuladong이 리더 성능의 시간 초과 동작을 수정합니다.</li>
+<li>[Pulsar CLI] <a href="https://github.com/apache/pulsar/pull/17426">#17426</a>에서 @nodece가 압축기에 별도의 TLS 구성을 사용합니다.</li>
+<li>[Client 도구] Pulsar 쉘: 관리자 client가 <a href="https://github.com/apache/pulsar/pull/17619">#17619</a>에서 @nicoloboschi에 의해 재활용되거나 폐기되는지 확인합니다.</li>
+<li>[Client 도구] Pulsar-perf는 <a href="https://github.com/apache/pulsar/pull/17189">#17189</a>에서 @eolibelli의 메시지에 eventTime을 설정할 수 있는 가능성을 추가합니다.</li>
+<li>[Client 도구] Pulsar-perf 소비, <a href="https://github.com/apache/pulsar/pull/17160">#17160</a>에서 @eolibelli가 10일보다 오래된 데이터를 읽는 경우 실패하지 않음</li>
+</ul>
+<h3>기타</h3>
+<ul>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/20067">#20067</a>에서 @michaeljmarshall이 ProxyLookupRequest를 요청하는 경우 인증 데이터 새로 고침</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/20062">#20062</a>에서 @michaeljmarshall이 필요할 때만 ConnectionPool을 생성하세요.</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/20014">#20014</a>에서 @lhotari가 Pulsar 프록시의 연결 읽기 시간 초과 처리 문제를 수정했습니다.</li>
+<li>[프록시] ProxyConnection은 <a href="https://github.com/apache/pulsar/pull/19990">#19990</a>에서 @michaeljmarshall이 포착한 super.Exception을 호출해서는 안 됩니다.</li>
+<li>[프록시] 불필요한 실행자 콜백을 제거합니다. <a href="https://github.com/apache/pulsar/pull/19670">#19670</a>에서 @michaeljmarshall의 주장을 사용하세요.</li>
+<li>[프록시] PIP-250: <a href="https://github.com/apache/pulsar/pull/19618">#19618</a>에서 @michaeljmarshall이 CommandConnect에 프록시 버전을 추가합니다.</li>
+<li>[프록시] ProxyWithAuthorizationTest는 <a href="https://github.com/apache/pulsar/pull/19594">#19594</a>의 @michaeljmarshall에 의해 테스트 인증서에서 SAN을 제거합니다.</li>
+<li>[프록시] 프록시가 authRole 및 OriginalRole에 대해 동일한 역할을 전달하도록 허용(<a href="https://github.com/apache/pulsar/pull/19557">#19557</a>의 @michaeljmarshall 제공)</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/19540">#19540</a>의 @RobertIndie가 pulsar 프록시에서 잘못된 client 버전을 사용하는 문제 수정</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/19485">#19485</a>에서 @nodece에 의한 JKS TLS 전송 수정</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/19439">#19439</a>의 @michaeljmarshall에 의해 휘발성(#12615)을 사용하여 waitForPingResponse 확인 수정</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/19331">#19331</a>에서 @michaeljmarshall에 의해 한 번만 연결 상태로 전환됩니다.</li>
+<li>[프록시] PIP 97: <a href="https://github.com/apache/pulsar/pull/19292">#19292</a>에서 @michaeljmarshall이 ProxyConnection 구현</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/19278">#19278</a>에서 @michaeljmarshall이 사용하지 않는 AuthenticationDataSource 변수를 제거합니다.</li>
+<li>[프록시] ChannelVoidPromise를 사용하여 <a href="https://github.com/apache/pulsar/pull/19141">#19141</a>에서 @nicoloboschi에 의한 쓸모 없는 promise 객체 생성을 방지하세요.</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/19028">#19028</a>에서 @lhotari를 통해 물리적 주소가 IP 주소인 경우 DNS 역조회 방지</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/18622">#18622</a>에서 @coderzc에 의해 프록시 종료 시 로그인이 종료되는 문제 수정</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/17831">#17831</a>에서 @nodece에 의한 새로 고침 client 인증 수정</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/17600">#17600</a>에서 @tuteng에 의해 프록시 조회 예외 유형 업데이트</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/17175">#17175</a>의 @zengguan에 의해 ProxyLogLevel &gt; 0일 때 생산자 정보 로깅이 실패하는 문제 수정</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/17167">#17167</a>에서 @mattisonchao가 IP당 프록시 제한 최대 연결을 지원합니다.</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/17122">#17122</a>에서 @aloyszhang에 의해 setMetadataStoreUrl을 초기화할 때 빈 else 코드 블록을 제거합니다.</li>
+<li>[프록시] <a href="https://github.com/apache/pulsar/pull/16045">#16045</a>의 @michaeljmarshall이 HAProxyMessage 대상에 올바른 주소를 사용합니다.</li>
+<li>[스키마] <a href="https://github.com/apache/pulsar/pull/19411">#19411</a>에서 @congbobo184의 스키마 삭제 명령 문서 수정</li>
+<li>[스키마] <a href="https://github.com/apache/pulsar/pull/17740">#17740</a>에서 @congbobo184의 스키마 가져오기 값 문서 문제 수정</li>
+<li>[스키마] 수정 생산자/소비 권한이 <a href="https://github.com/apache/pulsar/pull/16018">#16018</a>의 @yuruguo에 의해 v1/스키마를 얻을 수 없습니다.</li>
+</ul>
+<h3>라이브러리 업데이트</h3>
+<ul>
+<li><a href="https://github.com/apache/pulsar/pull/20127">#20127</a>에서 @hangc0276을 통해 BookKeeper 종속성을 4.16.1로 업그레이드합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/20085">#20085</a>에서 @Technoboy-를 통해 snakeyaml 버전을 2.0로 업그레이드합니다.</li>
+<li>RocksDB 버전을 7.9.2로 업그레이드하여 <a href="https://github.com/apache/pulsar/pull/20072">#20072</a>의 @hangc0276을 통해 BookKeeper의 RocksDB 종속성과 동기화를 유지하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/20070">#20070</a>의 @dlg99를 통해 BK 버전과 일치하도록 Vertx를 업그레이드합니다(그렇지 않으면 BK가 작동하지 않음).</li>
+<li>Spring 종속성을 5.3.26로 업그레이드하여 <a href="https://github.com/apache/pulsar/pull/20029">#20029</a>에서 @lhotari의 OWASP 종속성 검사를 수정합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19426">#19426</a>에서 @merlimat을 통해 lombok을 1.8.26로 업그레이드하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19425">#19425</a>에서 @dlg99가 zk 3.8.1로 업그레이드합니다.</li>
+<li>wildfly-elytron(debezium에서 사용)을 업그레이드하여 <a href="https://github.com/apache/pulsar/pull/19333">#19333</a>에서 @dlg99의 CVE-2022-3143 수정</li>
+<li><a href="https://github.com/apache/pulsar/pull/19417">#19417</a>에서 @lhotari를 통해 Netty를 4.1.87.Final로 업그레이드하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19315">#19315</a>의 @lhotari를 통해 Spotbug를 JDK 17과 호환되는 버전으로 업그레이드하세요.</li>
+<li>kafka client를 3.4.0로 업그레이드하여 <a href="https://github.com/apache/pulsar/pull/19527">#19527</a>에서 @massakam의 CVE-2023-25194 수정</li>
+<li><a href="https://github.com/apache/pulsar/pull/19170">#19170</a>에서 @lhotari의 손상된 OWASP 검사를 수정하려면 dependency-check-maven 플러그인을 업그레이드하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19249">#19249</a>에서 @sekikn을 통해 HBase를 2.4.15로 업그레이드하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19165">#19165</a>에서 @lhotari를 통해 ASF Maven 상위 pom 버전을 29로 업그레이드합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19041">#19041</a>에서 @nicoloboschi를 통해 woodstox를 5.4.0로 업그레이드하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/18021">#18021</a>에서 @nicoloboschi의 CVE-2022-36944를 제거하려면 scala-library를 업그레이드하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19038">#19038</a>에서 @nicoloboschi가 jettison을 1.5.3로 업그레이드합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/18465">#18465</a>에서 @dlg99를 통해 Debezium을 1.9.7로 업그레이드하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/19010">#19010</a>의 @lhotari를 통해 Confluent 버전을 6.2.8로 업그레이드하세요.</li>
+<li><a href="https://github.com/apache/pulsar/pull/18020">#18020</a>에서 @nicoloboschi가 JacksonXML을 2.13.4로 업그레이드합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/18093">#18093</a>의 @nicoloboschi가 kinesis-sink에서 commons-text를 1.10.0로 업그레이드합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/17716">#17716</a>의 @nicoloboschi가 파일 시스템 오프로더에서 reload4j를 업그레이드합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/17538">#17538</a>에서 @RobertIndie가 OpenSSL을 1.1.1n 버전으로 업그레이드합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/17266">#17266</a>에서 @maxsxu가 최신 Docbot 액션으로 업그레이드합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/17727">#17727</a>에서 @codelipenghui를 통해 hadoop client를 3.3.3 및 2.10.2로 업그레이드합니다.</li>
+<li><a href="https://github.com/apache/pulsar/pull/16683">#16683</a>에서 @tisonkun이 PrestoSQL을 첫 번째 Trino 버전으로 업그레이드합니다.</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>소스</strong> <a href="https://github.com/apache/pulsar">apache/pulsar</a> · <code>v3.0.0</code> · 2023-05-03 · <a href="https://github.com/apache/pulsar/releases/tag/v3.0.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>pulsar v3.0.0</h1>
+<h3>Important notice</h3>
+<ul>
+<li>Upgrade the RocksDB version to 7.9.2 to keep sync with BookKeeper's RocksDB dependency in <a href="https://github.com/apache/pulsar/pull/20072">#20072</a></li>
+<li>Introduce consistent hash ring to distribute the load of multiple topics subscription in <a href="https://github.com/apache/pulsar/pull/19502">#19502</a></li>
+<li>Remove default 30s ackTimeout when setting DLQ policy on java consumer in <a href="https://github.com/apache/pulsar/pull/19486">#19486</a></li>
+<li>Require authRole is proxyRole to set originalPrincipal in <a href="https://github.com/apache/pulsar/pull/19455">#19455</a></li>
+<li>Update Elasticsearch sink idle cnx timeout to 30s in <a href="https://github.com/apache/pulsar/pull/19377">#19377</a></li>
+<li>Move checked exception into builder when newTransaction. in <a href="https://github.com/apache/pulsar/pull/19356">#19356</a></li>
+<li>TokenAuthenticationState: authenticate token only once in <a href="https://github.com/apache/pulsar/pull/19314">#19314</a></li>
+<li>OneStageAuth State: move authn out of constructor in <a href="https://github.com/apache/pulsar/pull/19295">#19295</a></li>
+<li>Update AuthenticationProvider to simplify HTTP Authn in <a href="https://github.com/apache/pulsar/pull/19197">#19197</a></li>
+<li>Remove AuthorizationProvider methods deprecated in 2.7 and 2.9 in <a href="https://github.com/apache/pulsar/pull/19182">#19182</a></li>
+<li>Deprecate blocking AuthorizationService, AuthorizationProvider methods in <a href="https://github.com/apache/pulsar/pull/19180">#19180</a></li>
+<li>Reject create non existent persistent partitions. in <a href="https://github.com/apache/pulsar/pull/19086">#19086</a></li>
+<li>Omit making a copy of CommandAck when there are no broker interceptors in <a href="https://github.com/apache/pulsar/pull/18997">#18997</a></li>
+<li>Use correct file path for tls trust certificates in <a href="https://github.com/apache/pulsar/pull/18712">#18712</a></li>
+<li>Enable certificate refresh for Quorum and Netty Servers in <a href="https://github.com/apache/pulsar/pull/18097">#18097</a></li>
+<li>Remove timestamp from Prometheus metrics in <a href="https://github.com/apache/pulsar/pull/17419">#17419</a></li>
+<li>Revert 5895: fix redeliveryCount in <a href="https://github.com/apache/pulsar/pull/17060">#17060</a></li>
+<li>Fix producer/consume permission can’t get v1/schema in <a href="https://github.com/apache/pulsar/pull/16018">#16018</a></li>
+<li>Autorecovery default reppDnsResolverClass to ZkBookieRackAffinityMapping in <a href="https://github.com/apache/pulsar/pull/15640">#15640</a></li>
+<li>Allow to build and push multi-arch Docker images in <a href="https://github.com/apache/pulsar/pull/19432">#19432</a></li>
+</ul>
+<h3>PIPs</h3>
+<ul>
+<li>PIP-160 Metrics stats of Transaction buffered writer <a href="https://github.com/apache/pulsar/issues/15370">#15370</a></li>
+<li>PIP-167 Make it Configurable to Require Subscription Permission <a href="https://github.com/apache/pulsar/pull/15576">#15576</a></li>
+<li>PIP-169 Support split bundle by flow or qps <a href="https://github.com/apache/pulsar/pull/16782">#16782</a></li>
+<li>PIP-188: Cluster migration or Blue-Green cluster deployment support in Pulsar <a href="https://github.com/apache/pulsar/pull/16551">#16551</a></li>
+<li>PIP-192: New Pulsar Broker Load Balancer <a href="https://github.com/apache/pulsar/pull/16691">#16691</a></li>
+<li>PIP-214: Add broker level metrics statistics and expose to prometheus <a href="https://github.com/apache/pulsar/pull/18056">#18056</a></li>
+<li>PIP-218: Consumer batchReceive() single partition every receive <a href="https://github.com/apache/pulsar/pull/18182">#18182</a></li>
+<li>PIP-229: Add a common interface to get fields of the MessageIdData #18950(https://github.com/apache/pulsar/pull/18950)</li>
+<li>PIP-250: Add proxyVersion to CommandConnect #19623(https://github.com/apache/pulsar/pull/19623)</li>
+<li>PIP-257: Add Open ID Connect Support to Server Components <a href="https://github.com/apache/pulsar/pull/19771">#19771</a></li>
+</ul>
+<h3>Broker</h3>
+<ul>
+<li>[Broker] incomplete PIP-97: Asynchronous Authentication Provider <a href="https://github.com/apache/pulsar/pull/12105">#12105</a>
+<ul>
+<li>Implement for ServerCnx by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19409">#19409</a></li>
+<li>Implement for ProxyConnection by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19292">#19292</a></li>
+</ul>
+</li>
+<li>[Broker] incomplete PIP-180: Shadow Topic, an alternative way to support readonly topic ownership. <a href="https://github.com/apache/pulsar/pull/16153">#16153</a>
+<ul>
+<li>Add ShadowManagedLedgerImpl by @Jason918 in <a href="https://github.com/apache/pulsar/pull/18265">#18265</a></li>
+<li>Support shadow topic creation. by @Jason918 in <a href="https://github.com/apache/pulsar/pull/17711">#17711</a></li>
+<li>Add Shadow Replicator by @Jason918 in <a href="https://github.com/apache/pulsar/pull/17371">#17371</a></li>
+</ul>
+</li>
+<li>[Broker] PIP-192: New Pulsar Broker Load Balancer <a href="https://github.com/apache/pulsar/pull/16691">#16691</a>
+<ul>
+<li>Fix getLastMessageId for compressed payload(And add compression and maxBatchSize for the load balance system topic) by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/20087">#20087</a></li>
+<li>Improve TransferSheder for overload outlier for large clusters by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/20059">#20059</a></li>
+<li>Update the lookup data path to support deployment and rollback by @Demogorgon314 in <a href="https://github.com/apache/pulsar/pull/19999">#19999</a></li>
+<li>Filter the transfer dest broker by @Demogorgon314 in <a href="https://github.com/apache/pulsar/pull/19958">#19958</a></li>
+<li>Updated metrics and cleanup broker selector by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/19945">#19945</a></li>
+<li>Support delete namespace bundle admin API by @Demogorgon314 in <a href="https://github.com/apache/pulsar/pull/19851">#19851</a></li>
+<li>Improved Auto Unload Logic by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/19813">#19813</a></li>
+<li>Support broker isolation policy by @Demogorgon314 in <a href="https://github.com/apache/pulsar/pull/19592">#19592</a></li>
+<li>Add large topic count filter by @Demogorgon314 in <a href="https://github.com/apache/pulsar/pull/19613">#19613</a></li>
+<li>Added VersionId in ServiceUnitStateData by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/19620">#19620</a></li>
+<li>Added Deleted and Init states in ServiceUnitState by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/19546">#19546</a></li>
+<li>Added broker and top-bundles load reporters by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/19471">#19471</a></li>
+<li>Added TransferShedder by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/18865">#18865</a></li>
+<li>Added ServiceUnitStateCompactionStrategy by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/19045">#19045</a></li>
+<li>Added TopicCompactionStrategy for StrategicTwoPhaseCompactor and TableView. by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/18195">#18195</a></li>
+<li>Implement load data store by @Demogorgon314 in <a href="https://github.com/apache/pulsar/pull/18777">#18777</a></li>
+<li>Implement broker registry for new load manager by @Demogorgon314 in <a href="https://github.com/apache/pulsar/pull/18810">#18810</a></li>
+<li>Added ServiceUnitStateChannelImpl by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/18489">#18489</a></li>
+</ul>
+</li>
+<li>[Broker] Pip-257: Add AuthenticationProviderOpenID by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19849">#19849</a></li>
+<li>[Broker] Make <code>LeastResourceUsageWithWeight</code> thread safe by @lifepuzzlefun in <a href="https://github.com/apache/pulsar/pull/20159">#20159</a></li>
+<li>[Broker] Support disabling delayed bucket merging. by @mattisonchao in <a href="https://github.com/apache/pulsar/pull/20155">#20155</a></li>
+<li>[Broker] Supply download auth params when provided for k8s runtime by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/20144">#20144</a></li>
+<li>[Broker] AuthenticationProviderOpenID k8s error logs by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/20135">#20135</a></li>
+<li>[Broker] Implement authenticateAsync for AuthenticationProviderList by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/20132">#20132</a></li>
+<li>[Broker] Fix broker restart logic by @wolfstudy in <a href="https://github.com/apache/pulsar/pull/20113">#20113</a></li>
+<li>[Broker] Ensure previous delayed index be removed from snapshotSegmentLastIndexTable &amp; Make load operate asynchronous by @coderzc in <a href="https://github.com/apache/pulsar/pull/20086">#20086</a></li>
+<li>[Broker] Fix avoid future of clear delayed message can't complete by @coderzc in <a href="https://github.com/apache/pulsar/pull/20075">#20075</a></li>
+<li>[Broker] Refresh auth data if ProxyLookupRequests by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/20067">#20067</a></li>
+<li>[Broker] Fix flaky testCreateTopicWithZombieReplicatorCursor by @BewareMyPower in <a href="https://github.com/apache/pulsar/pull/20037">#20037</a></li>
+<li>[Broker] Prevent range conflicts with Key Shared sticky consumers when TCP/IP connections get orphaned by @lhotari in <a href="https://github.com/apache/pulsar/pull/20026">#20026</a></li>
+<li>[Broker] Fix leader broker log by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/19987">#19987</a></li>
+<li>[Broker] Make LedgerOffloaderFactory can load the old nar. by @horizonzy in <a href="https://github.com/apache/pulsar/pull/19913">#19913</a></li>
+<li>[Broker] Ignore and remove the replicator cursor when the remote cluster is absent by @BewareMyPower in <a href="https://github.com/apache/pulsar/pull/19972">#19972</a></li>
+<li>[Broker] Fix DeadLetterProducer creation callback blocking client io thread. by @lifepuzzlefun in <a href="https://github.com/apache/pulsar/pull/19930">#19930</a></li>
+<li>[Broker] Merge multiple buckets at once by @coderzc in <a href="https://github.com/apache/pulsar/pull/19927">#19927</a></li>
+<li>[Broker] Fix the loss of bundle stats data reported to zookeeper, when the updateStats method is executed by @lordcheng10 in <a href="https://github.com/apache/pulsar/pull/19887">#19887</a></li>
+<li>[Broker] Clear delayed message when unsubscribe &amp;  Make clear operation asynchronous by @coderzc in <a href="https://github.com/apache/pulsar/pull/19901">#19901</a></li>
+<li>[Broker] Fix can't send ErrorCommand when message is null value by @coderzc in <a href="https://github.com/apache/pulsar/pull/19899">#19899</a></li>
+<li>[Broker] PIP-240: new public method unloadSubscription in PersistentTopic by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/19737">#19737</a></li>
+<li>[Broker] PIP-250: Add proxyVersion to CommandConnect by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19618">#19618</a></li>
+<li>[Broker] Make bucket merge operation asynchronous by @coderzc in <a href="https://github.com/apache/pulsar/pull/19873">#19873</a></li>
+<li>[Broker] Suppress error logging when message expiration fails by @massakam in <a href="https://github.com/apache/pulsar/pull/19778">#19778</a></li>
+<li>[Broker] Allow proxy to pass same role for authRole and originalRole by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19557">#19557</a></li>
+<li>[Broker] Make authentication refresh threadsafe  by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19506">#19506</a></li>
+<li>[Broker] Fix RetentionPolicies constructor by @nodece in <a href="https://github.com/apache/pulsar/pull/19777">#19777</a></li>
+<li>[Broker] Add metrics for bucket delayed message tracker by @coderzc in <a href="https://github.com/apache/pulsar/pull/19716">#19716</a></li>
+<li>[Broker] Add topicName and cursorName for ledger metadata of bucket snapshot by @coderzc in <a href="https://github.com/apache/pulsar/pull/19802">#19802</a></li>
+<li>[Broker] Don't clean up BucketDelayedDeliveryTracker when all consumer disconnect by @coderzc in <a href="https://github.com/apache/pulsar/pull/19801">#19801</a></li>
+<li>[Broker] Fix create cluster with empty url by @nodece in <a href="https://github.com/apache/pulsar/pull/19762">#19762</a></li>
+<li>[Broker] Fix potential exception cause the policy service init fail. by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/19746">#19746</a></li>
+<li>[Broker] Validate originalPrincipal earlier in ServerCnx by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19270">#19270</a></li>
+<li>[Broker] Fix issue where msgRateExpired may not refresh forever by @massakam in <a href="https://github.com/apache/pulsar/pull/19759">#19759</a></li>
+<li>[Broker] Fix index generator is not rollback after entries are failed added. by @gaozhangmin in <a href="https://github.com/apache/pulsar/pull/19727">#19727</a></li>
+<li>[Broker] Cut off snapshot segment according to maxIndexesPerBucketSnapshotSegment by @coderzc in <a href="https://github.com/apache/pulsar/pull/19706">#19706</a></li>
+<li>[Broker] Change type of <code>allowAutoTopicCreationType</code> to TopicType by @yuruguo in <a href="https://github.com/apache/pulsar/pull/18814">#18814</a></li>
+<li>[Broker] Store the original authentication data by @nodece in <a href="https://github.com/apache/pulsar/pull/19519">#19519</a></li>
+<li>[Broker] GetLastMessageId returns a wrong batch index of last message if enabled read compacted by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/18877">#18877</a></li>
+<li>[Broker] PIP-188 support blue-green cluster migration [part-1] by @rdhabalia in <a href="https://github.com/apache/pulsar/pull/17962">#17962</a></li>
+<li>[Broker] Embed stringified exception in placeholder in log message by @massakam in <a href="https://github.com/apache/pulsar/pull/19633">#19633</a></li>
+<li>[Broker] Fix BucketDelayedDeliveryTracker merge issues by @coderzc in <a href="https://github.com/apache/pulsar/pull/19615">#19615</a></li>
+<li>[Broker] Make BucketDelayedDeliveryTracker can retry snapshot operation &amp; improve logs by @coderzc in <a href="https://github.com/apache/pulsar/pull/19577">#19577</a></li>
+<li>[Broker] Transaction buffer recover blocked by readNext by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/18833">#18833</a></li>
+<li>[Broker] Fix geo-replication admin by @nodece in <a href="https://github.com/apache/pulsar/pull/19548">#19548</a></li>
+<li>[Broker] Counter of pending send messages in Replicator incorrect if schema future not complete by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/19242">#19242</a></li>
+<li>[Broker] Export <code>pulsar_delayed_message_index_size_bytes</code> in subscription level by @coderzc in <a href="https://github.com/apache/pulsar/pull/19595">#19595</a></li>
+<li>[Broker] Store nonBlank clientVersions that have spaces by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19616">#19616</a></li>
+<li>[Broker] Require authRole is proxyRole to set originalPrincipal by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19455">#19455</a></li>
+<li>[Broker] Print stack trace when getting exception in ServerCnx by @wangjialing218 in <a href="https://github.com/apache/pulsar/pull/19593">#19593</a></li>
+<li>[Broker] Make the service name resolver cache of PulsarWebResource expire after access by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/19532">#19532</a></li>
+<li>[Broker] OneStageAuth State: move authn out of constructor by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19295">#19295</a></li>
+<li>[Broker] Forbid uploading BYTES schema with admin API by @labuladong in <a href="https://github.com/apache/pulsar/pull/18995">#18995</a></li>
+<li>[Broker] Add test to verify authRole cannot change by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19430">#19430</a></li>
+<li>[Broker] Topic load fail by ledger lost by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/19444">#19444</a></li>
+<li>[Broker] Terminate the async call chain when the condition isn't met for resetCursor by @lhotari in <a href="https://github.com/apache/pulsar/pull/19541">#19541</a></li>
+<li>[Broker] Make ServerCnx#originalAuthData volatile by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19507">#19507</a></li>
+<li>[Broker] Cleanup finalPosition null-check in asyncFindPosition by @AnonHxy in <a href="https://github.com/apache/pulsar/pull/19497">#19497</a></li>
+<li>[Broker] ServerCnx: go to Failed state when auth fails by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19312">#19312</a></li>
+<li>[Broker] Refactor update topic partitions endpoint. by @mattisonchao in <a href="https://github.com/apache/pulsar/pull/19166">#19166</a></li>
+<li>[Broker] Fix mutex never released when trimming by @315157973 in <a href="https://github.com/apache/pulsar/pull/17911">#17911</a></li>
+<li>[Broker] PIP-214 Add broker level metrics statistics and expose to prometheus by @yyj8 in <a href="https://github.com/apache/pulsar/pull/19047">#19047</a></li>
+<li>[Broker] Fix delete system topic clean topic policy by @liangyepianzhou in <a href="https://github.com/apache/pulsar/pull/18823">#18823</a></li>
+<li>[Broker] Support zookeeper read-only config. by @horizonzy in <a href="https://github.com/apache/pulsar/pull/19156">#19156</a></li>
+<li>[Broker] Modify check waitingForPingResponse with volatile (#12615)&quot; by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19439">#19439</a></li>
+<li>[Broker] Expect msgs after server initiated CloseProducer by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19446">#19446</a></li>
+<li>[Broker] Close transactionBuffer after MessageDeduplication#checkStatus failed by @tjiuming in <a href="https://github.com/apache/pulsar/pull/19157">#19157</a></li>
+<li>[Broker] Topic could be in fenced state forever if deletion fails by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/19129">#19129</a></li>
+<li>[Broker] Implement BucketDelayedDeliveryTrackerFactory and load BucketDelayedDeliveryTracker - part6 by @coderzc in <a href="https://github.com/apache/pulsar/pull/17756">#17756</a></li>
+<li>[Broker] Fix the incorrect total size if use ML interceptor by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/19404">#19404</a></li>
+<li>[Broker] Fix currency bug in BucketDelayedDeliveryTracker#recoverBucketSnapshot by @lhotari in <a href="https://github.com/apache/pulsar/pull/19394">#19394</a></li>
+<li>[Broker] Added isActive in ManagedCursorImpl by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/19341">#19341</a></li>
+<li>[Broker] Replace sync method in async call chain of internalSetBacklogQuota by @lhotari in <a href="https://github.com/apache/pulsar/pull/19398">#19398</a></li>
+<li>[Broker] Replace sync call in async call chain of AdminResource#internalCreatePartitionedTopic by @lhotari in <a href="https://github.com/apache/pulsar/pull/19399">#19399</a></li>
+<li>[Broker] Reduce calls on metadata store / ZK event thread &amp; Netty threads in PersistentTopic by @lhotari in <a href="https://github.com/apache/pulsar/pull/19388">#19388</a></li>
+<li>[Broker] Release Netty buffer in finally block in ServerCnx#handleLastMessageIdFromCompactedLedger by @lhotari in <a href="https://github.com/apache/pulsar/pull/19395">#19395</a></li>
+<li>[Broker] Replace sync method in NamespacesBase#internalDeleteNamespaceBundleAsync by @lhotari in <a href="https://github.com/apache/pulsar/pull/19391">#19391</a></li>
+<li>[Broker] Fix concurrency bug in PersistentTopicsBase#internalGetReplicatedSubscriptionStatus by @lhotari in <a href="https://github.com/apache/pulsar/pull/19389">#19389</a></li>
+<li>[Broker] Remove synchronous method call in async call chain in PersistentTopicsBase by @lhotari in <a href="https://github.com/apache/pulsar/pull/19387">#19387</a></li>
+<li>[Broker] Update interceptor handler exception by @tuteng in <a href="https://github.com/apache/pulsar/pull/18940">#18940</a></li>
+<li>[Broker] Add lowerBoundarySheddingEnabled conf by @crossoverJie in <a href="https://github.com/apache/pulsar/pull/19351">#19351</a></li>
+<li>[Broker] Fix uncompleted future when getting the topic policies of a deleted topic by @liangyepianzhou in <a href="https://github.com/apache/pulsar/pull/18824">#18824</a></li>
+<li>[Broker] Simplify extract entryMetadata code in filterEntriesForConsumer by @lifepuzzlefun in <a href="https://github.com/apache/pulsar/pull/18729">#18729</a></li>
+<li>[Broker] Catch exception for brokerInterceptor by @aloyszhang in <a href="https://github.com/apache/pulsar/pull/19147">#19147</a></li>
+<li>[Broker] Fix RetentionPolicies types mismatch. by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/18114">#18114</a></li>
+<li>[Broker] Make Consumer#equals more effective by @Shawyeok in <a href="https://github.com/apache/pulsar/pull/18662">#18662</a></li>
+<li>[Broker] TokenAuthenticationState: authenticate token only once by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19314">#19314</a></li>
+<li>[Broker] Fix namespace deletion if __change_events topic has not been created yet by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18804">#18804</a></li>
+<li>[Broker] Fix can not delete namespace by force by @liangyepianzhou in <a href="https://github.com/apache/pulsar/pull/18307">#18307</a></li>
+<li>[Broker] Replace PulsarService Mockito spy solution for overriding getters in tests by @lhotari in <a href="https://github.com/apache/pulsar/pull/19323">#19323</a></li>
+<li>[Broker] Fix issue where leader broker information isn't available after 10 minutes by @lhotari in <a href="https://github.com/apache/pulsar/pull/17401">#17401</a></li>
+<li>[Broker] Add  UncaughtExceptionHandler for every thread pool by @315157973 in <a href="https://github.com/apache/pulsar/pull/18211">#18211</a></li>
+<li>[Broker] Replace authenticate with authenticateAsync by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19313">#19313</a></li>
+<li>[Broker] Topics stats shows msgBacklog but there reality no backlog by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/19275">#19275</a></li>
+<li>[Broker] Only create extended partitions when updating partition number by @AnonHxy in <a href="https://github.com/apache/pulsar/pull/17349">#17349</a></li>
+<li>[Broker] Let TokenAuthState update authenticationDataSource by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19282">#19282</a></li>
+<li>[Broker] Eagerly Delete Offloaded Segments On Topic Deletion by @dlg99 in <a href="https://github.com/apache/pulsar/pull/17915">#17915</a></li>
+<li>[Broker] Documentation for AuthenticationState contract by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19283">#19283</a></li>
+<li>[Broker] Allow to use io_uring instead of epoll by @coderzc in <a href="https://github.com/apache/pulsar/pull/18385">#18385</a></li>
+<li>[Broker] Using TopicName instead of String as the parameter for <code>getTopic</code>. by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/17416">#17416</a></li>
+<li>[Broker] Skip creating a subscription replication snapshot if no messages have been published after the topic gets activated on a broker by @lhotari in <a href="https://github.com/apache/pulsar/pull/16618">#16618</a></li>
+<li>[Broker] Avoid bundle unload destination broker be set as an inactive broker. by @Nicklee007 in <a href="https://github.com/apache/pulsar/pull/19244">#19244</a></li>
+<li>[Broker] Update AuthenticationProvider to simplify HTTP Authn by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19197">#19197</a></li>
+<li>[Broker] Reduce GetReplicatedSubscriptionStatus local REST call by @AnonHxy in <a href="https://github.com/apache/pulsar/pull/16946">#16946</a></li>
+<li>[Broker] Improve tls config on replication client and cluster cli by @nodece in <a href="https://github.com/apache/pulsar/pull/17295">#17295</a></li>
+<li>[Broker] Persist correct markDeletePosition to prevent message loss by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/18237">#18237</a></li>
+<li>[Broker] Implement delayed message index bucket snapshot(merge/delete) - part8 by @coderzc in <a href="https://github.com/apache/pulsar/pull/19138">#19138</a></li>
+<li>[Broker] Deprecate blocking AuthorizationService, AuthorizationProvider methods by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19180">#19180</a></li>
+<li>[Broker] Allow user lookup topic name with <code>-partition-</code> but no metadata by @mattisonchao in <a href="https://github.com/apache/pulsar/pull/19171">#19171</a></li>
+<li>[Broker] Add ref count for sticky hash to optimize the performance of Key_Shared subscription by @codelipenghui in <a href="https://github.com/apache/pulsar/pull/19167">#19167</a></li>
+<li>[Broker] Copy proto command fields into final variables in ServerCnx by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/18987">#18987</a></li>
+<li>[Broker] Add parameter check for create/update cluster. by @mattisonchao in <a href="https://github.com/apache/pulsar/pull/19151">#19151</a></li>
+<li>[Broker] In the trimDeletedEntries method, release the removed entry by @lordcheng10 in <a href="https://github.com/apache/pulsar/pull/18305">#18305</a></li>
+<li>[Broker] Remove locallyAcquiredLock when removeOwnership by @leizhiyuan in <a href="https://github.com/apache/pulsar/pull/18197">#18197</a></li>
+<li>[Broker] Support setting <code>forceDeleteTenantAllowed</code> dynamically by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/18192">#18192</a></li>
+<li>[Broker] Use ChannelVoidPromise to avoid useless promise objects creation by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/19141">#19141</a></li>
+<li>[Broker] Fix ClusterDataImpl#clone and add test by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19126">#19126</a></li>
+<li>[Broker] Fix invalid metric type &quot;gauge &quot; by @coderzc in <a href="https://github.com/apache/pulsar/pull/18129">#18129</a></li>
+<li>[Broker] Fix ttl expiration block due to no-recoverable exception even if autoSkipNonRecoverableData=true by @aloyszhang in <a href="https://github.com/apache/pulsar/pull/19132">#19132</a></li>
+<li>[Broker] Update the log print content of createSubscriptions by @Pomelongan in <a href="https://github.com/apache/pulsar/pull/18024">#18024</a></li>
+<li>[Broker] Fix the order of resource close in the InMemoryDelayedDeliveryTracker by @coderzc in <a href="https://github.com/apache/pulsar/pull/18000">#18000</a></li>
+<li>[Broker] Fix incorrect bundle split count metric by @Shawyeok in <a href="https://github.com/apache/pulsar/pull/17970">#17970</a></li>
+<li>[Broker] Update authentication failed metrics report by @tuteng in <a href="https://github.com/apache/pulsar/pull/17787">#17787</a></li>
+<li>[Broker] ManagedLedger: move to FENCED state in case of BadVersionException by @eolivelli in <a href="https://github.com/apache/pulsar/pull/17736">#17736</a></li>
+<li>[Broker] Do not print error log with stacktrace for 404 by @codelipenghui in <a href="https://github.com/apache/pulsar/pull/19130">#19130</a></li>
+<li>[Broker] Fix executeWithRetry result is null by @coderzc in <a href="https://github.com/apache/pulsar/pull/17694">#17694</a></li>
+<li>[Broker] Fix cursor skip read by @coderzc in <a href="https://github.com/apache/pulsar/pull/19124">#19124</a></li>
+<li>[Broker] Fix can not revoke permission after update topic partition by @TakaHiR07 in <a href="https://github.com/apache/pulsar/pull/17393">#17393</a></li>
+<li>[Broker] Add oshi library to help control OS resources. by @mattisonchao in <a href="https://github.com/apache/pulsar/pull/18990">#18990</a></li>
+<li>[Broker] Implement Filter out all delayed messages and skip them when reading messages from bookies - part7 by @coderzc in <a href="https://github.com/apache/pulsar/pull/19035">#19035</a></li>
+<li>[Broker] Fix missing return when internalGetReplicatedSubscriptionStatus by @HQebupt in <a href="https://github.com/apache/pulsar/pull/19054">#19054</a></li>
+<li>[Broker] Throw AlreadyClosedException while request to a closed metadata store by @codelipenghui in <a href="https://github.com/apache/pulsar/pull/19055">#19055</a></li>
+<li>[Broker] Fix thread safety issue in info-internal admin api for partitioned topics by @lhotari in <a href="https://github.com/apache/pulsar/pull/19021">#19021</a></li>
+<li>[Broker] Only get consumer future when interceptor not null by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19022">#19022</a></li>
+<li>[Broker] Use validateTopicOperationAsync methods in all cases by @lhotari in <a href="https://github.com/apache/pulsar/pull/19016">#19016</a></li>
+<li>[Broker] Fix deadlock in PendingAckHandleImpl by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18989">#18989</a></li>
+<li>[Broker] Add javadoc for PulsarDecoder handle* method parameter lifecycle by @lhotari in <a href="https://github.com/apache/pulsar/pull/18998">#18998</a></li>
+<li>[Broker] Fix direct memory leak in RawReaderImpl by @lhotari in <a href="https://github.com/apache/pulsar/pull/18928">#18928</a></li>
+<li>[Broker] Make it Configurable to Require Subscription Permission by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/15576">#15576</a></li>
+<li>[Broker] Add config <code>fsyncEnable</code> for <code>RocksdbMetadataStore</code> by @coderzc in <a href="https://github.com/apache/pulsar/pull/18801">#18801</a></li>
+<li>[Broker] Implement delayed message bucket snapshot recover - part5 by @coderzc in <a href="https://github.com/apache/pulsar/pull/18420">#18420</a></li>
+<li>[Broker] Remove the unused method internalGetList from PersistentTopicsBase by @codelipenghui in <a href="https://github.com/apache/pulsar/pull/18775">#18775</a></li>
+<li>[Broker] Fix duplicated schemas creation by @codelipenghui in <a href="https://github.com/apache/pulsar/pull/18701">#18701</a></li>
+<li>[Broker] Use correct file path for tls trust certificates by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/18712">#18712</a></li>
+<li>[Broker] The interval of scheduled task should be greater than 0 by @yuruguo in <a href="https://github.com/apache/pulsar/pull/18728">#18728</a></li>
+<li>[Broker] Improve shadow topic error message by @labuladong in <a href="https://github.com/apache/pulsar/pull/18709">#18709</a></li>
+<li>[Broker] Combination of autocreate + forced delete of partitioned topic with active consumer leaves topic metadata inconsistent. by @dlg99 in <a href="https://github.com/apache/pulsar/pull/18193">#18193</a></li>
+<li>[Broker] System topic writer/reader connection not counted by @yuruguo in <a href="https://github.com/apache/pulsar/pull/18603">#18603</a></li>
+<li>[Broker] First judge whether config is null when standalone start by @yuruguo in <a href="https://github.com/apache/pulsar/pull/18681">#18681</a></li>
+<li>[Broker] Fix thread-safety issue with currentLedgerEntries and currentLedgerSize fields by @lhotari in <a href="https://github.com/apache/pulsar/pull/17868">#17868</a></li>
+<li>[Broker] Fix namespace not found will cause request timeout by @labuladong in <a href="https://github.com/apache/pulsar/pull/18512">#18512</a></li>
+<li>[Broker] Avoid sharing the same random in multi-threads due to a performance issue by @Shawyeok in <a href="https://github.com/apache/pulsar/pull/18660">#18660</a></li>
+<li>[Broker] System topic writer/reader connection not counted. by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/18369">#18369</a></li>
+<li>[Broker] Implement BookkeeperBucketSnapshotStorage - part3 by @coderzc in <a href="https://github.com/apache/pulsar/pull/17677">#17677</a></li>
+<li>[Broker] Support internal cursor properties - part4 by @coderzc in <a href="https://github.com/apache/pulsar/pull/17712">#17712</a></li>
+<li>[Broker] Avoid unnecessary creation of BitSetRecyclable objects by @lordcheng10 in <a href="https://github.com/apache/pulsar/pull/17998">#17998</a></li>
+<li>[Broker] Fix broker cache eviction of entries read by active cursors by @lhotari in <a href="https://github.com/apache/pulsar/pull/17273">#17273</a></li>
+<li>[Broker] Add return for PersistentMessageExpiryMonitor#findEntryFailed by @Pomelongan in <a href="https://github.com/apache/pulsar/pull/17816">#17816</a></li>
+<li>[Broker] Fix create ns by @nodece in <a href="https://github.com/apache/pulsar/pull/17864">#17864</a></li>
+<li>[Broker] DnsResolverUtil.TTL should be greater than zero by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/18565">#18565</a></li>
+<li>[Broker] Make managedLedgerOffloadedReadPriority compatible with broker property by @ethqunzhong in <a href="https://github.com/apache/pulsar/pull/17803">#17803</a></li>
+<li>[Broker] Remove legacy code by @aloyszhang in <a href="https://github.com/apache/pulsar/pull/18330">#18330</a></li>
+<li>[Broker] Remove duplicate code to improve delete subscription by @nodece in <a href="https://github.com/apache/pulsar/pull/15347">#15347</a></li>
+<li>[Broker] Fix issue where logs get truncated when Runtime.halt is used to terminate the process by @lhotari in <a href="https://github.com/apache/pulsar/pull/17589">#17589</a></li>
+<li>[Broker] Add missing @Test annotation by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/18528">#18528</a></li>
+<li>[Broker] Unreasonable AuthenticationException reference by @zzccctv in <a href="https://github.com/apache/pulsar/pull/18502">#18502</a></li>
+<li>[Broker] Remove useless argument for PersistentTopicBase.internalSkipAllMessagesForNonPartitionedTopicAsync by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/18473">#18473</a></li>
+<li>[Broker] Using <code>handle</code> instead of <code>handleAsync</code> to avoid using common pool thread by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/17403">#17403</a></li>
+<li>[Broker] In OverloadShedder, repeatedly filter local bundles by @lordcheng10 in <a href="https://github.com/apache/pulsar/pull/18463">#18463</a></li>
+<li>[Broker] Fix OutOfDirectMemoryError in standalone with zk by @labuladong in <a href="https://github.com/apache/pulsar/pull/18337">#18337</a></li>
+<li>[Broker] ENABLE_IO_URING property name by @coderzc in <a href="https://github.com/apache/pulsar/pull/18402">#18402</a></li>
+<li>[Broker] Provide readable consumer stats time by @rdhabalia in <a href="https://github.com/apache/pulsar/pull/14251">#14251</a></li>
+<li>[Broker] Fix delete_when_subscriptions_caught_up doesn't work while have active consumers by @codelipenghui in <a href="https://github.com/apache/pulsar/pull/18283">#18283</a></li>
+<li>[Broker] Support <code>autoSubscriptionCreation</code> on topic level by @yuruguo in <a href="https://github.com/apache/pulsar/pull/17720">#17720</a></li>
+<li>[Broker] Avoid object create in <code>RedeliveryTracker.getRedeliveryCount</code> by @lifepuzzlefun in <a href="https://github.com/apache/pulsar/pull/18352">#18352</a></li>
+<li>[Broker] Remove check ack.getMessageIdsCount() == 1 for cumulative ack by @AnonHxy in <a href="https://github.com/apache/pulsar/pull/18333">#18333</a></li>
+<li>[Broker] Fix repeated messages of shared streaming dispatcher by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/18289">#18289</a></li>
+<li>[Broker] Cleanup unused method: isSlowestReader by @lordcheng10 in <a href="https://github.com/apache/pulsar/pull/18306">#18306</a></li>
+<li>[Broker] Get lowest PositionImpl from NavigableSet by @lifepuzzlefun in <a href="https://github.com/apache/pulsar/pull/18278">#18278</a></li>
+<li>[Broker] Remove duplicate sendSuccess and sendError in PulsarCommandSender by @lifepuzzlefun in <a href="https://github.com/apache/pulsar/pull/18250">#18250</a></li>
+<li>[Broker] Cleanup localStore from NamespaceResources by @AnonHxy in <a href="https://github.com/apache/pulsar/pull/18258">#18258</a></li>
+<li>[Broker] Cleanup NamespaceService by @AnonHxy in <a href="https://github.com/apache/pulsar/pull/18259">#18259</a></li>
+<li>[Broker] Make CompactedTopicImpl.findStartPointLoop work more efficiently by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/17976">#17976</a></li>
+<li>[Broker] Do not serialize field bundleStats by @thetumbled in <a href="https://github.com/apache/pulsar/pull/18150">#18150</a></li>
+<li>[Broker] Implement delayed message index bucket snapshot (create/load) - part2 by @coderzc in <a href="https://github.com/apache/pulsar/pull/17611">#17611</a></li>
+<li>[Broker] Fix flaky test: PrometheusMetricsTest.testDuplicateMetricTypeDefinitions by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18077">#18077</a></li>
+<li>[Broker] Avoid runtime check hasFilter in EntryFilterSupport by @AnonHxy in <a href="https://github.com/apache/pulsar/pull/18066">#18066</a></li>
+<li>[Broker] Remove methods no longer used in AdminResource #7 by @Pomelongan in <a href="https://github.com/apache/pulsar/pull/17969">#17969</a></li>
+<li>[Broker] Delete unused metrics of zk_write_latency and zk_read_latency by @liangyuanpeng in <a href="https://github.com/apache/pulsar/pull/17505">#17505</a></li>
+<li>[Broker] ServerCnx: log at warning level when topic not found by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/16225">#16225</a></li>
+<li>[Broker] Set log level to <code>warn</code> when topic policy reader occurs AlreadyClosedException by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/17841">#17841</a></li>
+<li>[Broker] Add config to count filtered entries towards rate limits by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/17686">#17686</a></li>
+<li>[Broker] Fix unexpected subscription deletion caused by the cursor last active time not updated in time by @dragonls in <a href="https://github.com/apache/pulsar/pull/17573">#17573</a></li>
+<li>[Broker] Remove unnecessary variable in PersistentTopic by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/17511">#17511</a></li>
+<li>[Broker] Make cursor properties support modify single value concurrently. by @coderzc in <a href="https://github.com/apache/pulsar/pull/17164">#17164</a></li>
+<li>[Broker] Do not log stacktrace for 'Failed to flush mark-delete position' case by @eolivelli in <a href="https://github.com/apache/pulsar/pull/17432">#17432</a></li>
+<li>[Broker] New bucket based delayed message tracker - interface&amp;config&amp;proto -part 1 by @coderzc in <a href="https://github.com/apache/pulsar/pull/17344">#17344</a></li>
+<li>[Broker] Refactor reflection method in delayed and service module by @HQebupt in <a href="https://github.com/apache/pulsar/pull/17347">#17347</a></li>
+<li>[Broker] Remove unnecessary parameters(reusefuture) and related logic by @Pomelongan in <a href="https://github.com/apache/pulsar/pull/17378">#17378</a></li>
+<li>[Broker] Fix NPE when updating topic properties by @Flowermin in <a href="https://github.com/apache/pulsar/pull/17352">#17352</a></li>
+<li>[Broker] Refactor reflection method in loadbalance module by @HQebupt in <a href="https://github.com/apache/pulsar/pull/17313">#17313</a></li>
+<li>[Broker] Make deletePersistence method async in Namespaces by @Pomelongan in <a href="https://github.com/apache/pulsar/pull/17206">#17206</a></li>
+<li>[Broker] PIP-169: Support split bundle by flow or qps by @lordcheng10 in <a href="https://github.com/apache/pulsar/pull/16557">#16557</a></li>
+<li>[Broker] Add Maven Modernizer plugin in pulsar-broker and fix violation in <code>test: broker/admin</code> by @youzipi in <a href="https://github.com/apache/pulsar/pull/16993">#16993</a></li>
+<li>[Broker] Remove unused code by @lordcheng10 in <a href="https://github.com/apache/pulsar/pull/17036">#17036</a></li>
+</ul>
+<h3>Pulsar IO and Pulsar Functions</h3>
+<ul>
+<li>[Functions] Supply download auth params when provided for k8s runtime by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/20144">#20144</a></li>
+<li>[Functions] Make /version return correct version by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/20047">#20047</a></li>
+<li>[Functions] Use AuthorizationServer more in Function Worker API by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19975">#19975</a></li>
+<li>[Functions] Allow download link with basic auth by @vanhtuan0409 in <a href="https://github.com/apache/pulsar/pull/19750">#19750</a></li>
+<li>[Functions] Fix k8s merge runtime opts bug by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19481">#19481</a></li>
+<li>[Functions] Support .nar files without explicit directory entries by @lhotari in <a href="https://github.com/apache/pulsar/pull/19304">#19304</a></li>
+<li>[Functions] Fix TLS configuration for fn worker to broker if auth disabled by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/19290">#19290</a></li>
+<li>[Functions] Support reading config options from file in Function Python Runner by @tpiperatgod in <a href="https://github.com/apache/pulsar/pull/18951">#18951</a></li>
+<li>[Functions] Support processingGuarantees &quot;EFFECTIVELY_ONCE&quot; in python function  by @tpiperatgod in <a href="https://github.com/apache/pulsar/pull/18929">#18929</a></li>
+<li>[Functions] Typo in method name by @tisonkun in <a href="https://github.com/apache/pulsar/pull/18844">#18844</a></li>
+<li>[Functions] Support e2e cryption in python instance  by @jiangpengcheng in <a href="https://github.com/apache/pulsar/pull/18738">#18738</a></li>
+<li>[Functions] Support schema in python instance by @jiangpengcheng in <a href="https://github.com/apache/pulsar/pull/18432">#18432</a></li>
+<li>[Functions] Support SubscriptionPosition in python instance by @jiangpengcheng in <a href="https://github.com/apache/pulsar/pull/18431">#18431</a></li>
+<li>[Functions] KCA connectors: fix missing runtime dependencies by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18370">#18370</a></li>
+<li>[Functions] Fix function failed to start if no <code>typeClassName</code> provided in <code>FunctionDetails</code> by @freeznet in <a href="https://github.com/apache/pulsar/pull/18111">#18111</a></li>
+<li>[Functions] Do not delete managed package when deleting function by @jiangpengcheng in <a href="https://github.com/apache/pulsar/pull/18030">#18030</a></li>
+<li>[Functions] Fix builtin sink transformation on k8s by @cbornet in <a href="https://github.com/apache/pulsar/pull/18019">#18019</a></li>
+<li>[Functions] JDBC Sink: add a flag to exclude non-declared fields by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18008">#18008</a></li>
+<li>[Functions] Fix the download of builtin Functions by @cbornet in <a href="https://github.com/apache/pulsar/pull/17877">#17877</a></li>
+<li>[Functions] Fix K8S download function method with auth enabled by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/17597">#17597</a></li>
+<li>[Functions] Add admin CLI command to get available built-in functions by @cbornet in <a href="https://github.com/apache/pulsar/pull/16822">#16822</a></li>
+<li>[Functions] Remove unused code by @cbornet in <a href="https://github.com/apache/pulsar/pull/16472">#16472</a></li>
+<li>[Connectors] Remove kafka-connect-avro-converter-shaded by @tisonkun in <a href="https://github.com/apache/pulsar/pull/19468">#19468</a></li>
+<li>[Connectors] Keep new inputSpecs when updating sink configs by @aymkhalil in <a href="https://github.com/apache/pulsar/pull/19082">#19082</a></li>
+<li>[Connectors] Upgrade Kafka client, connect runtime to 2.8.2 and Confluent version to 6.2.8 by @lhotari in <a href="https://github.com/apache/pulsar/pull/19010">#19010</a></li>
+<li>[Connectors] Reduce dependencies of pulsar-io-common module by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/19000">#19000</a></li>
+<li>[Connectors] Elasticsearch sink: Support loading config from secrets by @alpreu in <a href="https://github.com/apache/pulsar/pull/18986">#18986</a></li>
+<li>[Connectors] KCA connectors: fix missing runtime dependencies by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18370">#18370</a></li>
+<li>[Connectors] JDBC sinks: implement JDBC Batch API by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18017">#18017</a></li>
+<li>[Connectors] Add option to copy Kafka headers to Pulsar properties by @aymkhalil in <a href="https://github.com/apache/pulsar/pull/17829">#17829</a></li>
+<li>[Connectors] Upgrade hadoop client to 3.3.3 and 2.10.2 by @codelipenghui in <a href="https://github.com/apache/pulsar/pull/17727">#17727</a></li>
+<li>[Connectors] Support Transform Function with LocalRunner by @cbornet in <a href="https://github.com/apache/pulsar/pull/17445">#17445</a></li>
+<li>[Connectors] Fix OutputRecordSinkRecord getValue and getSchema by @cbornet in <a href="https://github.com/apache/pulsar/pull/17434">#17434</a></li>
+<li>[Connectors] ElasticSearch Sink: add an option to copy key fields into the value by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/17117">#17117</a></li>
+<li>[Connectors] Add support for a transform Function in Sinks by @cbornet in <a href="https://github.com/apache/pulsar/pull/16740">#16740</a></li>
+<li>[Connectors] KCA: handle kafka's logical schemas by @dlg99 in <a href="https://github.com/apache/pulsar/pull/16485">#16485</a></li>
+<li>[Connectors] Add support for full message synchronization by @shink in <a href="https://github.com/apache/pulsar/pull/16003">#16003</a></li>
+</ul>
+<h3>Observability</h3>
+<ul>
+<li>[Metrics] Fix the partitioned publisher topic stat aggregation bug by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/18807">#18807</a></li>
+<li>[Metrics] Fix reporting pulsar_subscription_blocked_on_unacked_messages metric by @aymkhalil in <a href="https://github.com/apache/pulsar/pull/18621">#18621</a></li>
+<li>[Metrics] Correctly set byte and message out totals per subscription by @pgier in <a href="https://github.com/apache/pulsar/pull/18451">#18451</a></li>
+<li>[Metrics] Wrong metrics text generated when label_cluster specified by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/17704">#17704</a></li>
+<li>[Metrics] Remove timestamp from Prometheus metrics by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/17419">#17419</a></li>
+<li>[Metrics] Add metrics for BatchMetadataStore by @tjiuming in <a href="https://github.com/apache/pulsar/pull/17072">#17072</a></li>
+<li>[Metrics] Add metadata store metrics by @tjiuming in <a href="https://github.com/apache/pulsar/pull/17041">#17041</a></li>
+<li>[Metrics] PIP-160 Metrics stats of Transaction buffered writer by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/16758">#16758</a></li>
+<li>[Metrics] Add limitStatsLogging configuration when enabling bookkeeperClientExposeStatsToPrometheus by @TakaHiR07 in <a href="https://github.com/apache/pulsar/pull/16734">#16734</a></li>
+<li>[Metrics] Ensure prometheus metrics are grouped by type (#8407, #13865) by @marksilcox in <a href="https://github.com/apache/pulsar/pull/15558">#15558</a></li>
+<li>[Metrics] Add metrics for transaction by @tjiuming in <a href="https://github.com/apache/pulsar/pull/15140">#15140</a></li>
+</ul>
+<h3>CLI</h3>
+<ul>
+<li>[Pulsar Admin] Use AuthenticationParameters for rest producer by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/20046">#20046</a></li>
+<li>[Pulsar Admin] Use AuthorizationServer more in Function Worker API by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19975">#19975</a></li>
+<li>[Pulsar Admin] Fix incorrect state replication.connected on API partitioned-topic stat by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/19942">#19942</a></li>
+<li>[Pulsar Admin] Fix delete tenant by @nodece in <a href="https://github.com/apache/pulsar/pull/19925">#19925</a></li>
+<li>[Pulsar Admin] Filter pending ack topic while deleting the namespace by @gaoran10 in <a href="https://github.com/apache/pulsar/pull/19719">#19719</a></li>
+<li>[Pulsar Admin] Fix create-subscription command --subscription description by @yangl in <a href="https://github.com/apache/pulsar/pull/19591">#19591</a></li>
+<li>[Pulsar Admin] Allow proxy to pass same role for authRole and originalRole by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19557">#19557</a></li>
+<li>[Pulsar Admin] Fix async method composition in admin client's NamespacesImpl by @lhotari in <a href="https://github.com/apache/pulsar/pull/19397">#19397</a></li>
+<li>[Pulsar Admin] Make the default value of param --get-subscription-backlog-size of admin API topics stats true by @poorbarcode in <a href="https://github.com/apache/pulsar/pull/19302">#19302</a></li>
+<li>[Pulsar Admin] Fix race condition while updating partition number by @mattisonchao in <a href="https://github.com/apache/pulsar/pull/19199">#19199</a></li>
+<li>[Pulsar Admin] Improve partitioned-topic condition evaluation by @gaozhangmin in <a href="https://github.com/apache/pulsar/pull/19015">#19015</a></li>
+<li>[Pulsar Admin] InternalGetMessageById shouldn't be allowed on partitioned topic by @gaozhangmin in <a href="https://github.com/apache/pulsar/pull/19013">#19013</a></li>
+<li>[Pulsar Admin] Optimize the logic of internalCreatePartitionedTopic by @Pomelongan in <a href="https://github.com/apache/pulsar/pull/18666">#18666</a></li>
+<li>[Pulsar Admin] Set authentication when using loadConf in client and admin client by @onobc in <a href="https://github.com/apache/pulsar/pull/18358">#18358</a></li>
+<li>[Pulsar Admin] Add offload managedLedgerOffloadThreshold RestAPI and CLI tools by @tjiuming in <a href="https://github.com/apache/pulsar/pull/18218">#18218</a></li>
+<li>[Pulsar Admin] Passing <code>force</code> parameter to <code>deleteNamespaceBundle</code> when deleting namespaces by @coderzc in <a href="https://github.com/apache/pulsar/pull/18153">#18153</a></li>
+<li>[Pulsar Admin] Returns 4xx error when pulsar-worker-service is disabled and trying to access it by @heesung-sn in <a href="https://github.com/apache/pulsar/pull/17901">#17901</a></li>
+<li>[Pulsar Admin] Add command to list transaction coordinators by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/17522">#17522</a></li>
+<li>[Pulsar Admin] Namespace CLI set-offload-policy's thresholdBytes support negative and 0 by @ethqunzhong in <a href="https://github.com/apache/pulsar/pull/17502">#17502</a></li>
+<li>[Pulsar Admin] Make setPersistence method async in Namespaces by @Pomelongan in <a href="https://github.com/apache/pulsar/pull/17421">#17421</a></li>
+<li>[Pulsar Admin] Make <code>getBundleRange</code> async by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/17402">#17402</a></li>
+<li>[Pulsar Admin] Improve <code>backlogQuota</code> endpoint to pure async. by @mattisonchao in <a href="https://github.com/apache/pulsar/pull/17383">#17383</a></li>
+<li>[Pulsar Admin] Improve <code>replicatorDispacherRate</code> endpoint to pure async. by @mattisonchao in <a href="https://github.com/apache/pulsar/pull/17377">#17377</a></li>
+<li>[Pulsar Admin] PulsarAdminBuilderImpl overrides timeout properties passed through config map by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/17375">#17375</a></li>
+<li>[Pulsar Admin] Fix Npe thrown by splitBundle by @gaozhangmin in <a href="https://github.com/apache/pulsar/pull/17370">#17370</a></li>
+<li>[Pulsar Admin] Add cmd to remove topic properties by @yuruguo in <a href="https://github.com/apache/pulsar/pull/17337">#17337</a></li>
+<li>[Pulsar Admin] Add api for update topic properties by @AnonHxy in <a href="https://github.com/apache/pulsar/pull/17238">#17238</a></li>
+<li>[Pulsar Admin] Make deleteNamesapce api async by @gaozhangmin in <a href="https://github.com/apache/pulsar/pull/17230">#17230</a></li>
+<li>[Pulsar Admin] Cleanup unused param in provisionPartitionedTopicPath by @AnonHxy in <a href="https://github.com/apache/pulsar/pull/17156">#17156</a></li>
+<li>[Pulsar Admin] Reduce code duplication in admin client by @andrasbeni in <a href="https://github.com/apache/pulsar/pull/16377">#16377</a></li>
+<li>[Pulsar Admin] Pulsar Admin: reduce code duplication - part 4 by @eolivelli in <a href="https://github.com/apache/pulsar/pull/13086">#13086</a></li>
+<li>[Pulsar CLI] Fix Pulsar admin tool is ignoring tls-trust-cert path arg by @rdhabalia in <a href="https://github.com/apache/pulsar/pull/19696">#19696</a></li>
+<li>[Pulsar CLI] Add read command to pulsar-client-tools by @massakam in <a href="https://github.com/apache/pulsar/pull/19298">#19298</a></li>
+<li>[Pulsar CLI] Pulsar cli: use return code 1 for general error by @pgier in <a href="https://github.com/apache/pulsar/pull/18946">#18946</a></li>
+<li>[Pulsar CLI] Pulsar-perf fails on jdk17 by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18806">#18806</a></li>
+<li>[Pulsar CLI] Fix timeout behavior of reader perf by @labuladong in <a href="https://github.com/apache/pulsar/pull/17882">#17882</a></li>
+<li>[Pulsar CLI] Using separate TLS config on the compactor by @nodece in <a href="https://github.com/apache/pulsar/pull/17426">#17426</a></li>
+<li>[Client Tool] Pulsar shell: ensure admin client is recycled or disposed by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/17619">#17619</a></li>
+<li>[Client Tool] Pulsar-perf produce add possibility to set eventTime on messages by @eolivelli in <a href="https://github.com/apache/pulsar/pull/17189">#17189</a></li>
+<li>[Client Tool] Pulsar-perf consume, do not fail in case of reading data older than 10 days by @eolivelli in <a href="https://github.com/apache/pulsar/pull/17160">#17160</a></li>
+</ul>
+<h3>Others</h3>
+<ul>
+<li>[Proxy] Refresh auth data if ProxyLookupRequests by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/20067">#20067</a></li>
+<li>[Proxy] Only create ConnectionPool when needed by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/20062">#20062</a></li>
+<li>[Proxy] Fix connection read timeout handling in Pulsar Proxy by @lhotari in <a href="https://github.com/apache/pulsar/pull/20014">#20014</a></li>
+<li>[Proxy] ProxyConnection should not call super.exceptionCaught by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19990">#19990</a></li>
+<li>[Proxy] Remove unnecessary executor callback; use assert by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19670">#19670</a></li>
+<li>[Proxy] PIP-250: Add proxyVersion to CommandConnect by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19618">#19618</a></li>
+<li>[Proxy] ProxyWithAuthorizationTest remove SAN from test certs by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19594">#19594</a></li>
+<li>[Proxy] Allow proxy to pass same role for authRole and originalRole by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19557">#19557</a></li>
+<li>[Proxy] Fix using wrong client version in pulsar proxy by @RobertIndie in <a href="https://github.com/apache/pulsar/pull/19540">#19540</a></li>
+<li>[Proxy] Fix JKS TLS transport by @nodece in <a href="https://github.com/apache/pulsar/pull/19485">#19485</a></li>
+<li>[Proxy] Modify check waitingForPingResponse with volatile (#12615)&quot; by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19439">#19439</a></li>
+<li>[Proxy] Only go to connecting state once by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19331">#19331</a></li>
+<li>[Proxy] PIP 97: Implement for ProxyConnection by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19292">#19292</a></li>
+<li>[Proxy] Remove unused AuthenticationDataSource variable by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/19278">#19278</a></li>
+<li>[Proxy] Use ChannelVoidPromise to avoid useless promise objects creation by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/19141">#19141</a></li>
+<li>[Proxy] Prevent DNS reverse lookup when physical address is an IP address by @lhotari in <a href="https://github.com/apache/pulsar/pull/19028">#19028</a></li>
+<li>[Proxy] Fix logging in shutdown when proxy shutdown by @coderzc in <a href="https://github.com/apache/pulsar/pull/18622">#18622</a></li>
+<li>[Proxy] Fix refresh client auth by @nodece in <a href="https://github.com/apache/pulsar/pull/17831">#17831</a></li>
+<li>[Proxy] Update proxy lookup throw exception type by @tuteng in <a href="https://github.com/apache/pulsar/pull/17600">#17600</a></li>
+<li>[Proxy] Fix producer info logging fails when proxyLogLevel &gt; 0 by @zengguan in <a href="https://github.com/apache/pulsar/pull/17175">#17175</a></li>
+<li>[Proxy] Support proxy limit maximum connections per IP by @mattisonchao in <a href="https://github.com/apache/pulsar/pull/17167">#17167</a></li>
+<li>[Proxy] Remove empty else code block when initializing setMetadataStoreUrl  by @aloyszhang in <a href="https://github.com/apache/pulsar/pull/17122">#17122</a></li>
+<li>[Proxy] Use correct address for HAProxyMessage destination by @michaeljmarshall in <a href="https://github.com/apache/pulsar/pull/16045">#16045</a></li>
+<li>[Schema] Fix delete schema command doc by @congbobo184 in <a href="https://github.com/apache/pulsar/pull/19411">#19411</a></li>
+<li>[Schema] Fix schema get value doc problem by @congbobo184 in <a href="https://github.com/apache/pulsar/pull/17740">#17740</a></li>
+<li>[Schema] Fix producer/consume permission can’t get v1/schema by @yuruguo in <a href="https://github.com/apache/pulsar/pull/16018">#16018</a></li>
+</ul>
+<h3>Library updates</h3>
+<ul>
+<li>Upgrade the BookKeeper dependency to 4.16.1 by @hangc0276 in <a href="https://github.com/apache/pulsar/pull/20127">#20127</a></li>
+<li>Upgrade snakeyaml version to 2.0 by @Technoboy- in <a href="https://github.com/apache/pulsar/pull/20085">#20085</a></li>
+<li>Upgrade the RocksDB version to 7.9.2 to keep sync with BookKeeper's RocksDB dependency by @hangc0276 in <a href="https://github.com/apache/pulsar/pull/20072">#20072</a></li>
+<li>Upgrade Vertx to match BK's version (otherwise BK does not work) by @dlg99 in <a href="https://github.com/apache/pulsar/pull/20070">#20070</a></li>
+<li>Upgrade Spring dependency to 5.3.26 to fix OWASP Dependency Check by @lhotari in <a href="https://github.com/apache/pulsar/pull/20029">#20029</a></li>
+<li>Upgrade lombok to 1.8.26 by @merlimat in <a href="https://github.com/apache/pulsar/pull/19426">#19426</a></li>
+<li>Upgrade to zk 3.8.1 by @dlg99 in <a href="https://github.com/apache/pulsar/pull/19425">#19425</a></li>
+<li>Upgrade wildfly-elytron (used by debezium) to fix CVE-2022-3143 by @dlg99 in <a href="https://github.com/apache/pulsar/pull/19333">#19333</a></li>
+<li>Upgrade Netty to 4.1.87.Final by @lhotari in <a href="https://github.com/apache/pulsar/pull/19417">#19417</a></li>
+<li>Upgrade Spotbugs to a version with JDK 17 compatibility by @lhotari in <a href="https://github.com/apache/pulsar/pull/19315">#19315</a></li>
+<li>Upgrade kafka client to 3.4.0 to fix CVE-2023-25194 by @massakam in <a href="https://github.com/apache/pulsar/pull/19527">#19527</a></li>
+<li>Upgrade dependency-check-maven plugin to fix broken OWASP check by @lhotari in <a href="https://github.com/apache/pulsar/pull/19170">#19170</a></li>
+<li>Upgrade HBase to 2.4.15 by @sekikn in <a href="https://github.com/apache/pulsar/pull/19249">#19249</a></li>
+<li>Upgrade ASF Maven parent pom version to 29 by @lhotari in <a href="https://github.com/apache/pulsar/pull/19165">#19165</a></li>
+<li>Upgrade woodstox to 5.4.0 by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/19041">#19041</a></li>
+<li>Upgrade scala-library to get rid of CVE-2022-36944 by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18021">#18021</a></li>
+<li>Upgrade jettison to 1.5.3 by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/19038">#19038</a></li>
+<li>Upgrade Debezium to 1.9.7 by @dlg99 in <a href="https://github.com/apache/pulsar/pull/18465">#18465</a></li>
+<li>Upgrade Confluent version to 6.2.8 by @lhotari in <a href="https://github.com/apache/pulsar/pull/19010">#19010</a></li>
+<li>Upgrade JacksonXML to 2.13.4 by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18020">#18020</a></li>
+<li>Upgrade commons-text to 1.10.0 in the kinesis-sink by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/18093">#18093</a></li>
+<li>Upgrade reload4j in file-system offloader by @nicoloboschi in <a href="https://github.com/apache/pulsar/pull/17716">#17716</a></li>
+<li>Upgrade OpenSSL to version 1.1.1n by @RobertIndie in <a href="https://github.com/apache/pulsar/pull/17538">#17538</a></li>
+<li>Upgrade to latest docbot action by @maxsxu in <a href="https://github.com/apache/pulsar/pull/17266">#17266</a></li>
+<li>Upgrade hadoop client to 3.3.3 and 2.10.2 by @codelipenghui in <a href="https://github.com/apache/pulsar/pull/17727">#17727</a></li>
+<li>Upgrade PrestoSQL to the first Trino version by @tisonkun in <a href="https://github.com/apache/pulsar/pull/16683">#16683</a></li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/apache/pulsar">apache/pulsar</a> · <code>v3.0.0</code> · 2023-05-03 · <a href="https://github.com/apache/pulsar/releases/tag/v3.0.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/pulsar/2.11.2" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v2.11.2</span> </a> <a href="/releases/pulsar/2.9.5" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v2.9.5</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/apache/pulsar/releases/tag/v3.0.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/apache/pulsar" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>apache/pulsar</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>Project deep dive</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/zh/analysis/pulsar/" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>Project deep dive →（中文）</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class="lv3" data-astro-cid-leljebqj>중요 공지</a><a href="#" class="lv3" data-astro-cid-leljebqj>PIP</a><a href="#" class="lv3" data-astro-cid-leljebqj>브로커</a><a href="#" class="lv3" data-astro-cid-leljebqj>Pulsar IO 및 Pulsar 기능</a><a href="#" class="lv3" data-astro-cid-leljebqj>관찰 가능성</a><a href="#" class="lv3" data-astro-cid-leljebqj>CLI</a><a href="#" class="lv3" data-astro-cid-leljebqj>기타</a><a href="#" class="lv3" data-astro-cid-leljebqj>라이브러리 업데이트</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/pulsar/5.0.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v5.0.1</span> <span class="d" data-astro-cid-leljebqj>26-10-26</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/pulsar/5.0.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v5.0.0</span> <span class="d" data-astro-cid-leljebqj>26-10-05</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/pulsar/4.2.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v4.2.5</span> <span class="d" data-astro-cid-leljebqj>26-10-05</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/pulsar/4.0.14" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v4.0.14</span> <span class="d" data-astro-cid-leljebqj>26-10-05</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/pulsar/5.0.0-m2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v5.0.0-M2</span> <span class="d" data-astro-cid-leljebqj>26-09-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/pulsar/4.2.4" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v4.2.4</span> <span class="d" data-astro-cid-leljebqj>26-08-03</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/pulsar/4.0.13" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v4.0.13</span> <span class="d" data-astro-cid-leljebqj>26-08-03</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/pulsar/4.2.3" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v4.2.3</span> <span class="d" data-astro-cid-leljebqj>26-07-06</span> </a> </li> </ul> <a href="/ko/releases/pulsar" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 100 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

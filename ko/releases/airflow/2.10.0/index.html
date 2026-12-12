@@ -1,0 +1,579 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>airflow 2.10.0 — STAGS NextStack</title><meta name="description" content="Previously, when a DAG is paused or removed, incoming dataset events would still trigger it, and the DAG would run when it is unpaused or added back in a DAG file."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/airflow/2.10.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="airflow 2.10.0 — STAGS NextStack"><meta property="og:description" content="Previously, when a DAG is paused or removed, incoming dataset events would still trigger it, and the DAG would run when it is unpaused or added back in a DAG file."><meta property="og:url" content="https://www.stags.cn/ko/releases/airflow/2.10.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/airflow/2.10.0/#article","headline":"airflow 2.10.0 release notes","datePublished":"2024-08-16","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/airflow"},"opinion":"이벤트 기반 DAG 개발 및 일정 변경에 대한 적응 나머지는 기다리면 돼"}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/airflow/2.10.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/airflow/airflow_2.10.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/airflow/2.10.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/airflow/2.10.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/airflow/2.10.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/airflow/2.10.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/airflow/2.10.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/airflow/2.10.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/airflow/2.10.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/airflow/2.10.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/airflow/2.10.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/airflow/2.10.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/airflow/2.10.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/airflow/2.10.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/airflow/2.10.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/airflow/2.10.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/airflow/2.10.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/airflow/2.10.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/airflow/2.10.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/airflow/2.10.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/airflow/2.10.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/airflow/2.10.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/airflow/2.10.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/airflow/2.10.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/airflow/2.10.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/airflow/2.10.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/airflow/2.10.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/airflow/2.10.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/airflow/2.10.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/airflow/2.10.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/airflow/2.10.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/airflow/2.10.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/airflow/2.10.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/airflow/2.10.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/airflow/2.10.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/airflow" data-astro-cid-leljebqj>airflow</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>airflow</span> 2.10.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>10747 단어 · 27 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2024년 8월 16일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/airflow/2.10.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div> <p class="verdict-text" data-astro-cid-leljebqj>이벤트 기반 DAG 개발 및 일정 변경에 대한 적응 나머지는 기다리면 돼</p> <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>데이터 세트 예약</span><span class="tag" data-astro-cid-leljebqj>이벤트 중심 통합</span><span class="tag" data-astro-cid-leljebqj>FAB 로그인</span> </span> </div> <div class="verdict-row verdict-risk" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>위험 참고 사항</span> <span data-astro-cid-leljebqj>데이터 세트 이벤트는 DAG가 활성화된 경우에만 진행되며, try_number는 예약 시 파괴적인 변경으로 고정됩니다. 사용량 원격 측정은 기본적으로 활성화됩니다.</span> </div>   </section>    <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>공기 흐름 2.10.0</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>데이터 세트 일정은 DAG가 활성화된 동안에만 진행됩니다</strong>(#38891) — DAG가 일시 중지되거나 제거되는 동안 수신된 이벤트는 반환될 때 더 이상 일정을 충족하지 않습니다. 이벤트 중심 통합은 이러한 주요 변경 사항을 고려해야 합니다. <code>DatasetOrTimeSchedule</code>를 포함한 시간 기반 일정은 변경되지 않습니다.</li>
+<li><strong><code>try_number</code>는 작업이 예약될 때 수정됩니다</strong>(#39336) — 더 이상 작업자 시작 시 증가하지 않으며 일정 변경/연기 주기를 통해 일정하게 유지됩니다. 새로운 시도만이 이를 증가시킵니다. <code>ti.run()</code> 또는 <code>airflow tasks run</code>를 사용하는 맞춤형 러너는 자동 증분에 의존하는 것을 중단해야 합니다.</li>
+<li><strong>FAB 로그아웃에는 이제 POST 및 CSRF 보호가 필요합니다</strong>(#40145) — 모든 FAB 인증 보기가 <code>/logout</code>를 <code>GET</code>에서 <code>POST</code>로 변경했습니다. 유효한 CSRF 보호 POST를 제출하려면 사용자 정의 템플릿, 자동화, 북마크 및 프록시 규칙을 업데이트하세요.</li>
+<li><strong>DAG 또는 작업당 여러 실행자를 할당할 수 있습니다</strong>(#40701, #38474) — 단일 DAG는 새로운 실행기 필드와 연산자 매개변수를 통해 실행기 유형을 혼합할 수 있습니다. 이 기능은 아직 실험적이므로 프로덕션 채택 전에 실행자/작업 호환성을 확인하세요.</li>
+<li><strong>OpenTelemetry 추적 조인 측정항목 지원</strong>(#37948) — Airflow는 스케줄러, 트리거러, 실행기, 프로세서 및 DAG 실행 추적을 OTLP 호환 엔드포인트로 내보냅니다. 광범위하게 활성화하기 전에 내보내기 구성, 샘플링 및 카디널리티 제어를 계획하세요.</li>
+<li><strong>사용량 원격 측정은 기본적으로 수집됩니다</strong>(#39510) — Scarf는 기본 운영 사용량 데이터를 수집합니다. 규정 준수에 민감한 배포에서는 <code>[usage_data_collection]enabled = False</code> 또는 <code>SCARF_ANALYTICS=false</code>를 명시적으로 설정하고 모든 환경에서 설정을 확인해야 합니다.</li>
+</ul>
+<h1>중요한 변화</h1>
+<h2>데이터 세트는 더 이상 비활성 DAG를 트리거하지 않습니다. (#38891)</h2>
+<p>이전에는 DAG가 일시중지되거나 삭제되어도 수신 데이터 세트 이벤트가 계속 발생했습니다.
+이를 트리거하면 DAG가 일시중지 해제되거나 DAG에 다시 추가될 때 실행됩니다.
+파일. 이는 변경되었습니다. 이제 DAG의 데이터 세트 일정은 충족만 가능합니다.
+DAG가 활성화될 때 발생하는 이벤트로 인해 발생합니다. 이는 획기적인 변화이지만,
+이전 동작은 버그로 간주됩니다.
+시간표 부분을 포함하여 시간 기반 일정의 동작은 변경되지 않습니다.
+'<code>DatasetOrTimeSchedule</code>'.</p>
+<h2><code>try_number</code>는 작업 실행 중에 더 이상 증가하지 않습니다. (#39336)</h2>
+<p>이전에는 작업자에서 작업 실행이 시작될 때 시도 번호('<code>try_number</code>')가 증가했습니다. 이는 여러 가지 이유로 문제가 되었습니다.
+첫 번째는 시도 횟수가 증가하지 말아야 할 때, 즉 일정 변경이나 연기에서 재개할 때 증가했다는 의미입니다. 그리고 그것은 또한 결과를 낳았습니다
+작업이 아직 시작되지 않았을 때 시도 번호가 &quot;잘못&quot;되었습니다. 이 두 가지 문제에 대한 해결 방법은 많은 혼란을 야기했습니다.
+이제 대신 작업 실행에 대한 시도 횟수는 작업이 예약된 시간에 결정되며 진행 중에 변경되지 않고 감소되지 않습니다.
+따라서 작업이 실행된 후 관찰된 시도 횟수는 작업이 실행 중일 때와 동일하게 유지됩니다. &quot;새로운 시도&quot;가 있을 때만 시도 횟수가 다시 증가합니다.
+이 변경의 한 가지 결과는 사용자가 작업을 &quot;수동으로&quot; 실행하는 경우(예: <code>ti.run()</code> directly, or command line <code>airflow tasks run</code> 호출),
+시도 횟수는 더 이상 증가하지 않습니다. Airflow에서는 작업이 항상 스케줄러에 의해 예약된 후에 실행된다고 가정하므로 이를 브레이킹 체인지로 간주하지 않습니다.</p>
+<h2>FAB 인증 관리자의 '<code>/logout</code>' 엔드포인트가 이제 CSRF로 보호됩니다(#40145).</h2>
+<p>기존의 모든 '<code>/logout`` endpoint's method in FAB Auth Manager has been changed from ``GET`` to ``POST</code>'
+AuthView(<code>AuthDBView</code>, <code>AuthLDAPView</code>, <code>AuthOAuthView</code>, <code>AuthOIDView</code>, <code>AuthRemoteUserView</code>) 및
+이제 보안을 강화하고 무단 로그아웃을 방지하는 CSRF 보호 기능이 포함되었습니다.</p>
+<h2>OpenTelemetry Apache Airflow에 대한 추적(#37948).</h2>
+<p>이 새로운 기능은 Apache Airflow가 1) 스케줄러의 공기 흐름 시스템 추적을 내보내는 기능을 추가합니다.
+트리거러, 실행기, 프로세서 2) OpenTelemetry 형식으로 배포된 DAG 실행에 대한 DAG 실행 추적입니다. 이전에는 OpenTelemetry에서 지표를 생성한 지표만 지원되었습니다.
+이 새로운 기능은 사용자가 OpenTelemetry 표준을 사용하여 추적 데이터를 내보내고 OTLP 호환 엔드포인트로 보낼 수 있도록 더 풍부한 데이터를 추가합니다.</p>
+<h2>작업 건너뛰기 여부를 간단하게 적용할 수 있는 작업 흐름 <code>(@skip_if, @run_if)</code>용 데코레이터입니다. (#41116)</h2>
+<p>이 기능은 작업을 간단하게 건너뛸 수 있도록 데코레이터를 추가합니다.</p>
+<h2>여러 실행자를 동시에 사용하기(#40701)</h2>
+<p>이전에는 하이브리드 실행기로 알려진 이 새로운 기능을 통해 Airflow는 여러 실행기를 동시에 사용할 수 있습니다. DAG 또는 개별 작업도 구성할 수 있습니다.
+필요에 가장 적합한 특정 실행기를 사용합니다. 단일 DAG에는 모두 다른 실행기를 사용하는 작업이 포함될 수 있습니다. 자세한 내용은 Airflow 문서를 참조하세요.
+자세한 내용. 참고: 이 기능은 아직 실험적입니다. 자세한 설명은 <code>documentation on Executor &lt;https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html#using-multiple-executors-concurrently&gt;</code>_를 참조하세요.</p>
+<h2>스카프 기반 원격 분석: Airflow는 원격 분석 데이터를 수집하나요? (#39510)</h2>
+<p>Airflow는 Scarf를 통합하여 작동 중 기본 사용 데이터를 수집합니다. 배포에서는 '<code>[usage_data_collection]enabled</code>' 옵션을 False로 설정하거나 SCARF_ANALYTICS=false 환경 변수를 설정하여 데이터 수집을 거부할 수 있습니다.
+자세한 내용은 <code>FAQ on this &lt;https://airflow.apache.org/docs/apache-airflow/stable/faq.html#does-airflow-collect-any-telemetry-data&gt;</code>_를 참조하세요.</p>
+<h2>새로운 기능</h2>
+<ul>
+<li>AIP-61 하이브리드 실행 (<a href="https://github.com/apache/airflow/pulls?q=is%3Apr+label%3Aarea%3Ahybrid-executors+is%3Aclosed+milestone%3A%22Airflow+2.10.0%22">AIP-61</a>)</li>
+<li>AIP-62 후크 계측에서 계보 가져오기(<a href="https://github.com/apache/airflow/pulls?q=is%3Apr+is%3Amerged+label%3AAIP-62+milestone%3A%22Airflow+2.10.0%22">AIP-62</a>)</li>
+<li>AIP-64 TaskInstance 시도 기록(<a href="https://github.com/apache/airflow/pulls?q=is%3Apr+is%3Amerged+label%3AAIP-64+milestone%3A%22Airflow+2.10.0%22">AIP-64</a>)</li>
+<li>AIP-44 내부 API (<a href="https://github.com/apache/airflow/pulls?q=is%3Apr+label%3AAIP-44+milestone%3A%22Airflow+2.10.0%22+is%3Aclosed">AIP-44</a>)</li>
+<li>작업자로 들어가지 않고 트리거러에서 직접 작업을 종료할 수 있습니다. (#40084)</li>
+<li>데이터세트 종속성 확장(#40868)</li>
+<li>내부 api에 토큰 인증 기능/추가(#40899)</li>
+<li>동적 데이터 세트 이벤트 생성 및 데이터 세트 생성을 지원하기 위해 DatasetAlias를 추가했습니다(#40478).</li>
+<li>inlet_events에 대한 예시 DAG 추가(#39893)</li>
+<li>'<code>accessors</code>'를 구현하여 입구로 정의된 데이터세트 이벤트를 읽습니다(#39367).</li>
+<li>작업 흐름을 위한 데코레이터로 작업 건너뛰기 여부를 간단하게 적용할 수 있습니다. (#41116)</li>
+<li>동적 작업 매핑에 대한 트리거 지원의 시작 실행 추가(#39912)</li>
+<li>로그 테이블에 try_number 추가(#40739)</li>
+<li>Babel을 사용하여 날짜/시간 형식을 현지화할 수 있는 ds_format_locale 메서드를 매크로에 추가했습니다(#40746).</li>
+<li>동적 데이터 세트 이벤트 생성 및 데이터 세트 생성을 지원하는 DatasetAlias를 추가합니다(#40478, #40723, #40809, #41264, #40830, #40693, #41302).</li>
+<li>Sentinel을 사용하여 재직렬화 시 dag를 제거된 것으로 표시합니다(#39825).</li>
+<li>DAG 파일 처리 통계에서 DB에 대한 마지막 쿼리 수에 대한 매개변수를 추가합니다(#40323).</li>
+<li>Airflow UI에 프로토타입 버전 다크 모드 추가(#39355)</li>
+<li><code>dag test</code>에서 일부 작업을 성공으로 표시하는 기능 추가(#40010)</li>
+<li>template_fields에 대한 호출 가능 사용 허용(#37028)</li>
+<li>홈 페이지에서 실행 중/실패 및 활성/일시 중지된 DAG를 필터링합니다(#39701).</li>
+<li>작업 CPU 및 메모리 사용량에 대한 측정항목 추가(#39650)</li>
+<li>DAG 재분석 기능을 위한 UI 변경(#39636)</li>
+<li>스카프 기반 원격 측정 추가(#39510, #41318)</li>
+<li>dag 재분석 요청 엔드포인트 추가(#39138)</li>
+<li>그리드 보기에서 트리거된 후 새 DAGRun으로 리디렉션(#39569)</li>
+<li>작업 인스턴스 툴팁에 <code>endDate</code>를 표시합니다. (#39547)</li>
+<li>'<code>accessors</code>'를 구현하여 inlet으로 정의된 데이터 세트 이벤트를 읽습니다(#39367, #39893).</li>
+<li>키워드 기반 오류 및 경고에 대한 UI 로그 라인에 색상을 추가합니다(#39006).</li>
+<li>Ti 세부정보 보기에 렌더링된 k8s 포드 사양 탭 추가(#39141)</li>
+<li>감사 로그 전후를 필터링 가능하게 만듭니다(#39120).</li>
+<li>그리드 축소 작업을 단일 전체 화면 토글로 통합합니다(#39070).</li>
+<li>런타임 추가 항목을 생성하는 메타데이터 구현(#38650)</li>
+<li>DB에 Executor 필드를 추가하고 연산자에 매개변수를 추가합니다. (#38474)</li>
+<li>DatasetEvent 추가에 대한 컨텍스트 접근자 구현(#38481)</li>
+<li>DAG 그래프에 데이터 세트 이벤트 정보 추가(#41012)</li>
+<li>dag 그래프에서 데이터 세트를 켜거나 끄는 버튼 추가(#41200)</li>
+<li><code>run_if</code> &amp; <code>skip_if</code> 데코레이터 추가(#41116)</li>
+<li>dag_stats 나머지 api 엔드포인트 추가(#41017)</li>
+<li>Dag 가져오기 오류에 대한 리스너 추가(#39739)</li>
+<li>동적 작업 매핑 중에 DateTimeSensorAsync, FileSensor 및 TimeSensorAsync가 트리거에서 실행을 시작하도록 허용(#41182)</li>
+</ul>
+<h2>개선 사항</h2>
+<ul>
+<li>Dag 실행 리소스를 Dag 수준 권한으로 설정 허용: Dag 실행 리소스 권한을 허용하도록 Dag의 access_control 기능을 확장합니다. (#40703)</li>
+<li>내부 API에 대한 보안 및 오류 처리 개선(#40999)</li>
+<li>데이터 세트 UI 개선(#40871)</li>
+<li>DAG 감사 로그 탭을 이벤트 로그로 변경합니다(#40967).</li>
+<li>독립형 dag 파일 프로세서가 DB 격리 모드에서 작동하도록 만듭니다(#40916).</li>
+<li>소비자 DAG 페이지에는 소스만 표시하고 생산자 DAG 페이지에서는 트리거된 DAG 실행만 표시합니다(#41300).</li>
+<li>여러 실행자가 지표를 보고할 수 있도록 지표 이름을 업데이트합니다(#40778).</li>
+<li>DAG 실행 횟수 형식(#39684)</li>
+<li><code>renderedjson</code> 구성요소 스타일 업데이트(#40964)</li>
+<li>클래스 및 더 많은 컨텍스트를 사용하도록 ATTRIBUTE_REMOVED 센티널을 개선합니다. (#40920)</li>
+<li>반응 json로 XCom 디스플레이 만들기 (#40640)</li>
+<li>작업 컨텍스트 로거의 사용을 로그 테이블로 대체합니다(#40867).</li>
+<li>모든 재시도 예외에 대한 롤백(#40882)(#40883)</li>
+<li>ObjectStoragePath 값 렌더링 지원(#40638)</li>
+<li>로그 이벤트 엔드포인트에 대한 매개변수로 try_number 및 map_index를 추가합니다(#40845).</li>
+<li>메모리 사용량을 제한하기 위해 Fernet 키를 일괄적으로 순환합니다(#40786).</li>
+<li>'last_num_of_db_queries' 매개변수에 대한 게이지 측정항목 추가(#40833)</li>
+<li>더 나은 가시성을 위해 병렬 처리 로그 메시지를 경고 수준으로 설정합니다(#39298).</li>
+<li>dag 실행 인코딩을 위한 오류 처리를 추가합니다(#40222).</li>
+<li>DAG 예에서는 dag_run.conf 대신 매개변수를 사용합니다(#40759).</li>
+<li>예제 DAG를 사용하여 예제 플러그인 로드(#39999)</li>
+<li>target_dttm이 과거일 때 TimeDeltaSensorAsync 작업 연기를 중지합니다(#40719).</li>
+<li>중요한 실행기 로그를 작업 로그로 보내기(#40468)</li>
+<li>새 탭에서 외부 링크 열기(#40635)</li>
+<li>렌더링된 템플릿에 ReactJSON 보기를 추가하려고 시도했습니다(#40639).</li>
+<li>사용자 정의 경고에 대한 정규식 일치 시간 단축(#40513)</li>
+<li>DAG.dataset_triggers를 타임테이블 클래스로 리팩터링합니다(#39321).</li>
+<li>StartTriggerArgs에 next_kwargs를 추가합니다(#40376).</li>
+<li>UI 오류 처리 개선(#40350)</li>
+<li>구성 값이 더 이상 사용되지 않을 때 CLI에서 이중 경고 제거(#40319)</li>
+<li>XComArg concat() 구현(#40172)</li>
+<li>중첩된 json를 문자열로 역직렬화할지 여부를 지정할 수 있는 중첩된 매개 변수가 있는 <code>get_extra_dejson</code> 메서드를 추가했습니다(#39811).</li>
+<li>작업 인스턴스 API에 실행자 필드 추가(#40034)</li>
+<li>Windows에서 DB 경로 절대성 검사 지원(#40069)</li>
+<li>StartTriggerArgs를 도입하고 스케줄러에서 시작 트리거 초기화를 방지합니다(#39585).</li>
+<li>그리드 보기의 세부정보 탭에 작업 문서 추가(#39899)</li>
+<li>Executor의 클래스 이름만으로 Executor를 지정할 수 있도록 허용합니다. (#40131)</li>
+<li>try_number와 관련된 오래된 조건부 논리 제거(#40104)</li>
+<li>작업 그룹 ID가 BranchMixIn에서 분기로 전달되도록 허용합니다(#38883).</li>
+<li>Javascript 연결 양식은 CodeMirror를 모든 텍스트 영역에 동적으로 적용합니다(#39812).</li>
+<li>직렬화 시 확장 요구 사항 결정(#39604)</li>
+<li>dag 레코드 삭제 속도를 높이기 위해 참조 테이블의 dag_id 열에 인덱스를 추가합니다(#39638).</li>
+<li>세부 정보 페이지에 작업 실패 종속성을 추가합니다(#38449).</li>
+<li>웹서버 try_number 조정 제거(#39623)</li>
+<li>지연 시퀀스로 슬라이싱 구현(#39483)</li>
+<li>게으른 DB 시퀀스 구현 통합(#39426)</li>
+<li>작업 데코레이터 스텁에 <code>__getattr__</code> 추가(#39425)</li>
+<li>플러그인을 통해 등록된 FAB 뷰에 라벨 전달 허용(#39444)</li>
+<li>sqlite를 사용하여 오프라인 마이그레이션을 시도할 때 오류 메시지가 더 간단해졌습니다(#39441).</li>
+<li>TriggerDagRunOperator에 Soft_fail 추가(#39173)</li>
+<li>&quot;outlet&quot;을 사용하도록 컨텍스트에서 &quot;dataset event&quot;의 이름을 바꿉니다(#39397).</li>
+<li><code>RemovedIn20Warning</code> in <code>airflow task</code> 명령 해결(#39244)</li>
+<li>DB가 분리된 경우 client 측에서 실패 중지를 결정합니다(#39258).</li>
+<li>Python 연산자/데코레이터의 cloudpickle 지원 리팩터링(#39270)</li>
+<li>기존_nullable을 지정하도록 트리거 kwargs 마이그레이션 업데이트(#39361)</li>
+<li>작업이 작업자로 이동하지 않고 트리거러에서 직접 실행을 시작할 수 있도록 허용(#38674)</li>
+<li><code>db migrate</code> 오류 메시지 개선(#39268)</li>
+<li><code>suppress_and_warn</code> 경고에 스택 수준을 추가합니다(#39263).</li>
+<li>dag_display_name으로 검색 지원(#39008)</li>
+<li>MappedInstances.tsx의 모든 필드에 대해 정렬 허용(#38090)</li>
+<li>측정항목에 예약된 작업 개수 표시(#38899)</li>
+<li><code>declarative_base</code> from <code>sqlalchemy.orm</code> instead of <code>sqlalchemy.ext.declarative</code> 사용(#39134)</li>
+<li>방출 접근 방식을 시연하기 위해 예제 DAG를 추가합니다(#38821).</li>
+<li>실패의 원인이 된 오류에 <code>on_task_instance_failed</code> 액세스 권한을 부여하세요. (#38155)</li>
+<li>데이터 세트 직렬화 단순화(#38694)</li>
+<li>작업에 하트비트 복구 메시지 추가(#34457)</li>
+<li>TaskInstance.get_task_instance에서 select_column 옵션 제거(#38571)</li>
+<li>데이터베이스에서 DAG를 읽지 않는 경우 get_dag에서 세션을 생성하지 마세요. (#38553)</li>
+<li>암호화된 트리거 kwargs에 대한 마이그레이션 스크립트를 추가합니다(#38358).</li>
+<li>TaskInstancePydantic에서 render_templates 구현(#38559)</li>
+<li>_refresh_from_db에서 선택적 세션 처리(#38572)</li>
+<li>task_command.py에서 유형 주석을 덜 혼란스럽게 만듭니다. (#38561)</li>
+<li>세션 생성을 방지하려면 fetch_dagrun을 직접 사용하세요(#38557).</li>
+<li><code>output_processor</code> parameter to <code>BashProcessor</code> 추가(#40843)</li>
+<li>데이터베이스 격리 모드에 대한 직렬화 개선(#41239)</li>
+<li>고아가 아닌 고아가 아닌 데이터 세트만(#40806)</li>
+<li>작업 기록 날짜를 기준으로 간트 너비 조정(#41192)</li>
+<li>요소 수가 많은 범례에서 스크롤을 활성화합니다. (#41187)</li>
+</ul>
+<h2>버그 수정</h2>
+<ul>
+<li>LocalExecutor와 함께 실행 시 get_parsing_context()에 대한 버그 수정(#40738)</li>
+<li>보기에 표시하기 전에 공급자 문서 URL 유효성 검사(#40933)</li>
+<li>PythonOperator가 Windows에서 작동하도록 가져오기 이동(#40424)
+-dataset_with_extra_from_classic_operator 예시 DAG 수정(#40747)</li>
+<li>ti 상태가 변경된 후 on_task_instance_failed() 리스너를 호출합니다. (#41053)</li>
+<li>BaseSensor에 '<code>never_fail</code>' 추가(#40915)</li>
+<li>DAG에 <code>start_date</code>가 없는 경우 작업 API 엔드포인트 수정(#40878)</li>
+<li>UI 그리드 및 이전 실행에 대한 URL 생성 수정 및 조정(#40764)</li>
+<li>Fernet 키 최적화 회전(#40758)</li>
+<li>verify_database_executor_compatibility() 호출에서 클래스 인스턴스와 클래스 유형을 수정합니다. (#40626)</li>
+<li>다크 모드 정리(#40466)</li>
+<li>DAG, BaseOperator 및 TaskGroup의 인수에 대해 예상되는 유형을 검증합니다(#40269).</li>
+<li>BaseSensorOperator 일정 변경 모드에서 지수 백오프가 작동하지 않음(#39823)</li>
+<li>로컬 작업 작업: on_task_instance_success 리스너를 조기에 종료하지 않도록 시간 초과 추가(#39890)</li>
+<li>사후 실행 로그 그룹을 예외 인쇄 뒤로 이동(#40146)</li>
+<li>HA 설정에서 트리거 경합 조건 수정(#38666)</li>
+<li>트리거되었거나 기존 DAG 실행 논리 날짜를 DagStateTrigger에 전달합니다(#39960).</li>
+<li><code>external_task_group_id</code> to <code>WorkflowTrigger</code> 전달(#39617)</li>
+<li>ECS 실행자: 활성화되면 작업을 RUNNING 상태로 설정합니다(#39212).</li>
+<li>백필 루프에 필요한 경우 하트비트만(#39399)</li>
+<li>트리거 kwarg 암호화 마이그레이션 수정(#39246)</li>
+<li>다운그레이드 시 트리거 kwargs의 암호 해독 문제를 수정합니다. (#38743)</li>
+<li>TriggeredDagRuns의 잘못된 링크 수정(#41166)</li>
+<li>외부 로그 시스템용 LogLink 구성 요소에 MapIndex를 전달합니다(#41125).</li>
+<li>작업자 작업을 위한 NonCachingRotatingFileHandler 추가(#41064)</li>
+<li>메소드에 include_xcom 인수를 추가하여 선택적 값을 확인합니다(#41062).</li>
+<li>example_bash_ decorator DAG에서 파일 이름 삭제(#40949)</li>
+<li>종속성 그래프에 데이터 세트 별칭 표시(#41128)</li>
+<li>DAG 그래프 보기에서 데이터 세트 조건 렌더링(#41137)</li>
+<li>dagrun 전체에 작업 기간 플롯 추가(#40755)</li>
+<li>기존 코어 센서에 대한 트리거 지원에서 시작 실행 추가(#41021)</li>
+<li>데이터세트_별칭에 대한 예제 dag를 추가합니다(#41037).</li>
+<li>데이터 세트 별칭 고유 제약 조건을 추가하고 잘못된 데이터 세트 별칭 제거 로직을 제거합니다(#41097).</li>
+<li>&quot;데이터 세트 별칭&quot;이 존재하는 경우 &quot;has_outlet_datasets&quot;를 true로 설정합니다(#41091).</li>
+<li>HookLineageCollector 그룹 데이터 세트 만들기: (#41034)</li>
+<li>start_trigger_args 직렬화 향상(#40993)</li>
+<li><code>BaseSensorOperator</code> introduce <code>skip_policy</code> 매개변수 리팩터링(#40924)</li>
+<li>작업이 연기될 때 트리거에서 로그 보기 문제 수정(#41272)</li>
+<li>트리거된 dag 실행 URL이 대체되는 방식을 리팩터링합니다(#41259).</li>
+<li>추가 SQL Alchemy 세션 인수에 대한 지원이 추가되었습니다(#41048).</li>
+<li>TriggerDagRun failed_state에서 빈 목록 허용(#41249)</li>
+<li>run_as_user가 airflow 사용자인 경우 예외 처리기를 정리합니다(#41241).</li>
+<li>click 및 접힌 경우 문서 접기(#41214)</li>
+<li>session.merge가 업데이트 시 트리거되지 않으므로 db에 저장할 때 update_at를 업데이트합니다(#40782).</li>
+<li>DAF 파일을 구문 분석할 때 쿼리 수 통계 수정(#41149)</li>
+<li><code>__init__</code>가 없는 연산자의 메서드 해결 순서(#41086)</li>
+<li>빈 연산자에 대해 try_number가 증가하는지 확인하세요(#40426).</li>
+</ul>
+<h2>기타</h2>
+<ul>
+<li>'<code>OTel</code>' 추적에서 실험적 플래그를 제거합니다(#40874).</li>
+<li>이전 otel의 문제를 해결하기 위해 패키징 버전을 23.0로 범프합니다(#40865).</li>
+<li>_auth_manager_is_authorized_map 함수 단순화(#40803)</li>
+<li>스케줄러 작업에서 올바른 알 수 없는 실행자 예외 사용(#40700)</li>
+<li>pyproject.toml에 D1 <code>pydocstyle</code> 규칙을 추가합니다(#40569).</li>
+<li>러프에서 '<code>pydocstyle</code>' 규칙 D213 시행을 활성화합니다. (#40448, #40464)</li>
+<li>원하는 경우 실행기로 실행되도록 <code>Dag.test()</code> 업데이트(#40205)</li>
+<li>jest 및 babel 마이너 버전 업데이트(#40203)</li>
+<li>일관성과 단순성을 위해 BashOperator 및 Bash 데코레이터를 리팩터링합니다(#39871).</li>
+<li><code>AirflowInternalRuntimeError</code> for raise <code>non catchable</code> 오류 추가(#38778)</li>
+<li>러프 버전 범프 0.4.5 (#39849)</li>
+<li><code>pytest</code>를 8.0+(#39450)로 범프합니다.</li>
+<li>TI 인덱스에 대한 오래된 설명 제거(#39470)</li>
+<li><code>back_populates</code> between <code>DagScheduleDatasetReference.dag</code> and <code>DagModel.schedule_dataset_references</code> 구성(#39392)</li>
+<li>끝점.py에서 지원 중단 경고 제거(#39389)</li>
+<li>Airflow 코어의 SQLA 지원 중단 문제 수정(#39211)</li>
+<li>SA에서 직접 클래스 바인딩 속성을 사용합니다(#39198, #39195).</li>
+<li>TaskContextLogger의 스택 수준 수정(#39142)</li>
+<li>DAG 수집 중 경고 캡처(#39109)</li>
+<li>코어에서 '<code>B028</code>'(명시적 스택 수준 없음) 해결(#39123)</li>
+<li>내장 예외로 인한 섀도잉을 방지하기 위해 모델 <code>ImportError</code> to <code>ParseImportError</code> 이름을 바꿉니다(#39116).</li>
+<li>PythonVenv/외부 운영자에서 cloudpickle을 지원하는 옵션 추가(#38531)</li>
+<li>'<code>SubDagOperator</code>' 예시 경고 억제(#39057)</li>
+<li>콜백 실행 로그 추가(#38892)</li>
+<li>Pydantic V2 모델을 직렬화하려면 <code>model_dump</code> instead of <code>dict</code>를 사용하십시오(#38933).</li>
+<li>명령 줄 바꿈을 방지하기 위해 치트 시트 열 확대(#38888)</li>
+<li>Hatchling을 최신 버전(1.22.5)으로 업데이트합니다(#38780).</li>
+<li>UV를 0.1.29로 범프(#38758)</li>
+<li>공급자 테스트 수정 중에 발견된 누락된 직렬화를 추가합니다(#41252).</li>
+<li>/airflow/www에서 7.5.5에서 7.5.10로 <code>ws</code> 범프(#40288)</li>
+<li>TriggerDagRunOperator의 allowed/failed_states 입력 개선(#39855)</li>
+</ul>
+<h2>문서 전용 변경 사항</h2>
+<ul>
+<li>'자체 공급자 생성 방법' 페이지에 '<code>filesystems`` and ``dataset-uris</code>' 추가(#40801)</li>
+<li>Airflow 저장소에서 (TM)을 (R)로 수정합니다(#40783).</li>
+<li>airflow.cfg 예에서 <code>otel_on</code>를 True로 설정합니다(#40712).</li>
+<li>_AIRFLOW_PATCH_GEVENT에 대한 경고 추가(#40677)</li>
+<li>Airflow 3 논의 후 다중 팀 다이어그램 제안 업데이트(#40671)</li>
+<li>MSSQL이 지원되지 않으며 더 이상 작동하지 않는다는 더 강력한 경고를 추가합니다(#40565).</li>
+<li>하우투에서 잘못된 Mac 메뉴 구조 수정(#40440)</li>
+<li>문서에서 k8s 지원 버전 업데이트(#39878)</li>
+<li>청취자를 위한 호환성 참고 사항 추가(#39544)</li>
+<li>문서 예시의 가장자리 라벨 이미지를 새로운 그래프 보기로 업데이트합니다(#38802).</li>
+<li>UI 문서 스크린샷 업데이트(#38680)</li>
+<li>&quot;REST API를 통해 대기 중인 데이터 세트 이벤트 조작&quot; 섹션 추가(#41022)</li>
+<li>docker compose의 보안 보장 부족에 대한 정보 추가(#41072)</li>
+<li>사용 매개변수 섹션에 예제 dag에 대한 링크를 추가합니다(#41031).</li>
+<li><code>task_id</code> from <code>send_email</code> to <code>send_email_notification</code> in <code>taskflow.rst</code> 변경(#41060)</li>
+<li>역방향 프록시 문서에서 불필요한 nginx 리디렉션 규칙을 제거합니다(#38953).</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>소스</strong> <a href="https://github.com/apache/airflow">apache/airflow</a> · <code>2.10.0</code> · 2024-08-16 · <a href="https://github.com/apache/airflow/releases/tag/2.10.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>airflow 2.10.0</h1>
+<h2>Highlights</h2>
+<ul>
+<li><strong>Dataset schedules only advance while a DAG is active</strong> (#38891) — Events received while a DAG is paused or removed no longer satisfy its schedule when it returns. Event-driven integrations must account for this breaking change; time-based scheduling, including <code>DatasetOrTimeSchedule</code>, remains unchanged.</li>
+<li><strong><code>try_number</code> is fixed when a task is scheduled</strong> (#39336) — It no longer increments at worker startup and stays constant through reschedule/deferral cycles; only a new try increments it. Custom runners using <code>ti.run()</code> or <code>airflow tasks run</code> must stop relying on automatic increments.</li>
+<li><strong>FAB logout now requires POST and CSRF protection</strong> (#40145) — All FAB authentication views changed <code>/logout</code> from <code>GET</code> to <code>POST</code>. Update custom templates, automation, bookmarks, and proxy rules to submit a valid CSRF-protected POST.</li>
+<li><strong>Multiple executors can be assigned per DAG or task</strong> (#40701, #38474) — A single DAG can mix executor types through the new executor field and operator parameter. The capability remains experimental, so validate executor/task compatibility before production adoption.</li>
+<li><strong>OpenTelemetry tracing joins metrics support</strong> (#37948) — Airflow emits scheduler, triggerer, executor, processor, and DAG-run traces to OTLP-compatible endpoints. Plan exporter configuration, sampling, and cardinality controls before enabling it broadly.</li>
+<li><strong>Usage telemetry is collected by default</strong> (#39510) — Scarf gathers basic operational usage data. Compliance-sensitive deployments should explicitly set <code>[usage_data_collection]enabled = False</code> or <code>SCARF_ANALYTICS=false</code> and verify the setting across all environments.</li>
+</ul>
+<h1>Significant Changes</h1>
+<h2>Datasets no longer trigger inactive DAGs (#38891)</h2>
+<p>Previously, when a DAG is paused or removed, incoming dataset events would still
+trigger it, and the DAG would run when it is unpaused or added back in a DAG
+file. This has been changed; a DAG's dataset schedule can now only be satisfied
+by events that occur when the DAG is active. While this is a breaking change,
+the previous behavior is considered a bug.</p>
+<p>The behavior of time-based scheduling is unchanged, including the timetable part
+of <code>DatasetOrTimeSchedule</code>.</p>
+<h2><code>try_number</code> is no longer incremented during task execution (#39336)</h2>
+<p>Previously, the try number (<code>try_number</code>) was incremented at the beginning of task execution on the worker. This was problematic for many reasons.
+For one it meant that the try number was incremented when it was not supposed to, namely when resuming from reschedule or deferral. And it also resulted in
+the try number being &quot;wrong&quot; when the task had not yet started. The workarounds for these two issues caused a lot of confusion.</p>
+<p>Now, instead, the try number for a task run is determined at the time the task is scheduled, and does not change in flight, and it is never decremented.
+So after the task runs, the observed try number remains the same as it was when the task was running; only when there is a &quot;new try&quot; will the try number be incremented again.</p>
+<p>One consequence of this change is, if users were &quot;manually&quot; running tasks (e.g. by calling <code>ti.run()</code> directly, or command line <code>airflow tasks run</code>),
+try number will no longer be incremented. Airflow assumes that tasks are always run after being scheduled by the scheduler, so we do not regard this as a breaking change.</p>
+<h2><code>/logout</code> endpoint in FAB Auth Manager is now CSRF protected (#40145)</h2>
+<p>The <code>/logout</code> endpoint's method in FAB Auth Manager has been changed from <code>GET</code> to <code>POST</code> in all existing
+AuthViews (<code>AuthDBView</code>, <code>AuthLDAPView</code>, <code>AuthOAuthView</code>, <code>AuthOIDView</code>, <code>AuthRemoteUserView</code>), and
+now includes CSRF protection to enhance security and prevent unauthorized logouts.</p>
+<h2>OpenTelemetry Traces for Apache Airflow (#37948).</h2>
+<p>This new feature adds capability for Apache Airflow to emit 1) airflow system traces of scheduler,
+triggerer, executor, processor 2) DAG run traces for deployed DAG runs in OpenTelemetry format. Previously, only metrics were supported which emitted metrics in OpenTelemetry.
+This new feature will add richer data for users to use OpenTelemetry standard to emit and send their trace data to OTLP compatible endpoints.</p>
+<h2>Decorator for Task Flow <code>(@skip_if, @run_if)</code> to make it simple to apply whether or not to skip a Task. (#41116)</h2>
+<p>This feature adds a decorator to make it simple to skip a Task.</p>
+<h2>Using Multiple Executors Concurrently (#40701)</h2>
+<p>Previously known as hybrid executors, this new feature allows Airflow to use multiple executors concurrently. DAGs, or even individual tasks, can be configured
+to use a specific executor that suits its needs best. A single DAG can contain tasks all using different executors. Please see the Airflow documentation for
+more details. Note: This feature is still experimental. See <code>documentation on Executor &lt;https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/executor/index.html#using-multiple-executors-concurrently&gt;</code>_ for a more detailed description.</p>
+<h2>Scarf based telemetry: Does Airflow collect any telemetry data? (#39510)</h2>
+<p>Airflow integrates Scarf to collect basic usage data during operation. Deployments can opt-out of data collection by setting the <code>[usage_data_collection]enabled</code> option to False, or the SCARF_ANALYTICS=false environment variable.
+See <code>FAQ on this &lt;https://airflow.apache.org/docs/apache-airflow/stable/faq.html#does-airflow-collect-any-telemetry-data&gt;</code>_ for more information.</p>
+<h2>New Features</h2>
+<ul>
+<li>AIP-61 Hybrid Execution (<a href="https://github.com/apache/airflow/pulls?q=is%3Apr+label%3Aarea%3Ahybrid-executors+is%3Aclosed+milestone%3A%22Airflow+2.10.0%22">AIP-61</a>)</li>
+<li>AIP-62 Getting Lineage from Hook Instrumentation (<a href="https://github.com/apache/airflow/pulls?q=is%3Apr+is%3Amerged+label%3AAIP-62+milestone%3A%22Airflow+2.10.0%22">AIP-62</a>)</li>
+<li>AIP-64 TaskInstance Try History (<a href="https://github.com/apache/airflow/pulls?q=is%3Apr+is%3Amerged+label%3AAIP-64+milestone%3A%22Airflow+2.10.0%22">AIP-64</a>)</li>
+<li>AIP-44 Internal API (<a href="https://github.com/apache/airflow/pulls?q=is%3Apr+label%3AAIP-44+milestone%3A%22Airflow+2.10.0%22+is%3Aclosed">AIP-44</a>)</li>
+<li>Enable ending the task directly from the triggerer without going into the worker. (#40084)</li>
+<li>Extend dataset dependencies (#40868)</li>
+<li>Feature/add token authentication to internal api (#40899)</li>
+<li>Add DatasetAlias to support dynamic Dataset Event Emission and Dataset Creation (#40478)</li>
+<li>Add example DAGs for inlet_events (#39893)</li>
+<li>Implement <code>accessors</code> to read dataset events defined as inlet (#39367)</li>
+<li>Decorator for Task Flow, to make it simple to apply whether or not to skip a Task. (#41116)</li>
+<li>Add start execution from triggerer support to dynamic task mapping (#39912)</li>
+<li>Add try_number to log table (#40739)</li>
+<li>Added ds_format_locale method in macros which allows localizing datetime formatting using Babel (#40746)</li>
+<li>Add DatasetAlias to support dynamic Dataset Event Emission and Dataset Creation (#40478, #40723, #40809, #41264, #40830, #40693, #41302)</li>
+<li>Use sentinel to mark dag as removed on re-serialization (#39825)</li>
+<li>Add parameter for the last number of queries to the DB in DAG file processing stats (#40323)</li>
+<li>Add prototype version dark mode for Airflow UI (#39355)</li>
+<li>Add ability to mark some tasks as successful in <code>dag test</code>  (#40010)</li>
+<li>Allow use of callable for template_fields (#37028)</li>
+<li>Filter running/failed and active/paused dags on the home page(#39701)</li>
+<li>Add metrics about task CPU and memory usage (#39650)</li>
+<li>UI changes for DAG Re-parsing feature (#39636)</li>
+<li>Add Scarf based telemetry (#39510, #41318)</li>
+<li>Add dag re-parsing request endpoint (#39138)</li>
+<li>Redirect to new DAGRun after trigger from Grid view (#39569)</li>
+<li>Display <code>endDate</code> in task instance tooltip. (#39547)</li>
+<li>Implement <code>accessors</code> to read dataset events defined as inlet (#39367, #39893)</li>
+<li>Add color to log lines in UI for error and warnings based on keywords (#39006)</li>
+<li>Add Rendered k8s pod spec tab to ti details view (#39141)</li>
+<li>Make audit log before/after filterable (#39120)</li>
+<li>Consolidate grid collapse actions to a single full screen toggle (#39070)</li>
+<li>Implement Metadata to emit runtime extra (#38650)</li>
+<li>Add executor field to the DB and parameter to the operators (#38474)</li>
+<li>Implement context accessor for DatasetEvent extra (#38481)</li>
+<li>Add dataset event info to dag graph (#41012)</li>
+<li>Add button to toggle datasets on/off in dag graph (#41200)</li>
+<li>Add <code>run_if</code> &amp; <code>skip_if</code> decorators (#41116)</li>
+<li>Add dag_stats rest api endpoint (#41017)</li>
+<li>Add listeners for Dag import errors (#39739)</li>
+<li>Allowing DateTimeSensorAsync, FileSensor and TimeSensorAsync to start execution from trigger during dynamic task mapping (#41182)</li>
+</ul>
+<h2>Improvements</h2>
+<ul>
+<li>Allow set Dag Run resource into Dag Level permission: extends Dag's access_control feature to allow Dag Run resource permissions. (#40703)</li>
+<li>Improve security and error handling for the internal API (#40999)</li>
+<li>Datasets UI Improvements (#40871)</li>
+<li>Change DAG Audit log tab to Event Log (#40967)</li>
+<li>Make standalone dag file processor works in DB isolation mode (#40916)</li>
+<li>Show only the source on the consumer DAG page and only triggered DAG run in the producer DAG page (#41300)</li>
+<li>Update metrics names to allow multiple executors to report metrics (#40778)</li>
+<li>Format DAG run count (#39684)</li>
+<li>Update styles for <code>renderedjson</code> component (#40964)</li>
+<li>Improve ATTRIBUTE_REMOVED sentinel to use class and more context (#40920)</li>
+<li>Make XCom display as react json (#40640)</li>
+<li>Replace usages of task context logger with the log table (#40867)</li>
+<li>Rollback for all retry exceptions (#40882) (#40883)</li>
+<li>Support rendering ObjectStoragePath value (#40638)</li>
+<li>Add try_number and map_index as params for log event endpoint (#40845)</li>
+<li>Rotate fernet key in batches to limit memory usage (#40786)</li>
+<li>Add gauge metric for 'last_num_of_db_queries' parameter (#40833)</li>
+<li>Set parallelism log messages to warning level for better visibility (#39298)</li>
+<li>Add error handling for encoding the dag runs (#40222)</li>
+<li>Use params instead of dag_run.conf in example DAG (#40759)</li>
+<li>Load Example Plugins with Example DAGs (#39999)</li>
+<li>Stop deferring TimeDeltaSensorAsync task when the target_dttm is in the past (#40719)</li>
+<li>Send important executor logs to task logs (#40468)</li>
+<li>Open external links in new tabs (#40635)</li>
+<li>Attempt to add ReactJSON view to rendered templates (#40639)</li>
+<li>Speeding up regex match time for custom warnings (#40513)</li>
+<li>Refactor DAG.dataset_triggers into the timetable class (#39321)</li>
+<li>add next_kwargs to StartTriggerArgs (#40376)</li>
+<li>Improve UI error handling (#40350)</li>
+<li>Remove double warning in CLI  when config value is deprecated (#40319)</li>
+<li>Implement XComArg concat() (#40172)</li>
+<li>Added <code>get_extra_dejson</code> method with nested parameter which allows you to specify if you want the nested json as string to be also deserialized (#39811)</li>
+<li>Add executor field to the task instance API (#40034)</li>
+<li>Support checking for db path absoluteness on Windows (#40069)</li>
+<li>Introduce StartTriggerArgs and prevent start trigger initialization in scheduler (#39585)</li>
+<li>Add task documentation to details tab in grid view (#39899)</li>
+<li>Allow executors to be specified with only the class name of the Executor (#40131)</li>
+<li>Remove obsolete conditional logic related to try_number (#40104)</li>
+<li>Allow Task Group Ids to be passed as branches in BranchMixIn (#38883)</li>
+<li>Javascript connection form will apply CodeMirror to all textarea's dynamically (#39812)</li>
+<li>Determine needs_expansion at time of serialization (#39604)</li>
+<li>Add indexes on dag_id column in referencing tables to speed up deletion of dag records (#39638)</li>
+<li>Add task failed dependencies to details page (#38449)</li>
+<li>Remove webserver try_number adjustment (#39623)</li>
+<li>Implement slicing in lazy sequence (#39483)</li>
+<li>Unify lazy db sequence implementations (#39426)</li>
+<li>Add <code>__getattr__</code> to task decorator stub (#39425)</li>
+<li>Allow passing labels to FAB Views registered via Plugins (#39444)</li>
+<li>Simpler error message when trying to offline migrate with sqlite (#39441)</li>
+<li>Add soft_fail to TriggerDagRunOperator (#39173)</li>
+<li>Rename &quot;dataset event&quot; in context to use &quot;outlet&quot; (#39397)</li>
+<li>Resolve <code>RemovedIn20Warning</code> in <code>airflow task</code> command (#39244)</li>
+<li>Determine fail_stop on client side when db isolated (#39258)</li>
+<li>Refactor cloudpickle support in Python operators/decorators (#39270)</li>
+<li>Update trigger kwargs migration to specify existing_nullable (#39361)</li>
+<li>Allowing tasks to start execution directly from triggerer without going to worker (#38674)</li>
+<li>Better <code>db migrate</code> error messages (#39268)</li>
+<li>Add stacklevel into the <code>suppress_and_warn</code> warning (#39263)</li>
+<li>Support searching by dag_display_name (#39008)</li>
+<li>Allow sort by on all fields in MappedInstances.tsx (#38090)</li>
+<li>Expose count of scheduled tasks in metrics (#38899)</li>
+<li>Use <code>declarative_base</code> from <code>sqlalchemy.orm</code> instead of <code>sqlalchemy.ext.declarative</code> (#39134)</li>
+<li>Add example DAG to demonstrate emitting approaches (#38821)</li>
+<li>Give <code>on_task_instance_failed</code> access to the error that caused the failure (#38155)</li>
+<li>Simplify dataset serialization (#38694)</li>
+<li>Add heartbeat recovery message to jobs (#34457)</li>
+<li>Remove select_column option in TaskInstance.get_task_instance (#38571)</li>
+<li>Don't create session in get_dag if not reading dags from database (#38553)</li>
+<li>Add a migration script for encrypted trigger kwargs (#38358)</li>
+<li>Implement render_templates on TaskInstancePydantic (#38559)</li>
+<li>Handle optional session in _refresh_from_db (#38572)</li>
+<li>Make type annotation less confusing in task_command.py (#38561)</li>
+<li>Use fetch_dagrun directly to avoid session creation (#38557)</li>
+<li>Added <code>output_processor</code> parameter to <code>BashProcessor</code> (#40843)</li>
+<li>Improve serialization for Database Isolation Mode (#41239)</li>
+<li>Only orphan non-orphaned Datasets (#40806)</li>
+<li>Adjust gantt width based on task history dates (#41192)</li>
+<li>Enable scrolling on legend with high number of elements. (#41187)</li>
+</ul>
+<h2>Bug Fixes</h2>
+<ul>
+<li>Bugfix for get_parsing_context() when ran with LocalExecutor (#40738)</li>
+<li>Validating provider documentation urls before displaying in views (#40933)</li>
+<li>Move import to make PythonOperator working on Windows (#40424)</li>
+<li>Fix dataset_with_extra_from_classic_operator example DAG (#40747)</li>
+<li>Call listener on_task_instance_failed() after ti state is changed (#41053)</li>
+<li>Add <code>never_fail</code> in BaseSensor (#40915)</li>
+<li>Fix tasks API endpoint when DAG doesn't have <code>start_date</code> (#40878)</li>
+<li>Fix and adjust URL generation for UI grid and older runs (#40764)</li>
+<li>Rotate fernet key optimization (#40758)</li>
+<li>Fix class instance vs. class type in validate_database_executor_compatibility() call (#40626)</li>
+<li>Clean up dark mode (#40466)</li>
+<li>Validate expected types for args for DAG, BaseOperator and TaskGroup (#40269)</li>
+<li>Exponential Backoff Not Functioning in BaseSensorOperator Reschedule Mode (#39823)</li>
+<li>local task job: add timeout, to not kill on_task_instance_success listener prematurely (#39890)</li>
+<li>Move Post Execution Log Grouping behind Exception Print (#40146)</li>
+<li>Fix triggerer race condition in HA setting (#38666)</li>
+<li>Pass triggered or existing DAG Run logical date to DagStateTrigger (#39960)</li>
+<li>Passing <code>external_task_group_id</code> to <code>WorkflowTrigger</code> (#39617)</li>
+<li>ECS Executor: Set tasks to RUNNING state once active (#39212)</li>
+<li>Only heartbeat if necessary in backfill loop (#39399)</li>
+<li>Fix trigger kwarg encryption migration (#39246)</li>
+<li>Fix decryption of trigger kwargs when downgrading. (#38743)</li>
+<li>Fix wrong link in TriggeredDagRuns (#41166)</li>
+<li>Pass MapIndex to LogLink component for external log systems (#41125)</li>
+<li>Add NonCachingRotatingFileHandler for worker task (#41064)</li>
+<li>Add argument include_xcom in method resolve an optional value (#41062)</li>
+<li>Sanitizing file names in example_bash_decorator DAG (#40949)</li>
+<li>Show dataset aliases in dependency graphs (#41128)</li>
+<li>Render Dataset Conditions in DAG Graph view (#41137)</li>
+<li>Add task duration plot across dagruns (#40755)</li>
+<li>Add start execution from trigger support for existing core sensors (#41021)</li>
+<li>add example dag for dataset_alias (#41037)</li>
+<li>Add dataset alias unique constraint and remove wrong dataset alias removing logic (#41097)</li>
+<li>Set &quot;has_outlet_datasets&quot; to true if &quot;dataset alias&quot; exists (#41091)</li>
+<li>Make HookLineageCollector group datasets by (#41034)</li>
+<li>Enhance start_trigger_args serialization (#40993)</li>
+<li>Refactor <code>BaseSensorOperator</code> introduce <code>skip_policy</code> parameter (#40924)</li>
+<li>Fix viewing logs from triggerer when task is deferred (#41272)</li>
+<li>Refactor how triggered dag run url is replaced (#41259)</li>
+<li>Added support for additional sql alchemy session args (#41048)</li>
+<li>Allow empty list in TriggerDagRun failed_state (#41249)</li>
+<li>Clean up the exception handler when run_as_user is the airflow user  (#41241)</li>
+<li>Collapse docs when click and folded (#41214)</li>
+<li>Update updated_at when saving to db as session.merge does not trigger on-update (#40782)</li>
+<li>Fix query count statistics when parsing DAF file (#41149)</li>
+<li>Method Resolution Order in operators without <code>__init__</code> (#41086)</li>
+<li>Ensure try_number incremented for empty operator (#40426)</li>
+</ul>
+<h2>Miscellaneous</h2>
+<ul>
+<li>Remove the Experimental flag from <code>OTel</code> Traces (#40874)</li>
+<li>Bump packaging version to 23.0 in order to fix issue with older otel (#40865)</li>
+<li>Simplify _auth_manager_is_authorized_map function (#40803)</li>
+<li>Use correct unknown executor exception in scheduler job (#40700)</li>
+<li>Add D1 <code>pydocstyle</code> rules to pyproject.toml (#40569)</li>
+<li>Enable enforcing <code>pydocstyle</code> rule D213 in ruff. (#40448, #40464)</li>
+<li>Update <code>Dag.test()</code> to run with an executor if desired (#40205)</li>
+<li>Update jest and babel minor versions (#40203)</li>
+<li>Refactor BashOperator and Bash decorator for consistency and simplicity (#39871)</li>
+<li>Add <code>AirflowInternalRuntimeError</code> for raise <code>non catchable</code> errors (#38778)</li>
+<li>ruff version bump 0.4.5 (#39849)</li>
+<li>Bump <code>pytest</code> to 8.0+ (#39450)</li>
+<li>Remove stale comment about TI index (#39470)</li>
+<li>Configure <code>back_populates</code> between <code>DagScheduleDatasetReference.dag</code> and <code>DagModel.schedule_dataset_references</code> (#39392)</li>
+<li>Remove deprecation warnings in endpoints.py (#39389)</li>
+<li>Fix SQLA deprecations in Airflow core (#39211)</li>
+<li>Use class-bound attribute directly in SA (#39198, #39195)</li>
+<li>Fix stacklevel for TaskContextLogger (#39142)</li>
+<li>Capture warnings during collect DAGs (#39109)</li>
+<li>Resolve <code>B028</code> (no-explicit-stacklevel) in core (#39123)</li>
+<li>Rename model <code>ImportError</code> to <code>ParseImportError</code> for avoid shadowing with builtin exception (#39116)</li>
+<li>Add option to support cloudpickle in PythonVenv/External Operator (#38531)</li>
+<li>Suppress <code>SubDagOperator</code> examples warnings (#39057)</li>
+<li>Add log for running callback (#38892)</li>
+<li>Use <code>model_dump</code> instead of <code>dict</code> for serialize Pydantic V2 model (#38933)</li>
+<li>Widen cheat sheet column to avoid wrapping commands (#38888)</li>
+<li>Update hatchling to latest version (1.22.5) (#38780)</li>
+<li>bump uv to 0.1.29 (#38758)</li>
+<li>Add missing serializations found during provider tests fixing (#41252)</li>
+<li>Bump <code>ws</code> from 7.5.5 to 7.5.10 in /airflow/www (#40288)</li>
+<li>Improve typing for allowed/failed_states in TriggerDagRunOperator (#39855)</li>
+</ul>
+<h2>Doc Only Changes</h2>
+<ul>
+<li>Add <code>filesystems</code> and <code>dataset-uris</code> to &quot;how to create your own provider&quot; page (#40801)</li>
+<li>Fix (TM) to (R) in Airflow repository (#40783)</li>
+<li>Set <code>otel_on</code> to True in example airflow.cfg (#40712)</li>
+<li>Add warning for _AIRFLOW_PATCH_GEVENT  (#40677)</li>
+<li>Update multi-team diagram proposal after Airflow 3 discussions (#40671)</li>
+<li>Add stronger warning that MSSQL is not supported and no longer functional (#40565)</li>
+<li>Fix misleading mac menu structure in howto (#40440)</li>
+<li>Update k8s supported version in docs (#39878)</li>
+<li>Add compatibility note for Listeners (#39544)</li>
+<li>Update edge label image in documentation example with the new graph view (#38802)</li>
+<li>Update UI doc screenshots (#38680)</li>
+<li>Add section &quot;Manipulating queued dataset events through REST API&quot; (#41022)</li>
+<li>Add information about lack of security guarantees for docker compose (#41072)</li>
+<li>Add links to example dags in use params section (#41031)</li>
+<li>Change <code>task_id</code> from <code>send_email</code> to <code>send_email_notification</code> in <code>taskflow.rst</code> (#41060)</li>
+<li>Remove unnecessary nginx redirect rule from reverse proxy documentation (#38953)</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/apache/airflow">apache/airflow</a> · <code>2.10.0</code> · 2024-08-16 · <a href="https://github.com/apache/airflow/releases/tag/2.10.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/airflow/2.10.1" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>2.10.1</span> </a> <a href="/releases/airflow/1.15.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>1.15.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/apache/airflow/releases/tag/2.10.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/apache/airflow" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>apache/airflow</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class data-astro-cid-leljebqj>데이터 세트는 더 이상 비활성 DAG를 트리거하지 않습니다. (#38891)</a><a href="#" class data-astro-cid-leljebqj>trynumber는 작업 실행 중에 더 이상 증가하지 않습니다. (#39336)</a><a href="#" class data-astro-cid-leljebqj>FAB 인증 관리자의 &#39;/logout&#39; 엔드포인트가 이제 CSRF로 보호됩니다(#40145).</a><a href="#" class data-astro-cid-leljebqj>OpenTelemetry Apache Airflow에 대한 추적(#37948).</a><a href="#" class data-astro-cid-leljebqj>작업 건너뛰기 여부를 간단하게 적용할 수 있는 작업 흐름 (@skipif, @runif)용 데코레이터입니다. (#41116)</a><a href="#" class data-astro-cid-leljebqj>여러 실행자를 동시에 사용하기(#40701)</a><a href="#" class data-astro-cid-leljebqj>스카프 기반 원격 분석: Airflow는 원격 분석 데이터를 수집하나요? (#39510)</a><a href="#" class data-astro-cid-leljebqj>새로운 기능</a><a href="#" class data-astro-cid-leljebqj>개선 사항</a><a href="#" class data-astro-cid-leljebqj>버그 수정</a><a href="#" class data-astro-cid-leljebqj>기타</a><a href="#" class data-astro-cid-leljebqj>문서 전용 변경 사항</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/airflow/1.0.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.0.0</span> <span class="d" data-astro-cid-leljebqj>26-11-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/airflow/3.4.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>3.4.0</span> <span class="d" data-astro-cid-leljebqj>26-11-06</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/airflow/3.3.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>3.3.2</span> <span class="d" data-astro-cid-leljebqj>26-09-17</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/airflow/3.3.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>3.3.1</span> <span class="d" data-astro-cid-leljebqj>26-08-12</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/airflow/3.3.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>3.3.0</span> <span class="d" data-astro-cid-leljebqj>26-07-06</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/airflow/1.22.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>1.22.0</span> <span class="d" data-astro-cid-leljebqj>26-06-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/airflow/0.1.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>0.1.5</span> <span class="d" data-astro-cid-leljebqj>26-06-03</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/airflow/3.2.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>3.2.2</span> <span class="d" data-astro-cid-leljebqj>26-05-29</span> </a> </li> </ul> <a href="/ko/releases/airflow" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 79 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

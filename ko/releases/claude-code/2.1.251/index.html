@@ -1,0 +1,481 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>claude-code v2.1.251 — STAGS NextStack</title><meta name="description" content="Added PreModelSwitch and PostModelSwitch hook events (block, confirm, or annotate a model switch); SessionStart resume hooks now receive session staleness and the estimated re-cache cost"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/claude-code/2.1.251/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="claude-code v2.1.251 — STAGS NextStack"><meta property="og:description" content="Added PreModelSwitch and PostModelSwitch hook events (block, confirm, or annotate a model switch); SessionStart resume hooks now receive session staleness and the estimated re-cache cost"><meta property="og:url" content="https://www.stags.cn/ko/releases/claude-code/2.1.251/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/claude-code/2.1.251/#article","headline":"claude-code v2.1.251 release notes","datePublished":"2026-08-28","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/anthropics/claude-code"},"opinion":"보안 또는 후크 자동화 사용자는 프로젝트 수준 환경을 업그레이드하고 마이그레이션해야 합니다. 나머지는 기다릴 수 있습니다."}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/claude-code/2.1.251/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/claude-code/claude-code_v2.1.251" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/claude-code/2.1.251/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/claude-code/2.1.251/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/claude-code/2.1.251/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/claude-code/2.1.251/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/claude-code/2.1.251/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/claude-code/2.1.251/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/claude-code/2.1.251/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/claude-code/2.1.251/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/claude-code/2.1.251/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/claude-code/2.1.251/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/claude-code/2.1.251/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/claude-code/2.1.251/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/claude-code/2.1.251/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/claude-code/2.1.251/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/claude-code/2.1.251/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/claude-code/2.1.251/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/claude-code/2.1.251/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/claude-code/2.1.251/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/claude-code/2.1.251/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/claude-code/2.1.251/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/claude-code/2.1.251/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/claude-code/2.1.251/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/claude-code/2.1.251/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/claude-code/2.1.251/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/claude-code/2.1.251/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/claude-code/2.1.251/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/claude-code/2.1.251/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/claude-code/2.1.251/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/claude-code/2.1.251/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/claude-code/2.1.251/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/claude-code/2.1.251/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/claude-code/2.1.251/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/claude-code/2.1.251/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/claude-code" data-astro-cid-leljebqj>claude-code</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>claude-code</span> v2.1.251 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>6528 단어 · 17 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--patch" data-astro-cid-leljebqj>반점</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 8월 28일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/claude-code/2.1.251/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div> <p class="verdict-text" data-astro-cid-leljebqj>보안 또는 후크 자동화 사용자는 프로젝트 수준 환경을 업그레이드하고 마이그레이션해야 합니다. 나머지는 기다릴 수 있습니다.</p> <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>안전</span><span class="tag" data-astro-cid-leljebqj>후크 자동화</span> </span> </div> <div class="verdict-row verdict-risk" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>위험 참고 사항</span> <span data-astro-cid-leljebqj>심볼릭 링크 권한 우회 수정, 프로젝트 수준 환경 변수를 마이그레이션해야 함</span> </div>   </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：claude-code v2.1.251" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">claude-code v2.1.251 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">claude --</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">missing subcom</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">adds attach, l</text>
+<rect x="415.5" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/cost</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">basic cost out</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">per-session pr</text>
+<rect x="649.0" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/usage</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no spend limit</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Spend limit ba</text>
+<rect x="882.5" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">.claude/s</text>
+<text x="896.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">could set CLAU</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">these variable</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Sessions, su</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Remote Co</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">status-only fo</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">foreground sub</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">agent tea</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">teammate final</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">final answer a</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">backgroun</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">could not repl</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">replies addres</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cloud ses</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">told Claude mo</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">no spurious ch</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">File tools, </text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">file tool</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">followed symli</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">symlink swap b</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Grep/Glob</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Read(...) deny</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">deny rules app</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Workflow </text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">read/quoted sc</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">permission che</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">hooks</text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no model-switc</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">PreModelSwitch</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Config data,</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">project s</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">project settin</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">blocked; manag</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gateway p</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stored Anthrop</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">inactive profi</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">native bi</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">larger binary</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reduced by ~5 </text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLAUDE_CO</text>
+<text x="896.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">overrode agent</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">supplies defau</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Substantive security-and-reliability release: symlink/path-traversal hardening plus background-session and streaming fixes make upgrading broadly worthwhile, though users on stable interactive workflows can defer.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>클로드 코드 v2.1.251</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>보안 강화</strong> — <code>Read</code>/<code>Write</code>/<code>Edit</code>, <code>Grep</code>/<code>Glob</code> 및 <code>Workflow</code>에서 심볼릭 링크 기반 권한 우회를 수정합니다. 플러그인 명령 경로 탐색을 거부합니다. Bash 산술 할당이 자동 승인되는 것을 중지합니다. 샌드박스 명령이 도구 출력 파일을 대체하는 것을 방지합니다. 프로젝트 설정에서는 더 이상 자세한 추적 또는 원시 API 본문 로깅을 활성화할 수 없으며 위험한 관리형 샌드박스 설정 또는 자격 증명/라우팅 헤더에는 이제 승인이 필요합니다. untrusted 코드, 플러그인 또는 관리형 배포를 실행하는 사용자는 이 업데이트의 우선순위를 정해야 합니다.</li>
+<li><strong>주의가 필요한 구성 변경</strong> — ​​프로젝트 수준 <code>.claude/settings.json</code> <code>env</code>는 더 이상 <code>CLAUDE_CONFIG_DIR</code>, <code>CLAUDE_CODE_TMPDIR</code>, <code>TMPDIR</code>, <code>TMP</code> 또는 <code>TEMP</code>를 설정할 수 없습니다. 업그레이드하기 전에 이를 셸, 사용자 또는 관리 설정으로 이동하세요. <code>CLAUDE_CODE_SUBAGENT_MODEL</code>는 이제 에이전트의 <code>model:</code> 또는 명시적인 생성별 모델을 재정의하는 대신 기본값을 제공합니다. 시트 기반 Enterprise 구독도 기본적으로 Opus 5로 설정됩니다.</li>
+<li><strong>에이전트 제어 및 원격 제어</strong> — 새로운 <code>PreModelSwitch</code> 및 <code>PostModelSwitch</code> 후크는 모델 스위치를 차단, 확인 또는 주석을 달 수 있으며, 재개 시간 <code>SessionStart</code> 후크는 비활성 및 예상 재캐시 비용을 수신합니다. 이제 포그라운드 하위 에이전트 도구 호출 및 결과가 원격 제어로 스트리밍됩니다. 백그라운드 하위 에이전트는 상태만 유지됩니다. 이러한 변경 사항은 주로 게이트 자동화 및 원격 디버깅 워크플로에 도움이 됩니다.</li>
+<li><strong>비용 및 캐시 가시성</strong> — <code>/cost</code>는 일치하는 <code>prompt_cache</code> 상태 표시줄 개체를 사용하여 세션당 캐시 적중률, 누락, 다시 캐시된 토큰, 웜/콜드 분석을 추가합니다. <code>/usage</code>에는 지출 한도 표시줄과 <code>rate_limits.spend_limit</code>가 추가되어 Claude 앱 게이트웨이 사용자에게 유용합니다. 게이트웨이 지출 한도나 캐시 조정이 필요한 개발자는 이러한 기능을 건너뛸 수 있습니다.</li>
+<li><strong>신뢰성 및 업그레이드 평결</strong> — 이는 재태그가 아닌 실질적인 릴리스입니다. 사고 전용 회전 실패, <code>stream-json</code> 도구 결과 손실, 백그라운드 세션/작업 트리 편집, 병렬 하위 에이전트가 있는 TUI 지연, SDK 핸드셰이크 중단 및 여러 게이트웨이/데스크톱 전달 문제를 수정합니다. 또한 기본 바이너리를 약 5MB 줄이고 중복 UI 렌더링을 줄입니다. 업그레이드는 보안 및 백그라운드/클라우드 워크플로우에 있어서 대체로 가치가 있습니다. 안정적이고 영향을 받지 않는 대화형 작업 흐름을 사용하는 사용자는 편의를 위해 연기할 수 있지만 보안 수정 사항을 놓칠 수 있습니다.</li>
+</ul>
+<h2>달라진 점</h2>
+<ul>
+<li><code>PreModelSwitch</code> 및 <code>PostModelSwitch</code> 후크 이벤트가 추가되었습니다(모델 스위치 차단, 확인 또는 주석 달기). <code>SessionStart</code> 재개 후크는 이제 세션 비활성 및 예상 재캐시 비용을 수신합니다.</li>
+<li>원격 제어 clients에 포그라운드 하위 에이전트의 도구 호출 및 결과에 대한 라이브 스트리밍이 추가되었습니다(백그라운드 하위 에이전트, 기본값은 여전히 상태만 표시함).</li>
+<li>지출 한도가 있는 Claude 앱 게이트웨이 뒤에 있는 개발자를 위한 <code>/usage</code> 및 <code>rate_limits.spend_limit</code> 상태 줄 필드에 지출 한도 표시줄을 추가했습니다.</li>
+<li><code>/cost</code>(적중률, 실패, 다시 캐시된 토큰, 웜/콜드)에 세션별 프롬프트 캐시 라인과 상태 라인 스크립트에 일치하는 <code>prompt_cache</code> 개체를 추가했습니다.</li>
+<li><code>claude --help</code>에 <code>attach</code>, <code>logs</code>, <code>stop</code>, <code>respawn</code> 및 <code>rm</code>가 추가되었습니다. 실행 중인 백그라운드 세션에 대한 <code>--resume</code> 메시지는 이제 정확한 <code>claude attach &lt;id&gt;</code> 명령 이름을 지정합니다.</li>
+<li>승인된 위치 외부에서 읽거나 쓸 수 있는 권한 확인 후 작업 디렉터리 내부에서 교체된 심볼릭 링크를 따르는 파일 도구(읽기, 쓰기, 편집)를 수정했습니다.</li>
+<li>마켓플레이스 항목에 선언된 플러그인 명령이 플러그인 디렉토리 외부를 가리킬 수 있는 문제를 수정했습니다. 이러한 경로는 이제 경로 순회 오류로 인해 거부됩니다.</li>
+<li>자세한 베타 추적 또는 원시 API 본문 로깅을 활성화할 수 있는 프로젝트 설정과 관리 설정 또는 호스트 앱에 의해 고정된 OTLP 수집기를 우회하는 낮은 범위의 베타 추적 엔드포인트를 수정했습니다.</li>
+<li>권한 확인이 실행되기 전에 세션이 읽을 수 있는 내용 이외의 <code>scriptPath</code>를 읽는(및 오류 인용) 워크플로 도구를 수정했습니다.</li>
+<li>Grep 및 Glob이 심볼릭 링크된 검색 경로를 통해 도달한 파일에 <code>Read(...)</code> 거부 규칙을 적용하지 않는 문제를 해결했습니다.</li>
+<li>모델이 생각만 하는 회전 후에 &quot;텍스트 콘텐츠 블록은 비어 있지 않아야 합니다&quot; 오류에서 대화가 멈추는 문제를 수정했습니다.</li>
+<li>시작 기본값이 자동 모드인 계정의 경우 자동 모드 대신 기본 모드에서 새로 설치 시 첫 번째 실행이 시작되는 문제를 해결했습니다.</li>
+<li>노력이 xhigh/max이고 생각이 꺼진 경우 &quot;생각이 비활성화되면 노력은 지원되지 않습니다&quot;라는 메시지와 함께 Opus 5 요청이 실패하는 문제를 수정했습니다. 이 경우 노력은 이제 <code>high</code>로 전송됩니다.</li>
+<li>다른 세션에서 전달된 Claude Desktop: <code>SendMessage</code> 메시지에 대한 응답을 수정했습니다. 해당 세션 ID는 이제 &quot;접속할 수 없음&quot;으로 인해 실패하는 대신 Claude Desktop을 통해 전달됩니다.</li>
+<li>많은 병렬 하위 에이전트로 인한 TUI 지연 수정: 이제 초당 진행 틱이 기록에 쌓이는 대신 이전 작업을 대체합니다.</li>
+<li>에이전트 팀 수정: 팀 동료의 최종 답변이 팀 리더에게 전달되지 않음 - 이제 콘텐츠가 없는 &quot;사용 가능&quot; 알림 대신 유휴 알림으로 도착합니다.</li>
+<li>이름이 지정되지 않은 형제 또는 상위 에이전트의 메시지에 백그라운드 하위 에이전트가 응답할 수 없는 문제를 수정했습니다(<code>from</code>는 에이전트 유형이었으며 주소가 아님).</li>
+<li>이미 실행 중인 자동 모드 세션을 기본 모드로 다시 이동하지 않는 세션 중간에 도착하는 관리 설정 <code>disableAutoMode</code>를 수정했습니다.</li>
+<li>현재 Opus 모델에 이미 1M 컨텍스트 창이 있는 경우에도 나타나는 &quot;5배 더 많은 컨텍스트를 위해 Opus 1M으로 전환&quot; 팁이 수정되었습니다.</li>
+<li>저장된 Anthropic 프로필(예: 콘솔 로그인)을 활성 상태로 처리하는 Claude 앱 게이트웨이 세션을 수정했습니다. 이를 <code>/status</code>에 나열하고 이를 사용하여 게이트웨이 401을 다시 시도하지만 요청에서는 이를 사용하지 않습니다.</li>
+<li>호스트가 세션의 초기 모델만 설정했을 때 Claude에게 모델이 변경되었음을 알려주는 클라우드 세션을 수정했습니다.</li>
+<li>조직의 정책에 따라 원격 제어가 비활성화되면 실패를 보고하는 문제를 수정했습니다. 이제 대신 단일 알림이 표시됩니다.</li>
+<li>다른 세션에서 서버가 비활성화되었을 때 실제 해결 방법 대신 일반적인 보류 세부 정보 오류가 표시되는 원격 제어의 <code>/mcp reconnect</code>를 수정했습니다.</li>
+<li><code>--input-format stream-json</code> 수정: 메시지 ID 없이 전송된 client 주입 보조 도구 호출이 첫 번째 호출로 병합되어 이전 세션을 재개할 때를 포함하여 해당 결과가 손실되었습니다.</li>
+<li>디렉터리 변경으로 인해 기존의 동일한 ID 기록에 세션이 재배치될 때 세션 기록이 자동으로 덮어쓰이는 문제를 해결했습니다.</li>
+<li>백그라운드 세션과 해당 하위 에이전트가 <code>git worktree add</code>로 생성한 Git 작업 트리 내에서 파일을 편집할 수 없는 문제를 수정했습니다.</li>
+<li>다른 Claude Code 프로세스가 동시에 플러그인 마켓플레이스를 새로 고칠 때 플러그인 기술 없이 백그라운드 세션이 가끔씩 시작되는 문제를 수정했습니다.</li>
+<li>SSH를 통해 tmux 내부에서 열린 백그라운드 세션에서 텍스트를 선택하는 문제가 수정되었습니다. 이제 OSC 52로 돌아가는 대신 전경 세션처럼 tmux 버퍼에 복사됩니다.</li>
+<li>SDK MCP 서버의 핸드셰이크 승인이 손실된 경우 SDK 및 클라우드 세션이 무기한 중단되는 문제를 해결했습니다. 이제 70초 후에 대기 시간이 초과되고 해당 서버만 실패로 표시됩니다.</li>
+<li>세션이 강제 중지된 후 실행 중인 중단된 세션의 Bash 도구 프로세스를 떠나는 자체 호스팅 실행기를 수정했습니다.</li>
+<li>관리자가 조직의 사용 크레딧 한도를 $0으로 설정한 팀 및 엔터프라이즈 구성원에 대한 <code>/usage-credits</code>가 수정되었습니다. 이제 한도에 도달했다고 말하는 대신 관리자에게 물어볼 수 있습니다.</li>
+<li>GitLab 참조를 직접 가져오는 대신 불운한 GitHub 스타일 가져오기를 먼저 시도하는 gitlab.com 원본의 병합 요청 번호가 있는 <code>--worktree --tmux</code>를 수정했습니다.</li>
+<li><code>emacs -nw</code> 및 <code>micro</code>와 같이 <code>/dev/tty</code>를 여는 편집자의 백그라운드 세션에서 &quot;Emacs가 예기치 않게 종료됩니다&quot;와 함께 Ctrl+G가 실패하는 문제를 수정했습니다.</li>
+<li>널 바이트 충돌 시작이 포함된 <code>additionalDirectories</code> 항목을 수정했거나 SDK 호스트, IDE 또는 후크에서 나온 <code>/add-dir</code> 및 이후 설정 업데이트를 중단했습니다. 지금은 건너뛰었습니다</li>
+<li>MCP 서버 메뉴의 복사 바로가기 수정: 이제 항상 성공을 주장하는 대신 로그인 URL이 복사된 방법을 알려줍니다.</li>
+<li><code>screen</code> 터미널 유형을 사용하는 tmux 세션 및 GNU 화면에서 강조 표시된 블록으로 렌더링되는 기울임꼴 텍스트(예: 세션 요약 줄) 수정</li>
+<li>잘못된 전송 이름을 지정하는 <code>claude mcp add --header</code> 및 <code>claude mcp add-json</code> 도움말 텍스트 수정</li>
+<li>클라우드 세션이 시작되지 않을 때 <code>claude ultrareview</code> 및 <code>/ultrareview</code>가 30분 동안 기다리는 문제를 해결했습니다. 이제 그들은 일찍 멈추고 그 이유를 보고합니다</li>
+<li>정수 쉘 변수(예: <code>OPTIND=1/0</code>, <code>RANDOM=2+2</code>)에 산술 표현식을 할당하는 자동 승인 명령을 확인하는 Bash 권한을 수정했습니다. 이제 승인을 요청하는 메시지가 표시됩니다.</li>
+<li>셸에서 내보낸 Vertex/Bedrock 게이트웨이(<code>ANTHROPIC_*_BASE_URL</code> + <code>CLAUDE_CODE_SKIP_*_AUTH</code>)가 손실되는 백그라운드 세션(<code>←</code>, <code>/background</code>, <code>--bg</code>)을 수정하여 모든 요청이 실패했습니다.</li>
+<li>동일한 계정의 대화형 세션에 여전히 Fable 허용이 있는 동안 Max 요금제의 <code>claude --bg --model fable</code>가 사용 크레딧을 요청하기 위해 중지되는 문제를 해결했습니다.</li>
+<li>무인 세션(예: 에이전트 팀 팀원 창)에 일회성 &quot;자동 모드를 기본값으로 설정&quot; 제안이 표시되는 문제를 수정했습니다. 여기서 길을 잃은 키를 누르면 읽지 않은 채로 수락될 수 있습니다.</li>
+<li>설정이 변경되지 않은 경우 동일한 Claude 앱 게이트웨이에 다시 로그인하면 관리 설정 승인 메시지가 다시 나타나는 문제를 수정했습니다.</li>
+<li><code>/feedback</code>가 비활성화되었다고 보고하는 비활성화된 <code>/bug</code> 및 <code>/share</code>를 수정했습니다. 팁, <code>/help</code> 및 거부 메시지는 조직 정책이나 환경 변수가 <code>/feedback</code>를 끌 때 더 이상 <code>/feedback</code>를 제안하지 않습니다.</li>
+<li>일시적인 GitHub 연결 실패 후 GitHub 설정을 조언하는 클라우드 세션 생성을 수정했습니다. 이제 대신 재시도하라는 메시지가 표시됩니다.</li>
+<li>중복된 UI 재렌더링을 줄여 대화형 세션에서 차례대로 CPU 사용량을 개선했습니다.</li>
+<li>향상된 설치 크기: 기본 바이너리가 약 5MB 더 작습니다.</li>
+<li>향상된 클라우드 세션: Bash 명령 중에 세션의 네트워크 프록시가 연결을 끊을 때 도구 결과는 이제 &quot;연결 재설정&quot; 대신 호스트와 이유의 이름을 지정합니다.</li>
+<li>Claude Code에 구성된 MCP 서버를 &quot;MCP 커넥터 없음&quot; 메시지 대신 클라우드 루틴에 연결할 수 없음을 설명하기 위해 <code>/schedule</code>를 개선했습니다.</li>
+<li>하위 에이전트의 메시지 프레이밍 개선: 발신자가 관련 없는 Claude 세션이 아닌 이 세션 내의 작업자임을 Claude에게 알립니다.</li>
+<li>하위 에이전트 패널 또는 <code>/tasks</code>에서 열린 백그라운드 하위 에이전트 또는 포크 기록을 보는 동안 &quot;@name 메시지...&quot;를 읽을 수 있는 프롬프트 자리 표시자가 개선되었습니다.</li>
+<li>오류 메시지, 메뉴 및 명령 결과에서 MCP 서버 이름의 삭제가 개선되었습니다.</li>
+<li><code>CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST</code>(예: Claude Desktop)에서 Amazon Bedrock 세션 시작이 개선되었습니다. Bedrock 모델 ID 또는 ARN이 지정된 세션은 더 이상 추론 프로필 검색을 기다리지 않습니다.</li>
+<li>마지막으로 승인한 이후 변경된 설정만 나열하도록 관리 설정 승인 대화 상자가 개선되었습니다.</li>
+<li>모델의 도구 호출 형식이 잘못된 경우 재시도 개선: 이제 Bedrock, Vertex 및 Foundry를 포함한 재시도 컨텍스트에서 손상된 출력이 삭제됩니다.</li>
+<li>원격 측정이 비활성화된 경우 AWS의 Bedrock, Vertex AI, Foundry 및 Claude Platform에서 사용할 수 있도록 <code>/radio</code>를 변경했습니다.</li>
+<li>이전에 Chrome 확장 프로그램의 자체 프롬프트를 사용했던 원격 측정이 비활성화된 세션을 포함하여 브라우저 작업이 항상 Claude Code의 권한 확인을 거치도록 Chrome에서 Claude를 변경했습니다.</li>
+<li>모든 것을 재정의하는 대신 기본 하위 에이전트 모델을 설정하도록 <code>CLAUDE_CODE_SUBAGENT_MODEL</code>를 변경했습니다. 이제 에이전트 정의의 <code>model:</code> 및 명시적인 생성별 모델이 이 모델보다 우선합니다.</li>
+<li>활성 모델이 인식된 Claude 모델이 아닌 경우(예: 맞춤형 <code>ANTHROPIC_BASE_URL</code> 뒤의 타사 모델) 기본 커밋 트레일러를 <code>Co-Authored-By: Claude Code</code>로 변경했습니다.</li>
+<li>좌석 기반 Enterprise 구독의 기본 모델을 다른 프리미엄 플랜과 일치하도록 Opus 5로 변경했습니다.</li>
+<li>모델별 기본 노력 수준을 저장하도록 <code>/effort</code>를 변경하여 전환 시 각 모델이 자체 설정을 유지합니다.</li>
+<li>관리 설정이 게이트웨이 로그인을 강제하거나 읽을 수 없기 때문에 로그인하기 전에 더 이상 분석이 꺼지지 않도록 변경되었습니다. 게이트웨이에 로그인하거나 <code>DISABLE_TELEMETRY</code>를 통해 로그인하면 꺼진 상태로 유지됩니다.</li>
+<li>Bedrock, Vertex 및 Foundry의 바닥글 PR 배지를 변경했으며, 원격 측정이 꺼진 경우 <code>gh pr view</code> 대신 GitHub API를 직접(<code>gh auth token</code>, <code>GH_TOKEN</code> 또는 <code>GITHUB_TOKEN</code>를 통해) 호출하도록 변경했습니다.</li>
+<li>샌드박스에서 명령이 실행될 때 Bash 명령 출력 파일을 생성하고 다시 읽는 방법을 변경하여 샌드박스 명령이 해당 파일을 리디렉션하거나 대체할 수 없도록 했습니다.</li>
+<li>플러그인/LSP 설치 제안을 변경하고 입력한 내용을 전송하거나 지울 때까지 기다리도록 자동 모드 기본 제안을 변경하여 프롬프트를 보내는 Enter 키가 이에 응답할 수 없도록 했습니다.</li>
+<li>샌드박스 TLS를 종료하고, 자체 프록시를 통해 샌드박스 트래픽을 라우팅하고, 자격 증명을 삽입하거나, 적용 전 승인이 필요하도록 샌드박스 격리를 약화시키는 서버 관리 설정이 변경되었습니다.</li>
+<li>자격 증명, 조직/테넌트, 라우팅 또는 API 동작 헤더(예: <code>Authorization</code>, <code>Host</code>)를 설정할 때 승인이 필요하도록 관리 또는 프로젝트 설정에서 <code>ANTHROPIC_CUSTOM_HEADERS</code>를 변경했습니다.</li>
+<li>프로젝트 수준 <code>.claude/settings.json</code> <code>env</code>를 더 이상 <code>CLAUDE_CONFIG_DIR</code>, <code>CLAUDE_CODE_TMPDIR</code> 또는 <code>TMPDIR</code>/<code>TMP</code>/<code>TEMP</code>로 설정하지 않도록 변경했습니다. 대신 셸, 사용자 또는 관리 설정에서 설정하세요.</li>
+<li>거의 사용되지 않는 6개 언어(1c, gml, isbl, mathematica, maxima, sqf)에 대한 구문 강조가 제거되었습니다. 바이너리는 2.5MB 더 작습니다.</li>
+<li>[VSCode] 로그인 화면의 &quot;Bedrock, Foundry 또는 Vertex&quot; 버튼이 타사 공급자 설정 섹션 대신 페이지 상단에 문서를 여는 문제를 수정했습니다.</li>
+<li>[VSCode] 원격 제어 배너를 claude.ai/code에서 세션을 여는 바닥글 알약(원격 제어가 켜져 있거나 실패한 동안 표시됨)으로 변경했습니다. <code>/remote-control</code>로 켜거나 끄세요</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/anthropics/claude-code">anthropics/claude-code</a> · <code>v2.1.251</code> · 2026-08-28 · <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.251">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>claude-code v2.1.251</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：claude-code v2.1.251" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">claude-code v2.1.251 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI commands</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">claude --</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">missing subcom</text>
+<text x="387.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">adds attach, l</text>
+<rect x="415.5" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="429.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/cost</text>
+<text x="429.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">basic cost out</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">per-session pr</text>
+<rect x="649.0" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="70" r="5" fill="var(--accent)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/usage</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no spend limit</text>
+<text x="854.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Spend limit ba</text>
+<rect x="882.5" y="54" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="896.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">.claude/s</text>
+<text x="896.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">could set CLAU</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">these variable</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Sessions, su</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Remote Co</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">status-only fo</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">foreground sub</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">agent tea</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">teammate final</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">final answer a</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">backgroun</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">could not repl</text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">replies addres</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">cloud ses</text>
+<text x="896.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">told Claude mo</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">no spurious ch</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">File tools, </text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">file tool</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">followed symli</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">symlink swap b</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Grep/Glob</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Read(...) deny</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">deny rules app</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Workflow </text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">read/quoted sc</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">permission che</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">hooks</text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no model-switc</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">PreModelSwitch</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Config data,</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">project s</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">project settin</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">blocked; manag</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">gateway p</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stored Anthrop</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">inactive profi</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">native bi</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">larger binary</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reduced by ~5 </text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLAUDE_CO</text>
+<text x="896.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">overrode agent</text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="896.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">supplies defau</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Substantive security-and-reliability release: symlink/path-traversal hardening plus background-session and streaming fixes make upgrading broadly worthwhile, though users on stable interactive workflows can defer.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li>
+<p><strong>Security hardening</strong> — Fixes symlink-based permission bypasses in <code>Read</code>/<code>Write</code>/<code>Edit</code>, <code>Grep</code>/<code>Glob</code>, and <code>Workflow</code>; rejects plugin command path traversal; stops Bash arithmetic assignments from being auto-approved; and prevents sandboxed commands from replacing tool output files. Project settings can no longer enable detailed tracing or raw API body logging, and dangerous managed sandbox settings or credential/routing headers now require approval. Users running untrusted code, plugins, or managed deployments should prioritize this update.</p>
+</li>
+<li>
+<p><strong>Configuration changes requiring attention</strong> — Project-level <code>.claude/settings.json</code> <code>env</code> can no longer set <code>CLAUDE_CONFIG_DIR</code>, <code>CLAUDE_CODE_TMPDIR</code>, <code>TMPDIR</code>, <code>TMP</code>, or <code>TEMP</code>; move these to shell, user, or managed settings before upgrading. <code>CLAUDE_CODE_SUBAGENT_MODEL</code> now supplies a default rather than overriding an agent’s <code>model:</code> or an explicit per-spawn model. Seat-based Enterprise subscriptions also default to Opus 5.</p>
+</li>
+<li>
+<p><strong>Agent controls and Remote Control</strong> — New <code>PreModelSwitch</code> and <code>PostModelSwitch</code> hooks can block, confirm, or annotate model switches, while resume-time <code>SessionStart</code> hooks receive staleness and estimated re-cache cost. Foreground subagent tool calls and results now stream to Remote Control; background subagents remain status-only. These changes mainly benefit gated automation and remote debugging workflows.</p>
+</li>
+<li>
+<p><strong>Cost and cache visibility</strong> — <code>/cost</code> adds per-session cache hit ratio, misses, re-cached tokens, and warm/cold breakdowns, with a matching <code>prompt_cache</code> status-line object. <code>/usage</code> adds a Spend limit bar and <code>rate_limits.spend_limit</code>, useful for Claude apps gateway users. Developers without gateway spend limits or cache-tuning needs can skip these features.</p>
+</li>
+<li>
+<p><strong>Reliability and upgrade verdict</strong> — This is a substantive release, not a re-tag: it fixes thinking-only turn failures, <code>stream-json</code> tool-result loss, background-session/worktree editing, TUI lag with parallel subagents, SDK handshake hangs, and several gateway/Desktop delivery issues. It also reduces the native binary by about 5 MB and cuts redundant UI rendering. Upgrading is broadly worthwhile for security and background/cloud workflows; users on stable, unaffected interactive workflows can defer for convenience, but would miss the security fixes.</p>
+</li>
+</ul>
+<h2>What's changed</h2>
+<ul>
+<li>Added <code>PreModelSwitch</code> and <code>PostModelSwitch</code> hook events (block, confirm, or annotate a model switch); <code>SessionStart</code> resume hooks now receive session staleness and the estimated re-cache cost</li>
+<li>Added live streaming of a foreground subagent's tool calls and results to Remote Control clients (background subagents, the default, still show status only)</li>
+<li>Added a Spend limit bar to <code>/usage</code> and a <code>rate_limits.spend_limit</code> status line field for developers behind a Claude apps gateway with spend limits</li>
+<li>Added a per-session prompt-cache line to <code>/cost</code> (hit ratio, misses, tokens re-cached, warm/cold) and a matching <code>prompt_cache</code> object for status line scripts</li>
+<li>Added <code>attach</code>, <code>logs</code>, <code>stop</code>, <code>respawn</code>, and <code>rm</code> to <code>claude --help</code>; the <code>--resume</code> message for a running background session now names the exact <code>claude attach &lt;id&gt;</code> command</li>
+<li>Fixed file tools (Read, Write, Edit) following a symlink swapped inside the working directory after the permission check, which could read or write outside the approved location</li>
+<li>Fixed plugin commands declared in a marketplace entry being able to point outside the plugin directory; such paths are now rejected with a path-traversal error</li>
+<li>Fixed project settings being able to enable detailed beta tracing or raw API body logging, and a lower-scope beta tracing endpoint bypassing an OTLP collector pinned by managed settings or a host app</li>
+<li>Fixed the Workflow tool reading (and quoting in errors) a <code>scriptPath</code> outside what the session may read before the permission check ran</li>
+<li>Fixed Grep and Glob not applying <code>Read(...)</code> deny rules to files reached through a symlinked search path</li>
+<li>Fixed conversations getting stuck on &quot;text content blocks must be non-empty&quot; errors after a turn where the model produced only thinking</li>
+<li>Fixed the first launch on a fresh install starting in default mode instead of auto mode for accounts whose startup default is auto mode</li>
+<li>Fixed Opus 5 requests failing with &quot;effort … is not supported when thinking is disabled&quot; when effort was xhigh/max and thinking was turned off; effort is now sent as <code>high</code> in that case</li>
+<li>Fixed replying to a message Claude Desktop delivered from another session: <code>SendMessage</code> to that session id now delivers through Claude Desktop instead of failing with &quot;not reachable&quot;</li>
+<li>Fixed TUI lag with many parallel subagents: per-second progress ticks now replace their predecessor instead of piling up in the transcript</li>
+<li>Fixed agent teams: a teammate's final answer not reaching the team lead — it now arrives in the idle notification instead of a content-free &quot;available&quot; notice</li>
+<li>Fixed background subagents being unable to reply to a message from an unnamed sibling or parent agent (<code>from</code> was the agent type, which is not an address)</li>
+<li>Fixed managed-settings <code>disableAutoMode</code> arriving mid-session not moving an already-running auto-mode session back to default mode</li>
+<li>Fixed a &quot;switch to Opus 1M for 5x more context&quot; tip that appeared even when the current Opus model already has a 1M context window</li>
+<li>Fixed Claude apps gateway sessions treating a stored Anthropic profile (e.g. a Console sign-in) as active: listing it in <code>/status</code> and retrying gateway 401s with it, though requests never use it</li>
+<li>Fixed cloud sessions telling Claude the model had changed when the host was only setting the session's initial model</li>
+<li>Fixed Remote Control reporting a failure when an organization's policy disables it; it now shows a single quiet notice instead</li>
+<li>Fixed <code>/mcp reconnect</code> on Remote Control showing a generic withheld-detail error instead of the real remedy when a server was disabled in another session</li>
+<li>Fixed <code>--input-format stream-json</code>: client-injected assistant tool calls sent without a message id were merged into the first one and their results lost, including when resuming older sessions</li>
+<li>Fixed session transcripts being silently overwritten when a directory change relocated a session onto an existing same-ID transcript</li>
+<li>Fixed background sessions and their subagents being unable to edit files inside a git worktree they created with <code>git worktree add</code></li>
+<li>Fixed background sessions occasionally starting without any plugin skills (and staying that way) when another Claude Code process was refreshing the plugin marketplace at the same moment</li>
+<li>Fixed selecting text in an opened background session inside tmux over SSH: it now copies to the tmux buffer like a foreground session instead of falling back to OSC 52</li>
+<li>Fixed SDK and cloud sessions hanging indefinitely when an SDK MCP server's handshake acknowledgment was lost; the wait now times out after 70 seconds and marks only that server failed</li>
+<li>Fixed self-hosted runner leaving a stuck session's Bash tool processes running after the session was force-stopped</li>
+<li>Fixed <code>/usage-credits</code> for Team and Enterprise members whose admin set the org's usage-credit limit to $0: it now offers to ask the admin instead of saying a cap was reached</li>
+<li>Fixed <code>--worktree --tmux</code> with a merge-request number on a gitlab.com origin trying a doomed GitHub-style fetch first instead of fetching the GitLab ref directly</li>
+<li>Fixed Ctrl+G failing with &quot;Emacs quit unexpectedly&quot; in background sessions for editors that open <code>/dev/tty</code>, such as <code>emacs -nw</code> and <code>micro</code></li>
+<li>Fixed an <code>additionalDirectories</code> entry containing a null byte crashing startup, or breaking <code>/add-dir</code> and later settings updates when it came from an SDK host, IDE, or hook; it is now skipped</li>
+<li>Fixed the MCP server menu's copy shortcut: it now says how the sign-in URL was copied instead of always claiming success</li>
+<li>Fixed italic text (such as the session recap line) rendering as highlighted blocks in GNU screen and in tmux sessions using a <code>screen</code> terminal type</li>
+<li>Fixed <code>claude mcp add --header</code> and <code>claude mcp add-json</code> help text naming the wrong transports</li>
+<li>Fixed <code>claude ultrareview</code> and <code>/ultrareview</code> waiting the full 30 minutes when the cloud session fails to start; they now stop early and report the reason</li>
+<li>Fixed Bash permission checks auto-approving commands that assign an arithmetic expression to an integer shell variable (e.g. <code>OPTIND=1/0</code>, <code>RANDOM=2+2</code>); these now prompt for approval</li>
+<li>Fixed backgrounded sessions (<code>←</code>, <code>/background</code>, <code>--bg</code>) losing a Vertex/Bedrock gateway (<code>ANTHROPIC_*_BASE_URL</code> + <code>CLAUDE_CODE_SKIP_*_AUTH</code>) exported in the shell, so every request failed</li>
+<li>Fixed <code>claude --bg --model fable</code> on Max plans stopping to ask for usage credits while the interactive session on the same account still had Fable allowance</li>
+<li>Fixed the one-time &quot;make auto mode your default&quot; offer appearing in unattended sessions (e.g. agent-team teammate panes), where a stray keypress could accept it unread</li>
+<li>Fixed the managed-settings approval prompt re-appearing after signing in again to the same Claude apps gateway when the settings are unchanged</li>
+<li>Fixed disabled <code>/bug</code> and <code>/share</code> reporting that <code>/feedback</code> was disabled; tips, <code>/help</code>, and refusal messages no longer suggest <code>/feedback</code> when an org policy or env var turns it off</li>
+<li>Fixed cloud session creation advising GitHub setup after a transient GitHub connection failure — the message now says to retry instead</li>
+<li>Improved CPU usage during turns in interactive sessions by cutting redundant UI re-renders</li>
+<li>Improved install size: the native binary is about 5 MB smaller</li>
+<li>Improved cloud sessions: when the session's network proxy drops a connection during a Bash command, the tool result now names the host and reason instead of only &quot;connection reset&quot;</li>
+<li>Improved <code>/schedule</code> to explain that MCP servers configured in Claude Code can't be attached to cloud routines, instead of a bare &quot;No MCP connectors&quot; message</li>
+<li>Improved framing of messages from your own subagents: Claude is told the sender is a worker inside this session, not an unrelated Claude session</li>
+<li>Improved the prompt placeholder to read &quot;Message @name…&quot; while viewing a background subagent or fork transcript opened from the subagent panel or <code>/tasks</code></li>
+<li>Improved sanitization of MCP server names in error messages, menus, and command results</li>
+<li>Improved Amazon Bedrock session start under <code>CLAUDE_CODE_PROVIDER_MANAGED_BY_HOST</code> (e.g. Claude Desktop): a session given a Bedrock model ID or ARN no longer waits for inference-profile discovery</li>
+<li>Improved the managed settings approval dialog to list only the settings that changed since you last approved them</li>
+<li>Improved retry when the model's tool call is malformed: the broken output is now dropped from the retry context, including on Bedrock, Vertex, and Foundry</li>
+<li>Changed <code>/radio</code> to be available on Bedrock, Vertex AI, Foundry, and Claude Platform on AWS, and when telemetry is disabled</li>
+<li>Changed Claude in Chrome so browser actions always go through Claude Code's permission checks, including in sessions with telemetry disabled, which previously used the Chrome extension's own prompts</li>
+<li>Changed <code>CLAUDE_CODE_SUBAGENT_MODEL</code> to set the default subagent model rather than override everything: an agent definition's <code>model:</code> and an explicit per-spawn model now take precedence over it</li>
+<li>Changed the default commit trailer to <code>Co-Authored-By: Claude Code</code> when the active model isn't a recognized Claude model (e.g. third-party models behind a custom <code>ANTHROPIC_BASE_URL</code>)</li>
+<li>Changed the default model for seat-based Enterprise subscriptions to Opus 5, matching other premium plans</li>
+<li>Changed <code>/effort</code> to save your default effort level per model, so each model keeps its own setting when you switch</li>
+<li>Changed analytics to no longer turn off before sign-in solely because managed settings force gateway login (or cannot be read); they stay off once signed in to the gateway or via <code>DISABLE_TELEMETRY</code></li>
+<li>Changed the footer PR badge on Bedrock, Vertex, and Foundry, and when telemetry is off, to call the GitHub API directly (via <code>gh auth token</code>, <code>GH_TOKEN</code>, or <code>GITHUB_TOKEN</code>) instead of <code>gh pr view</code></li>
+<li>Changed how Bash command output files are created and read back when commands run in the sandbox, so a sandboxed command cannot redirect or replace them</li>
+<li>Changed plugin/LSP install suggestions and the auto-mode default offer to wait until you've sent or cleared what you're typing, so the Enter that sends your prompt can't answer them</li>
+<li>Changed server-managed settings that terminate sandbox TLS, route sandbox traffic through your own proxy, inject credentials, or weaken sandbox isolation to require approval before they apply</li>
+<li>Changed <code>ANTHROPIC_CUSTOM_HEADERS</code> from managed or project settings to require approval when it sets a credential, org/tenant, routing, or API-behavior header (e.g. <code>Authorization</code>, <code>Host</code>)</li>
+<li>Changed project-level <code>.claude/settings.json</code> <code>env</code> to no longer set <code>CLAUDE_CONFIG_DIR</code>, <code>CLAUDE_CODE_TMPDIR</code>, or <code>TMPDIR</code>/<code>TMP</code>/<code>TEMP</code>; set them in your shell, user, or managed settings instead</li>
+<li>Removed syntax highlighting for six rarely used languages (1c, gml, isbl, mathematica, maxima, sqf); the binary is 2.5 MB smaller</li>
+<li>[VSCode] Fixed the sign-in screen's &quot;Bedrock, Foundry, or Vertex&quot; button opening the docs at the top of the page instead of the third-party provider setup section</li>
+<li>[VSCode] Changed the Remote Control banner to a footer pill (shown while Remote Control is on or has failed) that opens the session on claude.ai/code; turn it on or off with <code>/remote-control</code></li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/anthropics/claude-code">anthropics/claude-code</a> · <code>v2.1.251</code> · 2026-08-28 · <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.251">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/claude-code/2.1.252" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v2.1.252</span> </a> <a href="/releases/claude-code/2.1.248" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v2.1.248</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/anthropics/claude-code/releases/tag/v2.1.251" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/anthropics/claude-code" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>anthropics/claude-code</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>Project deep dive</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/zh/analysis/claude-code/" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>Project deep dive →（中文）</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/claude-code/2.1.331" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.1.331</span> <span class="d" data-astro-cid-leljebqj>26-11-23</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/claude-code/2.1.330" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.1.330</span> <span class="d" data-astro-cid-leljebqj>26-11-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/claude-code/2.1.329" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.1.329</span> <span class="d" data-astro-cid-leljebqj>26-11-19</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/claude-code/2.1.328" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.1.328</span> <span class="d" data-astro-cid-leljebqj>26-11-19</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/claude-code/2.1.327" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.1.327</span> <span class="d" data-astro-cid-leljebqj>26-11-17</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/claude-code/2.1.326" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.1.326</span> <span class="d" data-astro-cid-leljebqj>26-11-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/claude-code/2.1.325" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.1.325</span> <span class="d" data-astro-cid-leljebqj>26-11-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/claude-code/2.1.323" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.1.323</span> <span class="d" data-astro-cid-leljebqj>26-11-12</span> </a> </li> </ul> <a href="/ko/releases/claude-code" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 92 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

@@ -1,0 +1,761 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>feign 13.13 — STAGS NextStack</title><meta name="description" content="Add MethodInterceptor extension point with feign-validation and feign-http-cache modules · Fix Slf4jLogger and JavaLogger returning unbuffered response when logging disabled"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/feign/13.13/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="feign 13.13 — STAGS NextStack"><meta property="og:description" content="Add MethodInterceptor extension point with feign-validation and feign-http-cache modules · Fix Slf4jLogger and JavaLogger returning unbuffered response when logging disabled"><meta property="og:url" content="https://www.stags.cn/ko/releases/feign/13.13/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/feign/13.13/#article","headline":"feign 13.13 release notes","datePublished":"2026-06-13","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/OpenFeign/feign"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/feign/13.13/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/feign/feign_13.13" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/feign/13.13/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/feign/13.13/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/feign/13.13/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/feign/13.13/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/feign/13.13/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/feign/13.13/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/feign/13.13/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/feign/13.13/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/feign/13.13/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/feign/13.13/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/feign/13.13/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/feign/13.13/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/feign/13.13/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/feign/13.13/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/feign/13.13/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/feign/13.13/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/feign/13.13/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/feign/13.13/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/feign/13.13/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/feign/13.13/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/feign/13.13/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/feign/13.13/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/feign/13.13/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/feign/13.13/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/feign/13.13/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/feign/13.13/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/feign/13.13/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/feign/13.13/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/feign/13.13/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/feign/13.13/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/feign/13.13/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/feign/13.13/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/feign/13.13/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/feign" data-astro-cid-leljebqj>feign</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>feign</span> 13.13 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>12480 단어 · 32 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 6월 13일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/feign/13.13/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div>  <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>보안 강화</span><span class="tag" data-astro-cid-leljebqj>신뢰할 수 없는 입력</span> </span> </div> <div class="verdict-row verdict-risk" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>위험 참고 사항</span> <span data-astro-cid-leljebqj>요청 밀수, 로그 삽입 및 스레드 풀 고갈 문제 수정</span> </div> <div class="verdict-row verdict-evidence" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>근거</span> <span class="verdict-links" data-astro-cid-leljebqj> <a href="https://github.com/OpenFeign/feign/pull/3346" target="_blank" rel="noopener" data-astro-cid-leljebqj>근거 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：feign 13.13" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">feign 13.13 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-visible</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Micromete</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Metrics publis</text>
+<text x="257.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Documented met</text>
+<text x="257.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3370</text>
+<rect x="285.8" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="299.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">feign-bom</text>
+<text x="299.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not a real mod</text>
+<text x="361.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Real module th</text>
+<text x="361.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3384</text>
+<rect x="389.6" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="403.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RequestTe</text>
+<text x="403.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">uriTemplate no</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">uriTemplate ex</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3393</text>
+<rect x="493.3" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Slf4jLogg</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Returned unbuf</text>
+<text x="569.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No unbuffered </text>
+<text x="569.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3172</text>
+<rect x="597.1" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="70" r="5" fill="var(--live)"/>
+<text x="611.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Coroutine</text>
+<text x="611.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">dismiss404 not</text>
+<text x="672.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">dismiss404 for</text>
+<text x="672.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3371</text>
+<rect x="700.9" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="714.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Request.c</text>
+<text x="714.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Overload remov</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Overload repai</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3406</text>
+<rect x="804.7" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Request.B</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Breaking chang</text>
+<text x="880.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reverted and d</text>
+<text x="880.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3409</text>
+<rect x="908.4" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Feign cli</text>
+<text x="922.4" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Retry-Aft</text>
+<text x="1026.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Client reque</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ErrorDeco</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not invoked fo</text>
+<text x="287.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Invoked for Ap</text>
+<text x="287.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3338</text>
+<rect x="315.4" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="202" r="5" fill="var(--live)"/>
+<text x="329.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UNWRAP be</text>
+<text x="329.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unwrapped any </text>
+<text x="420.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Only unwraps d</text>
+<text x="420.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3359</text>
+<rect x="448.9" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="202" r="5" fill="var(--live)"/>
+<text x="462.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Observati</text>
+<text x="462.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Scope not open</text>
+<text x="554.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Scope opened a</text>
+<text x="554.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3407</text>
+<rect x="582.3" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="202" r="5" fill="var(--live)"/>
+<text x="596.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Numeric R</text>
+<text x="596.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Long overflow </text>
+<text x="687.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Guarded agains</text>
+<text x="687.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3405</text>
+<rect x="715.7" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="202" r="5" fill="var(--live)"/>
+<text x="729.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncFeig</text>
+<text x="729.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Static default</text>
+<text x="821.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ClassLoader le</text>
+<text x="821.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3394</text>
+<rect x="849.1" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Request/r</text>
+<text x="863.1" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Retry flo</text>
+<text x="996.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MethodInt</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New extension </text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3346</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">feign-val</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New module</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3346</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">feign-htt</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New module</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3346</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Metrics5C</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No custom tags</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Accepts custom</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3320</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Security </text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Content-Length</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">All three fail</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3395</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vertx htt</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Flaky test</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Stabilized usi</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3385</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Apache Ht</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Core Feig</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dependencies</text>
+<rect x="182.0" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="236.9" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">httpclien</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">5.6</text>
+<text x="238.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">5.6.1</text>
+<text x="238.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3318</text>
+<rect x="266.9" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="321.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="280.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">spring-co</text>
+<text x="280.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">7.0.6</text>
+<text x="323.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="280.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">7.0.7</text>
+<text x="323.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3316/#3319</text>
+<rect x="351.8" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="406.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="365.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">graphql-j</text>
+<text x="365.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">25.0</text>
+<text x="408.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="365.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">26.0</text>
+<text x="408.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3325</text>
+<rect x="436.7" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="491.6" cy="466" r="5" fill="var(--accent)"/>
+<text x="450.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">kotlin.ve</text>
+<text x="450.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">2.3.20</text>
+<text x="493.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="450.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">2.3.21</text>
+<rect x="521.6" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="576.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="535.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">springboo</text>
+<text x="535.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">4.0.5</text>
+<text x="578.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="535.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">4.0.6</text>
+<text x="578.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3327</text>
+<rect x="606.5" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="661.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="620.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">lombok</text>
+<text x="620.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">1.18.44</text>
+<text x="663.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="620.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">1.18.46</text>
+<text x="663.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3321</text>
+<rect x="691.5" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="746.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="705.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sundr-mav</text>
+<text x="705.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">0.240.1</text>
+<text x="748.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="705.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">0.300.0</text>
+<text x="748.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3317</text>
+<rect x="776.4" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="831.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="790.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">openrewri</text>
+<text x="790.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">rewrite-maven-</text>
+<text x="833.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="790.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">6.37.0, 3.33.0</text>
+<text x="833.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3322/#3324/#3323</text>
+<rect x="861.3" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="916.2" cy="466" r="5" fill="var(--accent)"/>
+<text x="875.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">common-cu</text>
+<text x="875.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">2.1.0</text>
+<text x="918.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="875.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">2.2.0</text>
+<text x="918.2" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3326</text>
+<rect x="946.2" y="450" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">feign-cor</text>
+<text x="960.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="450" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BOM depen</text>
+<text x="1045.1" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Security-driven patch release (13.13) with no migration steps: fixes smuggling/log-injection/pool-starvation, adds MethodInterceptor plus validation/cache modules, and bundles logging, metrics, retry, and ErrorDecoder fixes; safe upgrade for security- or concurrency-sensitive users, skippable otherwise.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>13.13 흉내내기</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>보안 강화(메인 업그레이드 드라이버)</strong> — PR #3395는 세 가지 구체적인 실패 모드인 <code>Content-Length</code> 요청 밀수, 로그 형식 문자열 삽입 및 부하 시 공통 풀 기아 상태를 수정합니다. untrusted 입력 또는 높은 동시성에 대해 Feign clients를 실행하는 사람은 13.13를 일상적인 충돌이 아닌 보안 패치로 처리해야 합니다.</li>
+<li><strong>새로운 확장 표면</strong> — 새로운 <code>feign-validation</code> 및 <code>feign-http-cache</code> 모듈과 함께 <code>MethodInterceptor</code> 확장 지점을 추가합니다(PR #3346). <code>Metrics5Capability</code>는 이제 사용자 정의 태그를 허용합니다(PR #3320). <code>RequestTemplate</code>는 <code>uriTemplate</code>를 노출합니다(PR #3393, 문제 #2998). <code>feign-bom</code>는 Central(PR #3384)에 자동 배포되는 실제 모듈로 승격되었으므로 이제 BOM 기반 종속성 관리가 일관되게 게시됩니다.</li>
+<li><strong>동작 버그 수정</strong> — <code>Slf4jLogger</code>/<code>JavaLogger</code>는 로깅이 비활성화된 경우 더 이상 버퍼링되지 않은 응답을 반환하지 않습니다(PR #3172). <code>ErrorDecoder</code>는 이제 Apache HttpClient 확인 예외에 대해 호출됩니다(PR #3338, 문제 #1487). <code>UNWRAP</code>는 선언된 확인된 원인만 해제합니다(PR #3359). <code>FeignException</code>가 아닌 오류에서 관찰 범위가 열리거나 중지됩니다(PR #3407). 숫자 <code>Retry-After</code>는 긴 오버플로로부터 보호됩니다(PR #3405). <code>dismiss404</code>는 <code>CoroutineFeign</code> 빌더에서 <code>AsyncFeign</code>(PR #3371)로 전달됩니다. 정적 기본 비동기 실행기의 ClassLoader 누출이 수정되었습니다(PR #3394). 마이크로미터 측정법도 이제 문서화되었습니다(PR #3370).</li>
+<li><strong>주요 변경 사항/마이그레이션 - 13.x에는 없음</strong> — <code>Request.Body</code> 스트리밍 API 주요 변경 사항이 14.x로 되돌려지고 연기되었으며(PR #3409), 손상된 <code>Request.create</code> 과부하 제거가 복구되었습니다(PR #3406). 따라서 13.12에서는 마이그레이션 단계가 없습니다. 의존성 범프의 긴 목록은 빌드/테스트 시간에만 해당되며 런타임 API를 변경하지 않습니다.</li>
+<li><strong>업그레이드 대상</strong> — 보안 및 동시성에 민감한 사용자와 새로운 유효성 검사/캐시 모듈 또는 로깅, 메트릭, 관찰 및 <code>ErrorDecoder</code> 수정이 필요한 모든 사람은 13.13로 이동해야 합니다. untrusted 입력이 없고 새 모듈을 사용하지 않는 13.12의 안정적인 팀은 이 릴리스를 안전하게 건너뛸 수 있습니다.</li>
+</ul>
+<h2>변경된 사항</h2>
+<ul>
+<li>https://github.com/OpenFeign/feign/pull/3346에서 @velo에 의한 feign-validation 및 feign-http-cache 모듈을 사용하여 MethodInterceptor 확장 지점을 추가합니다.</li>
+<li>https://github.com/OpenFeign/feign/pull/3172에서 @loadkrnis에 의해 로깅이 비활성화된 경우 Slf4jLogger 및 JavaLogger가 버퍼링되지 않은 응답을 반환하는 문제 수정</li>
+<li>Metrics5Capability에 사용자 정의 태그 지원을 추가하면 사용자가 https://github.com/OpenFeign/feign/pull/3320에서 @cexes를 통해…을 전달할 수 있습니다.</li>
+<li>https://github.com/OpenFeign/feign/pull/3370의 @seonwooj0810이 마이크로미터 모듈로 게시한 문서 측정항목</li>
+<li>https://github.com/OpenFeign/feign/pull/3371의 @seonwooj0810을 통해 CoroutineFeign 빌더에서 AsyncFeign으로 해제 404를 전달합니다.</li>
+<li>https://github.com/OpenFeign/feign/pull/3359의 @young0264가 UNWRAP으로 선언한 확인된 원인만 unwrap 선언했습니다.</li>
+<li>feign-bom을 실제 모듈로 게시하여 https://github.com/OpenFeign/feign/pull/3384의 @velo를 통해 Central에 자동 배포되도록 합니다.</li>
+<li>https://github.com/OpenFeign/feign/pull/3385에서 @velo의 h2c 사전 지식을 사용하여 불안정한 vertx http2NoConnectionLeak 테스트를 수정합니다.</li>
+<li>수정: https://github.com/OpenFeign/feign/pull/3395에서 @velo에 의한 Content-Length 밀수, 로그 형식 문자열 삽입 및 공통 풀 기아 방지</li>
+<li>[문제 #2998] https://github.com/OpenFeign/feign/pull/3393의 @Dainerx가 RequestTemplate에 uriTemplate을 노출합니다.</li>
+<li>https://github.com/OpenFeign/feign/pull/3407의 @seonwooj0810이 관찰 범위를 열고 non-FeignException 오류 발생 시 중지합니다.</li>
+<li>https://github.com/OpenFeign/feign/pull/3394의 @seonwooj0810에 의해 정적 기본 비동기 실행기(#3178)에서 ClassLoader 누출 방지</li>
+<li>https://github.com/OpenFeign/feign/pull/3406에서 @seonwooj0810이 제거한 Request.create 오버로드로 인해 손상된 feign-core 테스트 컴파일 수정</li>
+<li>되돌리기: 마스터에서 변경 사항을 중단하는 Request.Body 스트리밍 이동, https://github.com/OpenFeign/feign/pull/3409의 @velo에 의해 14.x에 속합니다.</li>
+<li>https://github.com/OpenFeign/feign/pull/3405의 @alhudz에 의한 긴 오버플로로부터 숫자 재시도를 보호합니다.</li>
+<li>[문제 1487] https://github.com/OpenFeign/feign/pull/3338의 @gitshabh에 의한 Apache HttpClient 검사 예외에 대해 ErrorDecoder가 호출되지 않는 문제 수정</li>
+</ul>
+<hr />
+<p>&lt;상세&gt;</p>
+<summary>라이브러리 버전을 업데이트한 PR 목록</summary>
+<br />
+* build(deps-dev): https://github.com/OpenFeign/feign/pull/3316의 @dependentabot[bot]에 의해 7.0.6에서 7.0.7로 org.springframework:spring-context 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3317의 @dependentabot[bot]에 의해 0.240.1에서 0.300.0로 io.sundr:sundr-maven-plugin을 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3318의 @dependentbot[bot]에 의해 5.6에서 5.6.1로 org.apache.httpcomComponents.client5:httpclient5 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3319의 @dependentbot[bot]에 의해 7.0.6에서 7.0.7로 org.springframework:spring-web을 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3321의 @dependentabot[bot]에 의해 1.18.44에서 1.18.46로 org.projectlombok:lombok 범프
+* build(deps-dev): https://github.com/OpenFeign/feign/pull/3322의 @dependentabot[bot]에 의해 6.36.0에서 6.37.0로 org.openrewrite.maven:rewrite-maven-plugin 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3324의 @dependentabot[bot]에 의해 3.32.1에서 3.33.0로 org.openrewrite.recipe:rewrite- migration-java 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3323의 @dependentabot[bot]에 의해 3.34.0에서 3.35.0로 org.openrewrite.recipe:rewrite-testing-frameworks 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3326의 @dependentabot[bot]에 의해 2.1.0에서 2.2.0로 com.gradle:common-custom-user-data-maven-extension 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3325의 @dependentabot[bot]에 의해 com.graphql-java:graphql-java를 25.0에서 26.0로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3327의 @dependentabot[bot]에 의해 springboot.version을 4.0.5에서 4.0.6로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3328의 @dependentabot[bot]에 의해 kotlin.version을 2.3.20에서 2.3.21로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3329의 @dependentabot[bot]에 의해 3.33.0에서 3.33.1로 org.openrewrite.recipe:rewrite- migration-java 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3330의 @dependentbot[bot]에 의해 com.google.code.gson:gson을 2.13.2에서 2.14.0로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3331의 @dependentabot[bot]에 의해 3.35.0에서 3.35.1로 org.openrewrite.recipe:rewrite-testing-frameworks 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3333의 @dependentabot[bot]에 의해 commons-codec:commons-codec을 1.21.0에서 1.22.0로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3334의 @dependentabot[bot]에 의해 3.35.1에서 3.35.2로 org.openrewrite.recipe:rewrite-testing-frameworks 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3336의 @dependentabot[bot]에 의해 6.37.0에서 6.38.0로 org.openrewrite.maven:rewrite-maven-plugin 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3335의 @dependentabot[bot]에 의해 3.33.1에서 3.34.0로 org.openrewrite.recipe:rewrite- migration-java 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3337의 @dependentabot[bot]에 의해 jackson.version을 2.21.2에서 2.21.3로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3339의 @dependentbot[bot]에 의해 3.1.2에서 3.1.3로 Bump tools.jackson:jackson-bom
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3340의 @dependentbot[bot]에 의해 4.2.12.Final에서 4.2.13.Final로 netty.version을 범프합니다.
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3343의 @dependentabot[bot]에 의해 /vertx/feign-vertx5-test의 5.0.11에서 5.0.12로 vertx.version을 범프합니다.
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3344의 @dependentabot[bot]에 의해 /vertx/feign-vertx4-test의 4.5.26에서 4.5.27로 vertx.version을 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3342의 @dependentabot[bot]에 의해 com.github.jknack:handlebars를 4.5.0에서 4.5.1로 범프합니다.
+* build(deps-dev): https://github.com/OpenFeign/feign/pull/3341의 @dependentabot[bot]에 의해 2.3.24.Final에서 2.4.0.Final로 io.undertow:undertow-core 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3345의 @dependentabot[bot]에 의해 6.38.0에서 6.39.0로 org.openrewrite.maven:rewrite-maven-plugin 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3347의 @dependentbot[bot]에 의해 3.34.0에서 3.34.1로 org.openrewrite.recipe:rewrite- migration-java 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3350의 @dependentabot[bot]에 의해 5.0.0에서 6.0.0로 org.glassfish.expressly:expressly 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3352의 @dependentabot[bot]에 의해 3.0.2에서 3.1.1로 jakarta.validation:jakarta.validation-api를 범프합니다.
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3349의 @dependentbot[bot]에 의해 com.github.siom79.japicmp:japicmp-maven-plugin을 0.25.6에서 0.25.7로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3351의 @dependentabot[bot]에 의해 3.35.2에서 3.35.3로 org.openrewrite.recipe:rewrite-testing-frameworks 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3354의 @dependentabot[bot]에 의해 kotlinx.coroutines.version을 1.10.2에서 1.11.0로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3356의 @dependentabot[bot]에 의해 2.0.16에서 2.0.17로 org.slf4j:slf4j-log4j12 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3358의 @dependentabot[bot]에 의해 2.0.17에서 2.0.18로 org.slf4j:slf4j-log4j12 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3357의 @dependentabot[bot]에 의해 2.0.17에서 2.0.18로 slf4j.version을 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3361의 @dependentabot[bot]에 의해 3.6.2에서 3.6.3로 org.apache.maven.plugins:maven-enforcer-plugin 범프
+* build(deps-dev): https://github.com/OpenFeign/feign/pull/3362의 @dependentabot[bot]에 의해 2.4.0.Final에서 2.4.1.Final로 io.undertow:undertow-core 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3363의 @dependentbot[bot]에 의해 6.0.3에서 6.1.0로 org.junit:junit-bom을 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3364의 @dependentbot[bot]에 의해 4.2.13.Final에서 4.2.14.Final로 netty.version을 범프합니다.
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3365의 @dependentabot[bot]에 의해 2.4.0에서 2.4.1로 com.gradle:develocity-maven-extension 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3366의 @dependentabot[bot]에 의해 6.39.0에서 6.40.0로 org.openrewrite.maven:rewrite-maven-plugin 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3369의 @dependentbot[bot]에 의해 com.github.siom79.japicmp:japicmp-maven-plugin을 0.25.7에서 0.26.0로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3368의 @dependentabot[bot]에 의해 3.35.3에서 3.36.0로 org.openrewrite.recipe:rewrite-testing-frameworks 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3367의 @dependentabot[bot]에 의해 3.34.1에서 3.35.0로 org.openrewrite.recipe:rewrite- migration-java 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3372의 @dependentabot[bot]에 의해 20251224에서 20260522까지 Bump org.json:json
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3374의 @dependentabot[bot]에 의해 4.2.38에서 4.2.39로 io.dropwizard.metrics:metrics-core 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3373의 @dependentabot[bot]에 의해 5.0.6에서 5.0.7로 io.dropwizard.metrics5:metrics-core 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3376의 @dependentbot[bot]에 의해 com.github.siom79.japicmp:japicmp-maven-plugin을 0.26.0에서 0.26.1로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3377의 @dependentabot[bot]에 의해 maven-surefire-plugin.version을 3.5.5에서 3.5.6로 범프합니다.
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3375의 @dependentabot[bot]에 의해 /vertx/feign-vertx5-test의 5.0.12에서 5.1.0로 vertx.version을 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3386의 @dependentabot[bot]에 의해 4.2.14.Final에서 4.2.15.Final로 netty.version을 범프합니다.
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3387의 @dependentabot[bot]에 의해 /vertx/feign-vertx5-test의 5.1.0에서 5.1.1로 vertx.version을 범프합니다.
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3388의 @dependentabot[bot]에 의해 /vertx/feign-vertx4-test의 4.5.27에서 4.5.28로 vertx.version을 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3389의 @dependentabot[bot]에 의해 kotlin.version을 2.3.21에서 2.4.0로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3390의 @dependentbot[bot]에 의해 3.35.0에서 3.36.0로 org.openrewrite.recipe:rewrite- migration-java 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3391의 @dependentabot[bot]에 의해 6.40.0에서 6.41.0로 org.openrewrite.maven:rewrite-maven-plugin 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3392의 @dependentabot[bot]에 의해 3.36.0에서 3.37.0로 org.openrewrite.recipe:rewrite-testing-frameworks 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3412의 @dependentabot[bot]에 의해 /jaxrs3의 3.1.11에서 3.1.12로 Jersey.version을 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3410의 @dependentabot[bot]에 의해 2025.1.1에서 2025.1.2로 org.springframework.cloud:spring-cloud-dependentities 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3411의 @dependentabot[bot]에 의해 5.0.1에서 5.0.2로 org.springframework.cloud:spring-cloud-starter-openfeign 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3380의 @dependentabot[bot]에 의해 jackson.version을 2.21.3에서 2.22.0로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3348의 @dependentabot[bot]에 의해 6.2.5.Final에서 9.1.0.Final로 org.hibernate.validator:hibernate-validator 범프
+* 빌드(deps-dev): https://github.com/OpenFeign/feign/pull/3403의 @dependentabot[bot]에 의해 /vertx/feign-vertx5-test의 5.1.1에서 5.1.2로 vertx.version을 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3400의 @dependentbot[bot]에 의해 마이크로미터 버전을 1.16.5에서 1.17.0로 범프합니다.
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3398의 @dependentabot[bot]에 의해 3.1.3에서 3.2.0로 Bump tools.jackson:jackson-bom
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3399의 @dependentabot[bot]에 의해 5.3.2에서 5.4.0로 com.squareup.okhttp3:okhttp-bom 범프
+* 빌드(deps): https://github.com/OpenFeign/feign/pull/3401의 @dependentabot[bot]에 의해 3.8.5에서 3.8.6로 반응기 버전 범프
+* 빌드(deps): spring-web/spring-context를 https://github.com/OpenFeign/feign/pull/3413의 @velo에 의해 단일 spring.version 7.0.8로 통합합니다.
+</세부사항>
+## 새로운 기여자
+* @loadkrnis가 https://github.com/OpenFeign/feign/pull/3172에 처음으로 기여했습니다.
+* @cexes가 https://github.com/OpenFeign/feign/pull/3320에 처음으로 기여했습니다.
+* @seonwooj0810님이 https://github.com/OpenFeign/feign/pull/3370에 첫 기여를 하셨습니다.
+* @young0264가 https://github.com/OpenFeign/feign/pull/3359에 첫 기여를 했습니다.
+* @Dainerx는 https://github.com/OpenFeign/feign/pull/3393에서 첫 번째 기여를 했습니다.
+* @alhudz는 https://github.com/OpenFeign/feign/pull/3405에서 첫 번째 기여를 했습니다.
+* @gitshabh가 https://github.com/OpenFeign/feign/pull/3338에 첫 번째 기여를 했습니다.
+**전체 Changelog**: https://github.com/OpenFeign/feign/compare/13.12...13.13
+---
+> **출처** [OpenFeign/feign](https://github.com/OpenFeign/feign) · `13.13` · 2026-06-13 · [업스트림 릴리스](https://github.com/OpenFeign/feign/releases/tag/13.13)
+*인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.*</section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>feign 13.13</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：feign 13.13" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">feign 13.13 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-visible</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Micromete</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Metrics publis</text>
+<text x="257.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Documented met</text>
+<text x="257.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3370</text>
+<rect x="285.8" y="54" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="299.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">feign-bom</text>
+<text x="299.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not a real mod</text>
+<text x="361.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Real module th</text>
+<text x="361.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3384</text>
+<rect x="389.6" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="403.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RequestTe</text>
+<text x="403.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">uriTemplate no</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">uriTemplate ex</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3393</text>
+<rect x="493.3" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Slf4jLogg</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Returned unbuf</text>
+<text x="569.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No unbuffered </text>
+<text x="569.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3172</text>
+<rect x="597.1" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="70" r="5" fill="var(--live)"/>
+<text x="611.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Coroutine</text>
+<text x="611.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">dismiss404 not</text>
+<text x="672.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">dismiss404 for</text>
+<text x="672.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3371</text>
+<rect x="700.9" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="714.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Request.c</text>
+<text x="714.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Overload remov</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Overload repai</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3406</text>
+<rect x="804.7" y="54" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Request.B</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Breaking chang</text>
+<text x="880.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Reverted and d</text>
+<text x="880.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3409</text>
+<rect x="908.4" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Feign cli</text>
+<text x="922.4" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="54" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Retry-Aft</text>
+<text x="1026.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Client reque</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ErrorDeco</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not invoked fo</text>
+<text x="287.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Invoked for Ap</text>
+<text x="287.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3338</text>
+<rect x="315.4" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="202" r="5" fill="var(--live)"/>
+<text x="329.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UNWRAP be</text>
+<text x="329.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unwrapped any </text>
+<text x="420.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Only unwraps d</text>
+<text x="420.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3359</text>
+<rect x="448.9" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="202" r="5" fill="var(--live)"/>
+<text x="462.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Observati</text>
+<text x="462.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Scope not open</text>
+<text x="554.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Scope opened a</text>
+<text x="554.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3407</text>
+<rect x="582.3" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="202" r="5" fill="var(--live)"/>
+<text x="596.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Numeric R</text>
+<text x="596.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Long overflow </text>
+<text x="687.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Guarded agains</text>
+<text x="687.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3405</text>
+<rect x="715.7" y="186" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="202" r="5" fill="var(--live)"/>
+<text x="729.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncFeig</text>
+<text x="729.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Static default</text>
+<text x="821.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ClassLoader le</text>
+<text x="821.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3394</text>
+<rect x="849.1" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Request/r</text>
+<text x="863.1" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="186" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Retry flo</text>
+<text x="996.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MethodInt</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New extension </text>
+<text x="270.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3346</text>
+<rect x="298.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">feign-val</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New module</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3346</text>
+<rect x="415.5" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">feign-htt</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New module</text>
+<text x="504.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3346</text>
+<rect x="532.2" y="318" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Metrics5C</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No custom tags</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Accepts custom</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3320</text>
+<rect x="649.0" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Security </text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Content-Length</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">All three fail</text>
+<text x="737.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3395</text>
+<rect x="765.8" y="318" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vertx htt</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Flaky test</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Stabilized usi</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3385</text>
+<rect x="882.5" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Apache Ht</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="318" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Core Feig</text>
+<text x="1013.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dependencies</text>
+<rect x="182.0" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="236.9" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">httpclien</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">5.6</text>
+<text x="238.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">5.6.1</text>
+<text x="238.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3318</text>
+<rect x="266.9" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="321.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="280.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">spring-co</text>
+<text x="280.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">7.0.6</text>
+<text x="323.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="280.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">7.0.7</text>
+<text x="323.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3316/#3319</text>
+<rect x="351.8" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="406.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="365.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">graphql-j</text>
+<text x="365.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">25.0</text>
+<text x="408.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="365.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">26.0</text>
+<text x="408.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3325</text>
+<rect x="436.7" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="491.6" cy="466" r="5" fill="var(--accent)"/>
+<text x="450.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">kotlin.ve</text>
+<text x="450.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">2.3.20</text>
+<text x="493.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="450.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">2.3.21</text>
+<rect x="521.6" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="576.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="535.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">springboo</text>
+<text x="535.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">4.0.5</text>
+<text x="578.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="535.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">4.0.6</text>
+<text x="578.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3327</text>
+<rect x="606.5" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="661.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="620.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">lombok</text>
+<text x="620.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">1.18.44</text>
+<text x="663.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="620.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">1.18.46</text>
+<text x="663.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3321</text>
+<rect x="691.5" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="746.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="705.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sundr-mav</text>
+<text x="705.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">0.240.1</text>
+<text x="748.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="705.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">0.300.0</text>
+<text x="748.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3317</text>
+<rect x="776.4" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="831.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="790.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">openrewri</text>
+<text x="790.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">rewrite-maven-</text>
+<text x="833.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="790.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">6.37.0, 3.33.0</text>
+<text x="833.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3322/#3324/#3323</text>
+<rect x="861.3" y="450" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="916.2" cy="466" r="5" fill="var(--accent)"/>
+<text x="875.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">common-cu</text>
+<text x="875.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">2.1.0</text>
+<text x="918.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="875.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">2.2.0</text>
+<text x="918.2" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3326</text>
+<rect x="946.2" y="450" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">feign-cor</text>
+<text x="960.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="450" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BOM depen</text>
+<text x="1045.1" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Security-driven patch release (13.13) with no migration steps: fixes smuggling/log-injection/pool-starvation, adds MethodInterceptor plus validation/cache modules, and bundles logging, metrics, retry, and ErrorDecoder fixes; safe upgrade for security- or concurrency-sensitive users, skippable otherwise.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li><strong>Security hardening (main upgrade driver)</strong> — PR #3395 fixes three concrete failure modes: <code>Content-Length</code> request smuggling, log format-string injection, and common-pool starvation under load. Anyone running Feign clients against untrusted input or high concurrency should treat 13.13 as a security patch rather than a routine bump.</li>
+<li><strong>New extension surface</strong> — Adds a <code>MethodInterceptor</code> extension point along with new <code>feign-validation</code> and <code>feign-http-cache</code> modules (PR #3346); <code>Metrics5Capability</code> now accepts custom tags (PR #3320); and <code>RequestTemplate</code> exposes <code>uriTemplate</code> (PR #3393, issue #2998). <code>feign-bom</code> is promoted to a real module that auto-deploys to Central (PR #3384), so BOM-based dependency management is now published consistently.</li>
+<li><strong>Behavioral bug fixes</strong> — <code>Slf4jLogger</code>/<code>JavaLogger</code> no longer return an unbuffered response when logging is disabled (PR #3172); <code>ErrorDecoder</code> is now invoked for Apache HttpClient checked exceptions (PR #3338, issue #1487); <code>UNWRAP</code> only unwraps declared checked causes (PR #3359); observation scopes are opened/stopped on non-<code>FeignException</code> errors (PR #3407); numeric <code>Retry-After</code> is guarded against long overflow (PR #3405); <code>dismiss404</code> is forwarded from the <code>CoroutineFeign</code> builder to <code>AsyncFeign</code> (PR #3371); and a ClassLoader leak from the static default async executor is fixed (PR #3394). Micrometer metrics are also now documented (PR #3370).</li>
+<li><strong>Breaking changes / migration — none for 13.x</strong> — The <code>Request.Body</code> streaming API breaking changes were reverted and deferred to 14.x (PR #3409), and the broken <code>Request.create</code> overload removal was repaired (PR #3406). So there are no migration steps from 13.12; the long list of Dependabot bumps is build/test-time only and does not alter the runtime API.</li>
+<li><strong>Who should upgrade</strong> — Security- and concurrency-sensitive users, plus anyone needing the new validation/cache modules or the logging, metrics, observation, and <code>ErrorDecoder</code> fixes, should move to 13.13. Teams stable on 13.12 with no untrusted input and no use for the new modules can safely skip this release.</li>
+</ul>
+<h2>What's Changed</h2>
+<ul>
+<li>Add MethodInterceptor extension point with feign-validation and feign-http-cache modules by @velo in https://github.com/OpenFeign/feign/pull/3346</li>
+<li>Fix Slf4jLogger and JavaLogger returning unbuffered response when logging disabled by @loadkrnis in https://github.com/OpenFeign/feign/pull/3172</li>
+<li>Add custom tags support to Metrics5Capability  Allows users to pass a… by @cexes in https://github.com/OpenFeign/feign/pull/3320</li>
+<li>Document metrics published by the micrometer module by @seonwooj0810 in https://github.com/OpenFeign/feign/pull/3370</li>
+<li>Forward dismiss404 from CoroutineFeign builder to AsyncFeign by @seonwooj0810 in https://github.com/OpenFeign/feign/pull/3371</li>
+<li>Only unwrap declared checked causes with UNWRAP by @young0264 in https://github.com/OpenFeign/feign/pull/3359</li>
+<li>Publish feign-bom as a real module so it auto-deploys to Central by @velo in https://github.com/OpenFeign/feign/pull/3384</li>
+<li>Fix flaky vertx http2NoConnectionLeak test by using h2c prior knowledge by @velo in https://github.com/OpenFeign/feign/pull/3385</li>
+<li>fix: prevent Content-Length smuggling, log format-string injection, and common-pool starvation by @velo in https://github.com/OpenFeign/feign/pull/3395</li>
+<li>[issue #2998] Expose uriTemplate in RequestTemplate by @Dainerx in https://github.com/OpenFeign/feign/pull/3393</li>
+<li>Open observation scope and stop on non-FeignException errors by @seonwooj0810 in https://github.com/OpenFeign/feign/pull/3407</li>
+<li>Avoid ClassLoader leak from static default async executor (#3178) by @seonwooj0810 in https://github.com/OpenFeign/feign/pull/3394</li>
+<li>Fix feign-core test compilation broken by removed Request.create overload by @seonwooj0810 in https://github.com/OpenFeign/feign/pull/3406</li>
+<li>revert: move Request.Body streaming breaking changes off master, they belong to 14.x by @velo in https://github.com/OpenFeign/feign/pull/3409</li>
+<li>guard numeric retry-after against long overflow by @alhudz in https://github.com/OpenFeign/feign/pull/3405</li>
+<li>[Issue 1487] Fix ErrorDecoder not invoked for Apache HttpClient checked exceptions by @gitshabh in https://github.com/OpenFeign/feign/pull/3338</li>
+</ul>
+<hr />
+<details>
+<summary>List of PRs that updated libraries versions</summary>
+<br />
+<ul>
+<li>build(deps-dev): Bump org.springframework:spring-context from 7.0.6 to 7.0.7 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3316</li>
+<li>build(deps-dev): Bump io.sundr:sundr-maven-plugin from 0.240.1 to 0.300.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3317</li>
+<li>build(deps): Bump org.apache.httpcomponents.client5:httpclient5 from 5.6 to 5.6.1 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3318</li>
+<li>build(deps): Bump org.springframework:spring-web from 7.0.6 to 7.0.7 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3319</li>
+<li>build(deps): Bump org.projectlombok:lombok from 1.18.44 to 1.18.46 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3321</li>
+<li>build(deps-dev): Bump org.openrewrite.maven:rewrite-maven-plugin from 6.36.0 to 6.37.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3322</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-migrate-java from 3.32.1 to 3.33.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3324</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-testing-frameworks from 3.34.0 to 3.35.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3323</li>
+<li>build(deps): Bump com.gradle:common-custom-user-data-maven-extension from 2.1.0 to 2.2.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3326</li>
+<li>build(deps): Bump com.graphql-java:graphql-java from 25.0 to 26.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3325</li>
+<li>build(deps): Bump springboot.version from 4.0.5 to 4.0.6 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3327</li>
+<li>build(deps): Bump kotlin.version from 2.3.20 to 2.3.21 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3328</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-migrate-java from 3.33.0 to 3.33.1 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3329</li>
+<li>build(deps): Bump com.google.code.gson:gson from 2.13.2 to 2.14.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3330</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-testing-frameworks from 3.35.0 to 3.35.1 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3331</li>
+<li>build(deps): Bump commons-codec:commons-codec from 1.21.0 to 1.22.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3333</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-testing-frameworks from 3.35.1 to 3.35.2 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3334</li>
+<li>build(deps-dev): Bump org.openrewrite.maven:rewrite-maven-plugin from 6.37.0 to 6.38.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3336</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-migrate-java from 3.33.1 to 3.34.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3335</li>
+<li>build(deps): Bump jackson.version from 2.21.2 to 2.21.3 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3337</li>
+<li>build(deps): Bump tools.jackson:jackson-bom from 3.1.2 to 3.1.3 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3339</li>
+<li>build(deps): Bump netty.version from 4.2.12.Final to 4.2.13.Final by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3340</li>
+<li>build(deps-dev): Bump vertx.version from 5.0.11 to 5.0.12 in /vertx/feign-vertx5-test by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3343</li>
+<li>build(deps-dev): Bump vertx.version from 4.5.26 to 4.5.27 in /vertx/feign-vertx4-test by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3344</li>
+<li>build(deps): Bump com.github.jknack:handlebars from 4.5.0 to 4.5.1 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3342</li>
+<li>build(deps-dev): Bump io.undertow:undertow-core from 2.3.24.Final to 2.4.0.Final by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3341</li>
+<li>build(deps-dev): Bump org.openrewrite.maven:rewrite-maven-plugin from 6.38.0 to 6.39.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3345</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-migrate-java from 3.34.0 to 3.34.1 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3347</li>
+<li>build(deps-dev): Bump org.glassfish.expressly:expressly from 5.0.0 to 6.0.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3350</li>
+<li>build(deps): Bump jakarta.validation:jakarta.validation-api from 3.0.2 to 3.1.1 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3352</li>
+<li>build(deps-dev): Bump com.github.siom79.japicmp:japicmp-maven-plugin from 0.25.6 to 0.25.7 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3349</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-testing-frameworks from 3.35.2 to 3.35.3 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3351</li>
+<li>build(deps): Bump kotlinx.coroutines.version from 1.10.2 to 1.11.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3354</li>
+<li>build(deps): Bump org.slf4j:slf4j-log4j12 from 2.0.16 to 2.0.17 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3356</li>
+<li>build(deps): Bump org.slf4j:slf4j-log4j12 from 2.0.17 to 2.0.18 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3358</li>
+<li>build(deps): Bump slf4j.version from 2.0.17 to 2.0.18 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3357</li>
+<li>build(deps): Bump org.apache.maven.plugins:maven-enforcer-plugin from 3.6.2 to 3.6.3 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3361</li>
+<li>build(deps-dev): Bump io.undertow:undertow-core from 2.4.0.Final to 2.4.1.Final by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3362</li>
+<li>build(deps): Bump org.junit:junit-bom from 6.0.3 to 6.1.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3363</li>
+<li>build(deps): Bump netty.version from 4.2.13.Final to 4.2.14.Final by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3364</li>
+<li>build(deps-dev): Bump com.gradle:develocity-maven-extension from 2.4.0 to 2.4.1 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3365</li>
+<li>build(deps-dev): Bump org.openrewrite.maven:rewrite-maven-plugin from 6.39.0 to 6.40.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3366</li>
+<li>build(deps-dev): Bump com.github.siom79.japicmp:japicmp-maven-plugin from 0.25.7 to 0.26.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3369</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-testing-frameworks from 3.35.3 to 3.36.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3368</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-migrate-java from 3.34.1 to 3.35.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3367</li>
+<li>build(deps): Bump org.json:json from 20251224 to 20260522 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3372</li>
+<li>build(deps): Bump io.dropwizard.metrics:metrics-core from 4.2.38 to 4.2.39 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3374</li>
+<li>build(deps): Bump io.dropwizard.metrics5:metrics-core from 5.0.6 to 5.0.7 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3373</li>
+<li>build(deps-dev): Bump com.github.siom79.japicmp:japicmp-maven-plugin from 0.26.0 to 0.26.1 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3376</li>
+<li>build(deps): Bump maven-surefire-plugin.version from 3.5.5 to 3.5.6 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3377</li>
+<li>build(deps-dev): Bump vertx.version from 5.0.12 to 5.1.0 in /vertx/feign-vertx5-test by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3375</li>
+<li>build(deps): Bump netty.version from 4.2.14.Final to 4.2.15.Final by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3386</li>
+<li>build(deps-dev): Bump vertx.version from 5.1.0 to 5.1.1 in /vertx/feign-vertx5-test by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3387</li>
+<li>build(deps-dev): Bump vertx.version from 4.5.27 to 4.5.28 in /vertx/feign-vertx4-test by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3388</li>
+<li>build(deps): Bump kotlin.version from 2.3.21 to 2.4.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3389</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-migrate-java from 3.35.0 to 3.36.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3390</li>
+<li>build(deps-dev): Bump org.openrewrite.maven:rewrite-maven-plugin from 6.40.0 to 6.41.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3391</li>
+<li>build(deps): Bump org.openrewrite.recipe:rewrite-testing-frameworks from 3.36.0 to 3.37.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3392</li>
+<li>build(deps-dev): Bump jersey.version from 3.1.11 to 3.1.12 in /jaxrs3 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3412</li>
+<li>build(deps): Bump org.springframework.cloud:spring-cloud-dependencies from 2025.1.1 to 2025.1.2 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3410</li>
+<li>build(deps-dev): Bump org.springframework.cloud:spring-cloud-starter-openfeign from 5.0.1 to 5.0.2 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3411</li>
+<li>build(deps): Bump jackson.version from 2.21.3 to 2.22.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3380</li>
+<li>build(deps): Bump org.hibernate.validator:hibernate-validator from 6.2.5.Final to 9.1.0.Final by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3348</li>
+<li>build(deps-dev): Bump vertx.version from 5.1.1 to 5.1.2 in /vertx/feign-vertx5-test by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3403</li>
+<li>build(deps): Bump micrometer.version from 1.16.5 to 1.17.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3400</li>
+<li>build(deps): Bump tools.jackson:jackson-bom from 3.1.3 to 3.2.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3398</li>
+<li>build(deps): Bump com.squareup.okhttp3:okhttp-bom from 5.3.2 to 5.4.0 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3399</li>
+<li>build(deps): Bump reactor.version from 3.8.5 to 3.8.6 by @dependabot[bot] in https://github.com/OpenFeign/feign/pull/3401</li>
+<li>build(deps): consolidate spring-web/spring-context into single spring.version 7.0.8 by @velo in https://github.com/OpenFeign/feign/pull/3413</li>
+</ul>
+</details>
+<h2>New Contributors</h2>
+<ul>
+<li>@loadkrnis made their first contribution in https://github.com/OpenFeign/feign/pull/3172</li>
+<li>@cexes made their first contribution in https://github.com/OpenFeign/feign/pull/3320</li>
+<li>@seonwooj0810 made their first contribution in https://github.com/OpenFeign/feign/pull/3370</li>
+<li>@young0264 made their first contribution in https://github.com/OpenFeign/feign/pull/3359</li>
+<li>@Dainerx made their first contribution in https://github.com/OpenFeign/feign/pull/3393</li>
+<li>@alhudz made their first contribution in https://github.com/OpenFeign/feign/pull/3405</li>
+<li>@gitshabh made their first contribution in https://github.com/OpenFeign/feign/pull/3338</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/OpenFeign/feign/compare/13.12...13.13</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/OpenFeign/feign">OpenFeign/feign</a> · <code>13.13</code> · 2026-06-13 · <a href="https://github.com/OpenFeign/feign/releases/tag/13.13">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/feign/13.14" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>13.14</span> </a> <a href="/releases/feign/13.12" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>13.12</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/OpenFeign/feign/releases/tag/13.13" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/OpenFeign/feign" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>OpenFeign/feign</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/feign/14.0-alpha1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>14.0-alpha1</span> <span class="d" data-astro-cid-leljebqj>26-11-10</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/feign/13.18" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>13.18</span> <span class="d" data-astro-cid-leljebqj>26-11-10</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/feign/13.17" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>13.17</span> <span class="d" data-astro-cid-leljebqj>26-10-08</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/feign/13.16" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>13.16</span> <span class="d" data-astro-cid-leljebqj>26-10-05</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/feign/13.15" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>13.15</span> <span class="d" data-astro-cid-leljebqj>26-09-09</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/feign/13.14" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>13.14</span> <span class="d" data-astro-cid-leljebqj>26-08-19</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/feign/13.13" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>13.13</span> <span class="d" data-astro-cid-leljebqj>26-06-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/feign/13.12" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>13.12</span> <span class="d" data-astro-cid-leljebqj>26-04-17</span> </a> </li> </ul> <a href="/ko/releases/feign" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 15 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

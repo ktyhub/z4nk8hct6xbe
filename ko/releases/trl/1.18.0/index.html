@@ -1,0 +1,792 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>trl v1.18.0 — STAGS NextStack</title><meta name="description" content="AsyncGRPOTrainer runs GRPO with generation decoupled from training. A rollout worker in a background process streams completions from a vLLM server, scores them and queues them, while the training loop pulls from the…"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/trl/1.18.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="trl v1.18.0 — STAGS NextStack"><meta property="og:description" content="AsyncGRPOTrainer runs GRPO with generation decoupled from training. A rollout worker in a background process streams completions from a vLLM server, scores them and queues them, while the training loop pulls from the…"><meta property="og:url" content="https://www.stags.cn/ko/releases/trl/1.18.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/trl/1.18.0/#article","headline":"trl v1.18.0 release notes","datePublished":"2026-11-13","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/huggingface/trl"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/trl/1.18.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/trl/trl_v1.18.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/trl/1.18.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/trl/1.18.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/trl/1.18.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/trl/1.18.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/trl/1.18.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/trl/1.18.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/trl/1.18.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/trl/1.18.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/trl/1.18.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/trl/1.18.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/trl/1.18.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/trl/1.18.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/trl/1.18.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/trl/1.18.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/trl/1.18.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/trl/1.18.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/trl/1.18.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/trl/1.18.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/trl/1.18.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/trl/1.18.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/trl/1.18.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/trl/1.18.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/trl/1.18.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/trl/1.18.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/trl/1.18.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/trl/1.18.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/trl/1.18.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/trl/1.18.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/trl/1.18.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/trl/1.18.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/trl/1.18.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/trl/1.18.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/trl/1.18.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/trl" data-astro-cid-leljebqj>trl</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>trl</span> v1.18.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/huggingface/trl" target="_blank" rel="noopener" data-astro-cid-leljebqj>huggingface/trl ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>21539 단어 · 54 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 11월 13일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/trl/1.18.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：trl v1.18.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">trl v1.18.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Import paths</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--amber)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trl.exper</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">from trl.exper</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">submodules rem</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8288</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trl.exper</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">from trl.exper</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">still works bu</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experimental, </text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">documented tra</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">install e</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">plain trl inst</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">pip install tr</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HarnessAs</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">metric na</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Trainer prom</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experimental t</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stable top-lev</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8288</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncRoll</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no public roll</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">public rollout</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncDist</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experimental w</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">still experime</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">zero-adva</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">all-equal-rewa</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">groups with eq</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">agent tra</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VLM text-</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--amber)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncVLLM</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">vllm_client mo</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">trl.generation</text>
+<text x="257.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8288</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">weight tr</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">multiple trans</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">NCCL weight sy</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tree pack</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">three ways to </text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">one batching m</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">objective</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">GRPO-style cli</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">score centerin</text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">top-k/top</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">trainer log-pr</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">with top_p or </text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LoRA adap</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">full merged we</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">with --enable-</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">staleness</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">three timeouts</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">one timeout; g</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vLLM serv</text>
+<text x="922.4" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OpenEnv/H</text>
+<text x="1026.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Config data,</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experimental c</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">renamed config</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">logged me</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">metric names d</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">GRPO metric na</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">training </text>
+<text x="663.0" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">reward fu</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">AsyncGRPOTrainer is promoted from experimental to a stable top-level trainer after ~40 cleanup PRs, with breaking import/config changes already landed and old paths kept under FutureWarning until v2.0.0.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><p>#trlv1.18.0
+<img width="1672" height="941" alt="TRL v1 18 오토바이 출시" src="https://github.com/user-attachments/assets/701191f4-46e1-45ea-95ad-60a18f19497a" /></p>
+<h2>기능</h2>
+<blockquote>
+<p>[!경고]
+<code>trl.experimental.async_grpo</code>의 서브모듈이 사라졌습니다. <code>from trl.experimental.async_grpo.async_grpo_config import AsyncGRPOConfig</code> 및 해당 패키지의 <code>async_rollout_worker</code>, <code>packing</code>, <code>vllm_client</code> 또는 <code>weight_transfer</code>에서 가져오는 것이 더 이상 작동하지 않습니다. <code>trl</code>에서 트레이너, <code>trl.trainer.async_grpo_trainer</code>에서 롤아웃 루프, <code>trl.generation.async_vllm_client</code>(<code>AsyncVLLMClient</code>로 이름 변경)에서 vLLM client를 가져옵니다. <code>from trl.experimental.async_grpo import AsyncGRPOConfig, AsyncGRPOTrainer</code>는 v2.0.0까지 <code>FutureWarning</code>와 함께 계속 작동합니다.</p>
+</blockquote>
+<h3>:mortar_board: <code>AsyncGRPOTrainer</code>는 이제 안정적인 트레이너입니다.</h3>
+<p><code>AsyncGRPOTrainer</code>는 교육에서 분리된 세대로 GRPO를 실행합니다. 백그라운드 프로세스의 롤아웃 작업자는 vLLM 서버에서 완료를 스트리밍하고 점수를 매긴 후 대기열에 추가하는 반면 훈련 루프는 대기열에서 가져와 모델을 업데이트합니다. 생성 및 그래디언트 업데이트가 교대로 이루어지지 않고 겹치며 트레이너는 <code>weight_sync_steps</code> 단계마다 NCCL을 통해 서버에 새로운 가중치를 보냅니다.
+v1.17에서는 <code>trl.experimental.async_grpo</code>에 살았습니다. 7개의 파일, 일괄 처리 및 바인딩 생성을 위한 세 가지 방법, 내부 교체를 위한 두 개의 생성자 인수 및 GRPO와 일치하지 않는 메트릭 이름이 있었습니다. 이 주기에서는 https://github.com/huggingface/trl/issues/7841: 구성 이름 변경, 3개가 아닌 1개의 시간 초과, 1개의 일괄 처리 모드, <code>max_staleness</code>에 유지되는 생성, GRPO의 메트릭 이름 및 초기화 확인, 공개 롤아웃 루프 및 모든 안정 트레이너가 갖는 2개의 파일 레이아웃에서 추적되는 약 40개의 PR로 정리되었습니다. 그런 다음 https://github.com/huggingface/trl/pull/8288는 이를 최상위 패키지로 옮겼습니다.</p>
+<pre><code class="language-python"># Before
+from trl.experimental.async_grpo import AsyncGRPOConfig, AsyncGRPOTrainer
+
+# Now
+from trl import AsyncGRPOConfig, AsyncGRPOTrainer
+</code></pre>
+<p>이전 경로는 여전히 작동하며 <code>FutureWarning</code>(v2.0.0에서 제거)를 내보냅니다. 롤아웃 루프 확장 지점은 트레이너 <code>from trl.trainer.async_grpo_trainer import AsyncRolloutLoop, Rollout</code> 옆에 있으며 <code>trl</code>에서 내보내지지 않습니다. OpenEnv/Harbour 하니스는 <code>trl.experimental.async_grpo.openenv_harness</code>의 <code>HarnessAsyncGRPOTrainer</code>처럼 실험적 상태로 유지됩니다. 기록된 측정항목 이름은 릴리스 간에 계속 변경될 수 있습니다.
+<a href="https://huggingface.co/docs/trl/async_grpo_trainer">문서</a>에서 빠른 시작을 확인하세요. <code>pip install trl[vllm,kernels,math_verify]</code>로 설치한 다음 GPU 0에서 vLLM 서버를 시작합니다.</p>
+<pre><code class="language-bash">CUDA_VISIBLE_DEVICES=0 VLLM_SERVER_DEV_MODE=1 vllm serve Qwen/Qwen3.5-2B \
+    --weight-transfer-config '{&quot;backend&quot;: &quot;nccl&quot;}' \
+    --logprobs-mode processed_logprobs \
+    --api-server-count 8 \
+    --max-model-len 4096
+</code></pre>
+<p>그런 다음 <code>CUDA_VISIBLE_DEVICES=1 python train_async_grpo.py</code>를 사용하여 GPU 1에서 훈련합니다.</p>
+<pre><code class="language-python"># train_async_grpo.py
+from datasets import load_dataset
+from trl import AsyncGRPOTrainer
+from trl.rewards import accuracy_reward
+
+if __name__ == &quot;__main__&quot;:  # the rollout worker is a spawned process that re-imports this script
+    dataset = load_dataset(&quot;trl-lib/DeepMath-103K&quot;, split=&quot;train&quot;)
+
+    trainer = AsyncGRPOTrainer(
+        model=&quot;Qwen/Qwen3.5-2B&quot;,
+        reward_funcs=accuracy_reward,
+        train_dataset=dataset,
+    )
+    trainer.train()
+</code></pre>
+<p>이 정확한 예는 끝에서 끝까지 실행됩니다. 속도 향상 비교가 아닌 온전한 확인입니다.
+| | |
+| --- | --- |
+| 모델/데이터/보상 | <code>Qwen/Qwen3.5-2B</code>, <code>trl-lib/DeepMath-103K</code>, <code>accuracy_reward</code> |
+| 하드웨어 | 2x B200: 한 GPU에는 vLLM, 다른 GPU에는 트레이너 |
+| 구성 | 기본 <code>AsyncGRPOConfig</code>: bf16 자동 전송을 포함한 fp32 가중치, 프롬프트당 8세대, 최대 2048개의 완료 토큰, <code>token_budget</code>는 <code>--max-model-len 4096</code>에서 읽음 |
+| 단계 시간 | ~7초/단계, ~5분의 워밍업 후 |
+| 처리량 | 초당 최대 7,000개의 훈련된 토큰 |
+| 트레이너와 vLLM 로그-확률 격차 | 0.007 에서 0.02 |
+트레이너가 다루는 내용은 모두 <a href="https://huggingface.co/docs/trl/async_grpo_trainer">트레이너 페이지</a>에 설명되어 있습니다.</p>
+<ul>
+<li><strong>트리 패킹</strong>: 각 마이크로 배치 행은 접두사 trie이므로 그룹의 롤아웃에서 공유되는 프롬프트 또는 다중 턴 롤아웃의 모든 턴에서 반복되는 기록이 한 번 전달됩니다. Gated DeltaNet 하이브리드(Qwen3.5, Qwen3.6, Qwen3-Next)가 지원됩니다.</li>
+<li><strong>에이전트 교육</strong>: <code>tools</code>, <code>environment_factory</code> 및 다중 회전 롤아웃.</li>
+<li><strong>마스크된 중요도 샘플링을 사용한 점수 중심화</strong>를 기본 목표(<code>score_centering=True</code>)로 사용합니다. <code>score_centering=False</code>는 GRPO의 clipped 대물렌즈에 동일한 마스킹 비율을 제공합니다.</li>
+<li><strong>이익이 없는 그룹 필터링</strong>: 보상이 모두 동일한 그룹은 순방향 및 역방향 비용이 발생하기 전에 삭제되며 해당 공유는 <code>frac_zero_std_groups</code>로 기록됩니다.</li>
+<li><strong>Top-k / top-p 재정규화</strong>: <code>top_p</code> 또는 <code>min_p</code>를 사용하여 <code>top_k &gt; 0</code>를 설정하면 트레이너는 샘플링된 후보 세트 vLLM에 대해 로그 프로브를 정규화합니다.</li>
+<li><strong>LoRA 어댑터 동기화</strong>: <code>--enable-lora</code>로 vLLM을 시작하면 각 가중치 동기화는 병합된 가중치 대신 어댑터(<code>r=32</code>에서 약 160MB)만 전송합니다.</li>
+<li><strong>사용자 정의 롤아웃 루프</strong>: <code>AsyncRolloutLoop</code> 하위 클래스, <code>filter_prompt</code>, <code>generate_one</code>, <code>generate_one_turn</code>, <code>compute_advantages</code>, <code>setup</code> 또는 <code>close</code>를 재정의하고 트레이너 하위 클래스에서 <code>loop_cls</code>로 설정합니다. 트레이너의 생성자는 변경되지 않습니다.</li>
+<li><strong>읽기 가이드가 포함된 측정항목</strong>: 기록된 모든 측정항목에는 한 줄 정의가 있으며, 실행이 세대 제한인지 트레이너 제한인지, 포화 또는 중복 샘플링인지에 대한 안내도 포함됩니다.</li>
+<li><strong>VLM 체크포인트의 텍스트 전용 교육</strong>(Qwen3.5, Qwen3.6, Qwen3-VL), 비전 타워가 정지됨.
+<strong>:boom: 이로 인해 변경되는 사항.</strong> v1.17에서 실험적인 <code>AsyncGRPOTrainer</code>를 사용한 경우 주요 변경 사항은 모두 프로모션 전에 적용되었으므로 프로모션 후에는 발생할 필요가 없습니다. <code>AsyncDistillationTrainer</code>(아직 실험적)는 동일한 PR에서 동일한 생성자 제거, 구성 이름 변경, 시간 초과 병합, 일괄 처리 및 부실 변경 및 메트릭 규칙을 갖습니다.
+생성자 인수:</li>
+<li><code>weight_transfer=</code>가 제거되었습니다. 중량 동기화는 vLLM의 중량 전달 API를 통한 NCCL 또는 LoRA용 어댑터 동기화 구성에서 구축됩니다. 서버는 일반 <code>vllm serve</code>입니다.</li>
+<li><code>rollout_worker=</code>가 제거되었습니다. 롤아웃 생성 방법을 변경하려면 <code>AsyncRolloutLoop</code>를 하위 클래스로 분류하고 <code>loop_cls</code>를 설정합니다(위 참조).</li>
+<li>OpenEnv/Harbour의 경우 <code>HarnessAsyncGRPOTrainer</code>는 <code>HarnessRolloutWorker</code>를 직접 빌드하고 이를 <code>rollout_worker=</code>로 전달하는 것을 대체합니다.
+구성:
+| v1.17(실험적) | v1.18 |
+| --- | --- |
+| <code>max_inflight_tasks</code> (<code>-1</code> = 자동) | <code>max_concurrent_rollouts</code>, 고정 천장, 기본적으로 <code>512</code> |
+| <code>heartbeat_stale_after_s</code> | <code>rollout_worker_timeout</code>(동일한 의미, 동일한 300초 기본값) |
+| <code>request_timeout</code>, <code>weight_sync_timeout</code> | 제거됨: <code>vllm_server_timeout</code>(기본값 1800초, 기존 240초)는 이제 서버 준비 상태, 모든 요청 및 모든 가중치 동기화 호출을 포함합니다 |
+| <code>queue_maxsize</code> | 제거됨: 생성은 <code>max_staleness</code>로 유지되며 토큰으로 계산됩니다 |
+| <code>fork_threshold_tokens</code> | 제거: 다중 턴 롤아웃은 항상 재토큰화 드리프트를 포크하므로 생성된 토큰이 훈련 신호를 잃지 않습니다 |
+| <code>token_budget &lt;= 0</code>(고정 개수 일괄 처리) | 제거됨: 토큰 예산 배처가 유일한 모드입니다. <code>None</code>(서버에서 <code>max_model_len</code> 읽기) 또는 양수 int |
+| <code>repetition_penalty</code> | 제거됨: 샘플러의 로그 문제에는 이를 포함하고 트레이너는 포함하지 않으므로 중요도 비율이 편향됩니다.
+| <code>remove_unused_columns=True</code>(무시) | 기본값은 <code>False</code>이고 <code>True</code>는 증가합니다. 모든 데이터 세트 열은 보상 함수로 이동합니다 |
+업그레이드 후 확인할 동작:</li>
+<li>준비 상태는 240초, 요청 600초를 기다리는 데 사용되었습니다. 이제 둘 다 최대 <code>vllm_server_timeout</code>(1800초)까지 기다립니다.</li>
+<li><code>max_concurrent_rollouts</code>는 더 이상 <code>per_device_train_batch_size</code>에서 파생되지 않습니다. OpenEnv/Harbour를 사용하는 경우 환경 서버의 <code>MAX_CONCURRENT_ENVS</code>는 최소한 <code>max_concurrent_rollouts + 1</code>여야 합니다. 이를 높이거나 <code>max_concurrent_rollouts</code>를 낮추십시오. Harbor 예제의 <code>--max-inflight</code> 플래그는 이제 <code>--max-concurrent-rollouts</code>입니다.</li>
+<li><code>rollout/backpressure_s</code>는 가득 찬 대기열에서 대기하는 시간을 측정하는 데 사용됩니다. 이제 부실 한계를 기다리는 시간을 측정합니다.
+측정항목: AsyncGRPO와 GRPO가 동일한 수량을 기록하는 경우 AsyncGRPO는 이제 대부분 GRPO 이름을 사용합니다. 비동기 전용 측정항목은 접미사당 하나의 의미를 지닌 네임스페이스(<code>rollout/</code>, <code>sample/</code>, <code>batch/</code>, <code>perf/</code>, <code>tools/</code>, <code>env/</code>)를 유지합니다. <code>_count</code>는 로깅 기간에 대한 개수, <code>_s</code> 기간, <code>_per_s</code> 속도, <code>_frac</code> 분수입니다. 이전 이름을 읽는 대시보드 및 스크립트에는 새 이름이 필요합니다.
+| v1.17(실험적) | v1.18 |
+| --- | --- |
+| <code>rewards/&lt;func&gt;</code> | <code>rewards/&lt;func&gt;/mean</code>, 플러스 <code>rewards/&lt;func&gt;/group_std</code> |
+| <code>reward_std</code> | <code>reward_group_std</code>(그룹 내, GRPO의 배치 전체 <code>reward_std</code>와 달리) |
+| <code>ratio</code> | <code>sampling/importance_sampling_ratio/{mean,min,max}</code> |
+| <code>kl</code>(샘플러에 대한 k3 추정치) | 제거됨. <code>sampling/sampling_logp_difference/{mean,max}</code>는 GRPO의 동일한 간격 측정값이며 <code>kl</code>는 참조 모델 KL |
+| <code>frac_reward_zero_std</code> | <code>frac_zero_std_groups</code>(GRPO 및 RLOO는 <code>frac_reward_zero_std</code>를 유지함) |
+| <code>reward_kept</code> | <code>reward_trained</code> |
+| <code>rollout/inflight</code>, <code>rollout/inflight_cap</code> | <code>rollout/concurrency</code>, <code>rollout/concurrency_cap</code> |
+| <code>rollout/kv_cache_usage</code> | <code>rollout/vllm_kv_cache_usage_frac</code> |
+| <code>sample/rollout_queue_size</code> | <code>rollout/queue_size</code> |
+| <code>rollout/generated_tok_s</code> | <code>rollout/generated_tokens_per_s</code> |
+| <code>perf/forwarded_tok_s_fwd_bwd</code>, <code>perf/forwarded_tok_s_wall_clock</code>, <code>perf/trained_tok_s_wall_clock</code> | <code>perf/fwd_bwd_forwarded_tokens_per_s</code>, <code>perf/wall_clock_forwarded_tokens_per_s</code>, <code>perf/wall_clock_trained_tokens_per_s</code> |
+| <code>perf/mfu_fwd_bwd</code>, <code>perf/mfu_wall_clock</code> | <code>perf/fwd_bwd_mfu</code>, <code>perf/wall_clock_mfu</code> |
+| <code>sample/dropped_stale_total</code>, <code>batch/dropped_oversize_total</code>, <code>rollout/vllm_retry_total</code>, <code>tools/&lt;name&gt;/call_total</code>, <code>tools/&lt;name&gt;/failure_total</code>, <code>tools/unknown_name_total</code> | <code>_count</code>로 끝나는 동일한 이름 |
+| <code>rollout/vllm_preemptions_total</code> | <code>rollout/vllm_preemption_count</code> |
+| <code>rollout/realign_frac</code> | <code>fork_threshold_tokens</code>로 제거됨 |
+신규: <code>num_tokens</code>, <code>completions/{mean,min,max}_length</code>, <code>completions/{mean,min,max}_terminated_length</code>, <code>completions/clipped_ratio</code>, <code>reward_zero_std_groups</code>(드롭된 그룹의 평균 보상) 및 <code>completions/duplicate_frac</code>. 수정됨: <code>tools/call_frequency</code> 및 <code>tools/failure_frequency</code>는 이제 GRPO에서처럼 모든 롤아웃을 계산하고 <code>rewards/&lt;func&gt;/mean</code>는 점수가 매겨진 롤아웃당 한 번씩 계산됩니다.
+별도의 언급이 없는 한 @AmineDiro, @qgallouedec 및 @lewtun의 PR:</li>
+<li><strong>생성자 및 확장 지점.</strong> <code>weight_transfer</code> 프로토콜(https://github.com/huggingface/trl/pull/8065) 및 AsyncDistillation의 <code>rollout_worker</code> 인수(https://github.com/huggingface/trl/pull/8066)를 삭제하고 롤아웃 루프를 생성, 보상 및 이점 단계(https://github.com/huggingface/trl/pull/8073)로 분할하고 <code>loop_cls</code>(https://github.com/huggingface/trl/pull/8096)로 공개하고 <code>rollout_worker</code>를 삭제합니다. (https://github.com/huggingface/trl/pull/8107), <code>HarnessRolloutWorker</code>를 <code>HarnessAsyncGRPOTrainer</code>(https://github.com/huggingface/trl/pull/8105)로 모두 @AmineDiro로 교체합니다.</li>
+<li><strong>구성.</strong> <code>max_inflight_tasks</code> 및 <code>heartbeat_stale_after_s</code> 이름 바꾸기 및 vLLM 시간 초과 병합(https://github.com/huggingface/trl/pull/8063), 항상 재토큰화 드리프트 시 포크(https://github.com/huggingface/trl/pull/8159), 토큰 예산 배처만 유지(https://github.com/huggingface/trl/pull/8168), 토큰에서 <code>max_staleness</code> 생성 보류(https://github.com/huggingface/trl/pull/8170, https://github.com/huggingface/trl/pull/8243), 모두 작성자: @AmineDiro. @qgallouedec에 의해 <code>repetition_penalty</code>(https://github.com/huggingface/trl/pull/8139)를 삭제하고 기본 <code>remove_unused_columns</code>를 <code>False</code>(https://github.com/huggingface/trl/pull/8281)로 삭제합니다.</li>
+<li><strong>메트릭.</strong> @AmineDiro의 GRPO 이름(https://github.com/huggingface/trl/pull/8064), <code>_count</code> 및 <code>_per_s</code> 접미사(https://github.com/huggingface/trl/pull/8186) 및 네임스페이스(https://github.com/huggingface/trl/pull/8188). @qgallouedec의 종료 길이 측정항목(https://github.com/huggingface/trl/pull/8247) 및 롤아웃당 보상 수단(https://github.com/huggingface/trl/pull/8250). @lewtun의 포화 및 중복 롤아웃 측정항목(https://github.com/huggingface/trl/pull/7901) 및 zero-std 및 훈련된 보상 이름 변경(https://github.com/huggingface/trl/pull/8309).</li>
+<li><strong>레이아웃 및 승격.</strong> 주석 및 <code>accelerator_config</code> 코드(https://github.com/huggingface/trl/pull/8191)를 정리하고, 롤아웃 작업자를 인라인하고 트레이너에 패킹하고, vLLM client를 이동하고 <code>trl.generation</code>(https://github.com/huggingface/trl/pull/8274)로 중량을 이동하고, 안정적인 API(https://github.com/huggingface/trl/pull/8288)로 승격하고 README에 공지합니다. (https://github.com/huggingface/trl/pull/8292), 작성자: @AmineDiro. 안정적인 트레이너 페이지(https://github.com/huggingface/trl/pull/8131)의 레이아웃에서 문서를 다시 작성하고, <code>trl</code> 및 <code>async-grpo</code>(https://github.com/huggingface/trl/pull/8209)로 모델에 태그를 지정하고, @qgallouedec이 제공하는 변환기 지원 vLLM 서버(https://github.com/huggingface/trl/pull/8137)에 대해 열차 테스트를 실행합니다.</li>
+</ul>
+<h3>다른</h3>
+<p><strong>GRPO 서버 모드는 이제 vLLM의 후보 세트에 대해 다시 정규화됩니다.</strong> <code>top_p</code>, <code>min_p</code> 또는 구조화된 출력을 사용하면 vLLM의 로그 프로브는 필터링 후 남은 토큰에 대해 정규화됩니다. Colocate 모드에서는 이미 이 문제를 처리했습니다. 서버 모드에서 트레이너는 전체 어휘에 대해 정규화되었으므로 GRPO는 중요도 샘플링 비율이 편향되었거나 구조화된 출력을 거부했다고 경고했습니다. <code>--return-sampling-mask</code>로 시작된 vLLM 서버(&gt;= 0.28)는 이제 샘플링된 각 토큰의 후보 세트를 반환하고, <code>VLLMClient.generate(return_sampling_mask=True)</code>는 이를 읽고, 서버가 플래그를 보고하면 GRPO가 이를 켭니다. Qwen2.5-0.5B-Instruct, <code>top_k=10</code> 및 vLLM 0.32 서버를 사용하면 구조화된 출력의 경우 비율이 0.85와 1.27 사이, 후보 세트가 없는 구조화된 출력의 경우 <code>top_p=0.9</code> 사이에서 1e-13~1e-31로 유지됩니다. <code>trl vllm-serve</code>는 기본적으로 플래그를 추가하지 않습니다. 그 이유는 서버가 <code>top_k=0</code> 또는 <code>temperature=0</code>를 사용한 모든 요청을 거부하기 때문입니다. 작성자: https://github.com/huggingface/trl/pull/8235의 @albertvillanova
+<strong>시끄러운 선호도에 대한 UDPO 손실.</strong> <code>DPOTrainer</code>는 <a href="https://huggingface.co/papers/2607.03248">시끄러운 선호도가 있는 대규모 언어 모델에 대한 편견 없는 정렬</a>에서 표준화된 편견 없는 DPO 손실인 <code>loss_type=&quot;udpo&quot;</code>를 가져옵니다. <code>[0.0, 0.5)</code>의 <code>label_smoothing</code>에서 읽은 확률 ε로 뒤집힌 선호도 레이블을 수정하며, <code>&quot;robust&quot;</code>와 달리 ε가 과대평가될 때 편향되지 않은 상태를 유지합니다.</p>
+<pre><code class="language-python">from trl import DPOConfig
+
+training_args = DPOConfig(loss_type=&quot;udpo&quot;, label_smoothing=0.4)
+</code></pre>
+<p>작성자: https://github.com/huggingface/trl/pull/8211의 @cswjl
+<strong>GOLD의 특권 컨텍스트 증류.</strong> 학생이 원래 프롬프트를 유지하는 동안 교사는 예제별 추가 컨텍스트를 확인하고 둘 다 동일한 완료 토큰을 얻습니다. <code>use_privileged_context=True</code>로 켜고 필요에 따라 <code>privileged_context_column</code> 및 <code>teacher_prompt_template</code>를 설정합니다. 텍스트, 정책 외(<code>lmbda=0</code>) 표준 JSD 증류만 지원합니다. <a href="https://huggingface.co/docs/trl/gold_trainer#privileged-context">GOLD 문서</a>를 참조하세요. 작성자: https://github.com/huggingface/trl/pull/6437의 @eshwanthkartitr
+<strong>MXFP4 및 FP8 체크포인트는 양자화되지 않은 로드를 로드합니다.</strong> <code>kernels</code>를 설치하면 이름이 <code>openai/gpt-oss-20b</code>인 트레이너는 훈련을 거부합니다. 변압기는 양자화된 모델의 전체 미세 조정을 거부하고 PEFT는 가득 찬 MXFP4 전문가에서 적응할 항목을 찾지 못합니다. 이제 트레이너는 역양자화된 MXFP4 및 FP8 체크포인트를 로드합니다. <code>model_init_kwargs</code>의 <code>quantization_config</code>가 여전히 승리합니다. FP8에는 변환기&gt;=5.0.0가 필요하며 DeepSeek-V3/R1은 여전히 ​​업스트림 역양자화에 실패하고(huggingface/transformers#49873) 변환기 5.23 전에 MXFP4 전문가는 dtype이 무엇이든 bfloat16으로 돌아옵니다. 작성자: https://github.com/huggingface/trl/pull/8070의 @qgallouedec
+<strong><code>import trl</code>는 더 이상 설치된 모든 패키지를 검사하지 않습니다.</strong> <code>importlib.metadata.packages_distributions()</code>를 사용하여 패키지-배포판 맵을 구축했습니다. 이는 <code>top_level.txt</code>(토치 2.14는 없음) 없이 설치된 모든 배포판의 모든 파일에 대한 통계를 제공합니다. 지도가 사라졌습니다. 네트워크 파일 시스템에서 측정, 8번 교대로 실행:
+| | 전에 | 이후 |
+| --- | --- | --- |
+| <code>import trl</code> | 13.1 | 0.08 |
+| <code>from trl import SFTTrainer</code> | 40.7 | 27.4 |
+두 번째 행은 변환기가 여전히 자체 호출을 하기 때문에 더 적은 이득을 얻습니다(huggingface/transformers#49591). https://github.com/huggingface/trl/pull/7947의 @qgallouedec 작성
+<strong>도구 호출 및 보조자 전용 손실을 위한 더 많은 채팅 템플릿.</strong> <code>add_response_schema</code>(도구 포함 <code>GRPOTrainer</code>) 및 SFT의 <code>assistant_only_loss=True</code>는 이제 더 많은 체크포인트에서 작동합니다. @albertvillanova의 모든 내용:</p>
+<ul>
+<li>도구 호출: DeepSeek-V3 / DeepSeek-R1(#7961), GLM-5.3-Flash(#7957), GLM-4.7, GLM-5, GLM-5.1, GLM-5.2 및 GLM-5.3(#7958), Qwen3-Coder (#7964), Qwen3-Thinking-2507(#7968), Qwen2.5 베이스(#7972), 모든 Gemma 4 31B, 26B-A4B 및 12B 개정(#8041), 2026-11-07 이후 출시된 세대 태그가 있는 Qwen3.6 및 Qwen3.8 개정(#8181, #8183)</li>
+<li>보조자 전용 손실: DeepSeek-R1-0528(#7963), DeepSeek-V3 및 DeepSeek-V3-0324(#7978), Qwen3-Thinking-2507(#7967), Qwen2.5 베이스(#7971)</li>
+<li>둘 다: Qwen3 체크포인트가 2025년 5월까지 배송되고 기본 체크포인트가 계속 배송되는 원본 Qwen3 템플릿(#7974) 및 Muse Spark Open(#8224, #8225)</li>
+<li>SFT가 응답 구문 분석을 위해 인식된 후 TRL의 교육 템플릿 중 하나와 함께 저장된 토크나이저이므로 도구 호출 및 AsyncGRPO에서 작동합니다(#8027).</li>
+<li><code>get_training_chat_template</code>는 <code>require_prefix_preservation</code>를 얻고 SFT는 채팅 템플릿에 자체 <code>{% generation %}</code> 마커가 있는 경우에도 TRL의 저장된 교육 템플릿을 사용합니다(#8184)
+<strong><code>trl &lt;cmd&gt;</code>는 torchrun과 함께 시작됩니다.</strong> 스크립트가 모르는 인수는 torchrun(<code>--nproc_per_node</code>, <code>--nnodes</code>, ...)으로 이동하고 DeepSpeed 및 FSDP는 <code>Trainer</code>와 마찬가지로 훈련 인수(<code>--deepspeed zero3.json</code>, <code>--fsdp</code>)를 통해 설정됩니다. <code>accelerate launch</code>는 계속 작동합니다. v2.0.0까지, <code>trl</code>는 <code>FutureWarning</code>와 함께 이를 계속 사용합니다. 인수에 대해서는 가속만 인식(<code>--num_processes</code>, <code>--accelerate_config</code>)하고 <code>accelerate config</code> 기본 파일이 존재하는 경우에만 사용됩니다. <code>examples/accelerate_configs/</code>는 <code>examples/deepspeed_configs/*.json</code> 및 <code>examples/fsdp_configs/fsdp2.json</code>로 대체되었습니다. <a href="https://huggingface.co/docs/trl/clis">CLI 문서</a>를 참조하세요. https://github.com/huggingface/trl/pull/7180의 @qgallouedec 작성
+<strong><code>padding_free=True</code>는 SFT에서 <code>max_length</code>와 함께 작동합니다.</strong> <code>padding_free=True</code>가 패킹 없이 <code>max_length</code>(기본값 1024 포함)를 만날 때마다 SFT가 발생합니다. 이제 패딩이 없는 데이터 세트를 준비하는 동안에도 잘림이 발생하므로 가드는 유효한 구성만 차단했습니다. 작성자: https://github.com/huggingface/trl/pull/8077의 @qgallouedec</li>
+<li>https://github.com/huggingface/trl/pull/7926의 @qgallouedec이 <code>trl/other</code> 대신 원격 측정으로 트레이너 아래에서 Unsloth 실행 및 트레이너 하위 클래스를 보고합니다.</li>
+<li>TRL의 Triton 커널 시작 시 FP 융합을 명시적으로 비활성화하여 Triton 3.9 및 3.10에서 동일한 결과를 제공합니다(출력은 fp32 반올림 수준에서 최대 3.1e-05만큼 이동합니다). @albertvillanova는 https://github.com/huggingface/trl/pull/8143, https://github.com/huggingface/trl/pull/8164 및 https://github.com/huggingface/trl/pull/8185에서 작성했습니다.</li>
+<li>변환기 5.23에서 <code>activation_checkpointing_*</code> 방법을 사용하면 GRPO, RLOO, DPO, KTO 및 Distillation이 <code>FutureWarning</code> 방출을 중지합니다. by @albertvillanova in https://github.com/huggingface/trl/pull/8194</li>
+<li>DeepSpeed &lt; 0.19.3의 PEFT + ZeRO-3에 대한 강제 재진입 체크포인트만 https://github.com/huggingface/trl/pull/8120의 @cm8908에 의해 수행됩니다.</li>
+<li>https://github.com/huggingface/trl/pull/8252의 @qgallouedec 및 https://github.com/huggingface/trl/pull/8266의 @albertvillanova를 통해 이를 처리하는 변환기 5.0 이전에 <code>enable_input_require_grads()</code>만 호출하세요.</li>
+<li>https://github.com/huggingface/trl/pull/7987의 @younesbelkada가 B200/B300에서 Qwen3.8-27B를 훈련시키는 Blackwell의 <code>flash-attn4</code> 버전 1에서 AsyncGRPO 트리 어텐션 커널을 로드합니다.</li>
+</ul>
+<h3>제거 및 요구 사항 범프</h3>
+<p>vLLM 지원은 5개월 기간을 따릅니다. 최소값은 0.22.0에서 0.23.0까지이며 이제 0.33.x가 지원되므로 범위는 <code>vllm&gt;=0.23.0,&lt;0.34.0</code>입니다. vLLM 0.33.0에는 토치 2.14.0가 필요하므로 <code>pip install -U &quot;trl[vllm]&quot;</code>가 이를 가져옵니다.</p>
+<ul>
+<li>https://github.com/huggingface/trl/pull/7801에서 @qgallouedec의 vLLM 0.22.0 지원 중단</li>
+<li>https://github.com/huggingface/trl/pull/8075에 @qgallouedec의 vLLM 0.33.x에 대한 지원 추가</li>
+<li>https://github.com/huggingface/trl/pull/8133에서 @qgallouedec의 vLLM 0.22.1 지원 중단</li>
+</ul>
+<h2>수정</h2>
+<p>이들 중 일부는 달리기 훈련의 내용을 변경합니다. 첫 번째는 이미 저장한 모델에 대한 조치가 필요합니다.
+<strong><code>SFTTrainer</code> v1.7.0에서 v1.17.1 계산 라우터 로짓으로 저장한 MoE 모델(추론 포함).</strong> SFT는 <code>output_router_logits=True</code> 및 <code>router_aux_loss_coef</code>를 모델 구성에 작성하고 저장했기 때문에 미세 조정된 MoE 모델은 계속 라우터 로짓을 반환하고 재정의된 계수는 다음 미세 조정으로 이어졌습니다. GRPO, RLOO, DPO 및 KTO와 마찬가지로 SFT는 이제 구성을 그대로 둡니다. 하지만 모델에 로드된 구성을 유지하므로 이러한 버전 중 하나에 의해 저장된 모델은 또 다른 미세 조정 후에도 플래그를 유지합니다. 재설정하려면 다시 <code>False</code>로 설정하고 다시 저장하세요.</p>
+<pre><code class="language-python">model = AutoModelForCausalLM.from_pretrained(&quot;path/to/model&quot;)
+model.config.output_router_logits = False  # model.config.text_config.output_router_logits for a VLM
+model.save_pretrained(&quot;path/to/model&quot;)
+</code></pre>
+<p>작성자: https://github.com/huggingface/trl/pull/8103의 @qgallouedec
+<strong>CISPO 그라데이션은 기본적으로 5배 너무 작았습니다.</strong> CISPO clips는 중요도 가중치 자체이지만 설정되지 않은 <code>epsilon_high</code>는 <code>epsilon=0.2</code>로 대체되었으므로 모든 정책 가중치는 cli에서 0.2로 추가되었습니다. <code>loss_type=&quot;cispo&quot;</code>를 사용하면 설정되지 않은 <code>epsilon_high</code>가 이제 Docstring에서 이미 권장하는 값인 <code>5.0</code>로 기본값이 설정됩니다. 재현에서 <code>grad_norm</code>는 0.0539에서 0.2693로, <code>cispo_clip_ratio</code>는 0.375에서 0으로 변경됩니다. https://github.com/huggingface/trl/pull/7917의 @qgallouedec 작성
+<strong>지원 전용 손실 훈련 토큰 생성 프롬프트는 이미 끝납니다.</strong> 여러 훈련 템플릿은 턴 오프너 또는 미리 채워진 사고 블록을 <code>{% generation %}</code> 내부에 넣으므로 SFT 훈련 토큰은 모델이 생성하지 않습니다. 렌더링된 텍스트는 변경되지 않으며 마스크만 변경됩니다. Qwen3(#8072), GLM-4-MoE(#8122), DeepSeek-R1/V3 및 R1-Distill(#8060), Nemotron 3(#8217), gpt-oss(#8219), Muse Glimmer(#8221), 이후 출시된 Qwen3.6 및 Qwen3.8 개정판 2026-11-07, 자체 마커를 가져옵니다(#8199, #8187). DeepSeek-R1/V3 교육 템플릿은 또한 목표에서 보조자 회전 추론을 삭제했습니다(#8061). @albertvillanova의 모든 것.
+<strong>AsyncGRPO 및 AsyncDistillation은 이전 가중치로 계산된 접두사 캐시 KV를 재사용했습니다.</strong> 각 가중치 동기화는 접두사 캐시를 지우지 않고 vLLM을 일시 중지하므로 많은 프롬프트(시스템 프롬프트, 몇 장의 예시, 도구 스키마)에서 공유되는 접두사는 전체 실행에서 처음 제공한 가중치의 KV를 유지했습니다. 출시 요청은 이제 모델 버전에 따라 솔트됩니다. ~2.4k 토큰 공유 접두사를 사용하여 실행되는 Qwen3.5-35B-A3B LoRA에서 11~20단계에 대한 평균 열차 보상은 0.726에서 0.781로 변경되었습니다. https://github.com/huggingface/trl/pull/8300의 @AmineDiro 작성
+<strong>GKD는 손실을 버린 답변의 길이로 나눴습니다.</strong> 정책 준수 및 <code>seq_kd</code> 단계는 데이터 세트 라벨에서 <code>num_items_in_batch</code>로 계산된 다음 생성된 완료로 대체되었습니다. 재현에서 <code>num_items_in_batch</code>는 172에서 16으로 변경되며, 이는 손실 합계에 해당하는 토큰 수입니다. https://github.com/huggingface/trl/pull/7925의 @qgallouedec 작성
+<strong>거부된 토큰 하나가 전체 VESPO 시퀀스를 거부했습니다.</strong> <code>loss_type=&quot;vespo&quot;</code> 및 <code>vllm_importance_sampling_mode=&quot;token_mask&quot;</code>를 사용하면 비율 범위 밖의 토큰은 0의 비율을 얻었으며, 고정된 로그는 시퀀스 가중치를 ~0으로 축소했지만 토큰 자체는 기울기를 유지했습니다. 거부된 토큰은 이제 시퀀스 가중치와 손실 모두에서 삭제됩니다. 작성자: https://github.com/huggingface/trl/pull/8108의 @yusufozdil
+오류 없이 아무것도 훈련하지 않은 GRPO 구성은 이제 다음을 발생시킵니다.</p>
+<ul>
+<li>vLLM 중요도 샘플링 수정이 포함된 <code>repetition_penalty</code>: vLLM은 반환되는 로그 프로브에 페널티를 적용하므로 비율은 ~1e-28로 떨어지고 기울기는 0으로 떨어졌습니다. https://github.com/huggingface/trl/pull/7915의 @qgallouedec 작성</li>
+<li>중요도 샘플링 수정이 포함된 구조화된 출력에는 이제 <code>top_k &gt; 0</code>가 필요합니다. 비율은 약 1e-17로 떨어졌습니다. 작성자: https://github.com/huggingface/trl/pull/8145의 @albertvillanova</li>
+<li>PEFT 교육은 vLLM이 포함된 묶인 임베딩의 별도 복사본: vLLM &gt;= 0.29가 가중치 동기화 중에 발생하고 이전 버전은 트레이너에 없는 가중치에서 자동으로 생성되었습니다. 작성자: https://github.com/huggingface/trl/pull/8144의 @albertvillanova
+충돌 및 중단:</li>
+<li><strong>롤아웃 작업자가 사망했을 때 비동기 트레이너가 중단되었습니다</strong>, <code>Rollout worker child has failed</code>를 발생시키는 대신. https://github.com/huggingface/trl/pull/8038의 @sergiopaniego 작성</li>
+<li>AsyncGRPO 및 AsyncDistillation은 대부분의 MoE 제품군과 Gemma 4에서 첫 번째 단계가 끝날 때 충돌이 발생하고 Qwen3.5와 같은 하이브리드에 대해 잘못된 MFU를 기록했습니다. FLOP는 이제 공식이 설명하는 모델 유형에 대해서만 추정되며 그렇지 않은 경우 MFU는 생략됩니다. 작성자: https://github.com/huggingface/trl/pull/8236의 @qgallouedec</li>
+<li>로드 시간에 샤딩된 모델(<code>model_init_kwargs={&quot;distributed_config&quot;: DistributedConfig(...)}</code>)이 있는 AsyncGRPO는 Qwen3.5/3.6 하이브리드의 초기화 시 실패했으며 병합된 LoRA 가중치 동기화가 DTensor 기본 가중치에서 충돌했습니다. https://github.com/huggingface/trl/pull/8294 및 https://github.com/huggingface/trl/pull/8295의 @AmineDiro 작성</li>
+<li>Gated DeltaNet 모델의 AsyncGRPO는 https://github.com/huggingface/trl/pull/8290의 @qgallouedec에 의해 <code>AttributeError</code>를 사용하는 AMD에서 실패했습니다.</li>
+<li><code>num_experts</code>(화강암 MoE, 화강암-4.0-h, PhiMoE) 없이 MoE 구성에서 제기된 융합 LM 헤드 및 AsyncDistillation(https://github.com/huggingface/trl/pull/7919의 @qgallouedec 작성)</li>
+<li>https://github.com/huggingface/trl/pull/8079의 @qgallouedec에 의해 첫 번째 vLLM 가중치 동기화에서 <code>modules_to_save</code>가 있는 사전 학습된 어댑터가 있는 GRPO(<code>beta != 0</code>) 및 RLOO가 실패했습니다.</li>
+<li><code>use_weighting=True</code>가 있는 <code>DPOTrainer</code> 및 <code>&quot;sft&quot;</code> 손실은 https://github.com/huggingface/trl/pull/7651의 @Sergasgr에 의해 첫 번째 단계에서 <code>RuntimeError</code>를 발생시켰습니다.</li>
+<li>Transformers&lt;5.3.0에 대한 Qwen-VL 정책은 <code>&lt;|vision_start|&gt;</code>로 완료를 종료하고 앞으로 충돌할 수 있습니다. by @albertvillanova in https://github.com/huggingface/trl/pull/8166</li>
+<li>https://github.com/huggingface/trl/pull/8228의 @albertvillanova에 의해 5.23가 생성하는 <code>content</code> 키가 없는 도구 호출 메시지에서 DeepSeek 교육 템플릿이 충돌했습니다.
+나머지:</li>
+<li>GLM-4-MoE 응답은 <code>&lt;|observation|&gt;</code> 중지 토큰을 콘텐츠로 유지했으며 레거시 스키마(변환기 &lt; 5.13)는 https://github.com/huggingface/trl/pull/8030 및 https://github.com/huggingface/trl/pull/8032의 @albertvillanova에 의해 도구 호출을 일반 텍스트로 반환했습니다.</li>
+<li>실험적인 SDFT 및 SDPO 트레이너는 https://github.com/huggingface/trl/pull/7654의 @ucalyptus에 의해 순위 전반에 걸쳐 편향된 증류 손실 측정항목을 기록했습니다.</li>
+<li>트레이너는 peft 0.21.3를 MoE 밀도 및 공유 레이어 수정이 있는 것으로 처리했지만 그렇지 않았습니다. 따라서 공유 전문가가 교육을 받지 않은 동안 경고를 중지했습니다. by @qgallouedec in https://github.com/huggingface/trl/pull/8323</li>
+</ul>
+<h3>더 명확한 오류</h3>
+<p><strong>AsyncGRPO는 초기화 시 GRPO가 검사하는 내용을 확인합니다.</strong> @qgallouedec에 의한 모든 것: 지원되지 않는 <code>train_dataset</code> 유형(#8204), 이미지 데이터 세트, 트레이너가 텍스트로만 훈련하기 때문에(#8208), 보상 소스가 전혀 없음(#8249), <code>tools</code> 또는 <code>environment_factory</code>(#8206)를 사용한 GRPO 도구 요구 사항, 응답 파서만 도구가 있는 경우(#8242), 모든 보상이 <code>None</code>(#8205)일 때 경고와 함께 보상 개수가 표시되고, 프롬프트 학습 어댑터가 거부되는 동안 전달된 <code>PeftModel</code>가 더 이상 첫 번째 단계에서 충돌하지 않습니다(#8207).
+<strong>비동기 트레이너는 서버 메시지와 함께 vLLM 4xx를 즉시 발생시킵니다</strong>, 잘못된 요청을 약 90번 재시도하고 <code>400, message='Bad Request'</code>로 실패하는 대신 by @AmineDiro in https://github.com/huggingface/trl/pull/8190. <strong>AsyncDistillation은 교사가 시퀀스 점수를 매길 공간이 없을 때 빠르게 실패합니다</strong>, 재시도된 <code>400 Bad Request</code>에서 지연되는 대신, by @sergiopaniego in https://github.com/huggingface/trl/pull/8015.</p>
+<h2>문서</h2>
+<p><strong>이야기로 전해지는 예.</strong> 체스 퍼즐에 관한 gpt-oss 예를 다시 작성합니다. 1,000개의 테스트 퍼즐에서 gpt-oss-20b는 완전한 미세 조정 후에 14.8%에서 71.8%로 해결되고 69.9%는 @qgallouedec에 의해 MXFP4(#8085)로 돌아갑니다. @qgallouedec에 의해 SFT 및 GRPO가 포함된 LFM2.5-8B-A1B 연구 에이전트 예제를 추가합니다. 여기서 홀드아웃 정확히 일치 항목은 35.8%에서 47.8%(#7754)입니다. 보상이 형성된 SFT 모델에서 Wordle(#7932) 및 Sudoku(#8097) 예제를 시작하고, <code>examples/sft_agent_traces</code>를 추가하여 코딩 에이전트 추적(#8222)에서 작은 모델을 미세 조정하고, MOPD 예제(#8014)에서 출시된 Open-MOPD 전문가를 사용하고 @sergiopaniego가 자체 폴더(#8101)로 이동합니다. AsyncGRPO Harbor 예제를 OpenEnv 0.7.0 릴리스(#8034)에 고정하고 @albertvillanova의 온라인 DPO 시각적 수학 예제(#8268)에서 비재진입 체크포인트를 사용하세요.</p>
+<ul>
+<li>https://github.com/huggingface/trl/pull/8012,에서 @sergiopaniego가 비동기 트레이너에 <code>kernels</code>가 필요하다는 것을 문서화하고 https://github.com/huggingface/trl/pull/8282에서 @sergiopaniego가 <code>__main__</code> 가드에 비동기 트레이너 문서 조각을 래핑합니다.</li>
+<li>OpenEnv 문서: 하네스에 대한 <code>openenv&gt;=0.7.0</code> 요구 사항(#8035) 및 제거된 <code>core</code> 추가 항목(#8083), 작성자: @albertvillanova</li>
+<li>https://github.com/huggingface/trl/pull/8202에서 @AmineDiro가 <code>max_tool_calling_iterations</code> 문서 문자열을 수정합니다.</li>
+<li>더 작은 수정 사항: @albertvillanova의 GLM-4-MoE 및 Qwen3 교육 템플릿 문서(#7975) 및 일반 중괄호가 있는 Jinja 태그(#8128), GRPO 및 RLOO 보상 예시(#8132) 및 @qgallouedec의 논문 색인의 DPO 섹션 제목(#8277)</li>
+</ul>
+<h2>CI</h2>
+<p><strong>Flash Attention 호환 소형 모델.</strong> 소형 Llama-3, Llama-3.1, Llama-3.2, Mistral-0.1, Mistral-0.2, Qwen2-R1-Distill, Qwen2SeqCls-2.5, Gemma, Gemma2, Cohere, Olmo3 및 SmolLM3 모델 플래시를 만드세요. @albertvillanova의 주의 호환(#8155, #8156, #8157, #8158, #8160, #8196, #8197, #8198, #8200, #8304, #8305, #8306) 및 작은 Qwen2.5, Qwen2.5-VL, Cohere2, GLM-4 MoE, GraniteMoE 및 @qgallouedec의 PhiMoE 항목(#8147, #8148, #8169, #8283, #8284, #8285, #8286)입니다. Flash Attention(#8201) 아래의 이미지가 있는 작은 VLM에서 SFT를 테스트하고 @albertvillanova의 체크포인트 후크가 누출되는 토치 버전(#8303)에서 SFT Flash Attention xfails를 건너뜁니다.
+<strong>참조처럼 보이는 작은 모델.</strong> 작은 GraniteMoe, PhiMoE 및 GraniteMoeHybrid 모델(#7920, #7921, #7922)을 추가하고 @qgallouedec의 참조(#8058)처럼 작은 DeepSeek-V3 및 GPT-OSS 모델을 양자화합니다. 작은 GLM-5.3-Flash 스크립트(#8068, #8119, #8125, #8069)를 추가하고, 작은 모델 dtype을 통합된 safetensor만 제공하는 참조와 비교하고(#8238), 참조 레이아웃에 작은 Mistral Large 4 FP8 체크포인트를 작성하고(#8239), 작은 DeepSeek-V3 FP8 블록을 32x32로 확장합니다. (#8240), 병합된 소형 모델(#8241)의 고정된 개정을 삭제하고 @albertvillanova의 <code>check_dtype_pattern</code>(#8118)에 있는 참조와 저장된 체크포인트를 비교합니다.
+<strong>채팅 템플릿 테스트.</strong> 허브에 대해 저장된 각 템플릿의 가장 많이 다운로드된 체크포인트를 확인하고(#7956), 응답 구문 분석 테스트에서 훈련 템플릿 쌍을 파생하고(#8084), 추론 유무에 관계없이 생성 프롬프트가 끝나는 곳에서 보조 마스크가 시작하는지 테스트하고(#8110, #8124), 훈련 템플릿이 건너뛰는 대신 원본처럼 실패한다고 주장하고(#8141), 변환기에서 DeepSeek 보조 마스크 테스트가 실패합니다. 5.23.0.dev0 ~ #8228(#8215), 작성자: @albertvillanova.
+<strong>사용자가 실행하는 것을 실행하는 테스트.</strong> GRPO 및 RLOO 테스트(#8193)에서 보상 모델이 아닌 함수로 보상하고, 트레이너 테스트에서 대화형 데이터에 대해 학습하고(#8195), 텍스트 전용 인과 LM으로 로드된 Qwen3.5 테스트(#7763), 4단계에서 <code>sft_fa2</code> 불변 클래스를 중지하고(#8106) 다음과 같은 경우 AsyncGRPO 테스트를 건너뜁니다. @qgallouedec에 의해 <code>requests</code>가 누락되었습니다(#8291). 실제 생성자로 OpenEnv 하네스 루프 구축(#7988), OpenEnv 세션 실패 테스트에서 삭제된 그룹 ID 허용(#8029), GOLD 테스트 자산이 로드되지 않을 때 건너뛰는 대신 실패(#8090), Countdown-Task-GOLD에서 GOLD 카운트다운 예시 로드(#8091), 트리 패킹 거부 테스트에서 Llama4 케이스 삭제(#8138), 실험 건너뛰기 @albertvillanova의 기존 변압기(#8086, #8087, #8088)에 대한 Qwen3-VL, Gemma4 및 LFM2.5-VL 테스트.
+<strong>워크플로우.</strong> uv로 설치, 빌드 및 게시(#7883, #7884), pytest가 완료되지 않을 때 자체 호스팅 테스트 작업 실패(#8006), 지원되는 범위의 양쪽 끝에서 vLLM 테스트(#7872), 초안 PR이 준비로 표시되면 CI 실행(#8100), Didabot PR에서 채팅 템플릿 확인 건너뛰기(#8152), 커밋에 ruff-pre-commit 고정 SHA(#8165) 및 doc-builder를 v0.6.0(#8154)로 설정하고 범위를 좁힌 다음 @albertvillanova가 Mistral Large 4 FP8 xfail(#8037, #8092)을 되돌립니다. @mishig25의 기계 번역 문서용 Bump doc-builder(#8013) 및 @dependentbot[bot](#8151, #8153, #8179)의 종속성 범프. @albertvillanova가 변환기 5.23의 선택적 활성화 체크포인트를 래핑한 다음 변환기가 이전 동작(#8094, #8098)을 복원한 후 래핑을 해제했습니다.
+<strong>데드 코드.</strong> <code>is_unsloth_available</code>(#8043), <code>OnlineDPOTrainer.process_vision_row</code>(#8044), <code>IS_SAGEMAKER_MP_POST_1_10</code>(#8045), SDPO 및 SDFT <code>config_cls</code> 속성(#8046), 비동기 롤아웃 작업자의 <code>_generation_start_time</code>(#8047), <code>WeaveCallback._eval_logger</code>(#8048)를 제거합니다. @qgallouedec이 제작한 GOLD(#8049) 및 <code>adjusted_mfu</code>(#8245)의 사용되지 않은 압축 풀기.</p>
+<h2>새로운 기여자</h2>
+<ul>
+<li>@eshwanthkartitr는 https://github.com/huggingface/trl/pull/6437에 첫 번째 기여를 했습니다.</li>
+<li>@Sergasgr은 https://github.com/huggingface/trl/pull/7651에서 첫 번째 기여를 했습니다.</li>
+<li>@yusufozdil이 https://github.com/huggingface/trl/pull/8108에 처음으로 기여했습니다.</li>
+<li>@cm8908이 https://github.com/huggingface/trl/pull/8120에 첫 기여를 했습니다.</li>
+<li>@cswjl이 https://github.com/huggingface/trl/pull/8211에 처음으로 기여했습니다.</li>
+</ul>
+<h2>변경된 사항</h2>
+<h2><strong>전체 Changelog</strong>: https://github.com/huggingface/trl/compare/v1.17.0...v1.18.0</h2>
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/huggingface/trl">huggingface/trl</a> · <code>v1.18.0</code> · 2026-11-13 · <a href="https://github.com/huggingface/trl/releases/tag/v1.18.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>trl v1.18.0</h1>
+<img width="1672" height="941" alt="TRL v1 18 motorcycle release" src="https://github.com/user-attachments/assets/701191f4-46e1-45ea-95ad-60a18f19497a" />
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：trl v1.18.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">trl v1.18.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Import paths</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--amber)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trl.exper</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">from trl.exper</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">submodules rem</text>
+<text x="309.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8288</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">trl.exper</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">from trl.exper</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">still works bu</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experimental, </text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">documented tra</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">install e</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">plain trl inst</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">pip install tr</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HarnessAs</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">metric na</text>
+<text x="974.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Trainer prom</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experimental t</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stable top-lev</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8288</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncRoll</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no public roll</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">public rollout</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncDist</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experimental w</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">still experime</text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">zero-adva</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">all-equal-rewa</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">groups with eq</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">agent tra</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VLM text-</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--amber)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncVLLM</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">vllm_client mo</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">trl.generation</text>
+<text x="257.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8288</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">weight tr</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">multiple trans</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">NCCL weight sy</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--accent)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tree pack</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">three ways to </text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">one batching m</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">objective</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">GRPO-style cli</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">score centerin</text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">top-k/top</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">trainer log-pr</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">with top_p or </text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LoRA adap</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">full merged we</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">with --enable-</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">staleness</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">three timeouts</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">one timeout; g</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vLLM serv</text>
+<text x="922.4" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OpenEnv/H</text>
+<text x="1026.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Config data,</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AsyncGRPO</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">experimental c</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">renamed config</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">logged me</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">metric names d</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">GRPO metric na</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">training </text>
+<text x="663.0" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">reward fu</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">AsyncGRPOTrainer is promoted from experimental to a stable top-level trainer after ~40 cleanup PRs, with breaking import/config changes already landed and old paths kept under FutureWarning until v2.0.0.</text>
+</svg>
+<h2>Features</h2>
+<blockquote>
+<p>[!WARNING]
+The submodules of <code>trl.experimental.async_grpo</code> are gone. <code>from trl.experimental.async_grpo.async_grpo_config import AsyncGRPOConfig</code>, and imports from <code>async_rollout_worker</code>, <code>packing</code>, <code>vllm_client</code> or <code>weight_transfer</code> in that package, no longer work. Import the trainer from <code>trl</code>, the rollout loop from <code>trl.trainer.async_grpo_trainer</code>, and the vLLM client from <code>trl.generation.async_vllm_client</code> (renamed <code>AsyncVLLMClient</code>). <code>from trl.experimental.async_grpo import AsyncGRPOConfig, AsyncGRPOTrainer</code> still works, with a <code>FutureWarning</code>, until v2.0.0.</p>
+</blockquote>
+<h3>:mortar_board: <code>AsyncGRPOTrainer</code> is now a stable trainer</h3>
+<p><code>AsyncGRPOTrainer</code> runs GRPO with generation decoupled from training. A rollout worker in a background process streams completions from a vLLM server, scores them and queues them, while the training loop pulls from the queue and updates the model. Generation and gradient updates overlap instead of alternating, and the trainer sends its new weights to the server over NCCL every <code>weight_sync_steps</code> steps.</p>
+<p>In v1.17 it lived in <code>trl.experimental.async_grpo</code>: seven files, three ways to batch and bound generation, two constructor arguments for swapping out internals, and metric names that didn't match GRPO's. This cycle cleaned that up in about 40 PRs, tracked in https://github.com/huggingface/trl/issues/7841: config renames, one timeout instead of three, one batching mode, generation held to <code>max_staleness</code>, GRPO's metric names and init checks, a public rollout loop, and the two-file layout every stable trainer has. Then https://github.com/huggingface/trl/pull/8288 moved it to the top-level package.</p>
+<pre><code class="language-python"># Before
+from trl.experimental.async_grpo import AsyncGRPOConfig, AsyncGRPOTrainer
+
+# Now
+from trl import AsyncGRPOConfig, AsyncGRPOTrainer
+</code></pre>
+<p>The old path still works and emits a <code>FutureWarning</code> (removal in v2.0.0). The rollout loop extension point lives next to the trainer, <code>from trl.trainer.async_grpo_trainer import AsyncRolloutLoop, Rollout</code>, and isn't exported from <code>trl</code>. The OpenEnv / Harbor harness stays experimental, as <code>HarnessAsyncGRPOTrainer</code> in <code>trl.experimental.async_grpo.openenv_harness</code>. Logged metric names can still change between releases.</p>
+<p>Quick start, from the <a href="https://huggingface.co/docs/trl/async_grpo_trainer">docs</a>. Install with <code>pip install trl[vllm,kernels,math_verify]</code>, then start the vLLM server on GPU 0:</p>
+<pre><code class="language-bash">CUDA_VISIBLE_DEVICES=0 VLLM_SERVER_DEV_MODE=1 vllm serve Qwen/Qwen3.5-2B \
+    --weight-transfer-config '{&quot;backend&quot;: &quot;nccl&quot;}' \
+    --logprobs-mode processed_logprobs \
+    --api-server-count 8 \
+    --max-model-len 4096
+</code></pre>
+<p>Then train on GPU 1 with <code>CUDA_VISIBLE_DEVICES=1 python train_async_grpo.py</code>:</p>
+<pre><code class="language-python"># train_async_grpo.py
+from datasets import load_dataset
+from trl import AsyncGRPOTrainer
+from trl.rewards import accuracy_reward
+
+if __name__ == &quot;__main__&quot;:  # the rollout worker is a spawned process that re-imports this script
+    dataset = load_dataset(&quot;trl-lib/DeepMath-103K&quot;, split=&quot;train&quot;)
+
+    trainer = AsyncGRPOTrainer(
+        model=&quot;Qwen/Qwen3.5-2B&quot;,
+        reward_funcs=accuracy_reward,
+        train_dataset=dataset,
+    )
+    trainer.train()
+</code></pre>
+<p>This exact example runs end to end. It's a sanity check, not a speedup comparison:</p>
+<p>| | |
+| --- | --- |
+| Model / data / reward | <code>Qwen/Qwen3.5-2B</code>, <code>trl-lib/DeepMath-103K</code>, <code>accuracy_reward</code> |
+| Hardware | 2x B200: vLLM on one GPU, the trainer on the other |
+| Config | default <code>AsyncGRPOConfig</code>: fp32 weights with bf16 autocast, 8 generations per prompt, up to 2048 completion tokens, <code>token_budget</code> read from <code>--max-model-len 4096</code> |
+| Step time | ~7 s/step, after ~5 min of warmup |
+| Throughput | ~7k trained tokens/s |
+| Trainer vs vLLM log-prob gap | 0.007 to 0.02 |</p>
+<p>What the trainer covers, all documented on the <a href="https://huggingface.co/docs/trl/async_grpo_trainer">trainer page</a>:</p>
+<ul>
+<li><strong>Tree packing</strong>: each micro-batch row is a prefix trie, so a prompt shared by a group's rollouts, or the history repeated by every turn of a multi-turn rollout, is forwarded once. Gated DeltaNet hybrids (Qwen3.5, Qwen3.6, Qwen3-Next) are supported.</li>
+<li><strong>Agent training</strong>: <code>tools</code>, <code>environment_factory</code> and multi-turn rollouts.</li>
+<li><strong>Score centering with masked importance sampling</strong> as the default objective (<code>score_centering=True</code>). <code>score_centering=False</code> gives GRPO's clipped objective with the same masked ratio.</li>
+<li><strong>Zero-advantage group filtering</strong>: groups whose rewards are all equal are dropped before they cost a forward and backward, and their share is logged as <code>frac_zero_std_groups</code>.</li>
+<li><strong>Top-k / top-p renormalization</strong>: with <code>top_p</code> or <code>min_p</code>, set <code>top_k &gt; 0</code> and the trainer normalizes its log-probs over the candidate set vLLM sampled from.</li>
+<li><strong>LoRA adapter sync</strong>: start vLLM with <code>--enable-lora</code> and each weight sync sends only the adapter (about 160 MB at <code>r=32</code>) instead of merged weights.</li>
+<li><strong>Custom rollout loops</strong>: subclass <code>AsyncRolloutLoop</code>, override <code>filter_prompt</code>, <code>generate_one</code>, <code>generate_one_turn</code>, <code>compute_advantages</code>, <code>setup</code> or <code>close</code>, and set it as <code>loop_cls</code> on a trainer subclass. The trainer's constructor doesn't change.</li>
+<li><strong>Metrics with reading guides</strong>: every logged metric has a one-line definition, plus guides for whether a run is generation-bound or trainer-bound and whether it is saturating or sampling duplicates.</li>
+<li><strong>Text-only training of VLM checkpoints</strong> (Qwen3.5, Qwen3.6, Qwen3-VL), with the vision tower frozen.</li>
+</ul>
+<p><strong>:boom: What this changes for you.</strong> If you used the experimental <code>AsyncGRPOTrainer</code> in v1.17, the breaking changes all landed before the promotion, so they don't have to happen after it. <code>AsyncDistillationTrainer</code> (still experimental) got the same constructor removals, config renames, timeout merge, batching and staleness changes and metric conventions in the same PRs.</p>
+<p>Constructor arguments:</p>
+<ul>
+<li><code>weight_transfer=</code> is removed. Weight sync is built from the config: NCCL through vLLM's weight-transfer API, or adapter sync for LoRA. The server is a plain <code>vllm serve</code>.</li>
+<li><code>rollout_worker=</code> is removed. To change how rollouts are produced, subclass <code>AsyncRolloutLoop</code> and set <code>loop_cls</code> (see above).</li>
+<li>For OpenEnv / Harbor, <code>HarnessAsyncGRPOTrainer</code> replaces building a <code>HarnessRolloutWorker</code> yourself and passing it as <code>rollout_worker=</code>.</li>
+</ul>
+<p>Config:</p>
+<p>| v1.17 (experimental) | v1.18 |
+| --- | --- |
+| <code>max_inflight_tasks</code> (<code>-1</code> = automatic) | <code>max_concurrent_rollouts</code>, a fixed ceiling, <code>512</code> by default |
+| <code>heartbeat_stale_after_s</code> | <code>rollout_worker_timeout</code> (same meaning, same 300 s default) |
+| <code>request_timeout</code>, <code>weight_sync_timeout</code> | removed: <code>vllm_server_timeout</code> (default 1800 s, was 240 s) now covers server readiness, every request and every weight-sync call |
+| <code>queue_maxsize</code> | removed: generation is held to <code>max_staleness</code>, counted in tokens |
+| <code>fork_threshold_tokens</code> | removed: a multi-turn rollout always forks on re-tokenization drift, so no generated token loses its training signal |
+| <code>token_budget &lt;= 0</code> (fixed-count batching) | removed: the token-budget batcher is the only mode. Use <code>None</code> (read <code>max_model_len</code> from the server) or a positive int |
+| <code>repetition_penalty</code> | removed: the sampler's log-probs include it and the trainer's don't, which biases the importance ratio |
+| <code>remove_unused_columns=True</code> (ignored) | defaults to <code>False</code>, and <code>True</code> raises: every dataset column goes to the reward functions |</p>
+<p>Behavior to check after upgrading:</p>
+<ul>
+<li>Readiness used to wait 240 s and a request 600 s. Both now wait up to <code>vllm_server_timeout</code> (1800 s).</li>
+<li><code>max_concurrent_rollouts</code> no longer derives from <code>per_device_train_batch_size</code>. With OpenEnv / Harbor, the environment server's <code>MAX_CONCURRENT_ENVS</code> must be at least <code>max_concurrent_rollouts + 1</code>: raise it, or lower <code>max_concurrent_rollouts</code>. The Harbor example's <code>--max-inflight</code> flag is now <code>--max-concurrent-rollouts</code>.</li>
+<li><code>rollout/backpressure_s</code> used to measure time waiting on a full queue. It now measures time waiting on the staleness limit.</li>
+</ul>
+<p>Metrics: where AsyncGRPO and GRPO log the same quantity, AsyncGRPO now mostly uses the GRPO name. The async-only metrics keep their namespaces (<code>rollout/</code>, <code>sample/</code>, <code>batch/</code>, <code>perf/</code>, <code>tools/</code>, <code>env/</code>), with one meaning per suffix: <code>_count</code> is a count over the logging window, <code>_s</code> a duration, <code>_per_s</code> a rate, <code>_frac</code> a fraction. Dashboards and scripts that read the old names need the new ones.</p>
+<p>| v1.17 (experimental) | v1.18 |
+| --- | --- |
+| <code>rewards/&lt;func&gt;</code> | <code>rewards/&lt;func&gt;/mean</code>, plus <code>rewards/&lt;func&gt;/group_std</code> |
+| <code>reward_std</code> | <code>reward_group_std</code> (within-group, unlike GRPO's batch-wide <code>reward_std</code>) |
+| <code>ratio</code> | <code>sampling/importance_sampling_ratio/{mean,min,max}</code> |
+| <code>kl</code> (k3 estimate against the sampler) | removed. <code>sampling/sampling_logp_difference/{mean,max}</code> is GRPO's measure of the same gap, and <code>kl</code> stays free for a reference-model KL |
+| <code>frac_reward_zero_std</code> | <code>frac_zero_std_groups</code> (GRPO and RLOO keep <code>frac_reward_zero_std</code>) |
+| <code>reward_kept</code> | <code>reward_trained</code> |
+| <code>rollout/inflight</code>, <code>rollout/inflight_cap</code> | <code>rollout/concurrency</code>, <code>rollout/concurrency_cap</code> |
+| <code>rollout/kv_cache_usage</code> | <code>rollout/vllm_kv_cache_usage_frac</code> |
+| <code>sample/rollout_queue_size</code> | <code>rollout/queue_size</code> |
+| <code>rollout/generated_tok_s</code> | <code>rollout/generated_tokens_per_s</code> |
+| <code>perf/forwarded_tok_s_fwd_bwd</code>, <code>perf/forwarded_tok_s_wall_clock</code>, <code>perf/trained_tok_s_wall_clock</code> | <code>perf/fwd_bwd_forwarded_tokens_per_s</code>, <code>perf/wall_clock_forwarded_tokens_per_s</code>, <code>perf/wall_clock_trained_tokens_per_s</code> |
+| <code>perf/mfu_fwd_bwd</code>, <code>perf/mfu_wall_clock</code> | <code>perf/fwd_bwd_mfu</code>, <code>perf/wall_clock_mfu</code> |
+| <code>sample/dropped_stale_total</code>, <code>batch/dropped_oversize_total</code>, <code>rollout/vllm_retry_total</code>, <code>tools/&lt;name&gt;/call_total</code>, <code>tools/&lt;name&gt;/failure_total</code>, <code>tools/unknown_name_total</code> | the same names ending in <code>_count</code> |
+| <code>rollout/vllm_preemptions_total</code> | <code>rollout/vllm_preemption_count</code> |
+| <code>rollout/realign_frac</code> | removed, with <code>fork_threshold_tokens</code> |</p>
+<p>New: <code>num_tokens</code>, <code>completions/{mean,min,max}_length</code>, <code>completions/{mean,min,max}_terminated_length</code>, <code>completions/clipped_ratio</code>, <code>reward_zero_std_groups</code> (the mean reward of the dropped groups) and <code>completions/duplicate_frac</code>. Fixed: <code>tools/call_frequency</code> and <code>tools/failure_frequency</code> now count every rollout, as in GRPO, and <code>rewards/&lt;func&gt;/mean</code> counts once per scored rollout.</p>
+<p>The PRs, by @AmineDiro, @qgallouedec and @lewtun unless noted:</p>
+<ul>
+<li><strong>Constructor and extension point.</strong> Drop the <code>weight_transfer</code> protocol (https://github.com/huggingface/trl/pull/8065) and AsyncDistillation's <code>rollout_worker</code> argument (https://github.com/huggingface/trl/pull/8066), split the rollout loop into generate, reward and advantage stages (https://github.com/huggingface/trl/pull/8073), make it public as <code>loop_cls</code> (https://github.com/huggingface/trl/pull/8096), drop <code>rollout_worker</code> (https://github.com/huggingface/trl/pull/8107), and replace <code>HarnessRolloutWorker</code> with <code>HarnessAsyncGRPOTrainer</code> (https://github.com/huggingface/trl/pull/8105), all by @AmineDiro.</li>
+<li><strong>Config.</strong> Rename <code>max_inflight_tasks</code> and <code>heartbeat_stale_after_s</code> and merge the vLLM timeouts (https://github.com/huggingface/trl/pull/8063), always fork on re-tokenization drift (https://github.com/huggingface/trl/pull/8159), keep only the token-budget batcher (https://github.com/huggingface/trl/pull/8168), hold generation to <code>max_staleness</code> in tokens (https://github.com/huggingface/trl/pull/8170, https://github.com/huggingface/trl/pull/8243), all by @AmineDiro. Drop <code>repetition_penalty</code> (https://github.com/huggingface/trl/pull/8139) and default <code>remove_unused_columns</code> to <code>False</code> (https://github.com/huggingface/trl/pull/8281) by @qgallouedec.</li>
+<li><strong>Metrics.</strong> GRPO names (https://github.com/huggingface/trl/pull/8064), <code>_count</code> and <code>_per_s</code> suffixes (https://github.com/huggingface/trl/pull/8186) and namespaces (https://github.com/huggingface/trl/pull/8188) by @AmineDiro. Terminated-length metrics (https://github.com/huggingface/trl/pull/8247) and per-rollout reward means (https://github.com/huggingface/trl/pull/8250) by @qgallouedec. Saturation and duplicate-rollout metrics (https://github.com/huggingface/trl/pull/7901) and the zero-std and trained reward renames (https://github.com/huggingface/trl/pull/8309) by @lewtun.</li>
+<li><strong>Layout and promotion.</strong> Clean up comments and the <code>accelerator_config</code> code (https://github.com/huggingface/trl/pull/8191), inline the rollout worker and packing into the trainer and move the vLLM client and weight transfer to <code>trl.generation</code> (https://github.com/huggingface/trl/pull/8274), promote to the stable API (https://github.com/huggingface/trl/pull/8288) and announce it in the README (https://github.com/huggingface/trl/pull/8292), by @AmineDiro. Rewrite the docs on the layout of the stable trainer pages (https://github.com/huggingface/trl/pull/8131), tag the model with <code>trl</code> and <code>async-grpo</code> (https://github.com/huggingface/trl/pull/8209), and run the train test against a transformers-backed vLLM server (https://github.com/huggingface/trl/pull/8137), by @qgallouedec.</li>
+</ul>
+<h3>Other</h3>
+<p><strong>GRPO server mode now renormalizes over vLLM's candidate set.</strong> With <code>top_p</code>, <code>min_p</code> or structured outputs, vLLM's log-probs are normalized over the tokens left after filtering. Colocate mode already handled this. In server mode the trainer normalized over the whole vocabulary, so GRPO warned that the importance sampling ratio was biased, or refused structured outputs. A vLLM server (&gt;= 0.28) started with <code>--return-sampling-mask</code> now returns the candidate set of each sampled token, <code>VLLMClient.generate(return_sampling_mask=True)</code> reads it, and GRPO turns it on when the server reports the flag. With Qwen2.5-0.5B-Instruct, <code>top_k=10</code> and a vLLM 0.32 server, the ratio stays between 0.85 and 1.27 for structured outputs and <code>top_p=0.9</code>, where it was 1e-13 to 1e-31 for structured outputs without the candidate set. <code>trl vllm-serve</code> doesn't add the flag by default, since the server then rejects every request with <code>top_k=0</code> or <code>temperature=0</code>. By @albertvillanova in https://github.com/huggingface/trl/pull/8235</p>
+<p><strong>UDPO loss for noisy preferences.</strong> <code>DPOTrainer</code> gets <code>loss_type=&quot;udpo&quot;</code>, the normalized Unbiased DPO loss from <a href="https://huggingface.co/papers/2607.03248">Unbiased Alignment for Large Language Models with Noisy Preferences</a>. It corrects for preference labels flipped with probability ε, read from <code>label_smoothing</code> in <code>[0.0, 0.5)</code>, and unlike <code>&quot;robust&quot;</code> it stays unbiased when ε is overestimated.</p>
+<pre><code class="language-python">from trl import DPOConfig
+
+training_args = DPOConfig(loss_type=&quot;udpo&quot;, label_smoothing=0.4)
+</code></pre>
+<p>By @cswjl in https://github.com/huggingface/trl/pull/8211</p>
+<p><strong>Privileged-context distillation in GOLD.</strong> The teacher sees per-example extra context while the student keeps its original prompt, and both score the same completion tokens. Turn it on with <code>use_privileged_context=True</code>, and set <code>privileged_context_column</code> and <code>teacher_prompt_template</code> as needed. It supports text, off-policy (<code>lmbda=0</code>) standard JSD distillation only. See the <a href="https://huggingface.co/docs/trl/gold_trainer#privileged-context">GOLD docs</a>. By @eshwanthkartitr in https://github.com/huggingface/trl/pull/6437</p>
+<p><strong>MXFP4 and FP8 checkpoints load dequantized.</strong> With <code>kernels</code> installed, any trainer given <code>openai/gpt-oss-20b</code> by name refused to train: transformers rejects full fine-tuning of a quantized model, and PEFT finds nothing to adapt in the packed MXFP4 experts. Trainers now load MXFP4 and FP8 checkpoints dequantized. A <code>quantization_config</code> in <code>model_init_kwargs</code> still wins. FP8 needs transformers&gt;=5.0.0, DeepSeek-V3/R1 still fail to dequantize upstream (huggingface/transformers#49873), and before transformers 5.23 MXFP4 experts come back bfloat16 whatever the dtype. By @qgallouedec in https://github.com/huggingface/trl/pull/8070</p>
+<p><strong><code>import trl</code> no longer scans every installed package.</strong> It built a package-to-distribution map with <code>importlib.metadata.packages_distributions()</code>, which stats every file of every installed distribution without a <code>top_level.txt</code> (torch 2.14 ships none). The map is gone. Measured on a network filesystem, 8 alternating runs:</p>
+<p>| | before | after |
+| --- | --- | --- |
+| <code>import trl</code> | 13.1 s | 0.08 s |
+| <code>from trl import SFTTrainer</code> | 40.7 s | 27.4 s |</p>
+<p>The second row gains less because transformers still makes its own call (huggingface/transformers#49591). By @qgallouedec in https://github.com/huggingface/trl/pull/7947</p>
+<p><strong>More chat templates for tool calling and assistant-only loss.</strong> <code>add_response_schema</code> (so <code>GRPOTrainer</code> with tools) and <code>assistant_only_loss=True</code> in SFT now work on many more checkpoints. All by @albertvillanova:</p>
+<ul>
+<li>Tool calling: DeepSeek-V3 / DeepSeek-R1 (#7961), GLM-5.3-Flash (#7957), GLM-4.7, GLM-5, GLM-5.1, GLM-5.2 and GLM-5.3 (#7958), Qwen3-Coder (#7964), Qwen3-Thinking-2507 (#7968), Qwen2.5 base (#7972), every Gemma 4 31B, 26B-A4B and 12B revision (#8041), and the Qwen3.6 and Qwen3.8 revisions with generation tags shipped since 2026-11-07 (#8181, #8183)</li>
+<li>Assistant-only loss: DeepSeek-R1-0528 (#7963), DeepSeek-V3 and DeepSeek-V3-0324 (#7978), Qwen3-Thinking-2507 (#7967), Qwen2.5 base (#7971)</li>
+<li>Both: the original Qwen3 template, which Qwen3 checkpoints shipped until May 2025 and the base checkpoints still ship (#7974), and Muse Spark Open (#8224, #8225)</li>
+<li>A tokenizer saved with one of TRL's training templates after SFT is recognized for response parsing, so it works for tool calling and in AsyncGRPO (#8027)</li>
+<li><code>get_training_chat_template</code> gains <code>require_prefix_preservation</code>, and SFT uses TRL's stored training template even when the chat template has <code>{% generation %}</code> markers of its own (#8184)</li>
+</ul>
+<p><strong><code>trl &lt;cmd&gt;</code> launches with torchrun.</strong> Arguments the script doesn't know go to torchrun (<code>--nproc_per_node</code>, <code>--nnodes</code>, ...), and DeepSpeed and FSDP are set through the training arguments (<code>--deepspeed zero3.json</code>, <code>--fsdp</code>), like for any <code>Trainer</code>. <code>accelerate launch</code> keeps working: until v2.0.0, <code>trl</code> still uses it, with a <code>FutureWarning</code>, for arguments only accelerate knows (<code>--num_processes</code>, <code>--accelerate_config</code>) and when an <code>accelerate config</code> default file exists. <code>examples/accelerate_configs/</code> is replaced by <code>examples/deepspeed_configs/*.json</code> and <code>examples/fsdp_configs/fsdp2.json</code>. See <a href="https://huggingface.co/docs/trl/clis">the CLI docs</a>. By @qgallouedec in https://github.com/huggingface/trl/pull/7180</p>
+<p><strong><code>padding_free=True</code> works with <code>max_length</code> in SFT.</strong> SFT raised whenever <code>padding_free=True</code> met a <code>max_length</code> (including the default 1024) without packing. Truncation now happens during dataset preparation for padding-free too, so the guard only blocked a valid config. By @qgallouedec in https://github.com/huggingface/trl/pull/8077</p>
+<ul>
+<li>Report Unsloth runs and trainer subclasses under their trainer in telemetry, instead of <code>trl/other</code>, by @qgallouedec in https://github.com/huggingface/trl/pull/7926</li>
+<li>Disable FP fusion explicitly on TRL's Triton kernel launches, so they give the same results on Triton 3.9 and 3.10 (outputs move by at most 3.1e-05, at fp32 rounding level), by @albertvillanova in https://github.com/huggingface/trl/pull/8143, https://github.com/huggingface/trl/pull/8164 and https://github.com/huggingface/trl/pull/8185</li>
+<li>Use the <code>activation_checkpointing_*</code> methods on transformers 5.23, so GRPO, RLOO, DPO, KTO and Distillation stop emitting a <code>FutureWarning</code>, by @albertvillanova in https://github.com/huggingface/trl/pull/8194</li>
+<li>Only force reentrant checkpointing for PEFT + ZeRO-3 on DeepSpeed &lt; 0.19.3 by @cm8908 in https://github.com/huggingface/trl/pull/8120</li>
+<li>Only call <code>enable_input_require_grads()</code> before transformers 5.0, which handles it, by @qgallouedec in https://github.com/huggingface/trl/pull/8252 and @albertvillanova in https://github.com/huggingface/trl/pull/8266</li>
+<li>Load the AsyncGRPO tree attention kernel from <code>flash-attn4</code> version 1 on Blackwell, which trains Qwen3.8-27B on B200 / B300, by @younesbelkada in https://github.com/huggingface/trl/pull/7987</li>
+</ul>
+<h3>Removals and requirement bumps</h3>
+<p>vLLM support follows the 5-month window: the minimum goes from 0.22.0 to 0.23.0, and 0.33.x is now supported, so the range is <code>vllm&gt;=0.23.0,&lt;0.34.0</code>. vLLM 0.33.0 requires torch 2.14.0, so <code>pip install -U &quot;trl[vllm]&quot;</code> pulls it.</p>
+<ul>
+<li>Drop vLLM 0.22.0 support by @qgallouedec in https://github.com/huggingface/trl/pull/7801</li>
+<li>Add support for vLLM 0.33.x by @qgallouedec in https://github.com/huggingface/trl/pull/8075</li>
+<li>Drop vLLM 0.22.1 support by @qgallouedec in https://github.com/huggingface/trl/pull/8133</li>
+</ul>
+<h2>Fixes</h2>
+<p>Several of these change what a run trains on. The first one needs action on models you already saved.</p>
+<p><strong>MoE models saved by <code>SFTTrainer</code> v1.7.0 to v1.17.1 compute router logits at every forward, inference included.</strong> SFT wrote <code>output_router_logits=True</code> and <code>router_aux_loss_coef</code> into the model config and saved them, so fine-tuned MoE models kept returning their router logits, and an overridden coef carried over to the next fine-tune. Like GRPO, RLOO, DPO and KTO, SFT now leaves the config alone. It keeps the config the model was loaded with, though, so a model saved by one of these versions keeps the flag even after another fine-tune. To reset it, set it back to <code>False</code> and save again:</p>
+<pre><code class="language-python">model = AutoModelForCausalLM.from_pretrained(&quot;path/to/model&quot;)
+model.config.output_router_logits = False  # model.config.text_config.output_router_logits for a VLM
+model.save_pretrained(&quot;path/to/model&quot;)
+</code></pre>
+<p>By @qgallouedec in https://github.com/huggingface/trl/pull/8103</p>
+<p><strong>CISPO gradients were 5x too small by default.</strong> CISPO clips the importance weight itself, but an unset <code>epsilon_high</code> fell back to <code>epsilon=0.2</code>, so every on-policy weight was clipped to 0.2. With <code>loss_type=&quot;cispo&quot;</code>, an unset <code>epsilon_high</code> now defaults to <code>5.0</code>, the value the docstring already recommended. On the repro, <code>grad_norm</code> goes from 0.0539 to 0.2693 and <code>cispo_clip_ratio</code> from 0.375 to 0. By @qgallouedec in https://github.com/huggingface/trl/pull/7917</p>
+<p><strong>Assistant-only loss trained tokens the generation prompt already ends with.</strong> Several training templates put the turn opener or the pre-filled thinking block inside <code>{% generation %}</code>, so SFT trained tokens the model never generates. The rendered text doesn't change, only the mask: Qwen3 (#8072), GLM-4-MoE (#8122), DeepSeek-R1/V3 and R1-Distill (#8060), Nemotron 3 (#8217), gpt-oss (#8219), Muse Glimmer (#8221), and the Qwen3.6 and Qwen3.8 revisions shipped since 2026-11-07, which bring their own markers (#8199, #8187). The DeepSeek-R1/V3 training template also dropped the reasoning of assistant turns from the target (#8061). All by @albertvillanova.</p>
+<p><strong>AsyncGRPO and AsyncDistillation reused prefix-cache KV computed by older weights.</strong> Each weight sync pauses vLLM without clearing its prefix cache, so a prefix shared by many prompts (system prompt, few-shot examples, tool schemas) kept the KV of the weights that first served it for the whole run. Rollout requests are now salted by model version. On a Qwen3.5-35B-A3B LoRA run with a ~2.4k-token shared prefix, mean train reward over steps 11-20 went from 0.726 to 0.781. By @AmineDiro in https://github.com/huggingface/trl/pull/8300</p>
+<p><strong>GKD divided its loss by the length of answers it threw away.</strong> On-policy and <code>seq_kd</code> steps counted <code>num_items_in_batch</code> on the dataset labels, then replaced them with generated completions. On the repro, <code>num_items_in_batch</code> goes from 172 to 16, the number of tokens the loss sums over. By @qgallouedec in https://github.com/huggingface/trl/pull/7925</p>
+<p><strong>One rejected token vetoed a whole VESPO sequence.</strong> With <code>loss_type=&quot;vespo&quot;</code> and <code>vllm_importance_sampling_mode=&quot;token_mask&quot;</code>, a token outside the ratio bounds got a ratio of 0, whose clamped log collapsed the sequence weight to ~0, while the token itself kept its gradient. Rejected tokens are now dropped from both the sequence weight and the loss. By @yusufozdil in https://github.com/huggingface/trl/pull/8108</p>
+<p>GRPO configurations that trained nothing without an error now raise:</p>
+<ul>
+<li><code>repetition_penalty</code> with the vLLM importance sampling correction: vLLM applies the penalty to the log-probs it returns, so the ratio dropped to ~1e-28 and the gradient to 0. By @qgallouedec in https://github.com/huggingface/trl/pull/7915</li>
+<li>Structured outputs with the importance sampling correction now need <code>top_k &gt; 0</code>: the ratio fell to about 1e-17. By @albertvillanova in https://github.com/huggingface/trl/pull/8145</li>
+<li>PEFT training separate copies of tied embeddings with vLLM: vLLM &gt;= 0.29 raised during the weight sync, and older versions silently generated from weights the trainer didn't have. By @albertvillanova in https://github.com/huggingface/trl/pull/8144</li>
+</ul>
+<p>Crashes and hangs:</p>
+<ul>
+<li><strong>The async trainers hung when the rollout worker died</strong>, instead of raising <code>Rollout worker child has failed</code>. By @sergiopaniego in https://github.com/huggingface/trl/pull/8038</li>
+<li>AsyncGRPO and AsyncDistillation crashed at the end of the first step on most MoE families and on Gemma 4, and logged a wrong MFU for hybrids like Qwen3.5. FLOPs are now only estimated for the model types the formula describes, and MFU is omitted otherwise. By @qgallouedec in https://github.com/huggingface/trl/pull/8236</li>
+<li>AsyncGRPO with a model sharded at load time (<code>model_init_kwargs={&quot;distributed_config&quot;: DistributedConfig(...)}</code>) failed at init on Qwen3.5/3.6 hybrids, and its merged LoRA weight sync crashed on DTensor base weights. By @AmineDiro in https://github.com/huggingface/trl/pull/8294 and https://github.com/huggingface/trl/pull/8295</li>
+<li>AsyncGRPO on Gated DeltaNet models failed on AMD with an <code>AttributeError</code>, by @qgallouedec in https://github.com/huggingface/trl/pull/8290</li>
+<li>The fused LM head and AsyncDistillation raised on MoE configs without <code>num_experts</code> (Granite MoE, granite-4.0-h, PhiMoE), by @qgallouedec in https://github.com/huggingface/trl/pull/7919</li>
+<li>GRPO (<code>beta != 0</code>) and RLOO with a pretrained adapter that has <code>modules_to_save</code> failed at the first vLLM weight sync, by @qgallouedec in https://github.com/huggingface/trl/pull/8079</li>
+<li><code>DPOTrainer</code> with <code>use_weighting=True</code> and the <code>&quot;sft&quot;</code> loss raised a <code>RuntimeError</code> at the first step, by @Sergasgr in https://github.com/huggingface/trl/pull/7651</li>
+<li>Qwen-VL policies on transformers&lt;5.3.0 could end a completion with <code>&lt;|vision_start|&gt;</code> and crash the forward, by @albertvillanova in https://github.com/huggingface/trl/pull/8166</li>
+<li>The DeepSeek training templates crashed on a tool-call message without a <code>content</code> key, which transformers 5.23 produces, by @albertvillanova in https://github.com/huggingface/trl/pull/8228</li>
+</ul>
+<p>The rest:</p>
+<ul>
+<li>GLM-4-MoE responses kept the <code>&lt;|observation|&gt;</code> stop token as content, and the legacy schema (transformers &lt; 5.13) returned tool calls as plain text, by @albertvillanova in https://github.com/huggingface/trl/pull/8030 and https://github.com/huggingface/trl/pull/8032</li>
+<li>The experimental SDFT and SDPO trainers logged a biased distillation-loss metric across ranks, by @ucalyptus in https://github.com/huggingface/trl/pull/7654</li>
+<li>The trainers treated peft 0.21.3 as having the MoE dense and shared layers fix, which it doesn't, so they stopped warning while the shared experts went untrained, by @qgallouedec in https://github.com/huggingface/trl/pull/8323</li>
+</ul>
+<h3>Clearer errors</h3>
+<p><strong>AsyncGRPO checks at init what GRPO checks.</strong> All by @qgallouedec: an unsupported <code>train_dataset</code> type (#8204), image datasets, since the trainer trains on text only (#8208), no reward source at all (#8249), GRPO's tool requirements with <code>tools</code> or <code>environment_factory</code> (#8206), a response parser only when there are tools (#8242), the reward count, with a warning when every reward is <code>None</code> (#8205), and a passed <code>PeftModel</code> no longer crashes at the first step while prompt-learning adapters are refused (#8207).</p>
+<p><strong>The async trainers raise on a vLLM 4xx right away, with the server's message</strong>, instead of retrying a bad request about 90 times and failing with <code>400, message='Bad Request'</code>, by @AmineDiro in https://github.com/huggingface/trl/pull/8190. <strong>AsyncDistillation fails fast when a teacher has no room to score a sequence</strong>, instead of stalling on retried <code>400 Bad Request</code>s, by @sergiopaniego in https://github.com/huggingface/trl/pull/8015.</p>
+<h2>Documentation</h2>
+<p><strong>Examples told as stories.</strong> Rewrite the gpt-oss example around chess puzzles: on 1,000 test puzzles, gpt-oss-20b goes from 14.8% to 71.8% solved after a full fine-tune, and 69.9% back in MXFP4 (#8085), by @qgallouedec. Add an LFM2.5-8B-A1B research agent example with SFT and GRPO, where held-out exact match goes from 35.8% to 47.8% (#7754), by @qgallouedec. Start the Wordle (#7932) and Sudoku (#8097) examples from SFT models with shaped rewards, add <code>examples/sft_agent_traces</code> to fine-tune a small model on a coding agent's traces (#8222), use the released Open-MOPD experts in the MOPD example (#8014) and move it to its own folder (#8101), by @sergiopaniego. Pin the AsyncGRPO Harbor example to the OpenEnv 0.7.0 release (#8034) and use non-reentrant checkpointing in the Online DPO visual math example (#8268), by @albertvillanova.</p>
+<ul>
+<li>Document that the async trainers need <code>kernels</code> by @sergiopaniego in https://github.com/huggingface/trl/pull/8012, and wrap async trainer doc snippets in a <code>__main__</code> guard by @sergiopaniego in https://github.com/huggingface/trl/pull/8282</li>
+<li>OpenEnv docs: the <code>openenv&gt;=0.7.0</code> requirement for harnesses (#8035) and the removed <code>core</code> extra (#8083), by @albertvillanova</li>
+<li>Fix the <code>max_tool_calling_iterations</code> docstring by @AmineDiro in https://github.com/huggingface/trl/pull/8202</li>
+<li>Smaller fixes: the GLM-4-MoE and Qwen3 training template docs (#7975) and Jinja tags with plain braces (#8128) by @albertvillanova, the GRPO and RLOO reward examples (#8132) and the DPO section title in the paper index (#8277) by @qgallouedec</li>
+</ul>
+<h2>CI</h2>
+<p><strong>Flash Attention compatible tiny models.</strong> Make the tiny Llama-3, Llama-3.1, Llama-3.2, Mistral-0.1, Mistral-0.2, Qwen2-R1-Distill, Qwen2SeqCls-2.5, Gemma, Gemma2, Cohere, Olmo3 and SmolLM3 models Flash Attention compatible (#8155, #8156, #8157, #8158, #8160, #8196, #8197, #8198, #8200, #8304, #8305, #8306) by @albertvillanova, and the tiny Qwen2.5, Qwen2.5-VL, Cohere2, GLM-4 MoE, GraniteMoE and PhiMoE ones (#8147, #8148, #8169, #8283, #8284, #8285, #8286) by @qgallouedec. Test SFT on tiny VLMs with images under Flash Attention (#8201) and skip the SFT Flash Attention xfails on torch versions that leak checkpoint hooks (#8303), by @albertvillanova.</p>
+<p><strong>Tiny models that look like their references.</strong> Add tiny GraniteMoe, PhiMoE and GraniteMoeHybrid models (#7920, #7921, #7922) and quantize the tiny DeepSeek-V3 and GPT-OSS models like their references (#8058), by @qgallouedec. Add a tiny GLM-5.3-Flash script (#8068, #8119, #8125, #8069), compare tiny-model dtypes with references that only ship consolidated safetensors (#8238), write the tiny Mistral Large 4 FP8 checkpoint in the reference layout (#8239), scale the tiny DeepSeek-V3 FP8 blocks to 32x32 (#8240), drop the pinned revisions of the merged tiny models (#8241) and compare saved checkpoints with the reference in <code>check_dtype_pattern</code> (#8118), by @albertvillanova.</p>
+<p><strong>Chat template tests.</strong> Check the most-downloaded checkpoint of each stored template against the Hub (#7956), derive the training template pairs in the response parsing test (#8084), test that the assistant mask starts where the generation prompt ends, with and without reasoning (#8110, #8124), assert training templates fail like their originals instead of skipping (#8141), and xfail the DeepSeek assistant-mask tests on transformers 5.23.0.dev0 until #8228 (#8215), by @albertvillanova.</p>
+<p><strong>Tests that run what users run.</strong> Reward with a function, not a reward model, in GRPO and RLOO tests (#8193), train on conversational data in trainer tests (#8195), test Qwen3.5 loaded as a text-only causal LM (#7763), stop the <code>sft_fa2</code> invariant class at step 4 (#8106) and skip the AsyncGRPO tests when <code>requests</code> is missing (#8291), by @qgallouedec. Build the OpenEnv harness loop with its real constructor (#7988), allow dropped group ids in the OpenEnv session failure test (#8029), fail instead of skip when GOLD test assets don't load (#8090), load the GOLD Countdown examples from Countdown-Task-GOLD (#8091), drop the Llama4 case from the tree packing refusal test (#8138), and skip experimental Qwen3-VL, Gemma4 and LFM2.5-VL tests on old transformers (#8086, #8087, #8088), by @albertvillanova.</p>
+<p><strong>Workflows.</strong> Install, build and publish with uv (#7883, #7884), fail self-hosted test jobs when pytest doesn't complete (#8006), test vLLM at both ends of the supported range (#7872), run CI when a draft PR is marked ready (#8100), skip the chat templates check on Dependabot PRs (#8152), pin ruff-pre-commit to a commit SHA (#8165) and doc-builder to v0.6.0 (#8154), and narrow then revert the Mistral Large 4 FP8 xfail (#8037, #8092), by @albertvillanova. Bump doc-builder for machine-translated docs (#8013) by @mishig25, and dependency bumps by @dependabot[bot] (#8151, #8153, #8179). Selective activation checkpointing on transformers 5.23 was wrapped and then unwrapped once transformers restored the old behavior (#8094, #8098), by @albertvillanova.</p>
+<p><strong>Dead code.</strong> Remove <code>is_unsloth_available</code> (#8043), <code>OnlineDPOTrainer.process_vision_row</code> (#8044), <code>IS_SAGEMAKER_MP_POST_1_10</code> (#8045), the SDPO and SDFT <code>config_cls</code> attributes (#8046), the async rollout workers' <code>_generation_start_time</code> (#8047), <code>WeaveCallback._eval_logger</code> (#8048), an unused unpack in GOLD (#8049) and <code>adjusted_mfu</code> (#8245), by @qgallouedec.</p>
+<h2>New Contributors</h2>
+<ul>
+<li>@eshwanthkartitr made their first contribution in https://github.com/huggingface/trl/pull/6437</li>
+<li>@Sergasgr made their first contribution in https://github.com/huggingface/trl/pull/7651</li>
+<li>@yusufozdil made their first contribution in https://github.com/huggingface/trl/pull/8108</li>
+<li>@cm8908 made their first contribution in https://github.com/huggingface/trl/pull/8120</li>
+<li>@cswjl made their first contribution in https://github.com/huggingface/trl/pull/8211</li>
+</ul>
+<h2>What's Changed</h2>
+<p><strong>Full Changelog</strong>: https://github.com/huggingface/trl/compare/v1.17.0...v1.18.0</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/huggingface/trl">huggingface/trl</a> · <code>v1.18.0</code> · 2026-11-13 · <a href="https://github.com/huggingface/trl/releases/tag/v1.18.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/trl/1.18.1" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v1.18.1</span> </a> <a href="/releases/trl/1.17.1" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v1.17.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/huggingface/trl/releases/tag/v1.18.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/huggingface/trl" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>huggingface/trl</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>기능</a><a href="#" class="lv3" data-astro-cid-leljebqj>:mortarboard: AsyncGRPOTrainer는 이제 안정적인 트레이너입니다.</a><a href="#" class="lv3" data-astro-cid-leljebqj>다른</a><a href="#" class="lv3" data-astro-cid-leljebqj>제거 및 요구 사항 범프</a><a href="#" class data-astro-cid-leljebqj>수정</a><a href="#" class="lv3" data-astro-cid-leljebqj>더 명확한 오류</a><a href="#" class data-astro-cid-leljebqj>문서</a><a href="#" class data-astro-cid-leljebqj>CI</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/trl/1.18.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.18.2</span> <span class="d" data-astro-cid-leljebqj>26-11-19</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.18.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.18.1</span> <span class="d" data-astro-cid-leljebqj>26-11-17</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.18.0" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.18.0</span> <span class="d" data-astro-cid-leljebqj>26-11-13</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.17.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.17.1</span> <span class="d" data-astro-cid-leljebqj>26-10-30</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.17.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.17.0</span> <span class="d" data-astro-cid-leljebqj>26-10-29</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.16.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.16.0</span> <span class="d" data-astro-cid-leljebqj>26-10-15</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.15.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.15.0</span> <span class="d" data-astro-cid-leljebqj>26-10-08</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/trl/1.14.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.2</span> <span class="d" data-astro-cid-leljebqj>26-10-06</span> </a> </li> </ul> <a href="/ko/releases/trl" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

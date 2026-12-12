@@ -1,0 +1,905 @@
+<!DOCTYPE html><html lang="fr" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DeepSpeed v0.20.1 — STAGS NextStack</title><meta name="description" content="Update version.txt post-0.20.0 release · Fused CPU Adam step · Reuse continuous rollout graphs and release captured resources on shutdown · [Ulysses] Add opt-in uneven-shard rejection and FPDT padding"><meta name="keywords" content="release note open source, suivi des versions, agrégateur changelog, dernières modifications, suivi des dépréciations, versions Kafka, versions Spring Boot, versions Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/fr/releases/deepspeed/0.20.1/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/fr/releases.xml"><link rel="alternate" hreflang="en" href="https://www.stags.cn/releases/deepspeed/0.20.1/"><link rel="alternate" hreflang="zh-Hans" href="https://www.stags.cn/releases/deepspeed/0.20.1/"><link rel="alternate" hreflang="x-default" href="https://www.stags.cn/releases/deepspeed/0.20.1/"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="DeepSpeed v0.20.1 — STAGS NextStack"><meta property="og:description" content="Update version.txt post-0.20.0 release · Fused CPU Adam step · Reuse continuous rollout graphs and release captured resources on shutdown · [Ulysses] Add opt-in uneven-shard rejection and FPDT padding"><meta property="og:url" content="https://www.stags.cn/fr/releases/deepspeed/0.20.1/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="fr_FR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="ko_KR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"fr","description":"STAGS indexe les notes de version des projets d'infrastructure et d'IA – changements incompatibles, dépréciations et migrations – dans un flux unique en anglais.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/fr/releases/deepspeed/0.20.1/#article","headline":"DeepSpeed v0.20.1 release notes","datePublished":"2026-11-24","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/deepspeedai/DeepSpeed"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">Aller au contenu</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/fr/" class="brand" aria-label="STAGS NextStack — Veille des versions open source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/fr/releases">Versions</a><a href="/fr/projects">Projets</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/fr/releases" class="navmenu-item">Versions</a><a href="/fr/projects" class="navmenu-item">Projets</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Rechercher des versions"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Recherche</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Langue"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">FR</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Langue"> <p class="langmenu-head">Langue</p> <a class="langmenu-item" href="/releases/deepspeed/0.20.1/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/releases" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/deepspeed/0.20.1/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/deepspeed/0.20.1/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/deepspeed/0.20.1/" hreflang="fr" lang="fr" aria-current="true" data-on="true"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/deepspeed/0.20.1/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/deepspeed/0.20.1/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/deepspeed/0.20.1/" hreflang="ko" lang="ko" data-on="false"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/deepspeed/0.20.1/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/deepspeed/0.20.1/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/deepspeed/0.20.1/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/deepspeed/0.20.1/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/deepspeed/0.20.1/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/deepspeed/0.20.1/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/deepspeed/0.20.1/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/deepspeed/0.20.1/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/deepspeed/0.20.1/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/deepspeed/0.20.1/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/deepspeed/0.20.1/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/deepspeed/0.20.1/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/deepspeed/0.20.1/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/deepspeed/0.20.1/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/deepspeed/0.20.1/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/deepspeed/0.20.1/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/deepspeed/0.20.1/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/deepspeed/0.20.1/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/deepspeed/0.20.1/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/deepspeed/0.20.1/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/deepspeed/0.20.1/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/deepspeed/0.20.1/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/deepspeed/0.20.1/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/deepspeed/0.20.1/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/deepspeed/0.20.1/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/deepspeed/0.20.1/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/deepspeed/0.20.1/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/fr/" data-astro-cid-leljebqj>Accueil</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/fr/releases" data-astro-cid-leljebqj>Versions</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/fr/releases/deepspeed" data-astro-cid-leljebqj>DeepSpeed</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>DeepSpeed</span> v0.20.1 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> Contenu issu des notes de version amont, sans modification. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>Amont</span> <a href="https://github.com/deepspeedai/DeepSpeed" target="_blank" rel="noopener" data-astro-cid-leljebqj>deepspeedai/DeepSpeed ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>1657 me · 8 lecture min.</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--patch" data-astro-cid-leljebqj>Correctif</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>Publié</span>24 nov. 2026</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/fr/releases/deepspeed/0.20.1/" data-astro-cid-leljebqj>Copier le lien</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>Cette page est traduite automatiquement. Le texte anglais original fait foi.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>Changer d&#39;architecture</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：DeepSpeed v0.20.1" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">DeepSpeed v0.20.1 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-visible</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">version.t</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pre-0.20.0 bum</text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">post-0.20.0 ve</text>
+<text x="287.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9073</text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--live)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepSpeed</text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no warning whe</text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">warning emitte</text>
+<text x="420.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8938</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--live)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ulysses u</text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no opt-in hand</text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in uneven-</text>
+<text x="554.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9059</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">XPU graph</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unavailable</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">available behi</text>
+<text x="687.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9007</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--live)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">combine_i</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in fused w</text>
+<text x="821.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8847</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="952.6" cy="70" r="5" fill="var(--live)"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Op Builde</text>
+<text x="863.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">multiple issue</text>
+<text x="954.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">issues fixed a</text>
+<text x="954.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9085</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CPU fp16 </text>
+<text x="996.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">failing on CPU</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">passing</text>
+<text x="1088.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9086</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Rollout/Hybr</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="218.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HybridEng</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no reuse of co</text>
+<text x="220.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">graph reuse an</text>
+<text x="220.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9009</text>
+<rect x="248.7" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="202" r="5" fill="var(--live)"/>
+<text x="262.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Rollout b</text>
+<text x="262.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no cost model</text>
+<text x="287.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="262.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">tunable cost m</text>
+<text x="287.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8786</text>
+<rect x="315.4" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="352.1" cy="202" r="5" fill="var(--live)"/>
+<text x="329.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hybrid-en</text>
+<text x="329.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="354.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">segment-based </text>
+<text x="354.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8602</text>
+<rect x="382.1" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="202" r="5" fill="var(--live)"/>
+<text x="396.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Static-gr</text>
+<text x="396.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">regressions</text>
+<text x="420.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="396.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="420.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9127</text>
+<rect x="448.9" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="485.6" cy="202" r="5" fill="var(--live)"/>
+<text x="462.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HybridEng</text>
+<text x="462.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">broken under a</text>
+<text x="487.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct under </text>
+<text x="487.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9124</text>
+<rect x="515.6" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="202" r="5" fill="var(--live)"/>
+<text x="529.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">EOS stopp</text>
+<text x="529.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stopping on ev</text>
+<text x="554.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="529.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct EOS ha</text>
+<text x="554.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9161</text>
+<rect x="582.3" y="186" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="596.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Universal</text>
+<text x="596.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">bulk read</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reads AutoEP Z</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8844</text>
+<rect x="649.0" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Universal</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">missing when c</text>
+<text x="687.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">taken correctl</text>
+<text x="687.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9069</text>
+<rect x="715.7" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="752.4" cy="202" r="5" fill="var(--live)"/>
+<text x="729.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="729.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">latest tag wri</text>
+<text x="754.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">written after </text>
+<text x="754.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9071</text>
+<rect x="782.4" y="186" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="202" r="5" fill="var(--accent)"/>
+<text x="796.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AffineIR </text>
+<text x="796.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pairwise compa</text>
+<text x="821.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="796.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">holder/source-</text>
+<text x="821.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9011</text>
+<rect x="849.1" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="885.9" cy="202" r="5" fill="var(--live)"/>
+<text x="863.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AffineIR </text>
+<text x="863.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no schedule-ba</text>
+<text x="887.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">plans priced b</text>
+<text x="887.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9145</text>
+<rect x="915.9" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="952.6" cy="202" r="5" fill="var(--live)"/>
+<text x="929.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">schedule_</text>
+<text x="929.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not exposed</text>
+<text x="954.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="929.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">affine transfe</text>
+<text x="954.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9027</text>
+<rect x="982.6" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1019.3" cy="202" r="5" fill="var(--live)"/>
+<text x="996.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="996.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not using acce</text>
+<text x="1021.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">use accelerato</text>
+<text x="1021.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9054</text>
+<rect x="1049.3" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="1063.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Spawned t</text>
+<text x="1063.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">gloo abort on </text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1063.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">exit via os._e</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">ZeRO engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="203.9" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO grad</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stale/lost gra</text>
+<text x="205.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct gradie</text>
+<text x="205.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8981</text>
+<rect x="233.9" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="247.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO offl</text>
+<text x="247.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">optimizer stat</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="247.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fully offloade</text>
+<text x="257.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9016</text>
+<rect x="285.8" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--live)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO part</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wrong LR sched</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct schedu</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8973</text>
+<rect x="337.7" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO grad</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">incorrect orde</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="361.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9133, #9031</text>
+<rect x="389.6" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="411.4" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BF16 Accu</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">retention bug</text>
+<text x="413.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="413.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9135</text>
+<rect x="441.4" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="455.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO-3 CP</text>
+<text x="455.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wrong write-ba</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="455.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct write-</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8714</text>
+<rect x="493.3" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="515.2" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO-3 NV</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">swapped partit</text>
+<text x="517.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">partitions get</text>
+<text x="517.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9099</text>
+<rect x="545.2" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--live)"/>
+<text x="559.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO-3 Re</text>
+<text x="559.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="559.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added for ZeRO</text>
+<text x="569.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8719</text>
+<rect x="597.1" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fused CPU</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8841</text>
+<rect x="649.0" y="318" width="39.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoEP ex</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not staged acr</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">staged and ove</text>
+<text x="672.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9114, #9115, #8739</text>
+<rect x="700.9" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="722.8" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepEP re</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">always recompu</text>
+<text x="724.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in skip</text>
+<text x="724.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8745</text>
+<rect x="752.8" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="766.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoTP un</text>
+<text x="766.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no vocab shard</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="766.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">untied input-e</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8859</text>
+<rect x="804.7" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="826.6" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoTP GP</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">broken at TP&g</text>
+<text x="828.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="828.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8962</text>
+<rect x="856.6" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="870.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoSP lo</text>
+<text x="870.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no SP-group ag</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="870.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">aggregates cau</text>
+<text x="880.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8457, #8811</text>
+<rect x="908.4" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="334" r="5" fill="var(--live)"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TP=2 infe</text>
+<text x="922.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="932.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="922.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">one-shot P2P c</text>
+<text x="932.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8997</text>
+<rect x="960.3" y="318" width="39.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="982.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fused RMS</text>
+<text x="974.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">single-row, mu</text>
+<text x="984.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">multi-row prog</text>
+<text x="984.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8664</text>
+<rect x="1012.2" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1034.1" cy="334" r="5" fill="var(--live)"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Muon opti</text>
+<text x="1026.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">shape/scaling </text>
+<text x="1036.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1026.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="1036.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8552, #8612</text>
+<rect x="1064.1" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="1078.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FPDT logi</text>
+<text x="1078.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable for e</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1078.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">stabilized</text>
+<text x="1088.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9068</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Optimizer/ch</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CPU/NVMe </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">optimizer stat</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct offloa</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9016, #9099</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">premature tag,</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct checkp</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9071, #8973</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Universal</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">bulk read</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">streamed one a</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8844</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Op Builde</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">multiple issue</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed and refa</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9085</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Gradient </text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wrong ordering</text>
+<text x="932.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct bucket</text>
+<text x="932.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9133, #9031</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--live)"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV cache </text>
+<text x="974.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">corrupt under </text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="974.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct</text>
+<text x="1088.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9124</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Correctness-focused upgrade: ZeRO offload/BF16 wrong-result fixes make it a must-upgrade for ZeRO-1/2/3 offload users, with opt-in MoE/TP/SP, rollout, and DeepCompile gains; no breaking changes or migration steps.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>Dessiné par STAGS Research</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><h1>DeepSpeed v0.20.1</h1>
+<h2>Faits saillants</h2>
+<ul>
+<li><strong>Correction et déchargement de Zero (raison principale de la mise à niveau)</strong> — Un cluster dense de correctifs de résultats/reprises erronés : dégradés obsolètes et perdus de paramètres inutilisés (#8981), <code>offload_states()</code> laissant l'état d'optimisation sur l'appareil sous ZeRO-1/2 (#9016), planifications LR de déchargement partiel et points de contrôle pour les sous-groupes de périphériques (#8973), partitions échangées par NVMe perdant le type de modèle. (#9099), et la dernière balise de point de contrôle écrite avant que chaque rang ne soit enregistré (#9071). L'ordre des compartiments de dégradé et la gestion des flux (#9133, #9031), la rétention BF16 <code>AccumulateGrad</code> (#9135) et l'écriture des résultats de l'optimiseur de processeur dans des paramètres non contigus (#8714) complètent l'ensemble. Toute personne utilisant ZeRO-1/2/3 avec un déchargement CPU/NVMe, un déchargement partiel, BF16 ou <code>overlap_comm</code> devrait effectuer une mise à niveau – ce sont des bogues d'exactitude, pas des ajustements de performances.</li>
+<li><strong>Options d'optimisation de CPU ZeRO-3</strong> — Ajoute des optimiseurs asynchrones ReFlow déchargés de CPU pour ZeRO-3 (#8719), une étape Fused CPU Adam (#8841) et un avertissement lorsque <code>DeepSpeedCPUAdam</code> est limité à un thread OpenMP (#8938). Cela est important si vous déchargez le processeur de l'état de l'optimiseur et recherchez le débit ; sinon, aucune action n'est nécessaire.</li>
+<li><strong>MoE / AutoEP / TP et SP</strong> — Gains parallèles experts : étape des gradients de poids experts à travers les microlots et avec ZeRO-3 (#9114, #9115), superposez-les avec la moissonneuse-batteuse arrière DeepEP (#8739), un saut opt-in de la moissonneuse-batteuse DeepEP recalculée (#8745) et <code>combine_impl=&quot;fused_weighted_sum&quot;</code> avec pliage AutoEP+AutoTP (#8847). AutoTP obtient un partage de vocabulaire d'intégration d'entrée délié (#8859) et corrige GPTBigCode multi-requêtes à TP &gt; 1 (#8962) ; AutoSP regroupe désormais les pertes/gradients causals de LM sur le groupe SP (#8457) et aligne les cibles d'entropie croisée après un changement d'étiquette causale dans le modèle (#8811) ; L'inférence TP=2 obtient une réduction totale personnalisée P2P unique (#8997). Les utilisateurs du MoE et des contextes longs bénéficient à la fois d’exactitude et de rapidité.</li>
+<li><strong>Déploiement / Inférence HybridEngine</strong> — Réutilise les graphiques de déploiement continu et libère les ressources capturées à l'arrêt (#9009), ajoute un modèle de coût réglable pour la sélection du compartiment de génération/pré-remplissage (#8786) et l'injection de noyau basée sur les segments pour le décodage gourmand du moteur hybride (#8602), et corrige les régressions de décodage de graphiques statiques (#9127), les caches <code>HybridEngineRollout</code> KV sous autocast avec des dtypes clé/valeur mixtes (#9124), et s'arrêtant sur chaque identifiant EOS (#9161). La capture de graphiques XPU est nouvellement disponible mais derrière un opt-in explicite (#9007). Les serveurs de déploiement et d'inférence RL doivent être mis à niveau ; les utilisateurs purement formés peuvent ignorer ce compartiment.</li>
+<li><strong>AffineIR/DeepCompile, points de contrôle et notes de mise à niveau</strong> — Travail lourd côté compilateur : analyse et calibrage du plan de transfert affine Partie 1/Partie 2 (#8967, #8966), exposant le calendrier de transfert comme <code>schedule_transfers</code> (#9027) et les plans tarifaires selon leur calendrier pour conserver le moins cher (#9145) ; plus Universal Checkpointing lisant les fichiers de l'optimiseur AutoEP ZeRO-3 un par un (#8844) et prenant le fragment AutoTP des points de contrôle universels convertis sans TP (#9069). Éléments plus petits : perte de logits FPDT stabilisée pour les logits finis extrêmes (#9068), opt-in pour le rejet inégal des fragments d'Ulysse et le remplissage FPDT (#9059), corrections de forme/mise à l'échelle du muon et de balises par tête (#8552, #8612) et Fused RMSNorm multi-lignes/un passage vers l'arrière (#8664). <strong>Aucune modification radicale ou étape de migration n'est annoncée</strong> : les nouveaux comportements sont activés et désactivés par défaut, donc aucune modification de configuration n'est requise. Il ne s'agit <strong>pas d'une version contenant uniquement des métadonnées</strong> : #9073 n'est que la bosse de routine post-0.20.0 <code>version.txt</code>. Les utilisateurs non touchés par le déchargement, MoE/TP/SP, le déploiement ou DeepCompile peuvent ignorer ; la plupart des autres devraient mettre à niveau les correctifs ZeRO.</li>
+</ul>
+<h2>Ce qui a changé</h2>
+<ul>
+<li>Mise à jour du fichier version.txt post-0.20.0 par @loadams dans https://github.com/deepspeedai/DeepSpeed/pull/9073</li>
+<li>Processeur fusionné Adam étape par @pengdurice dans https://github.com/deepspeedai/DeepSpeed/pull/8841</li>
+<li>Réutilisez les graphiques de déploiement continu et libérez les ressources capturées lors de l'arrêt par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/9009</li>
+<li>[Ulysses] Ajout d'un rejet de fragment inégal et d'un remplissage FPDT par @jschneider-canva dans https://github.com/deepspeedai/DeepSpeed/pull/9059</li>
+<li>feat(comm) : réduction totale personnalisée P2P ponctuelle pour l'inférence TP=2 par @delock dans https://github.com/deepspeedai/DeepSpeed/pull/8997</li>
+<li>[AffineIR] Vérifiez les détenteurs affines et les régions sources sans comparaisons par paires par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/9011</li>
+<li>Stabilisez la perte de logits FPDT pour les logits finis extrêmes par @tohtana dans https://github.com/deepspeedai/DeepSpeed/pull/9068</li>
+<li>AutoEP : opt-in pour ignorer la combinaison DeepEP recalculée par @yh0903 dans https://github.com/deepspeedai/DeepSpeed/pull/8745</li>
+<li>RMSNorm fusionné : programmes multi-lignes et un seul passage en arrière pour les normes étroites par @yh0903 dans https://github.com/deepspeedai/DeepSpeed/pull/8664</li>
+<li>Superposez les gradients de poids experts d'AutoEP avec la moissonneuse-batteuse arrière DeepEP de @yh0903 dans https://github.com/deepspeedai/DeepSpeed/pull/8739</li>
+<li>[Moteur hybride] Activer la capture de graphiques XPU derrière l'opt-in explicite de @delock dans https://github.com/deepspeedai/DeepSpeed/pull/9007</li>
+<li>Correction d'un échec des tests unitaires sur le CPU avec prise en charge fp16 par @hwchen2017 dans https://github.com/deepspeedai/DeepSpeed/pull/9086</li>
+<li>Correction des tests de point de contrôle et de diffusion pour utiliser le backend de l'accélérateur par @VenusTZZ dans https://github.com/deepspeedai/DeepSpeed/pull/9054</li>
+<li>perf (déploiement) : sélectionnez les buckets de génération et de pré-remplissage avec un modèle de coût réglable par @SuperGoodGame dans https://github.com/deepspeedai/DeepSpeed/pull/8786</li>
+<li>[checkpoint] Exposer le calendrier de transfert affine en tant que planning_transfers par @0z5a dans https://github.com/deepspeedai/DeepSpeed/pull/9027</li>
+<li>Correction de plusieurs problèmes dans Op Builder et implémentation de refactorisation par @hwchen2017 dans https://github.com/deepspeedai/DeepSpeed/pull/9085</li>
+<li>Déchargement ZeRO-3 NVMe : attribuez aux partitions de paramètres échangées le type de modèle par @xylian86 dans https://github.com/deepspeedai/DeepSpeed/pull/9099</li>
+<li>[ops] Avertir lorsque DeepSpeedCPUAdam est limité à un thread OpenMP par @0z5a dans https://github.com/deepspeedai/DeepSpeed/pull/8938</li>
+<li>Quittez les testeurs générés avec os._exit pour éviter un abandon gloo lors de l'arrêt par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/9100</li>
+<li>[AffineIR] Calibrer les liens de transfert affines par chemin (Plan d'analyse et d'étalonnage Partie-2) par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/8966</li>
+<li>Correction de la découverte d'en-tête DeepCompile NCCL pour les roues PyTorch par @hwchen2017 dans https://github.com/deepspeedai/DeepSpeed/pull/9078</li>
+<li>Universal Checkpointing : lisez les fichiers de l'optimiseur AutoEP ZeRO-3 un par un par @pengdurice dans https://github.com/deepspeedai/DeepSpeed/pull/8844</li>
+<li>ZeRO-3 : récupérez le fragment AutoTP des points de contrôle universels convertis sans TP par @Achyuthan-S dans https://github.com/deepspeedai/DeepSpeed/pull/9069</li>
+<li>[AffineIR] Vérifiez les destinations des fragments striés sans comparaisons par paires par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/9039</li>
+<li>Gate merge queue GPU CI par label PR par @tohtana dans https://github.com/deepspeedai/DeepSpeed/pull/9083</li>
+<li>[AutoSP] Agrégez la perte causale de LM et les gradients sur le groupe SP par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/8457</li>
+<li>ZeRO-3 : correction des dégradés obsolètes et perdus des paramètres inutilisés par @xylian86 dans https://github.com/deepspeedai/DeepSpeed/pull/8981</li>
+<li>Ajoutez le workflow MPS CI à la table d'état du pipeline de build README par @PKUWZP dans https://github.com/deepspeedai/DeepSpeed/pull/9121</li>
+<li>exploit (déploiement) : injection de noyau basée sur des segments pour le décodage gourmand de moteurs hybrides par @delock dans https://github.com/deepspeedai/DeepSpeed/pull/8602</li>
+<li>Préserver les formes de convolution et la mise à l'échelle dans les mises à jour de Muon par @vineethsaivs dans https://github.com/deepspeedai/DeepSpeed/pull/8552</li>
+<li>Transférez la balise Muon par tête sur chaque site d'appel muon_update par @vineethsaivs dans https://github.com/deepspeedai/DeepSpeed/pull/8612</li>
+<li>ZeRO-1/2 : correction de offload_states() conservant l'état de l'optimiseur sur l'appareil par @xylian86 dans https://github.com/deepspeedai/DeepSpeed/pull/9016</li>
+<li>[AutoSP] Alignez les cibles d'entropie croisée après un changement d'étiquette causale dans le modèle par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/8811</li>
+<li>[AffineIR] Planifiez des fragments plats qui conservent les propres foulées du paramètre par @0z5a dans https://github.com/deepspeedai/DeepSpeed/pull/9070</li>
+<li>[checkpoint] Vérifiez les alias sur les régions dans lesquelles un transfert se déplace de @0z5a dans https://github.com/deepspeedai/DeepSpeed/pull/9093</li>
+<li>[AutoEP] Stage de gradients de poids experts à travers les microlots par @PKUWZP dans https://github.com/deepspeedai/DeepSpeed/pull/9114</li>
+<li>Déchargement partiel ZeRO-3 : correction des horaires LR et des points de contrôle des sous-groupes de périphériques par @xylian86 dans https://github.com/deepspeedai/DeepSpeed/pull/8973</li>
+<li>Correction des régressions de décodage des graphiques de déploiement statique par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/9127</li>
+<li>Correction de la formation GPTBigCode multi-requêtes AutoTP à TP &gt; 1 par @VenusTZZ dans https://github.com/deepspeedai/DeepSpeed/pull/8962</li>
+<li>[AutoEP] Exécutez des gradients de poids experts par étapes avec ZeRO-3 par @PKUWZP dans https://github.com/deepspeedai/DeepSpeed/pull/9115</li>
+<li>AutoTP : partagez une entrée déliée intégrée le long du vocabulaire (`vocab_… par @pengdurice dans https://github.com/deepspeedai/DeepSpeed/pull/8859</li>
+<li>[AffineIR] Analyser les lots de transfert affine avant exécution (Plan d'analyse et d'étalonnage Partie-1) par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/8967</li>
+<li>Décrire un paramètre conservé dans plusieurs mises en page comme une carte affine par @Achyuthan-S dans https://github.com/deepspeedai/DeepSpeed/pull/9052</li>
+<li>Compatibilité Gate Op sur dskernels et support ROCm par @hwchen2017 dans https://github.com/deepspeedai/DeepSpeed/pull/9150</li>
+<li>ZeRO-1/2 : flux de réduction record sur des dégradés surdimensionnés sous chevauchement_comm par @miaTian99 dans https://github.com/deepspeedai/DeepSpeed/pull/9031</li>
+<li>Correction du test de route de déchargement de la mémoire pin après la reconnexion à l'état optimal ZeRO-1/2 par @jinyouzhi dans https://github.com/deepspeedai/DeepSpeed/pull/9148</li>
+<li>Prix affine les plans de transfert de leur calendrier et gardez le moins cher par @Achyuthan-S dans https://github.com/deepspeedai/DeepSpeed/pull/9145</li>
+<li>Correction des caches HybridEngineRollout KV sous diffusion automatique lorsque les clés et les valeurs diffèrent en type par @ArchanaChetan07 dans https://github.com/deepspeedai/DeepSpeed/pull/9124</li>
+<li>AutoEP : prise en charge de combine_impl=&quot;fused_weighted_sum&quot; avec le pliage AutoEP+AutoTP par @pengdurice dans https://github.com/deepspeedai/DeepSpeed/pull/8847</li>
+<li>Écrivez les résultats de l'optimiseur de processeur dans des paramètres non contigus par @vineethsaivs dans https://github.com/deepspeedai/DeepSpeed/pull/8714</li>
+<li>Ajoutez des optimiseurs asynchrones déchargés de CPU ReFlow pour ZeRO-3 par @st-bang97 dans https://github.com/deepspeedai/DeepSpeed/pull/8719</li>
+<li>écrivez la dernière balise de point de contrôle uniquement après que chaque classement ait été enregistré par @dundysm dans https://github.com/deepspeedai/DeepSpeed/pull/9071</li>
+<li>Optimiseur ZeRO-1/2, BF16 : ne conservez pas les nœuds AccumulateGrad des paramètres en vie à partir des mappages de fragments par @seanbell dans https://github.com/deepspeedai/DeepSpeed/pull/9135</li>
+<li>ZeRO-1/2 : commandez les lectures, les réécritures et les versions du bucket dégradé à travers les flux sans chevauchement_comm par @seanbell dans https://github.com/deepspeedai/DeepSpeed/pull/9133</li>
+<li>correctif (déploiement) : arrêt sur chaque identifiant EOS dans la configuration de génération du modèle par @anyadontfly dans https://github.com/deepspeedai/DeepSpeed/pull/9161</li>
+<li>Nettoyage du code : supprimez les fichiers inutilisés et consolidez les benchmarks, ainsi que la documentation réalisée par @hwchen2017 dans https://github.com/deepspeedai/DeepSpeed/pull/9144</li>
+</ul>
+<h2>Nouveaux contributeurs</h2>
+<ul>
+<li>@jschneider-canva a apporté sa première contribution dans https://github.com/deepspeedai/DeepSpeed/pull/9059</li>
+<li>@SuperGoodGame a apporté sa première contribution dans https://github.com/deepspeedai/DeepSpeed/pull/8786</li>
+<li>@miaTian99 a fait sa première contribution dans https://github.com/deepspeedai/DeepSpeed/pull/9031</li>
+<li>@ArchanaChetan07 a fait sa première contribution dans https://github.com/deepspeedai/DeepSpeed/pull/9124</li>
+<li>@seanbell a fait sa première contribution dans https://github.com/deepspeedai/DeepSpeed/pull/9135
+<strong>Changelog complet</strong> : https://github.com/deepspeedai/DeepSpeed/compare/v0.20.0...v0.20.1</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/deepspeedai/DeepSpeed">deepspeedai/DeepSpeed</a> · <code>v0.20.1</code> · 2026-11-24 · <a href="https://github.com/deepspeedai/DeepSpeed/releases/tag/v0.20.1">version amont</a>
+<em>Verbatim reflété pour l'indexation. Tous les droits appartiennent au projet en amont.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>Afficher l&#39;original complet en amont</summary> <div class="prose" data-astro-cid-leljebqj><h1>DeepSpeed v0.20.1</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：DeepSpeed v0.20.1" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">DeepSpeed v0.20.1 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-visible</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">version.t</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pre-0.20.0 bum</text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">post-0.20.0 ve</text>
+<text x="287.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9073</text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--live)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepSpeed</text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no warning whe</text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">warning emitte</text>
+<text x="420.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8938</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--live)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Ulysses u</text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no opt-in hand</text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in uneven-</text>
+<text x="554.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9059</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">XPU graph</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unavailable</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">available behi</text>
+<text x="687.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9007</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--live)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">combine_i</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not available</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in fused w</text>
+<text x="821.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8847</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="952.6" cy="70" r="5" fill="var(--live)"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Op Builde</text>
+<text x="863.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">multiple issue</text>
+<text x="954.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">issues fixed a</text>
+<text x="954.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9085</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CPU fp16 </text>
+<text x="996.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">failing on CPU</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">passing</text>
+<text x="1088.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9086</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Rollout/Hybr</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="218.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HybridEng</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no reuse of co</text>
+<text x="220.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">graph reuse an</text>
+<text x="220.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9009</text>
+<rect x="248.7" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="202" r="5" fill="var(--live)"/>
+<text x="262.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Rollout b</text>
+<text x="262.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no cost model</text>
+<text x="287.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="262.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">tunable cost m</text>
+<text x="287.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8786</text>
+<rect x="315.4" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="352.1" cy="202" r="5" fill="var(--live)"/>
+<text x="329.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hybrid-en</text>
+<text x="329.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="354.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="329.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">segment-based </text>
+<text x="354.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8602</text>
+<rect x="382.1" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="418.9" cy="202" r="5" fill="var(--live)"/>
+<text x="396.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Static-gr</text>
+<text x="396.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">regressions</text>
+<text x="420.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="396.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="420.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9127</text>
+<rect x="448.9" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="485.6" cy="202" r="5" fill="var(--live)"/>
+<text x="462.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HybridEng</text>
+<text x="462.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">broken under a</text>
+<text x="487.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="462.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct under </text>
+<text x="487.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9124</text>
+<rect x="515.6" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="552.3" cy="202" r="5" fill="var(--live)"/>
+<text x="529.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">EOS stopp</text>
+<text x="529.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stopping on ev</text>
+<text x="554.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="529.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct EOS ha</text>
+<text x="554.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9161</text>
+<rect x="582.3" y="186" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--accent)"/>
+<text x="596.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Universal</text>
+<text x="596.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">bulk read</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="596.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reads AutoEP Z</text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8844</text>
+<rect x="649.0" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Universal</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">missing when c</text>
+<text x="687.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">taken correctl</text>
+<text x="687.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9069</text>
+<rect x="715.7" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="752.4" cy="202" r="5" fill="var(--live)"/>
+<text x="729.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="729.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">latest tag wri</text>
+<text x="754.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">written after </text>
+<text x="754.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9071</text>
+<rect x="782.4" y="186" width="54.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="819.1" cy="202" r="5" fill="var(--accent)"/>
+<text x="796.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AffineIR </text>
+<text x="796.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pairwise compa</text>
+<text x="821.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="796.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">holder/source-</text>
+<text x="821.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9011</text>
+<rect x="849.1" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="885.9" cy="202" r="5" fill="var(--live)"/>
+<text x="863.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AffineIR </text>
+<text x="863.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no schedule-ba</text>
+<text x="887.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="863.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">plans priced b</text>
+<text x="887.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9145</text>
+<rect x="915.9" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="952.6" cy="202" r="5" fill="var(--live)"/>
+<text x="929.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">schedule_</text>
+<text x="929.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not exposed</text>
+<text x="954.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="929.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">affine transfe</text>
+<text x="954.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9027</text>
+<rect x="982.6" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1019.3" cy="202" r="5" fill="var(--live)"/>
+<text x="996.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="996.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not using acce</text>
+<text x="1021.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="996.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">use accelerato</text>
+<text x="1021.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9054</text>
+<rect x="1049.3" y="186" width="54.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="1063.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Spawned t</text>
+<text x="1063.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">gloo abort on </text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1063.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">exit via os._e</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">ZeRO engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="203.9" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO grad</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stale/lost gra</text>
+<text x="205.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct gradie</text>
+<text x="205.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8981</text>
+<rect x="233.9" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="247.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO offl</text>
+<text x="247.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">optimizer stat</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="247.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fully offloade</text>
+<text x="257.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9016</text>
+<rect x="285.8" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--live)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO part</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wrong LR sched</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct schedu</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8973</text>
+<rect x="337.7" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO grad</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">incorrect orde</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="361.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9133, #9031</text>
+<rect x="389.6" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="411.4" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">BF16 Accu</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">retention bug</text>
+<text x="413.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="413.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9135</text>
+<rect x="441.4" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="455.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO-3 CP</text>
+<text x="455.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wrong write-ba</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="455.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct write-</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8714</text>
+<rect x="493.3" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="515.2" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO-3 NV</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">swapped partit</text>
+<text x="517.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">partitions get</text>
+<text x="517.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9099</text>
+<rect x="545.2" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--live)"/>
+<text x="559.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ZeRO-3 Re</text>
+<text x="559.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="559.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added for ZeRO</text>
+<text x="569.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8719</text>
+<rect x="597.1" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fused CPU</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">added</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8841</text>
+<rect x="649.0" y="318" width="39.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoEP ex</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">not staged acr</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">staged and ove</text>
+<text x="672.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9114, #9115, #8739</text>
+<rect x="700.9" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="722.8" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepEP re</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">always recompu</text>
+<text x="724.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in skip</text>
+<text x="724.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8745</text>
+<rect x="752.8" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="766.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoTP un</text>
+<text x="766.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no vocab shard</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="766.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">untied input-e</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8859</text>
+<rect x="804.7" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="826.6" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoTP GP</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">broken at TP&g</text>
+<text x="828.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="828.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8962</text>
+<rect x="856.6" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="870.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AutoSP lo</text>
+<text x="870.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no SP-group ag</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="870.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">aggregates cau</text>
+<text x="880.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8457, #8811</text>
+<rect x="908.4" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="334" r="5" fill="var(--live)"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">TP=2 infe</text>
+<text x="922.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="932.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="922.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">one-shot P2P c</text>
+<text x="932.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8997</text>
+<rect x="960.3" y="318" width="39.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="982.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fused RMS</text>
+<text x="974.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">single-row, mu</text>
+<text x="984.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">multi-row prog</text>
+<text x="984.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8664</text>
+<rect x="1012.2" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1034.1" cy="334" r="5" fill="var(--live)"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Muon opti</text>
+<text x="1026.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">shape/scaling </text>
+<text x="1036.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1026.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed</text>
+<text x="1036.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8552, #8612</text>
+<rect x="1064.1" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="1078.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FPDT logi</text>
+<text x="1078.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unstable for e</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1078.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">stabilized</text>
+<text x="1088.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9068</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Optimizer/ch</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CPU/NVMe </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">optimizer stat</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct offloa</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9016, #9099</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoin</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">premature tag,</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct checkp</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9071, #8973</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Universal</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">bulk read</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">streamed one a</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8844</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Op Builde</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">multiple issue</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">fixed and refa</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9085</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Gradient </text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wrong ordering</text>
+<text x="932.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct bucket</text>
+<text x="932.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9133, #9031</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="466" r="5" fill="var(--live)"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV cache </text>
+<text x="974.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">corrupt under </text>
+<text x="1088.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="974.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">correct</text>
+<text x="1088.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#9124</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Correctness-focused upgrade: ZeRO offload/BF16 wrong-result fixes make it a must-upgrade for ZeRO-1/2/3 offload users, with opt-in MoE/TP/SP, rollout, and DeepCompile gains; no breaking changes or migration steps.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li>
+<p><strong>ZeRO correctness and offload (primary reason to upgrade)</strong> — A dense cluster of wrong-results/resume fixes: stale and lost gradients of unused parameters (#8981), <code>offload_states()</code> leaving optimizer state on device under ZeRO-1/2 (#9016), partial-offload LR schedules and checkpoints for device sub-groups (#8973), NVMe-swapped partitions losing the model dtype (#9099), and the latest checkpoint tag being written before every rank had saved (#9071). Gradient bucket ordering and stream handling (#9133, #9031), BF16 <code>AccumulateGrad</code> retention (#9135), and writing CPU optimizer results back to non-contiguous params (#8714) complete the set. Anyone on ZeRO-1/2/3 with CPU/NVMe offload, partial offload, BF16, or <code>overlap_comm</code> should upgrade — these are correctness bugs, not perf tweaks.</p>
+</li>
+<li>
+<p><strong>ZeRO-3 CPU optimizer options</strong> — Adds ReFlow asynchronous CPU-offloaded optimizers for ZeRO-3 (#8719), a Fused CPU Adam step (#8841), and a warning when <code>DeepSpeedCPUAdam</code> is limited to one OpenMP thread (#8938). Matters if you CPU-offload optimizer state and are chasing throughput; otherwise no action needed.</p>
+</li>
+<li>
+<p><strong>MoE / AutoEP / TP and SP</strong> — Expert-parallel gains: stage expert weight gradients across microbatches and with ZeRO-3 (#9114, #9115), overlap them with the DeepEP backward combine (#8739), an opt-in skip of the recomputed DeepEP combine (#8745), and <code>combine_impl=&quot;fused_weighted_sum&quot;</code> with AutoEP+AutoTP folding (#8847). AutoTP gains untied input-embedding vocab sharding (#8859) and fixes multi-query GPTBigCode at TP &gt; 1 (#8962); AutoSP now aggregates causal-LM loss/gradients over the SP group (#8457) and aligns cross-entropy targets after an in-model causal label shift (#8811); TP=2 inference gets a one-shot P2P custom all-reduce (#8997). MoE and long-context users get both correctness and speed.</p>
+</li>
+<li>
+<p><strong>Rollout / HybridEngine inference</strong> — Reuses continuous rollout graphs and releases captured resources on shutdown (#9009), adds a tunable cost model for generation/prefill bucket selection (#8786) and segment-based kernel injection for hybrid-engine greedy decode (#8602), and fixes static-graph decoding regressions (#9127), <code>HybridEngineRollout</code> KV caches under autocast with mixed key/value dtypes (#9124), and stopping on every EOS id (#9161). XPU graph capture is newly available but behind an explicit opt-in (#9007). RL rollout and inference servers should upgrade; pure-training users can ignore this bucket.</p>
+</li>
+<li>
+<p><strong>AffineIR/DeepCompile, checkpointing, and upgrade notes</strong> — Heavy compiler-side work: affine transfer plan analysis and calibration Part-1/Part-2 (#8967, #8966), exposing the transfer schedule as <code>schedule_transfers</code> (#9027), and pricing plans by their schedule to keep the cheapest (#9145); plus Universal Checkpointing reading AutoEP ZeRO-3 optimizer files one at a time (#8844) and taking the AutoTP shard from universal checkpoints converted without TP (#9069). Smaller items: FPDT logits loss stabilized for extreme finite logits (#9068), opt-in Ulysses uneven-shard rejection and FPDT padding (#9059), Muon shape/scaling and per-head tag fixes (#8552, #8612), and Fused RMSNorm multi-row/one-pass backward (#8664). <strong>No breaking changes or migration steps are called out</strong> — the new behaviors are opt-in and off by default, so no config changes are required. This is <strong>not a metadata-only release</strong>: #9073 is just the routine post-0.20.0 <code>version.txt</code> bump. Users untouched by offload, MoE/TP/SP, rollout, or DeepCompile can skip; most others should upgrade for the ZeRO fixes.</p>
+</li>
+</ul>
+<h2>What's Changed</h2>
+<ul>
+<li>Update version.txt post-0.20.0 release by @loadams in https://github.com/deepspeedai/DeepSpeed/pull/9073</li>
+<li>Fused CPU Adam step by @pengdurice in https://github.com/deepspeedai/DeepSpeed/pull/8841</li>
+<li>Reuse continuous rollout graphs and release captured resources on shutdown by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/9009</li>
+<li>[Ulysses] Add opt-in uneven-shard rejection and FPDT padding by @jschneider-canva in https://github.com/deepspeedai/DeepSpeed/pull/9059</li>
+<li>feat(comm): one-shot P2P custom all-reduce for TP=2 inference by @delock in https://github.com/deepspeedai/DeepSpeed/pull/8997</li>
+<li>[AffineIR] Check affine holders and source regions without pairwise comparisons by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/9011</li>
+<li>Stabilize FPDT logits loss for extreme finite logits by @tohtana in https://github.com/deepspeedai/DeepSpeed/pull/9068</li>
+<li>AutoEP: opt-in skip of the recomputed DeepEP combine by @yh0903 in https://github.com/deepspeedai/DeepSpeed/pull/8745</li>
+<li>Fused RMSNorm: multi-row programs and a one-pass backward for narrow norms by @yh0903 in https://github.com/deepspeedai/DeepSpeed/pull/8664</li>
+<li>Overlap AutoEP's expert weight gradients with the DeepEP backward combine by @yh0903 in https://github.com/deepspeedai/DeepSpeed/pull/8739</li>
+<li>[Hybrid Engine] Enable XPU graph capture behind the explicit opt-in by @delock in https://github.com/deepspeedai/DeepSpeed/pull/9007</li>
+<li>Fix unit tests failure on CPU with fp16 support by @hwchen2017 in https://github.com/deepspeedai/DeepSpeed/pull/9086</li>
+<li>Fix checkpoint and broadcast tests to use the accelerator backend by @VenusTZZ in https://github.com/deepspeedai/DeepSpeed/pull/9054</li>
+<li>perf(rollout): select generation and prefill buckets with a tunable cost model by @SuperGoodGame in https://github.com/deepspeedai/DeepSpeed/pull/8786</li>
+<li>[checkpoint] Expose the affine transfer schedule as schedule_transfers by @0z5a in https://github.com/deepspeedai/DeepSpeed/pull/9027</li>
+<li>Fix multiple issues in Op Builder and refactor implementation by @hwchen2017 in https://github.com/deepspeedai/DeepSpeed/pull/9085</li>
+<li>ZeRO-3 NVMe offload: give swapped-out parameter partitions the model dtype by @xylian86 in https://github.com/deepspeedai/DeepSpeed/pull/9099</li>
+<li>[ops] Warn when DeepSpeedCPUAdam is limited to one OpenMP thread by @0z5a in https://github.com/deepspeedai/DeepSpeed/pull/8938</li>
+<li>Exit spawned test workers with os._exit to avoid gloo abort at shutdown by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/9100</li>
+<li>[AffineIR] Calibrate affine transfer links per path (Plan analysis &amp; calibration Part-2) by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/8966</li>
+<li>Fix DeepCompile NCCL header discovery for PyTorch wheels by @hwchen2017 in https://github.com/deepspeedai/DeepSpeed/pull/9078</li>
+<li>Universal Checkpointing: read AutoEP ZeRO-3 optimizer files one at a time by @pengdurice in https://github.com/deepspeedai/DeepSpeed/pull/8844</li>
+<li>ZeRO-3: take the AutoTP shard from universal checkpoints converted without TP by @Achyuthan-S in https://github.com/deepspeedai/DeepSpeed/pull/9069</li>
+<li>[AffineIR] Check strided shard destinations without pairwise comparisons by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/9039</li>
+<li>Gate merge queue GPU CI by PR label by @tohtana in https://github.com/deepspeedai/DeepSpeed/pull/9083</li>
+<li>[AutoSP] Aggregate the causal LM loss and gradients over the SP group by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/8457</li>
+<li>ZeRO-3: fix stale and lost gradients of unused parameters by @xylian86 in https://github.com/deepspeedai/DeepSpeed/pull/8981</li>
+<li>Add the MPS CI workflow to the README build pipeline status table by @PKUWZP in https://github.com/deepspeedai/DeepSpeed/pull/9121</li>
+<li>feat(rollout): segment-based kernel injection for hybrid-engine greedy decode by @delock in https://github.com/deepspeedai/DeepSpeed/pull/8602</li>
+<li>Preserve convolution shapes and scaling in Muon updates by @vineethsaivs in https://github.com/deepspeedai/DeepSpeed/pull/8552</li>
+<li>Forward the per-head Muon tag at every muon_update call site by @vineethsaivs in https://github.com/deepspeedai/DeepSpeed/pull/8612</li>
+<li>ZeRO-1/2: fix offload_states() keeping the optimizer state on the device by @xylian86 in https://github.com/deepspeedai/DeepSpeed/pull/9016</li>
+<li>[AutoSP] Align cross entropy targets after an in-model causal label shift by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/8811</li>
+<li>[AffineIR] Plan flat shards that keep the parameter's own strides by @0z5a in https://github.com/deepspeedai/DeepSpeed/pull/9070</li>
+<li>[checkpoint] Check aliases on the regions a transfer moves by @0z5a in https://github.com/deepspeedai/DeepSpeed/pull/9093</li>
+<li>[AutoEP] Stage expert weight gradients across microbatches by @PKUWZP in https://github.com/deepspeedai/DeepSpeed/pull/9114</li>
+<li>ZeRO-3 partial offload: fix LR schedules and checkpoints of the device sub-groups by @xylian86 in https://github.com/deepspeedai/DeepSpeed/pull/8973</li>
+<li>Fix static rollout graph decoding regressions by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/9127</li>
+<li>Fix AutoTP multi-query GPTBigCode training at TP &gt; 1 by @VenusTZZ in https://github.com/deepspeedai/DeepSpeed/pull/8962</li>
+<li>[AutoEP] Run staged expert weight gradients with ZeRO-3 by @PKUWZP in https://github.com/deepspeedai/DeepSpeed/pull/9115</li>
+<li>AutoTP: shard an untied input embedding along the vocabulary (`vocab_… by @pengdurice in https://github.com/deepspeedai/DeepSpeed/pull/8859</li>
+<li>[AffineIR] Analyze affine transfer batches before execution (Plan analysis &amp; calibration Part-1) by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/8967</li>
+<li>Describe a parameter held in several layouts as one affine map by @Achyuthan-S in https://github.com/deepspeedai/DeepSpeed/pull/9052</li>
+<li>Gate op compatibility on dskernels and ROCm support by @hwchen2017 in https://github.com/deepspeedai/DeepSpeed/pull/9150</li>
+<li>ZeRO-1/2: record reduction stream on oversized gradients under overlap_comm by @miaTian99 in https://github.com/deepspeedai/DeepSpeed/pull/9031</li>
+<li>Fix pin-memory offload-route test after ZeRO-1/2 optim-state relink by @jinyouzhi in https://github.com/deepspeedai/DeepSpeed/pull/9148</li>
+<li>Price affine transfer plans from their schedule, and keep the cheapest by @Achyuthan-S in https://github.com/deepspeedai/DeepSpeed/pull/9145</li>
+<li>Fix HybridEngineRollout KV caches under autocast when keys and values differ in dtype by @ArchanaChetan07 in https://github.com/deepspeedai/DeepSpeed/pull/9124</li>
+<li>AutoEP: support combine_impl=&quot;fused_weighted_sum&quot; with AutoEP+AutoTP folding by @pengdurice in https://github.com/deepspeedai/DeepSpeed/pull/8847</li>
+<li>Write CPU optimizer results back to non-contiguous params by @vineethsaivs in https://github.com/deepspeedai/DeepSpeed/pull/8714</li>
+<li>Add ReFlow asynchronous CPU-offloaded optimizers for ZeRO-3 by @st-bang97 in https://github.com/deepspeedai/DeepSpeed/pull/8719</li>
+<li>write the latest checkpoint tag only after every rank has saved by @dundysm in https://github.com/deepspeedai/DeepSpeed/pull/9071</li>
+<li>ZeRO-1/2, BF16 optimizer: do not keep parameters' AccumulateGrad nodes alive from fragment mappings by @seanbell in https://github.com/deepspeedai/DeepSpeed/pull/9135</li>
+<li>ZeRO-1/2: order gradient bucket reads, rewrites and releases across streams without overlap_comm by @seanbell in https://github.com/deepspeedai/DeepSpeed/pull/9133</li>
+<li>fix(rollout): stop on every EOS id in the model's generation config by @anyadontfly in https://github.com/deepspeedai/DeepSpeed/pull/9161</li>
+<li>Code cleaning: Remove unused files and consolidate benchmarks, and documentation by @hwchen2017 in https://github.com/deepspeedai/DeepSpeed/pull/9144</li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li>@jschneider-canva made their first contribution in https://github.com/deepspeedai/DeepSpeed/pull/9059</li>
+<li>@SuperGoodGame made their first contribution in https://github.com/deepspeedai/DeepSpeed/pull/8786</li>
+<li>@miaTian99 made their first contribution in https://github.com/deepspeedai/DeepSpeed/pull/9031</li>
+<li>@ArchanaChetan07 made their first contribution in https://github.com/deepspeedai/DeepSpeed/pull/9124</li>
+<li>@seanbell made their first contribution in https://github.com/deepspeedai/DeepSpeed/pull/9135</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/deepspeedai/DeepSpeed/compare/v0.20.0...v0.20.1</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/deepspeedai/DeepSpeed">deepspeedai/DeepSpeed</a> · <code>v0.20.1</code> · 2026-11-24 · <a href="https://github.com/deepspeedai/DeepSpeed/releases/tag/v0.20.1">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj></span> <a href="/releases/deepspeed/0.20.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>Précédent →</span> <span class="t" data-astro-cid-leljebqj>v0.20.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>Source</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/deepspeedai/DeepSpeed/releases/tag/v0.20.1" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>Original sur GitHub</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/deepspeedai/DeepSpeed" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>deepspeedai/DeepSpeed</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>Sur cette page</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>Faits saillants</a><a href="#" class data-astro-cid-leljebqj>Ce qui a changé</a><a href="#" class data-astro-cid-leljebqj>Nouveaux contributeurs</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>Historique des versions</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/deepspeed/0.20.1" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.20.1</span> <span class="d" data-astro-cid-leljebqj>26-11-24</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/deepspeed/0.20.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.20.0</span> <span class="d" data-astro-cid-leljebqj>26-11-12</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/deepspeed/0.19.9" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.19.9</span> <span class="d" data-astro-cid-leljebqj>26-10-29</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/deepspeed/0.19.8" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.19.8</span> <span class="d" data-astro-cid-leljebqj>26-10-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/deepspeed/0.19.7" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.19.7</span> <span class="d" data-astro-cid-leljebqj>26-09-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/deepspeed/0.19.6" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.19.6</span> <span class="d" data-astro-cid-leljebqj>26-08-27</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/deepspeed/0.19.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.19.5</span> <span class="d" data-astro-cid-leljebqj>26-08-10</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/deepspeed/0.19.4" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.19.4</span> <span class="d" data-astro-cid-leljebqj>26-08-06</span> </a> </li> </ul> <a href="/fr/releases/deepspeed" class="mono rail-all" data-astro-cid-leljebqj> Tout afficher 40 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/fr/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Informations sur les versions open source, publiées quotidiennement.</p> </div> <div class="footer-col"> <h3>Suivre</h3> <ul> <li><a href="/fr/releases">Versions</a></li> <li><a href="/fr/projects">Projets</a></li> <li><a href="/fr/releases.xml">Flux RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Archives</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">Archives chinoises</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">Notes techniques</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>À propos</h3> <ul> <li><a href="/privacy">Politique de confidentialité</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Les Release note appartiennent à leurs projets en amont.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Rechercher des versions"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Rechercher des versions, des projets, des versions…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

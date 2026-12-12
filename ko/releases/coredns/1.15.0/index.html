@@ -1,0 +1,262 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>coredns v1.15.0 — STAGS NextStack</title><meta name="description" content="This release improves DNS caching, forwarding, and transport reliability, with fixes for stale-cache handling, upstream connections, crashes/race fixes, as well as enhancemence from quite a few plugins."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/coredns/1.15.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="coredns v1.15.0 — STAGS NextStack"><meta property="og:description" content="This release improves DNS caching, forwarding, and transport reliability, with fixes for stale-cache handling, upstream connections, crashes/race fixes, as well as enhancemence from quite a few plugins."><meta property="og:url" content="https://www.stags.cn/ko/releases/coredns/1.15.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/coredns/1.15.0/#article","headline":"coredns v1.15.0 release notes","datePublished":"2026-10-21","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/coredns/coredns"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/coredns/1.15.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/coredns/coredns_v1.15.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/coredns/1.15.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/coredns/1.15.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/coredns/1.15.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/coredns/1.15.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/coredns/1.15.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/coredns/1.15.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/coredns/1.15.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/coredns/1.15.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/coredns/1.15.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/coredns/1.15.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/coredns/1.15.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/coredns/1.15.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/coredns/1.15.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/coredns/1.15.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/coredns/1.15.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/coredns/1.15.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/coredns/1.15.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/coredns/1.15.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/coredns/1.15.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/coredns/1.15.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/coredns/1.15.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/coredns/1.15.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/coredns/1.15.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/coredns/1.15.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/coredns/1.15.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/coredns/1.15.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/coredns/1.15.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/coredns/1.15.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/coredns/1.15.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/coredns/1.15.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/coredns/1.15.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/coredns/1.15.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/coredns/1.15.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/coredns" data-astro-cid-leljebqj>coredns</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>coredns</span> v1.15.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/coredns/coredns" target="_blank" rel="noopener" data-astro-cid-leljebqj>coredns/coredns ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>6364 단어 · 16 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 10월 21일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/coredns/1.15.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>      <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><h1>coredns v1.15.0</h1>
+<p>이 릴리스에서는 DNS 캐싱, 전달 및 전송 안정성이 향상되었습니다.
+오래된 캐시 처리, 업스트림 연결, 충돌/경합 수정에 대한 수정 사항이 포함되어 있습니다.
+뿐만 아니라 꽤 많은 플러그인의 향상도 있습니다.
+전달은 이제 DNS-over-QUIC 업스트림을 지원합니다. 추가적인 새로운 기능은 다음과 같습니다
+선택적 JSON 쿼리 로깅, 인증된 RFC 2136 동적 DNS 업데이트, SIIT 지원,
+expr-lang 템플릿 및 PROXY 프로토콜 v2 메타데이터.
+이 릴리스는 CVE-2026-56865, CVE-2026-56864를 다루는 Go 1.27.3로 구축되었습니다.
+CVE-2026-33818, CVE-2026-97032, CVE-2026-78659, CVE-2026-97031 및 CVE-2026-111943
+기타 보안 수정.</p>
+<h2>제공자:</h2>
+<p>아마드 메흐라비
+아밀라 세나디라
+안드리 잉베이슨
+아라디아 자인
+아루네쉬 드위베디
+발타자르 블랑코
+벤 고치
+초드리 셰흐리아르
+크리스티안 멘게스
+허유우샹
+일리아 쿨라코프
+jxj
+루카스
+마누엘 뤼거
+미셰 렌그론
+모히브샤이크
+미오하네스
+파코 카르톤스
+푸지타 팔라두구
+사킵 한 두르순
+살레
+샘 록카트
+ump45nose
+야쉬 싱
+용탕
+자오 지아닝</p>
+<h2>주목할 만한 변경 사항</h2>
+<h2>핵심: 구조화된 DNS 쿼리 필드(https://github.com/coredns/coredns/pull/8553)를 사용하여 옵트인 JSON 로깅을 추가합니다.
+핵심: 옵트인 opcode 허용 추가(https://github.com/coredns/coredns/pull/8469)
+core: 전체 DoQ 연결이 아닌 정지된 DoQ 스트림만 취소합니다(https://github.com/coredns/coredns/pull/8567)
+코어: DataDog 라이브러리 종속성 문제 수정(https://github.com/coredns/coredns/pull/8541)
+핵심: TsigSecret을 공개합니다(https://github.com/coredns/coredns/pull/8434)
+핵심: 공유 수신기에서 충돌하는 TLS 정책을 거부합니다. (https://github.com/coredns/coredns/pull/8565)
+핵심: 처리되지 않은 EDNS 옵션 에코 중지(https://github.com/coredns/coredns/pull/8514)
+코어: 임베디드 호스트에 대한 명시적 등록 지원(https://github.com/coredns/coredns/pull/8525)
+핵심: 일치 항목이 충분할 경우 Zones.Contains를 사용합니다. (https://github.com/coredns/coredns/pull/8505)
+플러그인/autopath: 검색 경로 탐색 중 autopath의 nil 포인터 역참조 패닉을 수정합니다(https://github.com/coredns/coredns/pull/8517).
+플러그인/azure: 새로 고침 지시문 추가(https://github.com/coredns/coredns/pull/8614)
+플러그인/azure: 사용할 수 없는 영역으로 시작 허용(https://github.com/coredns/coredns/pull/8524)
+플러그인/캐시: 응답 없이 리졸버가 실패하는 경우 캐시 SERVFAIL(https://github.com/coredns/coredns/pull/8629)
+플러그인/캐시: 오래된 확인 동작을 명확하게 합니다(https://github.com/coredns/coredns/pull/8579)
+플러그인/캐시: 질문이 없는 응답에 대해 캐시하거나 당황하지 마세요(https://github.com/coredns/coredns/pull/8467)
+플러그인/캐시: 시간 초과로 인해 새로고침이 발생하는 문제 수정(https://github.com/coredns/coredns/pull/8587)
+플러그인/캐시: 캐시 프리페치에서 nil 포인터 역참조 패닉을 방지합니다(https://github.com/coredns/coredns/pull/8512).
+플러그인/캐시: 캐시에서 제공되는 답변에 대한 AA 설정 중지(https://github.com/coredns/coredns/pull/8419)
+플러그인/clouddns: 엔드포인트 지시문 추가(https://github.com/coredns/coredns/pull/8618)
+플러그인/clouddns: 새로 고침 지시문 추가(https://github.com/coredns/coredns/pull/8616)
+플러그인/dns64: 응답 중 dns64의 nil 포인터 역참조 패닉을 수정합니다(https://github.com/coredns/coredns/pull/8511).
+플러그인/dns64: A 대체 응답 코드 유지(https://github.com/coredns/coredns/pull/8619)
+플러그인/dns64: 지원되지 않는 접두사 길이 거부(https://github.com/coredns/coredns/pull/8611)
+플러그인/dnstap: 지연된 오류 응답 탭(https://github.com/coredns/coredns/pull/8549)
+플러그인/dynupdate: 내구성 인증 RFC 2136 업데이트 추가(https://github.com/coredns/coredns/pull/8520)
+플러그인/etcd: 레거시 Apex 폴백 비활성화 허용(https://github.com/coredns/coredns/pull/8468)
+플러그인/etcd: 백엔드 오류 시 Apex 폴백 방지(https://github.com/coredns/coredns/pull/8465)
+플러그인/etcd: etcd 라이브러리 업데이트 문제 수정(https://github.com/coredns/coredns/pull/8542)
+플러그인/etcd: 이름 끝에서 대상 제거 중지(https://github.com/coredns/coredns/pull/8584)
+플러그인/파일: RFC 1034 및 4034(https://github.com/coredns/coredns/pull/8503)까지 수정하지 않음
+플러그인/파일: 파일 플러그인 클로저의 경쟁 조건 수정(https://github.com/coredns/coredns/pull/8583)
+플러그인/파일: 영역과 일치하지 않는 SOA 소유자 거부(https://github.com/coredns/coredns/pull/8555)
+플러그인/파일: 자체 참조 CNAME 루프에서 SERVFAIL 반환(https://github.com/coredns/coredns/pull/8475)
+플러그인/파일: 영역 외부 CNAME 대상이 NOERROR(https://github.com/coredns/coredns/pull/8569)를 유지하는지 테스트합니다.
+플러그인/파일: reload_by_mtime에 대한 영역 mtime 추적(https://github.com/coredns/coredns/pull/8556)
+플러그인/전달: 재시도를 위한 바인딩된 DoT 연결 설정(https://github.com/coredns/coredns/pull/8543)
+플러그인/전달: 전달이 DoH 호스트(https://github.com/coredns/coredns/pull/8470)를 설정하는지 확인합니다.
+플러그인/전달: 업스트림 UDP 소켓에 IP_RECVERR 설정(https://github.com/coredns/coredns/pull/8628)
+플러그인/전달: DNS-over-QUIC 업스트림 지원(https://github.com/coredns/coredns/pull/8474)
+플러그인/전달: 검색 도메인 확인을 피하기 위해 전달 업스트림 호스트 이름을 절대 FQDN으로 처리합니다. (https://github.com/coredns/coredns/pull/8563)
+플러그인/grpc: 종료 시 clients 닫기(https://github.com/coredns/coredns/pull/8582)
+플러그인/grpc_server: 두 제한 모두 양의 정수뿐만 아니라 0도 허용합니다(https://github.com/coredns/coredns/pull/8660)
+플러그인/호스트: 줄이 너무 긴 후에 항목을 삭제하지 마세요(https://github.com/coredns/coredns/pull/8496)
+플러그인/호스트: 너무 긴 필드를 자동으로 삭제하지 마세요(https://github.com/coredns/coredns/pull/8551)
+플러그인/호스트: bufio.Reader를 사용하여 호스트 파일 구문 분석(https://github.com/coredns/coredns/pull/8516)
+플러그인/https: max_streams를 추가하여 HTTP/2 동시 스트림을 제한합니다(https://github.com/coredns/coredns/pull/8522)
+플러그인/k8s_external: 문서의 SOA 예제 수정(https://github.com/coredns/coredns/pull/8666)
+플러그인/k8s_external: 업스트림 조회에서 응답이 없을 때 발생하는 nil 포인터 역참조 패닉을 수정합니다(https://github.com/coredns/coredns/pull/8518).
+플러그인/kubernetes: client-go 로그에 구조화된 키/값 컨텍스트 포함(https://github.com/coredns/coredns/pull/8490)
+플러그인/kubernetes: NS 주소 테스트 픽스처 격리(https://github.com/coredns/coredns/pull/8513)
+플러그인/kubernetes: 여러 IP가 있는 지원 포드(https://github.com/coredns/coredns/pull/8635)
+플러그인/로드밸런스: 동종 주소 세트에 대한 roundRobin 할당 감소(https://github.com/coredns/coredns/pull/8375)
+플러그인/로드밸런스: WriteMsg(https://github.com/coredns/coredns/pull/8523)에서 응답을 역참조하기 전에 응답의 유효성을 검사합니다.
+플러그인/메트릭: request_duration_seconds(https://github.com/coredns/coredns/pull/8650)에서 존재하지 않는 유형 라벨을 삭제합니다.
+플러그인/메트릭: TLS 시작 실패 시 리스너 해제(https://github.com/coredns/coredns/pull/8527)
+플러그인/최소: 최소 프리페치 응답 처리에서 nil 포인터 역참조 패닉을 수정합니다(https://github.com/coredns/coredns/pull/8506).
+플러그인/proxyproto: PPv2 TLV를 다운스트림 플러그인에 메타데이터로 노출합니다(https://github.com/coredns/coredns/pull/8641)
+플러그인/proxyproto: LOCAL(https://github.com/coredns/coredns/pull/8581)에 대한 UDP 피어를 유지합니다.
+플러그인/quic: max_connections 지시문 추가(https://github.com/coredns/coredns/pull/8610)
+플러그인/준비: 서버 종료 전 잠금 해제(https://github.com/coredns/coredns/pull/8526)
+플러그인/다시 로드: 브로드캐스트 종료 신호(https://github.com/coredns/coredns/pull/8504)
+플러그인/재작성: remapStringRewriter에서 레코드별 점 접두사가 붙은 임시 삭제(https://github.com/coredns/coredns/pull/8382)
+플러그인/재작성: ResponseReverter.WriteMsg(https://github.com/coredns/coredns/pull/8519)에서 nil 포인터 역참조 패닉을 수정합니다.
+플러그인/재작성: cname 재귀 재작성 제한(https://github.com/coredns/coredns/pull/8570)
+플러그인/재작성: CNAME 재작성을 위해 복사하는 대신 구성을 가리킵니다(https://github.com/coredns/coredns/pull/8568)
+플러그인/재작성: 정규식 이름 대체 시 옵트인 메타데이터 지원(https://github.com/coredns/coredns/pull/8665)
+플러그인/route53: 영역 조회에서 zMu를 유지하지 마세요(https://github.com/coredns/coredns/pull/8601)
+플러그인/route53: README 및 생성된 매뉴얼 페이지의 'crentials' 오타 수정(https://github.com/coredns/coredns/pull/8655)
+플러그인/siit: 초기 SIIT 구현 추가(https://github.com/coredns/coredns/pull/8188)
+플러그인/템플릿: 템플릿에 expr-lang 지원 추가(https://github.com/coredns/coredns/pull/8450)
+플러그인/tls: DoT를 지원하는 발굴 문서(https://github.com/coredns/coredns/pull/8539)
+플러그인/추적: 접두사로 Zipkin URL 구성표 인식(https://github.com/coredns/coredns/pull/8625)
+플러그인/추적: 추적 설정의 Zipkin NewEndpoint에서 오류 반환(https://github.com/coredns/coredns/pull/8577)
+플러그인/tsig: 검증된 TSIG 키 ID 노출(https://github.com/coredns/coredns/pull/8471)
+플러그인/tsig: 최종이 아닌 TSIG 레코드 거부(https://github.com/coredns/coredns/pull/8585)
+플러그인/뷰: 분할 DNS 예제(https://github.com/coredns/coredns/pull/8643)에서 길 잃은 닫는 중괄호를 삭제합니다.</h2>
+<blockquote>
+<p><strong>소스</strong> <a href="https://github.com/coredns/coredns">coredns/coredns</a> · <code>v1.15.0</code> · 2026-10-21 · <a href="https://github.com/coredns/coredns/releases/tag/v1.15.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>coredns v1.15.0</h1>
+<p>This release improves DNS caching, forwarding, and transport reliability,
+with fixes for stale-cache handling, upstream connections, crashes/race fixes,
+as well as enhancemence from quite a few plugins.</p>
+<p>Forwarding now supports DNS-over-QUIC upstreams. Additional new features include
+optional JSON query logging, authenticated RFC 2136 dynamic DNS updates, SIIT support,
+expr-lang templates, and PROXY protocol v2 metadata.</p>
+<p>The release is built with Go 1.27.3, covering CVE-2026-56865, CVE-2026-56864,
+CVE-2026-33818, CVE-2026-97032, CVE-2026-78659, CVE-2026-97031, and CVE-2026-111943, along with
+other security fixes.</p>
+<h2>Brought to You By</h2>
+<p>Ahmad Mehrabi
+Amila Senadheera
+Andri Yngvason
+Aradhya Jain
+Arunesh Dwivedi
+Baltasar Blanco
+Ben Kochie
+Choudhry Shehryar
+Christian Menges
+houyuwushang
+Ilya Kulakov
+jxj
+llucas
+Manuel Rüger
+Michée lengronne
+MohibShaikh
+myohannes
+Paco Cartones
+Pujitha Paladugu
+Sakıp Han Dursun
+Saleh
+sam lockart
+ump45nose
+Yash Singh
+Yong Tang
+Zhao Jianing</p>
+<h2>Noteworthy Changes</h2>
+<p>core: Add opt-in JSON logging with structured DNS query fields (https://github.com/coredns/coredns/pull/8553)
+core: Add opt-in opcode admission (https://github.com/coredns/coredns/pull/8469)
+core: Cancel only the stalled DoQ stream, not the whole DoQ connection (https://github.com/coredns/coredns/pull/8567)
+core: Fix DataDog library dependency issue (https://github.com/coredns/coredns/pull/8541)
+core: Make TsigSecret public (https://github.com/coredns/coredns/pull/8434)
+core: Reject conflicting TLS policies on shared listeners. (https://github.com/coredns/coredns/pull/8565)
+core: Stop echoing unhandled EDNS options (https://github.com/coredns/coredns/pull/8514)
+core: Support explicit registration for embedded hosts (https://github.com/coredns/coredns/pull/8525)
+core: Use Zones.Contains when any match suffices (https://github.com/coredns/coredns/pull/8505)
+plugin/autopath: Fixes a nil pointer dereference panic in autopath during search path walk (https://github.com/coredns/coredns/pull/8517)
+plugin/azure: Add refresh directive (https://github.com/coredns/coredns/pull/8614)
+plugin/azure: Allow startup with unavailable zones (https://github.com/coredns/coredns/pull/8524)
+plugin/cache: Cache SERVFAIL when the resolver fails without a response (https://github.com/coredns/coredns/pull/8629)
+plugin/cache: Clarify stale verify behavior (https://github.com/coredns/coredns/pull/8579)
+plugin/cache: Don't cache or panic on responses with no question (https://github.com/coredns/coredns/pull/8467)
+plugin/cache: Fix timed stale caused refreshes (https://github.com/coredns/coredns/pull/8587)
+plugin/cache: Prevents a nil pointer dereference panic in the cache prefetch (https://github.com/coredns/coredns/pull/8512)
+plugin/cache: Stop setting AA on answers served from cache (https://github.com/coredns/coredns/pull/8419)
+plugin/clouddns: Add endpoint directive (https://github.com/coredns/coredns/pull/8618)
+plugin/clouddns: Add refresh directive (https://github.com/coredns/coredns/pull/8616)
+plugin/dns64: Fixes a nil pointer dereference panic in dns64 during response (https://github.com/coredns/coredns/pull/8511)
+plugin/dns64: Preserve A fallback response codes (https://github.com/coredns/coredns/pull/8619)
+plugin/dns64: Reject unsupported prefix lengths (https://github.com/coredns/coredns/pull/8611)
+plugin/dnstap: Tap deferred error responses (https://github.com/coredns/coredns/pull/8549)
+plugin/dynupdate: Add durable authenticated RFC 2136 updates (https://github.com/coredns/coredns/pull/8520)
+plugin/etcd: Allow disabling legacy apex fallback (https://github.com/coredns/coredns/pull/8468)
+plugin/etcd: Avoid apex fallback on backend errors (https://github.com/coredns/coredns/pull/8465)
+plugin/etcd: Fix etcd library update issue (https://github.com/coredns/coredns/pull/8542)
+plugin/etcd: Stop target stripping at the end of a name (https://github.com/coredns/coredns/pull/8584)
+plugin/file: Fix less is not up to RFC 1034 and 4034 (https://github.com/coredns/coredns/pull/8503)
+plugin/file: Fix race condition in file plugin closer (https://github.com/coredns/coredns/pull/8583)
+plugin/file: Reject SOA owners that do not match the zone (https://github.com/coredns/coredns/pull/8555)
+plugin/file: Return SERVFAIL on self-referential CNAME loops (https://github.com/coredns/coredns/pull/8475)
+plugin/file: Test that out-of-zone CNAME targets keep NOERROR (https://github.com/coredns/coredns/pull/8569)
+plugin/file: Track zone mtime for reload_by_mtime (https://github.com/coredns/coredns/pull/8556)
+plugin/forward: Bound DoT connection setup for retries (https://github.com/coredns/coredns/pull/8543)
+plugin/forward: Ensure forward sets the DoH host (https://github.com/coredns/coredns/pull/8470)
+plugin/forward: Set IP_RECVERR on upstream UDP sockets (https://github.com/coredns/coredns/pull/8628)
+plugin/forward: Support DNS-over-QUIC upstreams (https://github.com/coredns/coredns/pull/8474)
+plugin/forward: Treat forward upstream hostnames as absolute FQDNs to avoid search-domain resolution. (https://github.com/coredns/coredns/pull/8563)
+plugin/grpc: Close clients on shutdown (https://github.com/coredns/coredns/pull/8582)
+plugin/grpc_server: Both limits accept zero, not only positive integers (https://github.com/coredns/coredns/pull/8660)
+plugin/hosts: Don't drop entries after an over-long line (https://github.com/coredns/coredns/pull/8496)
+plugin/hosts: Don't drop over-long fields silently (https://github.com/coredns/coredns/pull/8551)
+plugin/hosts: Parse hosts files with bufio.Reader (https://github.com/coredns/coredns/pull/8516)
+plugin/https: Add max_streams to limit HTTP/2 concurrent streams (https://github.com/coredns/coredns/pull/8522)
+plugin/k8s_external: Correct the SOA example in the docs (https://github.com/coredns/coredns/pull/8666)
+plugin/k8s_external: Fixes a nil pointer dereference panic when upstream lookup returns no response (https://github.com/coredns/coredns/pull/8518)
+plugin/kubernetes: Include structured key/value context in client-go logs (https://github.com/coredns/coredns/pull/8490)
+plugin/kubernetes: Isolate NS address test fixtures (https://github.com/coredns/coredns/pull/8513)
+plugin/kubernetes: Support pods with multiple IPs (https://github.com/coredns/coredns/pull/8635)
+plugin/loadbalance: Reduce roundRobin allocations for homogeneous address sets (https://github.com/coredns/coredns/pull/8375)
+plugin/loadbalance: Validate the response before dereferencing it in WriteMsg (https://github.com/coredns/coredns/pull/8523)
+plugin/metrics: Drop the nonexistent type label from request_duration_seconds (https://github.com/coredns/coredns/pull/8650)
+plugin/metrics: Release listener on TLS startup failure (https://github.com/coredns/coredns/pull/8527)
+plugin/minimal: Fixes a nil pointer dereference panic in minimal prefetch response processing (https://github.com/coredns/coredns/pull/8506)
+plugin/proxyproto: Expose PPv2 TLVs to downstream plugins as metadata (https://github.com/coredns/coredns/pull/8641)
+plugin/proxyproto: Preserve the UDP peer for LOCAL (https://github.com/coredns/coredns/pull/8581)
+plugin/quic: Add max_connections directive (https://github.com/coredns/coredns/pull/8610)
+plugin/ready: Release lock before server shutdown (https://github.com/coredns/coredns/pull/8526)
+plugin/reload: Broadcast shutdown signal (https://github.com/coredns/coredns/pull/8504)
+plugin/rewrite: Drop the per-record dot-prefixed temporary in remapStringRewriter (https://github.com/coredns/coredns/pull/8382)
+plugin/rewrite: Fixes a nil pointer dereference panic in ResponseReverter.WriteMsg (https://github.com/coredns/coredns/pull/8519)
+plugin/rewrite: Limit rewrite cname recursion (https://github.com/coredns/coredns/pull/8570)
+plugin/rewrite: Point to config instead of copying for CNAME rewrites (https://github.com/coredns/coredns/pull/8568)
+plugin/rewrite: Support opt-in metadata in regex name replacements (https://github.com/coredns/coredns/pull/8665)
+plugin/route53: Don't hold zMu across zone Lookup (https://github.com/coredns/coredns/pull/8601)
+plugin/route53: Fix 'crentials' typo in README and generated man page (https://github.com/coredns/coredns/pull/8655)
+plugin/siit: Add initial SIIT implementation (https://github.com/coredns/coredns/pull/8188)
+plugin/template: Add expr-lang support to templates (https://github.com/coredns/coredns/pull/8450)
+plugin/tls: Document that dig supports DoT (https://github.com/coredns/coredns/pull/8539)
+plugin/trace: Recognize Zipkin URL schemes by prefix (https://github.com/coredns/coredns/pull/8625)
+plugin/trace: Return error from Zipkin NewEndpoint in trace setup (https://github.com/coredns/coredns/pull/8577)
+plugin/tsig: Expose validated TSIG key identity (https://github.com/coredns/coredns/pull/8471)
+plugin/tsig: Reject non-final TSIG records (https://github.com/coredns/coredns/pull/8585)
+plugin/view: Drop a stray closing brace from the split-DNS example (https://github.com/coredns/coredns/pull/8643)</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/coredns/coredns">coredns/coredns</a> · <code>v1.15.0</code> · 2026-10-21 · <a href="https://github.com/coredns/coredns/releases/tag/v1.15.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj></span> <a href="/releases/coredns/1.14.7" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v1.14.7</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/coredns/coredns/releases/tag/v1.15.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/coredns/coredns" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>coredns/coredns</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/coredns/1.15.0" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.15.0</span> <span class="d" data-astro-cid-leljebqj>26-10-21</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/coredns/1.14.7" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.7</span> <span class="d" data-astro-cid-leljebqj>26-08-19</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/coredns/1.14.6" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.6</span> <span class="d" data-astro-cid-leljebqj>26-07-10</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/coredns/1.14.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.5</span> <span class="d" data-astro-cid-leljebqj>26-07-10</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/coredns/1.14.4" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.4</span> <span class="d" data-astro-cid-leljebqj>26-06-09</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/coredns/1.14.3" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.3</span> <span class="d" data-astro-cid-leljebqj>26-04-22</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/coredns/1.14.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.2</span> <span class="d" data-astro-cid-leljebqj>26-03-06</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/coredns/1.14.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.14.1</span> <span class="d" data-astro-cid-leljebqj>26-01-16</span> </a> </li> </ul> <a href="/ko/releases/coredns" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

@@ -1,0 +1,861 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WeKnora v0.7.2 — STAGS NextStack</title><meta name="description" content="refactor(agent): consolidate model-handle codecs into internal/modelcontext · refactor(auth,router): unify auth session context and split router by domain · fix(knowledge): clean bound vector stores in batch delete"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/weknora/0.7.2/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="WeKnora v0.7.2 — STAGS NextStack"><meta property="og:description" content="refactor(agent): consolidate model-handle codecs into internal/modelcontext · refactor(auth,router): unify auth session context and split router by domain · fix(knowledge): clean bound vector stores in batch delete"><meta property="og:url" content="https://www.stags.cn/ko/releases/weknora/0.7.2/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/weknora/0.7.2/#article","headline":"WeKnora v0.7.2 release notes","datePublished":"2026-08-07","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/Tencent/WeKnora"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/weknora/0.7.2/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/WeKnora/WeKnora_v0.7.2" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/weknora/0.7.2/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/weknora/0.7.2/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/weknora/0.7.2/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/weknora/0.7.2/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/weknora/0.7.2/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/weknora/0.7.2/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/weknora/0.7.2/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/weknora/0.7.2/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/weknora/0.7.2/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/weknora/0.7.2/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/weknora/0.7.2/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/weknora/0.7.2/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/weknora/0.7.2/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/weknora/0.7.2/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/weknora/0.7.2/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/weknora/0.7.2/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/weknora/0.7.2/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/weknora/0.7.2/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/weknora/0.7.2/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/weknora/0.7.2/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/weknora/0.7.2/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/weknora/0.7.2/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/weknora/0.7.2/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/weknora/0.7.2/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/weknora/0.7.2/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/weknora/0.7.2/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/weknora/0.7.2/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/weknora/0.7.2/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/weknora/0.7.2/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/weknora/0.7.2/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/weknora/0.7.2/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/weknora/0.7.2/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/weknora/0.7.2/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/weknora" data-astro-cid-leljebqj>WeKnora</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>WeKnora</span> v0.7.2 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>12850 단어 · 33 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--patch" data-astro-cid-leljebqj>반점</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 8월 7일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/weknora/0.7.2/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div>  <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>MCP 버전</span><span class="tag" data-astro-cid-leljebqj>위키 버전 관리</span><span class="tag" data-astro-cid-leljebqj>Docker</span> </span> </div>  <div class="verdict-row verdict-evidence" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>근거</span> <span class="verdict-links" data-astro-cid-leljebqj> <a href="https://github.com/Tencent/WeKnora/pull/2330" target="_blank" rel="noopener" data-astro-cid-leljebqj>근거 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：WeKnora v0.7.2" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">WeKnora v0.7.2 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI/UI/docs/</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Wiki revi</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">append-only no</text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">page revision </text>
+<text x="287.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2336/#2338/#2547</text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">User sett</text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous menu </text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">refined settin</text>
+<text x="420.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2368</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deploymen</text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">earlier doc ad</text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">converged on d</text>
+<text x="554.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2574/#2576</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Organizat</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">duplicate 'mem</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">duplicate key </text>
+<text x="687.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2305</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--amber)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Wiki oper</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">redundant wiki</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">removed</text>
+<text x="821.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2367</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session l</text>
+<text x="863.1" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Embed rea</text>
+<text x="996.6" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">IM connec</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">flapping chann</text>
+<text x="257.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">hardened lifec</text>
+<text x="257.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2349/#2365/#2551/#2557</text>
+<rect x="285.8" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="202" r="5" fill="var(--live)"/>
+<text x="299.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">WeCom lon</text>
+<text x="299.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">deadlock on lo</text>
+<text x="361.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">deadlock fixed</text>
+<text x="361.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2551</text>
+<rect x="389.6" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="403.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Wiki stat</text>
+<text x="403.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stale wiki sta</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">state reconcil</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2335/#2429/#2503/#2549</text>
+<rect x="493.3" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Upload fl</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fixed upload o</text>
+<text x="569.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">configurable u</text>
+<text x="569.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2369</text>
+<rect x="597.1" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="202" r="5" fill="var(--accent)"/>
+<text x="611.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Auth sess</text>
+<text x="611.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">scattered auth</text>
+<text x="672.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="611.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">unified auth s</text>
+<text x="672.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2331</text>
+<rect x="700.9" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="714.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Embed run</text>
+<text x="714.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">500s and lost </text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">embed runtime </text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2421</text>
+<rect x="804.7" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Registrat</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">passwords sani</text>
+<text x="880.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">hash exactly w</text>
+<text x="880.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2568</text>
+<rect x="908.4" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="982.2" cy="202" r="5" fill="var(--live)"/>
+<text x="922.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shared-ag</text>
+<text x="922.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">loose source p</text>
+<text x="984.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="922.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">hardened sourc</text>
+<text x="984.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2417</text>
+<rect x="1012.2" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="1026.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Skill scr</text>
+<text x="1026.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no string args</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1026.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">supports strin</text>
+<text x="1088.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2318</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="245.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP serve</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">low-level serv</text>
+<text x="247.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rebuilt on MCP</text>
+<text x="247.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2420/#2395</text>
+<rect x="275.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="289.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP proto</text>
+<text x="289.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">broken SSE mes</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">SSE route corr</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2375/#2371/#2422</text>
+<rect x="368.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP tools</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no shared-KB l</text>
+<text x="434.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">list_shared_kn</text>
+<text x="434.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2497/#2532</text>
+<rect x="462.2" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="476.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Retriever</text>
+<text x="476.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">nondeterminist</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">deterministic </text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2319/#2555/#2556/#2558/#2370/#2539/#2541/#2546</text>
+<rect x="555.6" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Evaluatio</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">always-zero me</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">metrics comput</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2359</text>
+<rect x="649.0" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Feishu in</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no docx sync o</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">docx sync via </text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2334/#2466</text>
+<rect x="742.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="805.8" cy="334" r="5" fill="var(--live)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">QQBot int</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no markdown re</text>
+<text x="807.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">markdown repli</text>
+<text x="807.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2483</text>
+<rect x="835.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--live)"/>
+<text x="849.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chunk han</text>
+<text x="849.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">SanitizeForDis</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">removed from c</text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2323</text>
+<rect x="929.2" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="992.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent mod</text>
+<text x="943.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">scattered code</text>
+<text x="994.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="943.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">consolidated i</text>
+<text x="994.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2330</text>
+<rect x="1022.6" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="1036.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">wiki_read</text>
+<text x="1036.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">batched result</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1036.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">results kept w</text>
+<text x="1088.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2333</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">storage, ind</text>
+<rect x="182.0" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector st</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">bound vector s</text>
+<text x="257.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">batch delete c</text>
+<text x="257.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2329</text>
+<rect x="285.8" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="466" r="5" fill="var(--live)"/>
+<text x="299.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector en</text>
+<text x="299.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">missing vector</text>
+<text x="361.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">rebuild on dem</text>
+<text x="361.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2357</text>
+<rect x="389.6" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="403.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SQLite ve</text>
+<text x="403.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">top-k over all</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">filters vector</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2440</text>
+<rect x="493.3" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Knowledge</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">old migration </text>
+<text x="569.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">renumbered to </text>
+<text x="569.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2340</text>
+<rect x="597.1" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="466" r="5" fill="var(--live)"/>
+<text x="611.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">S3 creden</text>
+<text x="611.1" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">static credent</text>
+<text x="672.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">AWS NoAk defau</text>
+<text x="672.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2008</text>
+<rect x="700.9" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="714.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">resource_</text>
+<text x="714.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no public mode</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">resource_urls=</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2531</text>
+<rect x="804.7" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="878.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python SD</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unpinned</text>
+<text x="880.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">MCP Python SDK</text>
+<text x="880.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2395</text>
+<rect x="908.4" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Knowledge</text>
+<text x="922.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session s</text>
+<text x="1026.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Low-risk, no-breaking-changes release whose real value is protocol/storage correctness (MCP high-level API, SSE/stdio fixes, SQLite vector filtering) plus governable versioned wiki — verify MCP client version line and expect shifted SQLite retrieval results.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>위노라 v0.7.2</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>2.x 상위 레벨 API에서 재구축된 MCP 서버</strong> — #2420은 서버를 MCP의 상위 레벨 <code>MCPServer</code> API(v1.1.0)로 마이그레이션하고, #2395는 별도로 Python SDK를 1.x로 고정합니다. — 두 개의 서로 다른 버전 라인이 적용되므로 어느 버전이 적용되는지 확인하세요. 업그레이드하기 전에 client. 프로토콜 수준 수정 사항은 실제 채택을 방해하는 요소입니다. #2375는 초기화를 중단한 SSE 메시지 경로를 수정하고, #2371은 stdio 전송 충돌을 중지하도록 진단을 stderr로 이동하며, #2422는 UUID가 아닌 에이전트 ID를 허용합니다. 새로운 도구: <code>list_shared_knowledge_bases</code>(#2497) 및 <code>create_knowledge_from_text</code>(#2532). 기존의 하위 수준 서버 배선에 의존했다면 시작 회귀를 주의하세요.</li>
+<li><strong>Wiki는 편집 가능하고 버전 관리됩니다</strong> — #2336은 #2338/#2547에서 수정된 개정 서랍과 판독기 레이아웃을 사용하여 차이점, 되돌리기 및 수동 편집이 포함된 페이지 개정 내역을 추가합니다. 보관된 페이지는 이제 Lint 커서 및 통계에서 제외되며(#2503, #2549), 폴더 경로는 페이지 생성 후에도 유지됩니다(#2429). 중요한 이유: Wiki는 추가 전용 메모에서 관리 가능한 콘텐츠로 전환합니다. 하지만 다시 작성된 콘텐츠를 되돌리므로 개정 내역을 새로운 감사 표면으로 취급합니다.</li>
+<li><strong>청크 및 검색 정확성 스윕</strong> — 광범위한 클러스터는 결정적 병합 순서(#2319), 파이프라인 재작성 후 위치를 고려하는 중첩 트리밍(#2555, #2556, #2558), 검색 메타데이터가 있는 편집 가능한 청크(#2370), 정규화된 줄 끝을 포함한 미리 보기/분할 정렬(#2539, #2541,) 등 검색기가 실제로 보는 것을 변경합니다. #2546). 스토리지 위생도 중요합니다. 이제 일괄 삭제는 바인딩된 벡터 저장소(#2329)를 정리하고, 요청 시 누락된 벡터 엔진 재구축(#2357)을 수행하며, SQLite는 top-k 이전의 벡터 후보를 필터링합니다(#2440). SQLite 결과가 변경된 경우 이것이 원인입니다. 또한 수정되었습니다: 비동기 구절 인덱싱의 평가 지표가 항상 0입니다(#2359).</li>
+<li><strong>다중 복제본 배포를 위한 IM 안정성</strong> — #2349 및 #2365는 연결 수명 주기를 강화하고 리더 잠금 손실 후 채널을 복구합니다. #2551 및 #2557은 WeCom longconn 교착 상태를 해결하고 범위 연결이 자체 세대에 닫힙니다. 둘 이상의 복제본을 실행하는 경우 채널 플래핑을 중지하는 수정 사항입니다. 통합은 블록 API 및 유형별 다운드릴(#2334), Feishu 드라이브 데이터 소스(#2466) 및 QQBot 마크다운 응답(#2483)을 통해 Feishu docx 동기화로 확장됩니다.</li>
+<li><strong>인증 및 권한 동작 변경</strong> — ​​#2568은 해싱 전에 등록 비밀번호 삭제를 중지하므로 특수 문자가 포함된 새 계정은 이제 입력한 내용을 정확하게 해시합니다(기존 해시는 그대로 유지됨). 가입 흐름이 입력을 제거하거나 변환하는 경우 신고할 가치가 있습니다. 내부는 통합 인증 세션 컨텍스트(#2331)를 사용하여 도메인 분할 라우터로 재구성되었으며, 공유 에이전트 소스 권한은 강화되었으며(#2417), #2421을 통해 Embed 런타임이 자체 세션을 읽을 수 있도록 하여 새로 고침 시 500초 및 손실된 대화를 수정했습니다.</li>
+<li><strong>스토리지, API 및 업그레이드 참고 사항</strong> — S3 사용자는 IRSA/인스턴스 역할(#2008)과 같은 AWS &quot;NoAk&quot; 기본 자격 증명을 사용할 수 있으며 <code>resource_urls=public</code>는 직접 로드 가능한 파일 URL(#2531)을 반환합니다. 삽입에는 편리하지만 노출 영향을 확인하세요. 이전 문서 추가가 되돌려진 후(#2571, #2572) 마이그레이션 <code>000076</code>의 번호가 다시 지정되었고(#2340) 배포 문서가 <code>docker compose pull</code> 지침(#2574, #2576)에 수렴되었습니다. 업그레이드 시 캐시된 태그를 재사용하는 대신 새로운 이미지를 가져오거나 오래된 스키마를 실행할 수 있습니다.
+주요 변경 사항은 없습니다.</li>
+</ul>
+<h2>변경된 사항</h2>
+<ul>
+<li>리팩터링(에이전트): https://github.com/Tencent/WeKnora/pull/2330의 @lyingbug를 통해 모델 핸들 코덱을 내부/모델 컨텍스트로 통합합니다.</li>
+<li>refactor(auth,router): 인증 세션 컨텍스트를 통합하고 https://github.com/Tencent/WeKnora/pull/2331의 @lyingbug를 통해 도메인별로 라우터를 분할합니다.</li>
+<li>수정(지식): https://github.com/Tencent/WeKnora/pull/2329의 @BigFishDreamWater에 의해 일괄 삭제된 클린 바운드 벡터 저장</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2318에서 @koishi514-Z의 스킬 스크립트 실행을 위한 문자열 인수 지원</li>
+<li>수정(에이전트): https://github.com/Tencent/WeKnora/pull/2333의 @lyingbug에 의해 출력 예산 내에서 일괄 wiki_read_page 결과를 유지합니다.</li>
+<li>fix(pipeline): https://github.com/Tencent/WeKnora/pull/2319의 @mdkrg를 통해 병합 단계의 출력 순서에 대한 불확실성을 수정합니다.</li>
+<li>수정(지식): https://github.com/Tencent/WeKnora/pull/2335에서 @lyingbug를 사용하여 KB를 통해 문서를 이동할 때 Wiki 상태를 조정합니다.</li>
+<li>feat(wiki): https://github.com/Tencent/WeKnora/pull/2336의 @lyingbug에 의한 diff, 되돌리기 및 수동 편집이 포함된 페이지 개정 내역</li>
+<li>스타일(wiki): https://github.com/Tencent/WeKnora/pull/2338의 @lyingbug가 세션 목록 UX와 일치하도록 개정 서랍과 사이드바를 다듬습니다.</li>
+<li>feat(feishu): https://github.com/Tencent/WeKnora/pull/2334의 @voidkey에 의한 유형별 다운드릴을 사용하여 블록 API를 통해 docx를 동기화합니다.</li>
+<li>수정(i18n): https://github.com/Tencent/WeKnora/pull/2305에서 @hiasky를 통해 조직 로캘 개체의 중복된 '구성원' 키를 제거합니다.</li>
+<li>수정(마이그레이션): https://github.com/Tencent/WeKnora/pull/2340에서 @lyingbug에 의해 지식 메타데이터 인덱스 마이그레이션 번호를 000076으로 다시 지정합니다.</li>
+<li>수정(im): https://github.com/Tencent/WeKnora/pull/2349의 @lyingbug를 통해 복제본 전체의 연결 수명 주기를 강화합니다.</li>
+<li>https://github.com/Tencent/WeKnora/pull/2368에서 @lyingbug를 통해 사용자 설정 메뉴를 개선하고 바로가기에 액세스하세요.</li>
+<li>https://github.com/Tencent/WeKnora/pull/2367에서 @lyingbug를 통해 중복된 Wiki 작업 로그를 제거합니다.</li>
+<li>feat(knowledge): https://github.com/Tencent/WeKnora/pull/2369에서 @lyingbug를 통해 업로드 태그 및 처리 옵션 구성</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2323의 @mdkrg에 의한 청크 핸들러 응답에서 SanitizeForDisplay를 제거합니다.</li>
+<li>feat(knowledge): https://github.com/Tencent/WeKnora/pull/2370에서 @lyingbug에 의한 편집 가능한 청크 및 검색 메타데이터 지원</li>
+<li>수정(mcp-server): 초기화를 방지하기 위해 올바른 SSE 메시지 경로… https://github.com/Tencent/WeKnora/pull/2375의 @FincherYuan 작성</li>
+<li>수정(im): https://github.com/Tencent/WeKnora/pull/2365의 @March-77에 의해 리더 잠금이 손실된 후 채널을 복구합니다.</li>
+<li>수정(지식): https://github.com/Tencent/WeKnora/pull/2363에서 @March-77까지 재분석이 시작되면 오래된 오류를 삭제합니다.</li>
+<li>문서: https://github.com/Tencent/WeKnora/pull/2366의 @March-77에 의한 범위 인식 기여자 검증을 명확히 합니다.</li>
+<li>수정(프런트엔드): https://github.com/Tencent/WeKnora/pull/2364의 @March-77을 통해 후처리 작업과 주요 단계를 구분합니다.</li>
+<li>수정(wiki): https://github.com/Tencent/WeKnora/pull/2362의 @BigFishDreamWater에 의한 대기열 추가 실패 시 마무리 지연 방지</li>
+<li>수정(docparser): https://github.com/Tencent/WeKnora/pull/2355의 @ochanism에 의해 HTML img 태그가 참조하는 원격 이미지를 해결합니다.</li>
+<li>수정(mcp-server): https://github.com/Tencent/WeKnora/pull/2371에서 @annopick에 의한 stdio 프로토콜 충돌을 수정하기 위해 진단을 stderr로 라우팅합니다.</li>
+<li>수정(im): https://github.com/Tencent/WeKnora/pull/2352의 @voidkey를 통해 IM 채널(nginx /r/ + 구성 가드)의 리소스:// 이미지를 렌더링합니다.</li>
+<li>수정(채팅): https://github.com/Tencent/WeKnora/pull/2353의 @koishi514-Z에 의한 중복 터미널 응답 이벤트 방지</li>
+<li>수정(docreader): https://github.com/Tencent/WeKnora/pull/2314에서 @WHUTcjh-2024로 선택적 XLSX 헤더 컨텍스트를 복원합니다.</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2342에서 @ttommybot을 사용하여 청크 중첩에서 더 미세한 의미 체계 경계를 유지합니다.</li>
+<li>[버그] https://github.com/Tencent/WeKnora/pull/2309의 @langcaiye에 의해 페이지 가져오기가 실패할 때 웹 증거를 보존합니다.</li>
+<li>수정(지식): https://github.com/Tencent/WeKnora/pull/2379에서 @lyingbug에 의해 생성 시 기본 사용자 정의 메타데이터</li>
+<li>수정(지식): https://github.com/Tencent/WeKnora/pull/2384에서 @koishi514-Z로 중복 파일을 유형별로 구분합니다.</li>
+<li>수정(저장): https://github.com/Tencent/WeKnora/pull/2389에서 @lyingbug를 통해 파일 서비스 대체를 사용하도록 이미지 업로드를 허용합니다.</li>
+<li>수정(검색기): https://github.com/Tencent/WeKnora/pull/2357에서 @ochanism의 요청에 따라 누락된 벡터 저장소 엔진을 다시 빌드합니다.</li>
+<li>수정(에이전트): https://github.com/Tencent/WeKnora/pull/2392에서 @lyingbug가 비활성화한 FAQ 항목을 제외합니다.</li>
+<li>수정(mcp-server): https://github.com/Tencent/WeKnora/pull/2395의 @lyingbug를 통해 MCP Python SDK를 v1.x에 고정합니다.</li>
+<li>https://github.com/Tencent/WeKnora/pull/2397의 @lyingbug가 업로드 확인 대화 상자를 재설계했습니다.</li>
+<li>ci(mcp-server): https://github.com/Tencent/WeKnora/pull/2398에서 @annopick을 통해 중복된 Workflow.yml(mcp-server.yml로 대체됨)을 제거합니다.</li>
+<li>수정(지식): https://github.com/Tencent/WeKnora/pull/2393에서 @BigFishDreamWater를 통한 로컬 HTML 파일 업로드 지원</li>
+<li>수정(세션): https://github.com/Tencent/WeKnora/pull/2405의 @lyingbug를 통해 API 세션 그룹에 외부 사용자를 포함합니다.</li>
+<li>수정(조직): https://github.com/Tencent/WeKnora/pull/2408에서 @hiasky가 공유 공간을 만들 때 아바타를 전달합니다.</li>
+<li>feat(knowledge): https://github.com/Tencent/WeKnora/pull/2406에서 @hiasky가 선택한 문서에 대한 일괄 태그 대화 상자를 추가합니다.</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2417에서 @lyingbug를 통해 공유 에이전트 소스 권한을 강화합니다.</li>
+<li>ci: https://github.com/Tencent/WeKnora/pull/2416의 @lyingbug를 통해 앱, 프런트엔드 및 DocReader에 대한 PR 검사를 추가합니다.</li>
+<li>수정(mcp-server): https://github.com/Tencent/WeKnora/pull/2420의 @annopick을 통해 MCPServer 상위 수준 API(mcp 2.x) [v1.1.0]로 마이그레이션합니다.</li>
+<li>수정(docparser): https://github.com/Tencent/WeKnora/pull/2419에서 @zldkr로 PaddleOCR-VL Cloud HTML 테이블을 정규화합니다.</li>
+<li>test(ci): MCP 세션 테스트를 안정화하고 https://github.com/Tencent/WeKnora/pull/2424의 @lyingbug를 통해 프런트엔드 검사를 분리합니다.</li>
+<li>수정(mcp): https://github.com/Tencent/WeKnora/pull/2422의 @ZhuangShiHao1207에 의한 修复不 UUID 에이전트 ID 无法解析的问题</li>
+<li>수정(세션): 실행 시 Embed가 자체 세션을 읽을 수 있도록 허용하고 제안 500을 요청하고 새로 고침 시 대화 상자가 사라지는 문제를 해결합니다(https://github.com/Tencent/WeKnora/pull/2421의 @asmh1989 작성).</li>
+<li>수정(프런트엔드): https://github.com/Tencent/WeKnora/pull/2426의 @lyingbug에 의한 i18n @ 구문 오류 및 TDesign 서랍 경고 해결</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2429에서 @ttommybot이 생성한 후 Wiki 폴더 경로를 유지합니다.</li>
+<li>수정(sqlite): https://github.com/Tencent/WeKnora/pull/2440의 @BigFishDreamWater에 의해 top-k 이전의 벡터 후보를 필터링합니다.</li>
+<li>수정: 修复 SQLite 下删除 DataSource 失败(https://github.com/Tencent/WeKnora/pull/2435의 @yuefanxiao 작성)</li>
+<li>수정(평가): 동기화 통로 인덱싱을 사용하여 https://github.com/Tencent/WeKnora/pull/2359에서 @lazyayuan이 항상 0인 검색 측정항목을 수정합니다.</li>
+<li>수정(프런트엔드): 편집 및 저장 후 자동으로 편집기를 닫고 https://github.com/Tencent/WeKnora/pull/2448에서 @lyingbug를 생성한 후 구성을 계속하도록 부팅합니다.</li>
+<li>수정(프런트엔드): https://github.com/Tencent/WeKnora/pull/2449에서 @lyingbug에 의해 로캘 정리 후 감사 및 KB 활동 i18n을 복원합니다.</li>
+<li>수정(프런트엔드): https://github.com/Tencent/WeKnora/pull/2454의 @lyingbug를 통해 채널 파일 프록시를 통해 포함된 보호된 이미지를 라우팅합니다.</li>
+<li>수정(지식): https://github.com/Tencent/WeKnora/pull/2452의 @lyingbug를 통해 URL 가져오기에서 xlsx 허용(#2447)</li>
+<li>수정(채팅): https://github.com/Tencent/WeKnora/pull/2463의 @BigFishDreamWater가 jieba를 사용하여 중국어 쿼리 확장을 분할합니다.</li>
+<li>수정(지식): https://github.com/Tencent/WeKnora/pull/2453의 @Myang-print에 의한 표면 일괄 재분석 실패</li>
+<li>수정(재순위): https://github.com/Tencent/WeKnora/pull/2501의 @BigFishDreamWater에 의해 API 제한 내에서 일괄 LKEAP 요청</li>
+<li>수정(채팅): https://github.com/Tencent/WeKnora/pull/2498의 @jacentsao가 첨부 파일 업로드 상태를 반응 상태로 유지합니다.</li>
+<li>수정(재순위): https://github.com/Tencent/WeKnora/pull/2496에서 @BigFishDreamWater를 사용하여 NVIDIA 로짓 점수를 정규화합니다.</li>
+<li>수정(재순위): https://github.com/Tencent/WeKnora/pull/2495에서 @BigFishDreamWater의 코드 및 수학 구절을 보존합니다.</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2500의 @ttommybot에 의한 구문 분석 진행 중 건너뛴 단계 수 계산</li>
+<li>수정(docparser): https://github.com/Tencent/WeKnora/pull/2493에서 @oscarlius의 MinerU 자동 PDF 구문 분석을 유지합니다.</li>
+<li>feat(mcp-server): https://github.com/Tencent/WeKnora/pull/2497에 @FincherYuan의 list_shared_knowledge_bases 도구 추가</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2503의 @quan020406에 의해 보푸라기 커서에서 보관된 위키 페이지를 제외합니다.</li>
+<li>수정(지식): 재처리 시 오래된 error_message를 지우고 https://github.com/Tencent/WeKnora/pull/2488에서 @oscarlius가 마무리합니다.</li>
+<li>수정(지식): https://github.com/Tencent/WeKnora/pull/2506의 @lyingbug를 통해 나머지 재처리 경로에서 오래된 error_message를 삭제합니다.</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2508에서 @ttommybot의 조직 설정 모달 스크롤 통합</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2514에서 @ttommybot이 검색한 후 답변 생성 상태 표시</li>
+<li>수정(임베딩): https://github.com/Tencent/WeKnora/pull/2520의 @qfzc에 의해 비어 있거나 일치하지 않는 결과에 대한 개미 작업자 패닉 및 뮤텍스 교착 상태를 방지합니다.</li>
+<li>feat(지식): 폴더 트리 사이드바, 폴더 경로 저장 및 문서 재파일링 by @lyingbug in https://github.com/Tencent/WeKnora/pull/2528</li>
+<li>수정(프런트엔드): 런타임 큐 i18n을 복원하고 https://github.com/Tencent/WeKnora/pull/2529의 @lyingbug에 의한 정리 방지</li>
+<li>수정(채팅): https://github.com/Tencent/WeKnora/pull/2525에서 @KKtwo에 의한 임베딩 실패 시 검색 결과를 보존합니다.</li>
+<li>perf(컨테이너): https://github.com/Tencent/WeKnora/pull/2530의 @lyingbug에 의해 시작 시 일괄 레거시 스토리지 별칭 조회</li>
+<li>feat(storage): https://github.com/Tencent/WeKnora/pull/2008에서 @qilifan의 AWS S3 NoAk 기본 자격 증명 지원</li>
+<li>수정(요약): https://github.com/Tencent/WeKnora/pull/2538의 @BigFishDreamWater가 테이블 청크 전체에서 행을 보존합니다.</li>
+<li>feat(api): https://github.com/Tencent/WeKnora/pull/2531의 @lyingbug가 직접 로드할 수 있는 파일 URL의 경우 resources_urls=public</li>
+<li>수정(청킹): https://github.com/Tencent/WeKnora/pull/2539의 @BigFishDreamWater를 통해 부모-자식 분할로 미리보기를 정렬합니다.</li>
+<li>수정(wiki): https://github.com/Tencent/WeKnora/pull/2543의 @lyingbug를 통해 프롬프트 언어가 항상 해결되도록 합니다.</li>
+<li>수정(청킹): 미리보기 스웨거 동기화 및 https://github.com/Tencent/WeKnora/pull/2541의 @lyingbug에 의한 스플리터 구성 정규화</li>
+<li>수정(자주 묻는 질문): https://github.com/Tencent/WeKnora/pull/2544에서 @lyingbug에 의해 생성이 재시도될 때 중복 항목 방지</li>
+<li>https://github.com/Tencent/WeKnora/pull/2547의 @lyingbug를 통해 Wiki 리더 레이아웃 및 개정 내역 UX를 개선합니다.</li>
+<li>수정(청킹): https://github.com/Tencent/WeKnora/pull/2546의 @BigFishDreamWater로 분할하기 전에 줄 끝을 정규화합니다.</li>
+<li>feat(mcp-server): https://github.com/Tencent/WeKnora/pull/2532에 @01luyicheng의 create_knowledge_from_text 도구 추가</li>
+<li>수정: https://github.com/Tencent/WeKnora/pull/2505에서 @ttommybot을 사용하여 대체하기 전에 문서 요약을 다시 시도하세요.</li>
+<li>수정: 정확히 일치하는 모든 위키 텍스트를 https://github.com/Tencent/WeKnora/pull/2516에서 @quan020406으로 교체하세요.</li>
+<li>feat(im): https://github.com/Tencent/WeKnora/pull/2483의 @YS-zdck가 QQBot #2461에 대한 마크다운 응답을 추가합니다.</li>
+<li>잡일(deps): https://github.com/Tencent/WeKnora/pull/2481의 @dependentbot[bot]에 의한 3가지 업데이트로 /cli의 cli-deps 그룹을 강화합니다.</li>
+<li>위업(feishu-driver): 新增飞书云盘数据源 by @Greenplumwine in https://github.com/Tencent/WeKnora/pull/2466</li>
+<li>수정(wiki): https://github.com/Tencent/WeKnora/pull/2549의 @pengpengyi92가 통계 쿼리에서 보관된 페이지를 제외합니다.</li>
+<li>수정(im/wecom): https://github.com/Tencent/WeKnora/pull/2551의 @yangcongcong-coding을 통해 closeConn과 heartbeatLoop 사이의 longconn 교착 상태를 해결합니다.</li>
+<li>수정(청크): https://github.com/Tencent/WeKnora/pull/2555에서 @mdkrg에 의해 편집되지 않은 청크의 위치별 병합 복원</li>
+<li>수정(im/wecom): https://github.com/Tencent/WeKnora/pull/2557의 @lyingbug가 자체 세대에 가까운 스코프 연결</li>
+<li>수정(청크): https://github.com/Tencent/WeKnora/pull/2556의 @lyingbug에 의해 정확한 위치에 따라 신뢰할 수 있는 청크 클립이 겹칩니다.</li>
+<li>수정(문서): https://github.com/Tencent/WeKnora/pull/2561의 @qfzc가 에이전트 채팅 및 지식 채팅에 대한 @Router 경로 주석을 수정했습니다.</li>
+<li>수정(청크): 파이프라인 재작성 후 검색 결과는 https://github.com/Tencent/WeKnora/pull/2558에서 @mdkrg에 의한 위치 일치를 사용하지 않습니다.</li>
+<li>문서: https://github.com/Tencent/WeKnora/pull/2350에 @lyingbug가 작성한 포괄적인 WeKnora 문서 추가</li>
+<li>문서: https://github.com/Tencent/WeKnora/pull/2567의 @WHUTcjh-2024에 의해 캐시된 이전 이미지의 재사용을 방지하기 위해 배포 단계에 docker 작성 풀을 추가합니다.</li>
+<li>문서: 补全 docker 작성 풀 PART署与升级说明 작성자: @lyingbug in https://github.com/Tencent/WeKnora/pull/2570</li>
+<li>https://github.com/Tencent/WeKnora/pull/2571의 @lyingbug에 의해 &quot;docs: 补全 docker compose pull PART署与升级说明&quot; 되돌리기</li>
+<li>https://github.com/Tencent/WeKnora/pull/2572에서 @lyingbug가 &quot;문서: 포괄적인 WeKnora 문서 추가&quot;를 되돌립니다.</li>
+<li>https://github.com/Tencent/WeKnora/pull/2573의 @lyingbug로 웹사이트 문서를 업데이트하세요.</li>
+<li>문서: https://github.com/Tencent/WeKnora/pull/2574의 @lyingbug를 통해 배포 문서 전반에 걸쳐 docker 작성 풀 지침을 완료합니다.</li>
+<li>docs(웹사이트): 공식 사이트 링크를 추가하고 https://github.com/Tencent/WeKnora/pull/2576에 @lyingbug를 통해 빌드 시 VERSION을 주입합니다.</li>
+<li>수정(인증): https://github.com/Tencent/WeKnora/pull/2568에서 @jiahao6635로 해싱하기 전에 등록 비밀번호를 삭제하지 마세요.</li>
+<li>문서(출시): v0.7.2 release note 및 https://github.com/Tencent/WeKnora/pull/2585의 @lyingbug에 의한 버전 범프 준비</li>
+</ul>
+<h2>새로운 기여자</h2>
+<ul>
+<li>@BigFishDreamWater가 https://github.com/Tencent/WeKnora/pull/2329에 첫 번째 기여를 했습니다.</li>
+<li>@koishi514-Z가 https://github.com/Tencent/WeKnora/pull/2318에 처음으로 기여했습니다.</li>
+<li>@mdkrg가 https://github.com/Tencent/WeKnora/pull/2319에서 첫 번째 기여를 했습니다.</li>
+<li>@FincherYuan이 https://github.com/Tencent/WeKnora/pull/2375에 처음으로 기여했습니다.</li>
+<li>@annopick이 https://github.com/Tencent/WeKnora/pull/2371에 첫 번째 기여를 했습니다.</li>
+<li>@WHUTcjh-2024는 https://github.com/Tencent/WeKnora/pull/2314에 처음으로 기여했습니다.</li>
+<li>@zldkr이 https://github.com/Tencent/WeKnora/pull/2419에 첫 번째 기여를 했습니다.</li>
+<li>@ZhuangShiHao1207이 https://github.com/Tencent/WeKnora/pull/2422에 첫 번째 기여를 했습니다.</li>
+<li>@asmh1989가 https://github.com/Tencent/WeKnora/pull/2421에 처음으로 기여했습니다.</li>
+<li>@lazyayuan은 https://github.com/Tencent/WeKnora/pull/2359에서 첫 번째 기여를 했습니다.</li>
+<li>@Myang-print는 https://github.com/Tencent/WeKnora/pull/2453에 첫 번째 기여를 했습니다.</li>
+<li>@oscarlius가 https://github.com/Tencent/WeKnora/pull/2493에 처음으로 기여했습니다.</li>
+<li>@quan020406이 https://github.com/Tencent/WeKnora/pull/2503에 첫 번째 기여를 했습니다.</li>
+<li>@qfzc는 https://github.com/Tencent/WeKnora/pull/2520에서 첫 번째 기여를 했습니다.</li>
+<li>@01luyicheng이 https://github.com/Tencent/WeKnora/pull/2532에 첫 번째 기여를 했습니다.</li>
+<li>@pengpengyi92가 https://github.com/Tencent/WeKnora/pull/2549에 첫 번째 기여를 했습니다.</li>
+<li>@jiahao6635가 https://github.com/Tencent/WeKnora/pull/2568에 첫 번째 기여를 했습니다.
+<strong>전체 Changelog</strong>: https://github.com/Tencent/WeKnora/compare/v0.7.1...v0.7.2</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/Tencent/WeKnora">Tencent/WeKnora</a> · <code>v0.7.2</code> · 2026-08-07 · <a href="https://github.com/Tencent/WeKnora/releases/tag/v0.7.2">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>WeKnora v0.7.2</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：WeKnora v0.7.2" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">WeKnora v0.7.2 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI/UI/docs/</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Wiki revi</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">append-only no</text>
+<text x="287.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">page revision </text>
+<text x="287.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2336/#2338/#2547</text>
+<rect x="315.4" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="70" r="5" fill="var(--accent)"/>
+<text x="329.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">User sett</text>
+<text x="329.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">previous menu </text>
+<text x="420.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">refined settin</text>
+<text x="420.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2368</text>
+<rect x="448.9" y="54" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="462.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deploymen</text>
+<text x="462.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">earlier doc ad</text>
+<text x="554.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">converged on d</text>
+<text x="554.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2574/#2576</text>
+<rect x="582.3" y="54" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="70" r="5" fill="var(--live)"/>
+<text x="596.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Organizat</text>
+<text x="596.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">duplicate 'mem</text>
+<text x="687.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">duplicate key </text>
+<text x="687.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2305</text>
+<rect x="715.7" y="54" width="121.4" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="819.1" cy="70" r="5" fill="var(--amber)"/>
+<text x="729.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Wiki oper</text>
+<text x="729.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">redundant wiki</text>
+<text x="821.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="729.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">removed</text>
+<text x="821.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2367</text>
+<rect x="849.1" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session l</text>
+<text x="863.1" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="54" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Embed rea</text>
+<text x="996.6" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">IM connec</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">flapping chann</text>
+<text x="257.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">hardened lifec</text>
+<text x="257.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2349/#2365/#2551/#2557</text>
+<rect x="285.8" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="202" r="5" fill="var(--live)"/>
+<text x="299.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">WeCom lon</text>
+<text x="299.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">deadlock on lo</text>
+<text x="361.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">deadlock fixed</text>
+<text x="361.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2551</text>
+<rect x="389.6" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="403.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Wiki stat</text>
+<text x="403.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stale wiki sta</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">state reconcil</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2335/#2429/#2503/#2549</text>
+<rect x="493.3" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Upload fl</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fixed upload o</text>
+<text x="569.1" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">configurable u</text>
+<text x="569.1" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2369</text>
+<rect x="597.1" y="186" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="202" r="5" fill="var(--accent)"/>
+<text x="611.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Auth sess</text>
+<text x="611.1" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">scattered auth</text>
+<text x="672.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="611.1" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">unified auth s</text>
+<text x="672.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2331</text>
+<rect x="700.9" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="714.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Embed run</text>
+<text x="714.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">500s and lost </text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">embed runtime </text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2421</text>
+<rect x="804.7" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="202" r="5" fill="var(--live)"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Registrat</text>
+<text x="818.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">passwords sani</text>
+<text x="880.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">hash exactly w</text>
+<text x="880.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2568</text>
+<rect x="908.4" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="982.2" cy="202" r="5" fill="var(--live)"/>
+<text x="922.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shared-ag</text>
+<text x="922.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">loose source p</text>
+<text x="984.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="922.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">hardened sourc</text>
+<text x="984.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2417</text>
+<rect x="1012.2" y="186" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="1026.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Skill scr</text>
+<text x="1026.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no string args</text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1026.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">supports strin</text>
+<text x="1088.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2318</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="245.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP serve</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">low-level serv</text>
+<text x="247.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">rebuilt on MCP</text>
+<text x="247.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2420/#2395</text>
+<rect x="275.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="289.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP proto</text>
+<text x="289.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">broken SSE mes</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">SSE route corr</text>
+<text x="340.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2375/#2371/#2422</text>
+<rect x="368.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP tools</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no shared-KB l</text>
+<text x="434.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">list_shared_kn</text>
+<text x="434.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2497/#2532</text>
+<rect x="462.2" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="476.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Retriever</text>
+<text x="476.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">nondeterminist</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">deterministic </text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2319/#2555/#2556/#2558/#2370/#2539/#2541/#2546</text>
+<rect x="555.6" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Evaluatio</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">always-zero me</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">metrics comput</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2359</text>
+<rect x="649.0" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Feishu in</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no docx sync o</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">docx sync via </text>
+<text x="714.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2334/#2466</text>
+<rect x="742.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="805.8" cy="334" r="5" fill="var(--live)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">QQBot int</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no markdown re</text>
+<text x="807.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">markdown repli</text>
+<text x="807.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2483</text>
+<rect x="835.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--live)"/>
+<text x="849.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Chunk han</text>
+<text x="849.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">SanitizeForDis</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">removed from c</text>
+<text x="901.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2323</text>
+<rect x="929.2" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="992.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent mod</text>
+<text x="943.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">scattered code</text>
+<text x="994.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="943.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">consolidated i</text>
+<text x="994.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2330</text>
+<rect x="1022.6" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="1036.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">wiki_read</text>
+<text x="1036.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">batched result</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1036.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">results kept w</text>
+<text x="1088.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2333</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">storage, ind</text>
+<rect x="182.0" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector st</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">bound vector s</text>
+<text x="257.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">batch delete c</text>
+<text x="257.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2329</text>
+<rect x="285.8" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="466" r="5" fill="var(--live)"/>
+<text x="299.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector en</text>
+<text x="299.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">missing vector</text>
+<text x="361.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">rebuild on dem</text>
+<text x="361.6" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2357</text>
+<rect x="389.6" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--live)"/>
+<text x="403.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SQLite ve</text>
+<text x="403.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">top-k over all</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">filters vector</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2440</text>
+<rect x="493.3" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Knowledge</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">old migration </text>
+<text x="569.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">renumbered to </text>
+<text x="569.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2340</text>
+<rect x="597.1" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="466" r="5" fill="var(--live)"/>
+<text x="611.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">S3 creden</text>
+<text x="611.1" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">static credent</text>
+<text x="672.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">AWS NoAk defau</text>
+<text x="672.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2008</text>
+<rect x="700.9" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="714.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">resource_</text>
+<text x="714.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no public mode</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">resource_urls=</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2531</text>
+<rect x="804.7" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="878.4" cy="466" r="5" fill="var(--accent)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Python SD</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unpinned</text>
+<text x="880.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">MCP Python SDK</text>
+<text x="880.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2395</text>
+<rect x="908.4" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Knowledge</text>
+<text x="922.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Session s</text>
+<text x="1026.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Low-risk, no-breaking-changes release whose real value is protocol/storage correctness (MCP high-level API, SSE/stdio fixes, SQLite vector filtering) plus governable versioned wiki — verify MCP client version line and expect shifted SQLite retrieval results.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li><strong>MCP server rebuilt on the 2.x high-level API</strong> — #2420 migrates the server onto MCP's high-level <code>MCPServer</code> API (v1.1.0), while #2395 separately pins the Python SDK to 1.x — two different version lines, so check which one governs your client before upgrading. Protocol-level fixes are the real adoption blockers: #2375 corrects the SSE message route that broke initialization, #2371 moves diagnostics to stderr so stdio transport stops crashing, and #2422 accepts non-UUID Agent IDs. New tools: <code>list_shared_knowledge_bases</code> (#2497) and <code>create_knowledge_from_text</code> (#2532). Watch for startup regressions if you depended on the old low-level server wiring.</li>
+<li><strong>Wiki becomes editable and versioned</strong> — #2336 adds page revision history with diff, revert, and manual editing, with the revision drawer and reader layout polished in #2338/#2547. Archived pages are now excluded from lint cursors and stats (#2503, #2549), and folder paths survive page creation (#2429). Why it matters: wiki shifts from append-only notes to governable content — but reverts rewrite content, so treat revision history as a new audit surface.</li>
+<li><strong>Chunking and retrieval correctness sweep</strong> — A broad cluster changes what the retriever actually sees: deterministic merge order (#2319), overlap trimming that respects positions after pipeline rewrites (#2555, #2556, #2558), editable chunks with retrieval metadata (#2370), and preview/splitter alignment including normalized line endings (#2539, #2541, #2546). Storage hygiene matters too: batch delete now cleans bound vector stores (#2329), missing vector engines rebuild on demand (#2357), and SQLite filters vector candidates before top-k (#2440) — if SQLite results shifted, that's the cause. Also fixed: always-zero evaluation metrics from async passage indexing (#2359).</li>
+<li><strong>IM stability for multi-replica deployments</strong> — #2349 and #2365 harden connection lifecycle and recover channels after leader-lock loss; #2551 and #2557 fix a WeCom longconn deadlock and scope connection closes to their own generation. If you run more than one replica, these are the fixes that stop flapping channels. Integrations expand with Feishu docx sync via the blocks API and per-type downdrill (#2334), a Feishu Drive datasource (#2466), and QQBot markdown replies (#2483).</li>
+<li><strong>Auth and permission behavior changes</strong> — #2568 stops sanitizing registration passwords before hashing, so new accounts with special characters now hash exactly what was typed (existing hashes are untouched); worth flagging if your signup flow strips or transforms input. Internals were reorganized into domain-split routers with a unified auth session context (#2331), shared-agent source permissions were hardened (#2417), and #2421 lets the embed runtime read its own session — fixing 500s and lost conversations on refresh.</li>
+<li><strong>Storage, API, and upgrade notes</strong> — S3 users can rely on AWS &quot;NoAk&quot; default credentials such as IRSA/instance roles (#2008), and <code>resource_urls=public</code> returns directly loadable file URLs (#2531) — convenient for embeds, but check the exposure implications. Migration <code>000076</code> was renumbered (#2340), and deployment docs converged on <code>docker compose pull</code> guidance (#2574, #2576) after the earlier doc additions were reverted (#2571, #2572): on upgrade, pull fresh images instead of reusing cached tags, or you may run a stale schema.</li>
+</ul>
+<p>No breaking changes.</p>
+<h2>What's Changed</h2>
+<ul>
+<li>refactor(agent): consolidate model-handle codecs into internal/modelcontext by @lyingbug in https://github.com/Tencent/WeKnora/pull/2330</li>
+<li>refactor(auth,router): unify auth session context and split router by domain by @lyingbug in https://github.com/Tencent/WeKnora/pull/2331</li>
+<li>fix(knowledge): clean bound vector stores in batch delete by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2329</li>
+<li>fix: support string args for skill script execution by @koishi514-Z in https://github.com/Tencent/WeKnora/pull/2318</li>
+<li>fix(agent): keep batched wiki_read_page results within output budget by @lyingbug in https://github.com/Tencent/WeKnora/pull/2333</li>
+<li>fix(pipeline): 修复合并阶段输出顺序的不确定性 by @mdrkrg in https://github.com/Tencent/WeKnora/pull/2319</li>
+<li>fix(knowledge): reconcile wiki state when moving documents across KBs by @lyingbug in https://github.com/Tencent/WeKnora/pull/2335</li>
+<li>feat(wiki): page revision history with diff, revert, and manual editing by @lyingbug in https://github.com/Tencent/WeKnora/pull/2336</li>
+<li>style(wiki): polish revision drawer and sidebar to match session list UX by @lyingbug in https://github.com/Tencent/WeKnora/pull/2338</li>
+<li>feat(feishu): sync docx via blocks API with per-type downdrill by @voidkey in https://github.com/Tencent/WeKnora/pull/2334</li>
+<li>fix(i18n): remove duplicate 'members' key in organization locale objects by @hiasky in https://github.com/Tencent/WeKnora/pull/2305</li>
+<li>fix(migrations): renumber knowledge metadata index migration to 000076 by @lyingbug in https://github.com/Tencent/WeKnora/pull/2340</li>
+<li>fix(im): harden connection lifecycle across replicas by @lyingbug in https://github.com/Tencent/WeKnora/pull/2349</li>
+<li>Refine user settings menu and access shortcuts by @lyingbug in https://github.com/Tencent/WeKnora/pull/2368</li>
+<li>Remove redundant Wiki operation log by @lyingbug in https://github.com/Tencent/WeKnora/pull/2367</li>
+<li>feat(knowledge): configure upload tags and processing options by @lyingbug in https://github.com/Tencent/WeKnora/pull/2369</li>
+<li>fix: Remove SanitizeForDisplay from chunk handler responses by @mdrkrg in https://github.com/Tencent/WeKnora/pull/2323</li>
+<li>feat(knowledge): support editable chunks and retrieval metadata by @lyingbug in https://github.com/Tencent/WeKnora/pull/2370</li>
+<li>fix(mcp-server): correct SSE message route to prevent initialization … by @FincherYuan in https://github.com/Tencent/WeKnora/pull/2375</li>
+<li>fix(im): recover channels after leader lock loss by @March-77 in https://github.com/Tencent/WeKnora/pull/2365</li>
+<li>fix(knowledge): clear stale errors when reparse starts by @March-77 in https://github.com/Tencent/WeKnora/pull/2363</li>
+<li>docs: clarify scope-aware contributor validation by @March-77 in https://github.com/Tencent/WeKnora/pull/2366</li>
+<li>fix(frontend): distinguish main stages from postprocess tasks by @March-77 in https://github.com/Tencent/WeKnora/pull/2364</li>
+<li>fix(wiki): prevent finalizing stalls on enqueue failure by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2362</li>
+<li>fix(docparser): resolve remote images referenced by HTML img tags by @ochanism in https://github.com/Tencent/WeKnora/pull/2355</li>
+<li>fix(mcp-server): route diagnostics to stderr to fix stdio protocol crash by @annopick in https://github.com/Tencent/WeKnora/pull/2371</li>
+<li>fix(im): render resource:// images in IM channels (nginx /r/ + config guards) by @voidkey in https://github.com/Tencent/WeKnora/pull/2352</li>
+<li>fix(chat): prevent duplicate terminal answer events by @koishi514-Z in https://github.com/Tencent/WeKnora/pull/2353</li>
+<li>fix(docreader): restore optional XLSX header context by @WHUTcjh-2024 in https://github.com/Tencent/WeKnora/pull/2314</li>
+<li>fix: 在chunk overlap中保留更细的语义边界 by @ttommybot in https://github.com/Tencent/WeKnora/pull/2342</li>
+<li>[Bug] preserve web evidence when page fetches fail by @langcaiye in https://github.com/Tencent/WeKnora/pull/2309</li>
+<li>fix(knowledge): default custom metadata on create by @lyingbug in https://github.com/Tencent/WeKnora/pull/2379</li>
+<li>fix(knowledge): distinguish duplicate files by type by @koishi514-Z in https://github.com/Tencent/WeKnora/pull/2384</li>
+<li>fix(storage): allow image uploads to use file service fallback by @lyingbug in https://github.com/Tencent/WeKnora/pull/2389</li>
+<li>fix(retriever): rebuild a missing vector store engine on demand by @ochanism in https://github.com/Tencent/WeKnora/pull/2357</li>
+<li>fix(agent): exclude disabled FAQ entries by @lyingbug in https://github.com/Tencent/WeKnora/pull/2392</li>
+<li>fix(mcp-server): pin MCP Python SDK to v1.x by @lyingbug in https://github.com/Tencent/WeKnora/pull/2395</li>
+<li>Redesign upload confirmation dialog by @lyingbug in https://github.com/Tencent/WeKnora/pull/2397</li>
+<li>ci(mcp-server): remove duplicate workflow.yml (superseded by mcp-server.yml) by @annopick in https://github.com/Tencent/WeKnora/pull/2398</li>
+<li>fix(knowledge): support local HTML file uploads by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2393</li>
+<li>fix(session): include external users in API session group by @lyingbug in https://github.com/Tencent/WeKnora/pull/2405</li>
+<li>fix(organization): pass avatar when creating shared space by @hiasky in https://github.com/Tencent/WeKnora/pull/2408</li>
+<li>feat(knowledge): add batch tag dialog for selected documents by @hiasky in https://github.com/Tencent/WeKnora/pull/2406</li>
+<li>fix: harden shared agent source permissions by @lyingbug in https://github.com/Tencent/WeKnora/pull/2417</li>
+<li>ci: add PR checks for app, frontend, and DocReader by @lyingbug in https://github.com/Tencent/WeKnora/pull/2416</li>
+<li>fix(mcp-server): migrate to MCPServer high-level API (mcp 2.x) [v1.1.0] by @annopick in https://github.com/Tencent/WeKnora/pull/2420</li>
+<li>fix(docparser): normalize PaddleOCR-VL Cloud HTML tables by @zldkr in https://github.com/Tencent/WeKnora/pull/2419</li>
+<li>test(ci): stabilize MCP session test and decouple frontend checks by @lyingbug in https://github.com/Tencent/WeKnora/pull/2424</li>
+<li>fix(mcp): 修复非 UUID Agent ID 无法解析的问题 by @ZhuangShiHao1207 in https://github.com/Tencent/WeKnora/pull/2422</li>
+<li>fix(sessions): 放行 embed 运行时读取自身会话，修复追问建议 500 与刷新丢对话 by @asmh1989 in https://github.com/Tencent/WeKnora/pull/2421</li>
+<li>fix(frontend): resolve i18n @ syntax errors and TDesign drawer warnings by @lyingbug in https://github.com/Tencent/WeKnora/pull/2426</li>
+<li>fix: preserve wiki folder path after creation by @ttommybot in https://github.com/Tencent/WeKnora/pull/2429</li>
+<li>fix(sqlite): filter vector candidates before top-k by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2440</li>
+<li>fix: 修复 SQLite 下删除 DataSource 失败 by @yuefanxiao in https://github.com/Tencent/WeKnora/pull/2435</li>
+<li>fix(evaluation): use sync passage indexing to fix always-zero retrieval metrics by @lazyayuan in https://github.com/Tencent/WeKnora/pull/2359</li>
+<li>fix(frontend): 编辑保存后自动关闭编辑器，创建后引导继续配置 by @lyingbug in https://github.com/Tencent/WeKnora/pull/2448</li>
+<li>fix(frontend): restore audit and KB activity i18n after locale prune by @lyingbug in https://github.com/Tencent/WeKnora/pull/2449</li>
+<li>fix(frontend): route embed protected images through channel file proxy by @lyingbug in https://github.com/Tencent/WeKnora/pull/2454</li>
+<li>fix(knowledge): allow xlsx in URL import (#2447) by @lyingbug in https://github.com/Tencent/WeKnora/pull/2452</li>
+<li>fix(chat): segment Chinese query expansions with jieba by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2463</li>
+<li>fix(knowledge): surface batch reparse failures by @Myang-print in https://github.com/Tencent/WeKnora/pull/2453</li>
+<li>fix(rerank): batch LKEAP requests within API limits by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2501</li>
+<li>fix(chat): keep attachment upload status reactive by @jacentsao in https://github.com/Tencent/WeKnora/pull/2498</li>
+<li>fix(rerank): normalize NVIDIA logit scores by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2496</li>
+<li>fix(rerank): preserve code and math passages by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2495</li>
+<li>fix: count skipped stages in parsing progress by @ttommybot in https://github.com/Tencent/WeKnora/pull/2500</li>
+<li>fix(docparser): preserve MinerU automatic PDF parsing by @oscarlius in https://github.com/Tencent/WeKnora/pull/2493</li>
+<li>feat(mcp-server): add list_shared_knowledge_bases tool by @FincherYuan in https://github.com/Tencent/WeKnora/pull/2497</li>
+<li>fix: exclude archived wiki pages from lint cursor by @quan020406 in https://github.com/Tencent/WeKnora/pull/2503</li>
+<li>fix(knowledge): clear stale error_message on reprocessing and finalize by @oscarlius in https://github.com/Tencent/WeKnora/pull/2488</li>
+<li>fix(knowledge): clear stale error_message on the remaining reprocess paths by @lyingbug in https://github.com/Tencent/WeKnora/pull/2506</li>
+<li>fix: unify organization settings modal scrolling by @ttommybot in https://github.com/Tencent/WeKnora/pull/2508</li>
+<li>fix: show answer generation status after retrieval by @ttommybot in https://github.com/Tencent/WeKnora/pull/2514</li>
+<li>fix(embedding): prevent ants worker panic and mutex deadlock on empty/mismatched results by @qfzc in https://github.com/Tencent/WeKnora/pull/2520</li>
+<li>feat(knowledge): folder tree sidebar, folder path storage, and document re-filing by @lyingbug in https://github.com/Tencent/WeKnora/pull/2528</li>
+<li>fix(frontend): restore runtime queue i18n and guard against prune by @lyingbug in https://github.com/Tencent/WeKnora/pull/2529</li>
+<li>fix(chat): preserve retrieval results during embedding failures by @KKtwo in https://github.com/Tencent/WeKnora/pull/2525</li>
+<li>perf(container): batch legacy storage alias lookup at startup by @lyingbug in https://github.com/Tencent/WeKnora/pull/2530</li>
+<li>feat(storage): support AWS S3 NoAk default credentials by @qilifan in https://github.com/Tencent/WeKnora/pull/2008</li>
+<li>fix(summary): preserve rows across table chunks  by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2538</li>
+<li>feat(api): resource_urls=public for directly loadable file URLs by @lyingbug in https://github.com/Tencent/WeKnora/pull/2531</li>
+<li>fix(chunking): align preview with parent-child splitting by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2539</li>
+<li>fix(wiki): ensure prompt language is always resolved by @lyingbug in https://github.com/Tencent/WeKnora/pull/2543</li>
+<li>fix(chunking): sync preview swagger and normalize splitter config by @lyingbug in https://github.com/Tencent/WeKnora/pull/2541</li>
+<li>fix(faq): prevent duplicate entries when a create is retried by @lyingbug in https://github.com/Tencent/WeKnora/pull/2544</li>
+<li>Improve Wiki reader layout and revision history UX by @lyingbug in https://github.com/Tencent/WeKnora/pull/2547</li>
+<li>fix(chunking): normalize line endings before splitting by @BigFishDreamWater in https://github.com/Tencent/WeKnora/pull/2546</li>
+<li>feat(mcp-server): add create_knowledge_from_text tool by @01luyicheng in https://github.com/Tencent/WeKnora/pull/2532</li>
+<li>fix: retry document summaries before fallback by @ttommybot in https://github.com/Tencent/WeKnora/pull/2505</li>
+<li>fix: replace all exact wiki text matches by @quan020406 in https://github.com/Tencent/WeKnora/pull/2516</li>
+<li>feat(im): add markdown replies for QQBot #2461 by @YS-zdck in https://github.com/Tencent/WeKnora/pull/2483</li>
+<li>chore(deps): bump the cli-deps group in /cli with 3 updates by @dependabot[bot] in https://github.com/Tencent/WeKnora/pull/2481</li>
+<li>feat(feishu-driver): 新增飞书云盘数据源 by @Greenplumwine in https://github.com/Tencent/WeKnora/pull/2466</li>
+<li>fix(wiki): exclude archived pages from stats queries by @pengpengyi92 in https://github.com/Tencent/WeKnora/pull/2549</li>
+<li>fix(im/wecom): resolve longconn deadlock between closeConn and heartbeatLoop by @yangcongcong-coding in https://github.com/Tencent/WeKnora/pull/2551</li>
+<li>fix(chunks): 恢复未编辑分块的按位置合并 by @mdrkrg in https://github.com/Tencent/WeKnora/pull/2555</li>
+<li>fix(im/wecom): scope connection close to its own generation by @lyingbug in https://github.com/Tencent/WeKnora/pull/2557</li>
+<li>fix(chunks): 受信任分块按精确位置裁剪重叠 by @lyingbug in https://github.com/Tencent/WeKnora/pull/2556</li>
+<li>fix(docs): correct @Router path annotations for agent-chat and knowledge-chat by @qfzc in https://github.com/Tencent/WeKnora/pull/2561</li>
+<li>fix(chunks): 流水线重写后的检索结果不用位置匹配 by @mdrkrg in https://github.com/Tencent/WeKnora/pull/2558</li>
+<li>docs: add comprehensive WeKnora documentation by @lyingbug in https://github.com/Tencent/WeKnora/pull/2350</li>
+<li>docs: 部署步骤增加 docker compose pull，防止复用缓存的旧镜像 by @WHUTcjh-2024 in https://github.com/Tencent/WeKnora/pull/2567</li>
+<li>docs: 补全 docker compose pull 部署与升级说明 by @lyingbug in https://github.com/Tencent/WeKnora/pull/2570</li>
+<li>Revert &quot;docs: 补全 docker compose pull 部署与升级说明&quot; by @lyingbug in https://github.com/Tencent/WeKnora/pull/2571</li>
+<li>Revert &quot;docs: add comprehensive WeKnora documentation&quot; by @lyingbug in https://github.com/Tencent/WeKnora/pull/2572</li>
+<li>update website docs by @lyingbug in https://github.com/Tencent/WeKnora/pull/2573</li>
+<li>docs: complete docker compose pull guidance across deployment docs by @lyingbug in https://github.com/Tencent/WeKnora/pull/2574</li>
+<li>docs(website): add official site link and inject VERSION at build time by @lyingbug in https://github.com/Tencent/WeKnora/pull/2576</li>
+<li>fix(auth): do not sanitize registration password before hashing by @jiahao6635 in https://github.com/Tencent/WeKnora/pull/2568</li>
+<li>docs(release): prepare v0.7.2 release notes and version bump by @lyingbug in https://github.com/Tencent/WeKnora/pull/2585</li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li>@BigFishDreamWater made their first contribution in https://github.com/Tencent/WeKnora/pull/2329</li>
+<li>@koishi514-Z made their first contribution in https://github.com/Tencent/WeKnora/pull/2318</li>
+<li>@mdrkrg made their first contribution in https://github.com/Tencent/WeKnora/pull/2319</li>
+<li>@FincherYuan made their first contribution in https://github.com/Tencent/WeKnora/pull/2375</li>
+<li>@annopick made their first contribution in https://github.com/Tencent/WeKnora/pull/2371</li>
+<li>@WHUTcjh-2024 made their first contribution in https://github.com/Tencent/WeKnora/pull/2314</li>
+<li>@zldkr made their first contribution in https://github.com/Tencent/WeKnora/pull/2419</li>
+<li>@ZhuangShiHao1207 made their first contribution in https://github.com/Tencent/WeKnora/pull/2422</li>
+<li>@asmh1989 made their first contribution in https://github.com/Tencent/WeKnora/pull/2421</li>
+<li>@lazyayuan made their first contribution in https://github.com/Tencent/WeKnora/pull/2359</li>
+<li>@Myang-print made their first contribution in https://github.com/Tencent/WeKnora/pull/2453</li>
+<li>@oscarlius made their first contribution in https://github.com/Tencent/WeKnora/pull/2493</li>
+<li>@quan020406 made their first contribution in https://github.com/Tencent/WeKnora/pull/2503</li>
+<li>@qfzc made their first contribution in https://github.com/Tencent/WeKnora/pull/2520</li>
+<li>@01luyicheng made their first contribution in https://github.com/Tencent/WeKnora/pull/2532</li>
+<li>@pengpengyi92 made their first contribution in https://github.com/Tencent/WeKnora/pull/2549</li>
+<li>@jiahao6635 made their first contribution in https://github.com/Tencent/WeKnora/pull/2568</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/Tencent/WeKnora/compare/v0.7.1...v0.7.2</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/Tencent/WeKnora">Tencent/WeKnora</a> · <code>v0.7.2</code> · 2026-08-07 · <a href="https://github.com/Tencent/WeKnora/releases/tag/v0.7.2">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/weknora/0.8.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v0.8.0</span> </a> <a href="/releases/weknora/0.7.1" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v0.7.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/Tencent/WeKnora/releases/tag/v0.7.2" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/Tencent/WeKnora" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>Tencent/WeKnora</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/weknora/0.9.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.9.1</span> <span class="d" data-astro-cid-leljebqj>26-11-24</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/weknora/0.9.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.9.0</span> <span class="d" data-astro-cid-leljebqj>26-10-29</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/weknora/0.8.3" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.8.3</span> <span class="d" data-astro-cid-leljebqj>26-10-14</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/weknora/0.8.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.8.2</span> <span class="d" data-astro-cid-leljebqj>26-09-24</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/weknora/0.8.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.8.0</span> <span class="d" data-astro-cid-leljebqj>26-09-03</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/weknora/0.7.2" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.7.2</span> <span class="d" data-astro-cid-leljebqj>26-08-07</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/weknora/0.7.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.7.1</span> <span class="d" data-astro-cid-leljebqj>26-07-24</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/weknora/0.7.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v0.7.0</span> <span class="d" data-astro-cid-leljebqj>26-07-17</span> </a> </li> </ul> <a href="/ko/releases/weknora" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 43 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

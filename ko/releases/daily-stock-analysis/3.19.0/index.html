@@ -1,0 +1,881 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>daily_stock_analysis v3.19.0 — STAGS NextStack</title><meta name="description" content="落地 #1391 Phase 1 运行诊断最小链路：任务/SSE 追加 trace_id，并记录日线与实时行情 ProviderRun 快照。；告警中心新增 P7 大盘红绿灯结构化规则，支持 market_light_status 与 market_light_score_drop 并复用现有 worker、触发历史、通知和冷却链路。"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/daily-stock-analysis/3.19.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="daily_stock_analysis v3.19.0 — STAGS NextStack"><meta property="og:description" content="落地 #1391 Phase 1 运行诊断最小链路：任务/SSE 追加 trace_id，并记录日线与实时行情 ProviderRun 快照。；告警中心新增 P7 大盘红绿灯结构化规则，支持 market_light_status 与 market_light_score_drop 并复用现有 worker、触发历史、通知和冷却链路。"><meta property="og:url" content="https://www.stags.cn/ko/releases/daily-stock-analysis/3.19.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/daily-stock-analysis/3.19.0/#article","headline":"daily_stock_analysis v3.19.0 release notes","datePublished":"2026-05-29","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/ZhuLinsen/daily_stock_analysis"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/daily-stock-analysis/3.19.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/daily_stock_analysis/daily_stock_analysis_v3.19.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/daily-stock-analysis/3.19.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/daily-stock-analysis/3.19.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/daily-stock-analysis/3.19.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/daily-stock-analysis/3.19.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/daily-stock-analysis/3.19.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/daily-stock-analysis/3.19.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/daily-stock-analysis/3.19.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/daily-stock-analysis/3.19.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/daily-stock-analysis/3.19.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/daily-stock-analysis/3.19.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/daily-stock-analysis/3.19.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/daily-stock-analysis/3.19.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/daily-stock-analysis/3.19.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/daily-stock-analysis/3.19.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/daily-stock-analysis/3.19.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/daily-stock-analysis/3.19.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/daily-stock-analysis/3.19.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/daily-stock-analysis/3.19.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/daily-stock-analysis/3.19.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/daily-stock-analysis/3.19.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/daily-stock-analysis/3.19.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/daily-stock-analysis/3.19.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/daily-stock-analysis/3.19.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/daily-stock-analysis/3.19.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/daily-stock-analysis/3.19.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/daily-stock-analysis/3.19.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/daily-stock-analysis/3.19.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/daily-stock-analysis/3.19.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/daily-stock-analysis/3.19.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/daily-stock-analysis/3.19.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/daily-stock-analysis/3.19.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/daily-stock-analysis/3.19.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/daily-stock-analysis/3.19.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/daily-stock-analysis" data-astro-cid-leljebqj>daily_stock_analysis</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>daily_stock_analysis</span> v3.19.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>8896 단어 · 23 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 5월 29일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/daily-stock-analysis/3.19.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div>  <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>Docker</span><span class="tag" data-astro-cid-leljebqj>pandas3</span><span class="tag" data-astro-cid-leljebqj>관찰 가능성</span> </span> </div> <div class="verdict-row verdict-risk" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>위험 참고 사항</span> <span data-astro-cid-leljebqj>Docker .env 탑재 및 알림 라우팅이 마이그레이션되었습니다.</span> </div> <div class="verdict-row verdict-evidence" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>근거</span> <span class="verdict-links" data-astro-cid-leljebqj> <a href="https://github.com/ZhuLinsen/daily_stock_analysis/pull/1419" target="_blank" rel="noopener" data-astro-cid-leljebqj>근거 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：daily_stock_analysis v3.19.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">daily_stock_analysis v3.19.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI/Web/desk</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="214.3" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web repor</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No run diagnos</text>
+<text x="216.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Collapsible ru</text>
+<text x="216.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="244.3" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="276.5" cy="70" r="5" fill="var(--live)"/>
+<text x="258.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web setti</text>
+<text x="258.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing/partia</text>
+<text x="278.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="258.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Bilingual cove</text>
+<rect x="306.5" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="320.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web route</text>
+<text x="320.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Eagerly loaded</text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="320.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">On-demand load</text>
+<rect x="368.8" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="401.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Desktop i</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Windows update</text>
+<text x="403.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Windows silent</text>
+<rect x="431.1" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="445.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docker de</text>
+<text x="445.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Bind-mounted .</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="445.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Removed single</text>
+<rect x="493.3" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Interacti</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Results return</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Results return</text>
+<rect x="555.6" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="587.9" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Alert cen</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No market-wide</text>
+<text x="589.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">market_light_s</text>
+<rect x="617.9" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="650.1" cy="70" r="5" fill="var(--live)"/>
+<text x="631.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Conversat</text>
+<text x="631.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No compression</text>
+<text x="652.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="631.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Default-off vi</text>
+<rect x="680.1" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="694.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Diagnosti</text>
+<text x="694.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="694.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Phase 0/2/3 do</text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="742.4" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web/CLI a</text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Stale symbols </text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Remote refresh</text>
+<rect x="804.7" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="836.9" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web sessi</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Stale in-progr</text>
+<text x="838.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Residual in-pr</text>
+<rect x="866.9" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--live)"/>
+<text x="880.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web Chine</text>
+<text x="880.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing transl</text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="880.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Translations c</text>
+<rect x="929.2" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="961.5" cy="70" r="5" fill="var(--live)"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">History d</text>
+<text x="943.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not present</text>
+<text x="963.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">api/v1/history</text>
+<text x="963.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="991.5" y="54" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1005.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CI gate s</text>
+<text x="1005.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1053.7" y="54" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1067.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GitHub Ac</text>
+<text x="1067.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Analysis pip</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="236.9" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Analysis </text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No market-phas</text>
+<text x="238.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Prompts receiv</text>
+<rect x="266.9" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="321.8" cy="202" r="5" fill="var(--live)"/>
+<text x="280.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AnalysisC</text>
+<text x="280.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not present</text>
+<text x="323.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="280.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Builder assemb</text>
+<rect x="351.8" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="406.7" cy="202" r="5" fill="var(--live)"/>
+<text x="365.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Run diagn</text>
+<text x="365.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No trace_id or</text>
+<text x="408.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="365.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Tasks/SSE carr</text>
+<text x="408.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="436.7" y="186" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="491.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="450.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent sin</text>
+<text x="450.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No provider-aw</text>
+<text x="493.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="450.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Provider-aware</text>
+<rect x="521.6" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="576.5" cy="202" r="5" fill="var(--live)"/>
+<text x="535.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Market ph</text>
+<text x="535.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No phase seman</text>
+<text x="578.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="535.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Baseline infer</text>
+<rect x="606.5" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="661.5" cy="202" r="5" fill="var(--live)"/>
+<text x="620.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Scheduled</text>
+<text x="620.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Akshare Sina/T</text>
+<text x="663.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="620.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Call-level tim</text>
+<rect x="691.5" y="186" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="746.4" cy="202" r="5" fill="var(--accent)"/>
+<text x="705.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">macOS run</text>
+<text x="705.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Config/db/logs</text>
+<text x="748.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="705.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Migration to u</text>
+<rect x="776.4" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="202" r="5" fill="var(--live)"/>
+<text x="790.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows u</text>
+<text x="790.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Interactive in</text>
+<text x="833.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Silent install</text>
+<rect x="861.3" y="186" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="916.2" cy="202" r="5" fill="var(--accent)"/>
+<text x="875.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent con</text>
+<text x="875.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Invalid agent_</text>
+<text x="918.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="875.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Invalid values</text>
+<rect x="946.2" y="186" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Notificat</text>
+<text x="960.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="186" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backtest </text>
+<text x="1045.1" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Data provide</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Longbridg</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">New backend wi</text>
+<text x="247.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">OAuth 2.0 adap</text>
+<rect x="275.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="289.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tencent r</text>
+<text x="289.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Volume in wron</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Normalized to </text>
+<rect x="368.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">STOCK_LIS</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Bare A-share c</text>
+<text x="434.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Internal forma</text>
+<rect x="462.2" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="476.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">A-share c</text>
+<text x="476.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Inconsistent S</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Attribution co</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="555.6" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">YFinance </text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unnamed date i</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Unnamed date i</text>
+<rect x="649.0" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Autocompl</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Wrote degraded</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fails fast wit</text>
+<rect x="742.4" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="805.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">fetch_tus</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No prefix name</text>
+<text x="807.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Backfill corre</text>
+<rect x="835.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--live)"/>
+<text x="849.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sector li</text>
+<text x="849.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Related sector</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Extraction res</text>
+<rect x="929.2" y="318" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LLM/chann</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="318" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Notificat</text>
+<text x="1036.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Indexes, dep</text>
+<rect x="182.0" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="255.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">exchange-</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Lower bound be</text>
+<text x="257.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">exchange-calen</text>
+<rect x="285.8" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="466" r="5" fill="var(--accent)"/>
+<text x="299.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pypinyin </text>
+<text x="299.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Optional; degr</text>
+<text x="361.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Hard requireme</text>
+<rect x="389.6" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="403.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Autocompl</text>
+<text x="403.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Local-only, st</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Remote refresh</text>
+<rect x="493.3" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">context_s</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No diagnostics</text>
+<text x="569.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Additive read/</text>
+<text x="569.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="597.1" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="466" r="5" fill="var(--accent)"/>
+<text x="611.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">macOS use</text>
+<text x="611.1" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Stored in old </text>
+<text x="672.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="611.1" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Migrated to us</text>
+<rect x="700.9" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="714.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docker .e</text>
+<text x="714.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Bind-mounted s</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No single-file</text>
+<rect x="804.7" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ProviderR</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not recorded</text>
+<text x="880.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Daily and real</text>
+<text x="880.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="908.4" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LLM/model</text>
+<text x="922.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Legacy al</text>
+<text x="1026.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Substantial reliability and observability release (v3.19.0): additive run diagnostics, market-phase context, and provider/auth fixes, with two breaking changes (Docker .env mount removal, interactive-notification routing) plus required dependency bumps—strongly recommended for desktop, Longbridge, Docker WebUI, and pandas 3 users.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>매일_주식_분석 v3.19.0</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>진단 실행(#1391)</strong> — 작업 및 SSE는 이제 <code>trace_id</code>를 제공하며, <code>api/v1/history/{record_id}/diagnostics</code>, <code>context_snapshot.diagnostics</code> 및 축소 가능한 웹/작업 패널 보기를 통해 사용할 수 있는 수정된 <code>RunDiagnosticSummary</code>를 제공하는 공급자 스냅샷이 있습니다. 이는 추가 호환성 필드이며 명시적으로 LLM/모델/채널 구성을 마이그레이션하거나 다시 작성하지 <strong>않습니다</strong>. 훨씬 더 쉬운 생산 사고 분류를 위한 업그레이드입니다.</li>
+<li><strong>분석 품질 및 맥락</strong> — 프롬프트는 이제 시장 단계의 맥락과 민감도가 낮은 <code>AnalysisContextPack</code> 요약을 수신합니다. 선택 사항인 기본 대화 압축은 최근 턴을 보호하면서 장기 세션 토큰 사용을 줄입니다. 데이터 수정을 통해 Tencent 볼륨을 공유로 정규화하고, A-share/<code>STOCK_LIST</code> 및 YFinance 처리를 복구하고, 내장된 폴백을 통해 GitHub <code>main</code>의 오래된 자동 완성 기호를 새로 고칩니다. <strong>마이그레이션:</strong> 이제 <code>pypinyin</code>가 없으면 색인 생성이 실패하며 Pandas 3 호환성을 위해서는 <code>exchange-calendars &gt;=4.13.0</code>가 필요합니다.</li>
+<li><strong>알림 동작 변경</strong> — ​​P7에서는 기존 트리거, 쿨다운 및 알림 파이프라인을 사용하여 <code>market_light_status</code> 및 <code>market_light_score_drop</code>를 추가합니다. <strong>잠재적으로 중단될 수 있음:</strong> DingTalk, Feishu 또는 Telegram에서 시작된 분석은 이제 정적 채널로 방송하는 대신 원래 대화로만 반환됩니다. 중복 전달에 의존하는 워크플로에는 명시적인 알림 경로가 필요합니다.</li>
+<li><strong>배포 및 데스크탑 마이그레이션</strong> — <strong>기본값 위반:</strong> Docker는 더 이상 <code>.env</code>를 단일 파일로 바인드 마운트하지 않아 WebUI <code>os.replace</code> 오류를 수정합니다. 이전 마운트를 사용하는 사용자 정의 Compose 파일을 수정해야 합니다. macOS는 런타임 구성을 사용자 데이터 디렉터리로 이동하고 액세스 가능한 이전 <code>.env</code>, 데이터베이스 및 로그 파일을 마이그레이션합니다. 이전 <code>.app</code>를 읽을 수 없는 경우 수동으로 확인하거나 보존합니다. 이제 Windows 업데이트는 다시 시작 확인 후 자동으로 설치되고 백엔드 프로세스 참조를 정리합니다.</li>
+<li><strong>업그레이드 대상</strong> — 데스크톱 사용자, Longbridge OAuth/토큰 캐시 사용자, Docker WebUI 사용자, Pandas 3 배포 및 오래된 기호, 잘못된 볼륨, 작업 중단 상태 또는 응답하지 않는 Akshare 폴백의 영향을 받는 모든 사람에게 적극 권장됩니다. 영향을 받지 않고 안정적인 설정을 사용하는 사용자는 연기할 수 있지만 이는 태그 재지정 또는 메타데이터 전용 업데이트가 아닌 상당한 안정성과 관찰 가능성이 있는 릴리스입니다.</li>
+</ul>
+<h3>새로운 기능</h3>
+<ul>
+<li>구현된 #1391 1단계 진단 실행을 위한 최소 링크: task/SSE는 Trace_id를 추가하고 일일 및 실시간 시장 ProviderRun 스냅샷을 기록합니다.</li>
+<li>경보 센터는 P7 대규모 신호등 구조 규칙을 추가하고 <code>market_light_status</code> 및 <code>market_light_score_drop</code>를 지원하며 기존 작업자, 트리거 기록, 알림 및 냉각 링크를 재사용합니다.</li>
+<li>구현된 #1391 2단계 실행 진단 요약: 사용자가 읽을 수 있는 RunDiagnosticSummary를 생성하여 기록 보고서 진단 API 및 둔감한 복사 텍스트를 제공합니다.</li>
+<li>#1391 3단계 실행 진단 가시성 구현: 실행 상태, 추적 및 복제 가능한 문제 해결 정보를 표시하기 위해 기본적으로 보고서 세부 정보 및 작업 패널이 축소됩니다. 백엔드는 <code>api/v1/history/{record_id}/diagnostics</code> 및 <code>context_snapshot.diagnostics</code>를 통해 기록 링크 채우기를 제공합니다.</li>
+<li>AnalysisContextPack P1 내부 계약 및 민감하지 않은 직렬화 테스트를 추가했습니다.</li>
+<li>공통 분석 파이프라인의 기존 아티팩트에서 내부 컨텍스트 패키지를 조립하기 위해 AnalysisContextPack P2 빌더를 추가했습니다.</li>
+<li>Wengu는 기본적으로 꺼져 있는 가시적 대화 컨텍스트 압축을 추가하고 웹 스위치, 에이전트 고급 사전 설정, 롤링 요약 및 최근 라운드 원본 텍스트 보호를 지원하여 긴 세션 토큰 소비를 줄입니다.</li>
+<li>재고 자동 완성 인덱스는 기본적으로 GitHub 메인에서 로컬로 원격 새로 고침 및 캐싱을 지원합니다. Web/CLI 분석 항목이 실패하면 자동으로 내장 색인으로 다운그레이드되어 참수 및 이름 변경 후 오래된 약어가 분석을 오염시킬 가능성을 줄입니다.</li>
+<li>일반 분석 및 에이전트 런타임 프롬프트는 AnalysisContextPack 저감도 요약에 연결되어 기록/API/웹 출력과의 호환성을 유지합니다.</li>
+</ul>
+<h3>개선 사항</h3>
+<ul>
+<li><code>scripts/fetch_tushare_stock_list.py</code>는 자동 완성 새로 고침 프로세스에서 기본적으로 사용하기 위해 A 공유의 접두사 <code>XD</code>/<code>XR</code>/<code>DR</code>/<code>N</code>/<code>C</code>로 이름을 채우고 수정할 수 있습니다.</li>
+<li>웹 라우팅 페이지가 온디맨드 로드로 변경되고, 첫 번째 패킷 크기가 줄어들며, 경로 로드 실패에 대한 복구 프롬프트가 추가됩니다.</li>
+<li>웹 전체 보고 마크다운 서랍이 요청 시 로드되도록 변경되었습니다.</li>
+<li>시장 단계 추론 기준을 추가하고 시장 전, 시장 내, 점심 시간, 마감 임박, 시장 후 및 비거래일의 의미를 명확히 했습니다.</li>
+<li>실행 중인 시장 단계 컨텍스트 구성 및 성능 저하 테스트를 추가했습니다.</li>
+<li>설정 페이지 구성은 에이전트, 백테스팅, 보고, 알림 라우팅, 시스템 런타임, AI 레거시, 데이터 소스 및 알림 고급 구성을 다루는 웹 설정 페이지의 실제 표시/구성 가능 필드에 대한 중국어 및 영어 이중 언어 카피라이팅을 점진적으로 완료하는 데 도움이 됩니다.</li>
+<li>P2-min: LLM 프롬프트는 시장 단계 컨텍스트를 주입합니다.</li>
+</ul>
+<h3>수정</h3>
+<ul>
+<li><code>pypinyin</code>가 누락되면 병음 필드가 누락된 다운그레이드된 색인을 작성하는 것을 방지하기 위해 재고 자동 완성 색인 생성이 직접 실패합니다.</li>
+<li>Tencent의 실시간 시장 거래량을 주식 구경으로 표준화하여 거래량 에너지 변화 배수의 증폭과 오해의 소지가 있는 분석 보고서를 방지합니다.</li>
+<li>Docker의 기본 배포는 <code>.env</code>의 단일 파일 마운트를 제거하여 WebUI가 구성을 저장할 때 <code>os.replace</code>가 마운트 지점을 업데이트하여 <code>Device or resource busy</code>가 트리거되는 것을 방지합니다.</li>
+<li>수렴 #1391 0단계 A-공유 코드 소유권 경계: <code>SH</code>/<code>SZ</code> 접두사 시나리오의 소유권 일관성을 완료하고 <code>data_provider/baostock_fetcher.py</code>, <code>data_provider/pytdx_fetcher.py</code> 및 <code>data_provider/tushare_fetcher.py</code>에 대한 이번 복구 라운드의 범위를 명확히 합니다.</li>
+<li><code>STOCK_LIST</code>가 베어 A 공유 코드를 사용할 때 Baostock과 같은 데이터 소스 폴백의 내부 형식 변환을 수정하여 6자리 재고 번호를 계속 사용하도록 사용자 구성을 유지합니다.</li>
+<li>사용자가 설치 다시 시작을 확인한 후 자동으로 설치 프로그램을 실행하고 내장된 백엔드를 중지한 후 프로세스 참조를 정리하도록 Windows 데스크톱 자동 업데이트가 변경되어 설치 프로그램에서 &quot;일일 재고 분석을 닫을 수 없습니다&quot;라는 메시지가 표시될 가능성이 줄어듭니다.</li>
+<li>macOS 데스크탑은 런타임 구성을 사용자 데이터 디렉터리로 마이그레이션하고, 이전 <code>.app</code> 패키지의 파일에 계속 액세스할 수 있는 동안 <code>.env</code>, 데이터베이스 및 로그를 마이그레이션하여 후속 교체 및 업그레이드 후 재구성을 방지합니다.</li>
+<li>에이전트/히스토리 호환 스냅샷에서 관련 섹션 및 섹션 연결 필드 추출을 복원하고, 새 홈페이지 보고서에서 &quot;섹션 연결&quot;이 누락되는 회귀 문제를 수정했습니다.</li>
+<li>웹 설정 도움말에서 레거시 알람 JSON 필드 이름 및 무음 기간 전달 의미 설명을 수정했습니다.</li>
+<li>웹 중국어 설정 페이지의 데이터 소스, 알림, 시스템, 에이전트 영역에서 구성 제목, 설명, 키 드롭다운 옵션이 누락되는 문제를 수정했습니다.</li>
+<li>세션을 전환하고 홈 페이지 작업에 다시 연결한 후에도 에이전트/분석 작업 진행 중 상태가 남아 있을 수 있는 문제를 수정했습니다.</li>
+<li>단일 에이전트에 공급자 인식 추적 하위 트랙을 추가하고 <code>reasoning_content</code> 및 DeepSeek V4 사고 + 도구 호출의 도구 프로토콜 자료를 유지했습니다.</li>
+<li>응답하지 않는 데이터 소스로 인해 예정된 분석이 중단되는 것을 방지하기 위해 Akshare Sina/Tencent A-share 기록 상향식 인터페이스에 호출 수준 시간 제한을 추가하고 Tushare <code>605xxx</code> 상하이 주식 코드 라우팅 회귀 테스트를 완료했습니다.</li>
+<li>Pandas 3 환경에서 거래 달력을 가져올 때 Timedelta 장치 <code>T</code>의 오류로 인한 분석 실패를 방지하려면 <code>exchange-calendars</code> 종속성의 하한을 <code>4.13.0</code>로 높입니다.</li>
+<li>대화형 명령(DingTalk 대화, Feishu 대화, 텔레그램)에 의해 실행된 분석 결과는 원본 대화로만 반환되며 더 이상 정적 알림 채널에 동시에 방송되지 않습니다.</li>
+<li>새로운 백엔드에 레거시 액세스 토큰이 없을 때 Longbridge 데이터 소스가 구성되지 않은 것으로 잘못 판단되는 것을 방지하기 위해 Longbridge OAuth 2.0 인증 및 토큰 캐시 복구에 적용되었습니다.</li>
+<li>Longbridge OAuth 경로는 Linux/Docker가 이전 SDK만 설치할 수 있는 경우 빌드 실패를 방지하기 위해 현재 SDK가 <code>OAuthBuilder</code>/<code>Config.from_oauth</code>를 지원하지 않는 경우 다운그레이드를 명시적으로 기록합니다.</li>
+<li>표준화 후 <code>date</code> 열 부족으로 인한 미국 주식 일일 폴백 중단을 방지하기 위해 YFinance 일일 반환 시나리오와 호환됩니다.</li>
+</ul>
+<h3>문서</h3>
+<ul>
+<li>추적 ID, 진단 요약, 중요 링크 범위 및 둔감화/페일오픈/보존 경계를 명확히 하기 위해 #1391 0단계 실행 진단 계약 문서를 추가했습니다.</li>
+<li>레거시 JSON, 고급 규칙, 웹/API, Docker, GitHub 작업 및 데스크톱 간의 경계를 명확히 하기 위해 알람 센터 P8 문서 및 구성 지침을 완료합니다.</li>
+<li>이 데스크톱 수정 사항은 Windows NSIS 업데이트 설치 링크 및 백엔드 프로세스 수명 주기 정리에만 적용됩니다. 설정 항목 저장/모델 런타임 정리 의미는 변경되지 않습니다. 이전에 잘못된 <code>docker/Dockerfile</code> <code>npm registry</code> 변경 사항을 제거하고 배포 빌드와 업데이트 수정 사항 간의 책임 분리를 복원했습니다.</li>
+<li>현장 품질 상태, 기존 상태 매핑 및 첫 번째 버전 팩 경계를 명확히 하기 위해 AnalysisContextPack P0 컨텍스트 인벤토리를 추가했습니다.</li>
+<li>#1391 2단계의 구조화된 감지 알람이 비구성 마이그레이션 신호임을 ​​명확히 합니다. <code>agent_max_steps</code>/<code>agent_orchestrator_timeout_s</code> 잘못된 값은 기본값으로 폴백하고 로그 알람을 생성합니다. 새로운 진단 링크는 <code>context_snapshot</code>/<code>RunDiagnosticSummary</code> 읽기 및 쓰기 필드만 추가하며 <code>litellm_model</code>, <code>agent_litellm_model</code>, <code>openai_base_url</code>, LLM 채널 라우팅 또는 구성 마이그레이션 의미 체계를 다시 작성하지 않습니다.</li>
+<li>보충 #1391 3단계 호환성 설명: 백엔드 진단 지속성, 기록 쿼리 및 알림 쓰기 저장 링크 변경 경계 및 롤백 전략을 기록하고 백엔드 액세스 수준 확인 요구 사항을 완료합니다.</li>
+</ul>
+<h3>시험</h3>
+<ul>
+<li>웹 회귀 검사가 포함된 컨버전스 #1391 3단계 백엔드/API: <code>./scripts/ci_gate.sh</code>, <code>test_pipeline_market_phase_context.py</code>, <code>test_analysis_api_contract.py</code>, <code>test_analysis_history.py</code>, <code>npm run lint</code>, <code>npm run build</code>.</li>
+<li>가져오기 및 거래 달력 초기화 호환성을 무시하려면 <code>python -c &quot;import exchange_calendars as xcals; xcals.get_calendar('XSHG'); print('ok')&quot;</code>를 실행하여 검증을 통과하세요.</li>
+</ul>
+<!-- v3.19.0의 .github/release.yml 구성을 사용하여 생성된 Release note -->
+<h2>변경된 사항</h2>
+<h3>🤖 AI 및 분석</h3>
+<ul>
+<li>위업: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1419에 @massif-01의 P7 신호등 구조 경보를 추가했습니다.</li>
+<li>수정: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1432에서 @ZhuLinsen의 macOS 데스크탑 업그레이드 구성 유지</li>
+<li>수정: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1415에서 @ZhuLinsen의 데스크탑 자동 업데이트 자동 설치 문제 수정</li>
+<li>위업: 시장 단계 주입 프롬프트 컨텍스트 P2-min by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1442</li>
+<li>수정: [문제 #1446] https://github.com/ZhuLinsen/daily_stock_analysis/pull/1480에서 @Activer007에 의한 재고 자동 완성 인덱스의 원격 새로 고침 지원</li>
+<li>수정: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1465에서 @ZhuLinsen이 Akshare 기록 인터페이스에 대한 시간 초과 보호 기능을 추가했습니다.</li>
+<li>위업: 接入 AnalysisContextPack 低敏 Prompt 摘要 P3 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1491</li>
+<li>수정: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1490에서 @ZhuLinsen의 Longbridge OAuth 토큰 캐시 지원</li>
+</ul>
+<h3>📡 데이터 소스</h3>
+<ul>
+<li>수정: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1409에서 @vinvcn으로 Tencent 실시간 볼륨을 표준화합니다.</li>
+<li>수정: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1413에서 @ZhuLinsen이 작성한 stock_list格式问题(#1412)</li>
+<li>수정: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1435에 @ZhuLinsen의 #1391 0단계 진단 및 A-공유 코드 가드를 추가합니다.</li>
+<li>위업: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1441에 @ZhuLinsen의 #1391 1단계 실행 진단 추적 배관 추가</li>
+<li>특징: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1445에 @ZhuLinsen의 #1391 3단계 웹 진단 요약 추가</li>
+</ul>
+<h3>🔔 알림</h3>
+<ul>
+<li>특징: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1444에 @ZhuLinsen의 #1391 2단계 실행 진단 요약 추가</li>
+<li>수정: 대화형 메시지는 https://github.com/ZhuLinsen/daily_stock_analysis/pull/1502의 @ZhuLinsen에 의한 전역 방송(#1501) 대신 해당 채널에만 응답합니다.</li>
+</ul>
+<h3>⚙️ 구성</h3>
+<ul>
+<li>잡일: 안정적인 웹 공급업체 청크 하청 PR - 1 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1418</li>
+<li>문서: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1430에서 @massif-01로 알람 센터 P8 문서를 닫는 작업을 완료합니다.</li>
+<li>위업: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1460의 @massif-01이 주식에 보이는 대화 컨텍스트 압축(P1) 요청</li>
+<li>수정: 웹 설정 페이지의 중국어 카피라이팅 매핑을 완료하고 https://github.com/ZhuLinsen/daily_stock_analysis/pull/1453에서 @Copilot으로 로컬 드롭다운 옵션을 번역합니다.</li>
+<li>feat: [문제 #1199 PR3] https://github.com/ZhuLinsen/daily_stock_analysis/pull/1450의 @Activer007을 통해 웹 설정 페이지의 실제 표시 필드 도움말 정보를 완성합니다.</li>
+<li>수정: 재고 요청 단일 에이전트에 https://github.com/ZhuLinsen/daily_stock_analysis/pull/1473의 @massif-01에 의한 공급자 인식 추적이 추가됩니다.</li>
+</ul>
+<h3>🧪 테스트 중</h3>
+<ul>
+<li>집안일: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1402의 @massif-01에 의해 API 스키마(#1394 PR-A)의 Pydantic v2 지원 중단을 정리합니다.</li>
+<li>자질구레한 일: 분할 웹 첫 번째 패키지 로딩(#1394 PR-B) by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1410</li>
+<li>수정: .env 파일을 마운트할 때 https://github.com/ZhuLinsen/daily_stock_analysis/pull/1401에서 @ZhuLinsen이 작성한 Docker os.replace()… (#1399)</li>
+<li>위업: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1424의 @massif-01이 시장 단계 추론 기준선 #1386-P0을 추가했습니다.</li>
+<li>잡일: 지연 로드 보고서 마크다운 서랍 #1411 PR-2 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1425</li>
+<li>문서: Inventory #1389 P0 https://github.com/ZhuLinsen/daily_stock_analysis/pull/1433의 @massif-01로 컨텍스트 필드 경계를 분석합니다.</li>
+<li>위업: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1434의 @massif-01이 P1a 런닝 마켓 스테이지 컨텍스트를 추가했습니다.</li>
+<li>수정: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1416에서 @zbl-96이 작성한 호환 기록 스냅샷에 대한 보드 연결 복원</li>
+<li>수정: [문제 #1446] https://github.com/ZhuLinsen/daily_stock_analysis/pull/1462에서 @Activer007의 오래된 재고 자동 완성 색인 새로 고침</li>
+<li>위업: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1449의 @massif-01이 작성한 新增 AnalysisContextPack P1 内part契约</li>
+<li>수정: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1461에서 @massif-01이 질문 주식 및 홈페이지의 나머지 진행 중인 상태를 수정합니다.</li>
+<li>위업: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1478에 @massif-01이 AnalysisContextPack P2 아티팩트 어셈블러를 추가했습니다.</li>
+<li>잡일: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1505에서 @massif-01의 AnalysisContextPack 아티팩트 구성 도우미 추출</li>
+</ul>
+<h3>📝 문서</h3>
+<ul>
+<li>수정: 잘못된 단위 약어: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1489의 @ZhuLinsen에 의한 T(#1485)</li>
+</ul>
+<h3>🔀 기타 변경 사항</h3>
+<p>*일과: https://github.com/ZhuLinsen/daily_stock_analysis/pull/1488의 @Heluojiang이 Git 줄 바꿈 및 바이너리 속성을 표준화합니다.</p>
+<h2>새로운 기여자</h2>
+<ul>
+<li>@vinvcn이 https://github.com/ZhuLinsen/daily_stock_analysis/pull/1409에 처음으로 기여했습니다.</li>
+<li>@Copilot이 https://github.com/ZhuLinsen/daily_stock_analysis/pull/1453에 처음으로 기여했습니다.</li>
+<li>@Heluojiang은 https://github.com/ZhuLinsen/daily_stock_analysis/pull/1488에서 첫 번째 기여를 했습니다.
+<strong>전체 Changelog</strong>: https://github.com/ZhuLinsen/daily_stock_analysis/compare/v3.18.0...v3.19.0</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/ZhuLinsen/daily_stock_analysis">ZhuLinsen/daily_stock_analytic</a> · <code>v3.19.0</code> · 2026-05-29 · <a href="https://github.com/ZhuLinsen/daily_stock_analysis/releases/tag/v3.19.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>daily_stock_analysis v3.19.0</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：daily_stock_analysis v3.19.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">daily_stock_analysis v3.19.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI/Web/desk</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="214.3" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web repor</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No run diagnos</text>
+<text x="216.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Collapsible ru</text>
+<text x="216.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="244.3" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="276.5" cy="70" r="5" fill="var(--live)"/>
+<text x="258.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web setti</text>
+<text x="258.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing/partia</text>
+<text x="278.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="258.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Bilingual cove</text>
+<rect x="306.5" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="320.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web route</text>
+<text x="320.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Eagerly loaded</text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="320.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">On-demand load</text>
+<rect x="368.8" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="401.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Desktop i</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Windows update</text>
+<text x="403.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Windows silent</text>
+<rect x="431.1" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="445.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docker de</text>
+<text x="445.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Bind-mounted .</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="445.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Removed single</text>
+<rect x="493.3" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Interacti</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Results return</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Results return</text>
+<rect x="555.6" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="587.9" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Alert cen</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No market-wide</text>
+<text x="589.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">market_light_s</text>
+<rect x="617.9" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="650.1" cy="70" r="5" fill="var(--live)"/>
+<text x="631.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Conversat</text>
+<text x="631.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No compression</text>
+<text x="652.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="631.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Default-off vi</text>
+<rect x="680.1" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="694.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Diagnosti</text>
+<text x="694.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Absent</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="694.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Phase 0/2/3 do</text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="742.4" y="54" width="50.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web/CLI a</text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Stale symbols </text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Remote refresh</text>
+<rect x="804.7" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="836.9" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web sessi</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Stale in-progr</text>
+<text x="838.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Residual in-pr</text>
+<rect x="866.9" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--live)"/>
+<text x="880.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web Chine</text>
+<text x="880.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Missing transl</text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="880.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Translations c</text>
+<rect x="929.2" y="54" width="50.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="961.5" cy="70" r="5" fill="var(--live)"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">History d</text>
+<text x="943.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not present</text>
+<text x="963.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">api/v1/history</text>
+<text x="963.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="991.5" y="54" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1005.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CI gate s</text>
+<text x="1005.5" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1053.7" y="54" width="50.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1067.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">GitHub Ac</text>
+<text x="1067.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Analysis pip</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="236.9" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Analysis </text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No market-phas</text>
+<text x="238.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Prompts receiv</text>
+<rect x="266.9" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="321.8" cy="202" r="5" fill="var(--live)"/>
+<text x="280.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AnalysisC</text>
+<text x="280.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not present</text>
+<text x="323.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="280.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Builder assemb</text>
+<rect x="351.8" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="406.7" cy="202" r="5" fill="var(--live)"/>
+<text x="365.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Run diagn</text>
+<text x="365.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No trace_id or</text>
+<text x="408.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="365.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Tasks/SSE carr</text>
+<text x="408.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="436.7" y="186" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="491.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="450.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent sin</text>
+<text x="450.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No provider-aw</text>
+<text x="493.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="450.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Provider-aware</text>
+<rect x="521.6" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="576.5" cy="202" r="5" fill="var(--live)"/>
+<text x="535.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Market ph</text>
+<text x="535.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No phase seman</text>
+<text x="578.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="535.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Baseline infer</text>
+<rect x="606.5" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="661.5" cy="202" r="5" fill="var(--live)"/>
+<text x="620.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Scheduled</text>
+<text x="620.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Akshare Sina/T</text>
+<text x="663.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="620.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Call-level tim</text>
+<rect x="691.5" y="186" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="746.4" cy="202" r="5" fill="var(--accent)"/>
+<text x="705.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">macOS run</text>
+<text x="705.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Config/db/logs</text>
+<text x="748.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="705.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Migration to u</text>
+<rect x="776.4" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="202" r="5" fill="var(--live)"/>
+<text x="790.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Windows u</text>
+<text x="790.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Interactive in</text>
+<text x="833.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Silent install</text>
+<rect x="861.3" y="186" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="916.2" cy="202" r="5" fill="var(--accent)"/>
+<text x="875.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Agent con</text>
+<text x="875.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Invalid agent_</text>
+<text x="918.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="875.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Invalid values</text>
+<rect x="946.2" y="186" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Notificat</text>
+<text x="960.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="186" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Backtest </text>
+<text x="1045.1" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Data provide</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Longbridg</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">New backend wi</text>
+<text x="247.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">OAuth 2.0 adap</text>
+<rect x="275.4" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="289.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Tencent r</text>
+<text x="289.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Volume in wron</text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Normalized to </text>
+<rect x="368.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">STOCK_LIS</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Bare A-share c</text>
+<text x="434.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Internal forma</text>
+<rect x="462.2" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="476.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">A-share c</text>
+<text x="476.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Inconsistent S</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Attribution co</text>
+<text x="527.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="555.6" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">YFinance </text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unnamed date i</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Unnamed date i</text>
+<rect x="649.0" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Autocompl</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Wrote degraded</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fails fast wit</text>
+<rect x="742.4" y="318" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="805.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">fetch_tus</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No prefix name</text>
+<text x="807.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Backfill corre</text>
+<rect x="835.8" y="318" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--live)"/>
+<text x="849.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sector li</text>
+<text x="849.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Related sector</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Extraction res</text>
+<rect x="929.2" y="318" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LLM/chann</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="318" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Notificat</text>
+<text x="1036.6" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Indexes, dep</text>
+<rect x="182.0" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="255.8" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">exchange-</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Lower bound be</text>
+<text x="257.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">exchange-calen</text>
+<rect x="285.8" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="466" r="5" fill="var(--accent)"/>
+<text x="299.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pypinyin </text>
+<text x="299.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Optional; degr</text>
+<text x="361.6" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="299.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Hard requireme</text>
+<rect x="389.6" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="403.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Autocompl</text>
+<text x="403.6" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Local-only, st</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="403.6" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Remote refresh</text>
+<rect x="493.3" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">context_s</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No diagnostics</text>
+<text x="569.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Additive read/</text>
+<text x="569.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="597.1" y="450" width="91.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="670.9" cy="466" r="5" fill="var(--accent)"/>
+<text x="611.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">macOS use</text>
+<text x="611.1" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Stored in old </text>
+<text x="672.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="611.1" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Migrated to us</text>
+<rect x="700.9" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="714.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Docker .e</text>
+<text x="714.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Bind-mounted s</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No single-file</text>
+<rect x="804.7" y="450" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="466" r="5" fill="var(--live)"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ProviderR</text>
+<text x="818.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Not recorded</text>
+<text x="880.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Daily and real</text>
+<text x="880.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1391</text>
+<rect x="908.4" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LLM/model</text>
+<text x="922.4" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="450" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Legacy al</text>
+<text x="1026.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Substantial reliability and observability release (v3.19.0): additive run diagnostics, market-phase context, and provider/auth fixes, with two breaking changes (Docker .env mount removal, interactive-notification routing) plus required dependency bumps—strongly recommended for desktop, Longbridge, Docker WebUI, and pandas 3 users.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li><strong>Run diagnostics (#1391)</strong> — Tasks and SSE now carry <code>trace_id</code>, with provider snapshots feeding a redacted <code>RunDiagnosticSummary</code> available through <code>api/v1/history/{record_id}/diagnostics</code>, <code>context_snapshot.diagnostics</code>, and collapsible Web/task-panel views. These are additive compatibility fields and explicitly do <strong>not</strong> migrate or rewrite LLM/model/channel configuration; upgrade for substantially easier production incident triage.</li>
+<li><strong>Analysis quality and context</strong> — Prompts now receive market-phase context and low-sensitivity <code>AnalysisContextPack</code> summaries; optional, default-off conversation compression reduces long-session token usage while protecting recent turns. Data fixes normalize Tencent volume to shares, repair A-share/<code>STOCK_LIST</code> and YFinance handling, and refresh stale autocomplete symbols from GitHub <code>main</code> with built-in fallback. <strong>Migration:</strong> index generation now fails without <code>pypinyin</code>, and <code>exchange-calendars &gt;=4.13.0</code> is required for pandas 3 compatibility.</li>
+<li><strong>Notification behavior change</strong> — P7 adds <code>market_light_status</code> and <code>market_light_score_drop</code> using the existing trigger, cooldown, and notification pipeline. <strong>Potentially breaking:</strong> analyses started from DingTalk, Feishu, or Telegram now return only to the originating conversation instead of also broadcasting to static channels; workflows relying on that duplicate delivery need an explicit notification route.</li>
+<li><strong>Deployment and desktop migrations</strong> — <strong>Breaking default:</strong> Docker no longer bind-mounts <code>.env</code> as a single file, fixing WebUI <code>os.replace</code> failures; custom Compose files using the old mount must be revised. macOS moves runtime configuration to the user-data directory and migrates accessible old <code>.env</code>, database, and log files—verify or preserve them manually if the old <code>.app</code> is unreadable. Windows updates now install silently after restart confirmation and clean up backend process references.</li>
+<li><strong>Who should upgrade</strong> — Strongly recommended for desktop users, Longbridge OAuth/token-cache users, Docker WebUI users, pandas 3 deployments, and anyone affected by stale symbols, incorrect volume, stuck task states, or unresponsive Akshare fallbacks. Users on an unaffected, stable setup can defer, but this is a substantial reliability and observability release—not a re-tag or metadata-only update.</li>
+</ul>
+<h3>新功能</h3>
+<ul>
+<li>落地 #1391 Phase 1 运行诊断最小链路：任务/SSE 追加 trace_id，并记录日线与实时行情 ProviderRun 快照。</li>
+<li>告警中心新增 P7 大盘红绿灯结构化规则，支持 <code>market_light_status</code> 与 <code>market_light_score_drop</code> 并复用现有 worker、触发历史、通知和冷却链路。</li>
+<li>落地 #1391 Phase 2 运行诊断摘要：生成用户可读 RunDiagnosticSummary，提供历史报告诊断 API 与脱敏复制文本。</li>
+<li>落地 #1391 Phase 3 运行诊断可见性：报告详情和任务面板默认折叠展示运行状态、trace 与可复制排障信息；后端通过 <code>api/v1/history/{record_id}/diagnostics</code> 与 <code>context_snapshot.diagnostics</code> 提供历史链路回填。</li>
+<li>新增 AnalysisContextPack P1 内部契约与脱敏序列化测试。</li>
+<li>新增 AnalysisContextPack P2 builder，从普通分析 pipeline 已有 artifacts 组装内部上下文包。</li>
+<li>问股新增默认关闭的可见对话上下文压缩，支持 Web 开关、Agent 高级 preset、滚动摘要和最近轮次原文保护，降低长会话 token 消耗。</li>
+<li>股票自动补全索引默认支持从 GitHub main 远程刷新并缓存到本地，Web/CLI 分析入口失败时自动降级到内置索引，降低摘帽和更名后旧简称污染分析的概率。</li>
+<li>普通分析与 Agent 运行时 Prompt 接入 AnalysisContextPack 低敏摘要，保持 history/API/Web 输出兼容。</li>
+</ul>
+<h3>改进</h3>
+<ul>
+<li><code>scripts/fetch_tushare_stock_list.py</code> 可对 A 股中带 <code>XD</code>/<code>XR</code>/<code>DR</code>/<code>N</code>/<code>C</code> 前缀的名称进行回填修正，供自动补全刷新流程默认使用。</li>
+<li>Web 路由页面改为按需加载，降低首包体积并增加路由加载失败恢复提示。</li>
+<li>Web 完整报告 Markdown 抽屉改为按需加载。</li>
+<li>新增市场阶段推断基线并明确盘前、盘中、午休、临近收盘、盘后和非交易日语义。</li>
+<li>新增运行态市场阶段上下文构造与降级测试。</li>
+<li>设置页配置帮助阶段性补齐 Web 设置页实际展示/可配置字段的中英双语文案，覆盖 Agent、回测、报告、通知路由、系统运行时、AI legacy、数据源和通知高级配置。</li>
+<li>P2-min：LLM Prompt 注入市场阶段上下文。</li>
+</ul>
+<h3>修复</h3>
+<ul>
+<li>股票自动补全索引生成缺少 <code>pypinyin</code> 时改为直接失败，避免写出缺失拼音字段的降级索引。</li>
+<li>归一腾讯实时行情成交量为股口径，避免量能变化倍数被放大并误导分析报告。</li>
+<li>Docker 默认部署移除 <code>.env</code> 单文件挂载，避免 WebUI 保存配置时因 <code>os.replace</code> 更新挂载点触发 <code>Device or resource busy</code>。</li>
+<li>收敛 #1391 Phase 0 A 股代码归属边界：补齐 <code>SH</code>/<code>SZ</code> 前缀场景的归属一致性，明确 <code>data_provider/baostock_fetcher.py</code>、<code>data_provider/pytdx_fetcher.py</code>、<code>data_provider/tushare_fetcher.py</code> 的本轮修复范围。</li>
+<li>修复 <code>STOCK_LIST</code> 使用裸 A 股代码时 Baostock 等数据源 fallback 的内部格式转换，保持用户配置继续使用 6 位股票编号。</li>
+<li>Windows 桌面端自动更新在用户确认重启安装后改为静默执行安装器，并在停止内置后端后清理进程引用，降低安装器提示“每日股票分析无法关闭”的概率。</li>
+<li>macOS 桌面端将运行时配置迁移到用户数据目录，并在旧 <code>.app</code> 包内文件仍可访问时迁移 <code>.env</code>、数据库和日志，避免后续替换升级后重新配置。</li>
+<li>恢复 Agent/历史兼容快照中的关联板块与板块联动字段提取，修复新版首页报告缺少“板块联动”的回归问题。</li>
+<li>修正 Web 设置帮助中 legacy 告警 JSON 字段名与静默时段投递语义说明。</li>
+<li>修复 Web 中文设置页在数据源、通知、系统与 Agent 区域的配置标题、说明和关键下拉选项漏翻问题。</li>
+<li>修复问股会话切换和首页任务重连后可能残留 Agent/分析任务进行中状态的问题。</li>
+<li>问股 single-agent 新增 provider-aware trace 分轨，跨轮保留 DeepSeek V4 thinking + tool-call 的 <code>reasoning_content</code> 与工具协议材料。</li>
+<li>为 Akshare 新浪/腾讯 A 股历史兜底接口增加调用级超时，并补齐 Tushare <code>605xxx</code> 沪市代码路由回归测试，避免定时分析因数据源无响应而挂起。</li>
+<li>将 <code>exchange-calendars</code> 依赖下限提升到 <code>4.13.0</code>，避免 pandas 3 环境导入交易日历时因 Timedelta 单位 <code>T</code> 失效导致分析失败。</li>
+<li>交互式命令（钉钉会话、飞书会话、Telegram）触发的分析结果只回到来源会话，不再同时广播到静态通知渠道。</li>
+<li>适配 Longbridge OAuth 2.0 认证与 token 缓存恢复，避免新后台无 Legacy Access Token 时长桥数据源被误判为未配置。</li>
+<li>Longbridge OAuth 路径在当前 SDK 不支持 <code>OAuthBuilder</code> / <code>Config.from_oauth</code> 时明确日志降级，避免 Linux/Docker 仅可安装旧 SDK 时构建失败。</li>
+<li>兼容 YFinance 日线返回未命名日期索引的场景，避免标准化后缺少 <code>date</code> 列导致美股日线 fallback 中断。</li>
+</ul>
+<h3>文档</h3>
+<ul>
+<li>新增 #1391 Phase 0 运行诊断契约文档，明确 trace_id、诊断摘要、关键链路范围与脱敏/fail-open/retention 边界。</li>
+<li>补齐告警中心 P8 文档与配置收口说明，明确 legacy JSON、高级规则、Web/API、Docker、GitHub Actions 与 Desktop 边界。</li>
+<li>说明本次桌面修复仅覆盖 Windows NSIS 更新安装链路与后端进程生命周期清理；未改动设置项保存/模型运行时清理语义。移除此前误入的 <code>docker/Dockerfile</code> <code>npm registry</code> 变更，恢复部署构建与更新修复的职责隔离。</li>
+<li>新增 AnalysisContextPack P0 上下文盘点，明确字段质量状态、现有状态映射和首版 pack 边界。</li>
+<li>明确 #1391 Phase 2 的结构化检测告警为非配置迁移信号：<code>agent_max_steps</code>/<code>agent_orchestrator_timeout_s</code> 非法值会 fallback 至默认并产生日志告警，新增诊断链路仅新增 <code>context_snapshot</code>/<code>RunDiagnosticSummary</code> 读写字段，不改写 <code>litellm_model</code>、<code>agent_litellm_model</code>、<code>openai_base_url</code>、LLM channel 路由或配置迁移语义。</li>
+<li>补充 #1391 Phase 3 兼容性说明：记录后端诊断持久化、历史查询与通知回写链路变更边界与回滚策略，并补齐后端门禁级验证要求。</li>
+</ul>
+<h3>测试</h3>
+<ul>
+<li>收敛 #1391 Phase 3 后端/API 与 Web 回归检查：<code>./scripts/ci_gate.sh</code>、<code>test_pipeline_market_phase_context.py</code>、<code>test_analysis_api_contract.py</code>、<code>test_analysis_history.py</code>、<code>npm run lint</code>、<code>npm run build</code>。</li>
+<li>执行 <code>python -c &quot;import exchange_calendars as xcals; xcals.get_calendar('XSHG'); print('ok')&quot;</code> 通过验证，以覆盖导入与交易日历初始化兼容性。</li>
+</ul>
+<!-- Release notes generated using configuration in .github/release.yml at v3.19.0 -->
+<h2>What's Changed</h2>
+<h3>🤖 AI &amp; Analysis</h3>
+<ul>
+<li>feat: 新增 P7 大盘红绿灯结构化告警 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1419</li>
+<li>fix: 保留 macOS 桌面端升级配置 by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1432</li>
+<li>fix: 修复桌面端自动更新静默安装 by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1415</li>
+<li>feat: 注入市场阶段 Prompt 上下文 P2-min by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1442</li>
+<li>fix: [issue #1446] 支持股票自动补全索引远程刷新 by @Activer007 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1480</li>
+<li>fix: 为 Akshare 历史兜底接口增加超时保护 by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1465</li>
+<li>feat: 接入 AnalysisContextPack 低敏 Prompt 摘要 P3 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1491</li>
+<li>fix: support Longbridge OAuth token cache by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1490</li>
+</ul>
+<h3>📡 Data Sources</h3>
+<ul>
+<li>fix: normalize Tencent realtime volume by @vinvcn in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1409</li>
+<li>fix: stock_list格式问题 (#1412) by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1413</li>
+<li>fix: add #1391 Phase 0 diagnostics and A-share code guards by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1435</li>
+<li>feat: add #1391 Phase 1 run diagnostics trace plumbing by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1441</li>
+<li>feat: add #1391 Phase 3 web diagnostic summaries by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1445</li>
+</ul>
+<h3>🔔 Notifications</h3>
+<ul>
+<li>feat: add #1391 Phase 2 run diagnostic summaries by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1444</li>
+<li>fix: 交互式消息只回对应渠道而非全局广播 (#1501) by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1502</li>
+</ul>
+<h3>⚙️ Configuration</h3>
+<ul>
+<li>chore: 稳定 Web vendor chunk 分包 PR - 1 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1418</li>
+<li>docs: 补齐告警中心 P8 文档收口 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1430</li>
+<li>feat: 问股可见对话上下文压缩（P1） by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1460</li>
+<li>fix: 补齐 Web 设置页中文文案映射并本地下拉选项翻译 by @Copilot in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1453</li>
+<li>feat: [issue #1199 PR3] 补齐 Web 设置页实际展示字段帮助信息 by @Activer007 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1450</li>
+<li>fix: 问股 single-agent 增加 provider-aware trace by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1473</li>
+</ul>
+<h3>🧪 Testing</h3>
+<ul>
+<li>chore: 清理 API schema 的 Pydantic v2 弃用写法 (#1394 PR-A) by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1402</li>
+<li>chore: 拆分 Web 首包加载 (#1394 PR-B) by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1410</li>
+<li>fix: Docker 挂载 .env 文件时 os.replace()… (#1399) by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1401</li>
+<li>feat: 新增市场阶段推断基线 #1386-P0 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1424</li>
+<li>chore: lazy load report markdown drawer #1411 PR-2 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1425</li>
+<li>docs: 盘点 #1389 P0 分析上下文字段边界 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1433</li>
+<li>feat: 新增 P1a 运行态市场阶段上下文 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1434</li>
+<li>fix: restore board linkage for compatible history snapshots by @zbl-96 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1416</li>
+<li>fix: [issue #1446] refresh stale stock autocomplete index by @Activer007 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1462</li>
+<li>feat: 新增 AnalysisContextPack P1 内部契约 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1449</li>
+<li>fix: 修复问股和首页进行中状态残留 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1461</li>
+<li>feat: 新增 AnalysisContextPack P2 artifacts 组装器 by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1478</li>
+<li>chore: 抽取 AnalysisContextPack artifacts 构造 helper by @massif-01 in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1505</li>
+</ul>
+<h3>📝 Documentation</h3>
+<ul>
+<li>fix: invalid unit abbreviation: T (#1485) by @ZhuLinsen in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1489</li>
+</ul>
+<h3>🔀 Other Changes</h3>
+<ul>
+<li>chore: 规范 Git 换行符与二进制属性 by @Heluojiang in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1488</li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li>@vinvcn made their first contribution in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1409</li>
+<li>@Copilot made their first contribution in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1453</li>
+<li>@Heluojiang made their first contribution in https://github.com/ZhuLinsen/daily_stock_analysis/pull/1488</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/ZhuLinsen/daily_stock_analysis/compare/v3.18.0...v3.19.0</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/ZhuLinsen/daily_stock_analysis">ZhuLinsen/daily_stock_analysis</a> · <code>v3.19.0</code> · 2026-05-29 · <a href="https://github.com/ZhuLinsen/daily_stock_analysis/releases/tag/v3.19.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/daily-stock-analysis/3.20.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v3.20.0</span> </a> <a href="/releases/daily-stock-analysis/3.18.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v3.18.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/ZhuLinsen/daily_stock_analysis/releases/tag/v3.19.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/ZhuLinsen/daily_stock_analysis" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>ZhuLinsen/daily_stock_analysis</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class="lv3" data-astro-cid-leljebqj>새로운 기능</a><a href="#" class="lv3" data-astro-cid-leljebqj>개선 사항</a><a href="#" class="lv3" data-astro-cid-leljebqj>수정</a><a href="#" class="lv3" data-astro-cid-leljebqj>문서</a><a href="#" class="lv3" data-astro-cid-leljebqj>시험</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a><a href="#" class="lv3" data-astro-cid-leljebqj>🤖 AI 및 분석</a><a href="#" class="lv3" data-astro-cid-leljebqj>📡 데이터 소스</a><a href="#" class="lv3" data-astro-cid-leljebqj>🔔 알림</a><a href="#" class="lv3" data-astro-cid-leljebqj>⚙️ 구성</a><a href="#" class="lv3" data-astro-cid-leljebqj>🧪 테스트 중</a><a href="#" class="lv3" data-astro-cid-leljebqj>📝 문서</a><a href="#" class="lv3" data-astro-cid-leljebqj>🔀 기타 변경 사항</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/daily-stock-analysis/3.35.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.35.0</span> <span class="d" data-astro-cid-leljebqj>26-11-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/daily-stock-analysis/3.34.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.34.0</span> <span class="d" data-astro-cid-leljebqj>26-11-09</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/daily-stock-analysis/3.33.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.33.0</span> <span class="d" data-astro-cid-leljebqj>26-10-15</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/daily-stock-analysis/3.32.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.32.0</span> <span class="d" data-astro-cid-leljebqj>26-09-06</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/daily-stock-analysis/3.31.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.31.0</span> <span class="d" data-astro-cid-leljebqj>26-08-23</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/daily-stock-analysis/3.30.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.30.0</span> <span class="d" data-astro-cid-leljebqj>26-08-09</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/daily-stock-analysis/3.29.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.29.0</span> <span class="d" data-astro-cid-leljebqj>26-08-02</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/daily-stock-analysis/3.28.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.28.0</span> <span class="d" data-astro-cid-leljebqj>26-07-26</span> </a> </li> </ul> <a href="/ko/releases/daily-stock-analysis" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 38 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

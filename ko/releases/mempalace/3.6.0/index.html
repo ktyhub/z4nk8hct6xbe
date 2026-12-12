@@ -1,0 +1,869 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>mempalace v3.6.0 — STAGS NextStack</title><meta name="description" content="This release makes MemPalace substantially easier to operate beyond a single local process while tightening the guarantees that protect long-lived palaces."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/mempalace/3.6.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="mempalace v3.6.0 — STAGS NextStack"><meta property="og:description" content="This release makes MemPalace substantially easier to operate beyond a single local process while tightening the guarantees that protect long-lived palaces."><meta property="og:url" content="https://www.stags.cn/ko/releases/mempalace/3.6.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/mempalace/3.6.0/#article","headline":"mempalace v3.6.0 release notes","datePublished":"2026-07-17","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/MemPalace/mempalace"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/mempalace/3.6.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/mempalace/mempalace_v3.6.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/mempalace/3.6.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/mempalace/3.6.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/mempalace/3.6.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/mempalace/3.6.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/mempalace/3.6.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/mempalace/3.6.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/mempalace/3.6.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/mempalace/3.6.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/mempalace/3.6.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/mempalace/3.6.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/mempalace/3.6.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/mempalace/3.6.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/mempalace/3.6.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/mempalace/3.6.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/mempalace/3.6.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/mempalace/3.6.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/mempalace/3.6.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/mempalace/3.6.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/mempalace/3.6.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/mempalace/3.6.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/mempalace/3.6.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/mempalace/3.6.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/mempalace/3.6.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/mempalace/3.6.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/mempalace/3.6.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/mempalace/3.6.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/mempalace/3.6.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/mempalace/3.6.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/mempalace/3.6.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/mempalace/3.6.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/mempalace/3.6.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/mempalace/3.6.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/mempalace/3.6.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/mempalace" data-astro-cid-leljebqj>mempalace</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>mempalace</span> v3.6.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj>  <span class="by-author" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>STAGS 研究组</span> </span> <span class="by-role" data-astro-cid-leljebqj>편집</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>11466 단어 · 29 분 읽음</span>  <span class="by-mode mode-analysis" data-astro-cid-leljebqj>STAGS 분석</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2026년 7월 17일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/mempalace/3.6.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised" data-astro-cid-leljebqj> <p class="verdict-eyebrow" data-astro-cid-leljebqj>STAGS 분석</p> <div class="verdict-hd" data-astro-cid-leljebqj> <h2 id="verdict-h" data-astro-cid-leljebqj>업그레이드 판정</h2> <span class="verdict-level level-upgrade" data-astro-cid-leljebqj>권장 업그레이드</span> </div>  <div class="verdict-row" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>누가 신경써야 할까?</span> <span class="verdict-tags" data-astro-cid-leljebqj> <span class="tag" data-astro-cid-leljebqj>팀</span><span class="tag" data-astro-cid-leljebqj>KG</span><span class="tag" data-astro-cid-leljebqj>bearer token</span> </span> </div>  <div class="verdict-row verdict-evidence" data-astro-cid-leljebqj> <span class="verdict-k" data-astro-cid-leljebqj>근거</span> <span class="verdict-links" data-astro-cid-leljebqj> <a href="https://github.com/MemPalace/mempalace/pull/1864" target="_blank" rel="noopener" data-astro-cid-leljebqj>근거 1 ↗</a> </span> </div>  </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：mempalace v3.6.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">mempalace v3.6.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="223.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no first-class</text>
+<text x="225.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">full 36-tool M</text>
+<text x="225.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="253.8" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="295.7" cy="70" r="5" fill="var(--live)"/>
+<text x="267.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="267.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no CLI command</text>
+<text x="297.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="267.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">new CLI comman</text>
+<text x="297.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1894, #1895</text>
+<rect x="325.7" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="367.5" cy="70" r="5" fill="var(--live)"/>
+<text x="339.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="339.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no per-project</text>
+<text x="369.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="339.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">exclude_patter</text>
+<text x="369.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1953</text>
+<rect x="397.5" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="439.4" cy="70" r="5" fill="var(--live)"/>
+<text x="411.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ingestion</text>
+<text x="411.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">incorrect --li</text>
+<text x="441.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="411.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">corrected --li</text>
+<text x="441.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1953</text>
+<rect x="469.4" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="511.2" cy="70" r="5" fill="var(--live)"/>
+<text x="483.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LaTeX ing</text>
+<text x="483.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no .tex/.bib s</text>
+<text x="513.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="483.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">.tex and .bib </text>
+<text x="513.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1901</text>
+<rect x="541.2" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="583.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="555.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="555.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no temporal bo</text>
+<text x="585.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="555.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">gains since/be</text>
+<text x="585.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1890, #1891</text>
+<rect x="613.1" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="654.9" cy="70" r="5" fill="var(--live)"/>
+<text x="627.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="627.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no atomic fact</text>
+<text x="656.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="627.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">closes an open</text>
+<text x="656.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1913</text>
+<rect x="684.9" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="726.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="698.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">remote HT</text>
+<text x="698.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">non-loopback H</text>
+<text x="728.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="698.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">non-loopback H</text>
+<text x="728.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1859</text>
+<rect x="756.8" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="798.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="770.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">repair --</text>
+<text x="770.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no clean final</text>
+<text x="800.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="770.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">requires a cle</text>
+<text x="800.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2017</text>
+<rect x="828.6" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="870.5" cy="70" r="5" fill="var(--live)"/>
+<text x="842.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">checkpoin</text>
+<text x="842.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">every checkpoi</text>
+<text x="872.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="842.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">preserves the </text>
+<text x="872.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2023, #2034</text>
+<rect x="900.5" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="942.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="914.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP tool </text>
+<text x="914.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fewer tools</text>
+<text x="944.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="914.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">36 tools</text>
+<rect x="972.3" y="54" width="59.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="986.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="986.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1044.2" y="54" width="59.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1058.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">deploymen</text>
+<text x="1058.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">remote/te</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no secure remo</text>
+<text x="247.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">secure-by-defa</text>
+<text x="247.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="275.4" y="186" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="289.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP initi</text>
+<text x="289.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">initialize wai</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="289.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stdio answers </text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1987, #1911</text>
+<rect x="368.8" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="202" r="5" fill="var(--live)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">conversat</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">mined sessions</text>
+<text x="434.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">precision-bias</text>
+<text x="434.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1894, #1895</text>
+<rect x="462.2" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--live)"/>
+<text x="476.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">authored_</text>
+<text x="476.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no transcript-</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">idempotent dry</text>
+<text x="527.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1890, #1891</text>
+<rect x="555.6" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">daemon wr</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no consistent </text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">shared policy </text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2027</text>
+<rect x="649.0" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">recovery </text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">writer leases </text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">self-heals wri</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1930, #1960</text>
+<rect x="742.4" y="186" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="805.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">search ra</text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no recency tie</text>
+<text x="807.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">exact hybrid-s</text>
+<text x="807.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1890, #1891</text>
+<rect x="835.8" y="186" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--accent)"/>
+<text x="849.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">temporal </text>
+<text x="849.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no half-open i</text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="849.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">half-open inte</text>
+<text x="901.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1913, #1914</text>
+<rect x="929.2" y="186" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ingestion</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="186" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">checkpoin</text>
+<text x="1036.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP serve</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stdio-only ser</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">full MCP surfa</text>
+<text x="257.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--live)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">bearer to</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no token auth </text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">required for n</text>
+<text x="361.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Milvus ba</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no Milvus supp</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in backend</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1899</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FTS5 repa</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no auto-heal o</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">auto-heals iso</text>
+<text x="569.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1930, #1960</text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">structura</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no entity extr</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">precision-bias</text>
+<text x="672.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1894, #1895</text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LaTeX par</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no .tex/.bib p</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">.tex and .bib </text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1901</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">supersede</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no atomic fact</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">supersede() cl</text>
+<text x="880.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1913</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qdrant/pg</text>
+<text x="922.4" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">embedding</text>
+<text x="1026.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, ind</text>
+<rect x="182.0" y="450" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">storage b</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">existing backe</text>
+<text x="270.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">new opt-in mil</text>
+<text x="270.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1899</text>
+<rect x="298.8" y="450" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="312.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qdrant me</text>
+<text x="312.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">client-side me</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="312.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">server-side fa</text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1868, #1898</text>
+<rect x="415.5" y="450" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pgvector </text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">metadata-only </text>
+<text x="504.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">metadata-only </text>
+<text x="504.2" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1892</text>
+<rect x="532.2" y="450" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="546.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">drawer re</text>
+<text x="546.2" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no authored_at</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="546.2" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">authored_at pr</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1890, #1891</text>
+<rect x="649.0" y="450" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">generated</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no token stora</text>
+<text x="737.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">tokens stored </text>
+<text x="737.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="765.8" y="450" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--live)"/>
+<text x="779.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SQLite in</text>
+<text x="779.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unbounded atom</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">bounded atomic</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1930, #1960, #2017</text>
+<rect x="882.5" y="450" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FTS5 inde</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="450" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">palace co</text>
+<text x="1013.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Substantial release: secure remote serving, opt-in Milvus backend, temporal KG semantics, and resilient recovery make it a must-upgrade for remote operators, large-palace users, and KG consumers, while local single-process users can reasonably skip though hardening fixes are low-risk wins.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body" data-astro-cid-leljebqj><h1>멤팰리스 v3.6.0</h1>
+<h2>하이라이트</h2>
+<ul>
+<li><strong>보안 원격/팀 서비스는 이제 최고 수준입니다</strong> — <code>mempalace serve</code>는 안전한 기본값을 사용하여 HTTP를 통해 전체 36개 도구 MCP 표면을 노출합니다. 비루프백 바인딩에는 전달자 토큰이 필요하고 생성된 토큰은 제한적인 권한으로 저장되며 argv가 아닌 하위 환경을 통해 전달되며 기본 TLS 1.2+가 지원되며 <code>--read-only</code>는 모두 변형 도구를 숨기고 거부합니다. Docker Compose, systemd 및 env 템플릿이 포함되어 있습니다(#1877, #1897, #1900). <strong>마이그레이션:</strong> 이제 명시적으로 재정의되지 않는 한 루프백이 아닌 HTTP에는 토큰이 필요하므로(#1859) 기존 원격 배포에서는 의도적으로 인증을 추가하거나 선택 해제해야 합니다.</li>
+<li><strong>새로운 옵트인 <code>milvus</code> 스토리지 백엔드</strong> — 선택적 종속성 추가(#1899) 뒤에 COSINE 벡터 검색, 새 컬렉션에 대한 기본 BM25 어휘 검색, 네임스페이스 격리 및 대상 불일치 보호 기능을 통해 Milvus Lite, 자체 호스팅 Milvus 및 Zilliz Cloud를 지원합니다. 이는 강제 마이그레이션이 아닌 새로운 선택입니다. 관리형 스토리지 경로를 내장하려는 경우 관련이 있고 그렇지 않은 경우 건너뛸 수 있습니다.</li>
+<li><strong>시간적 사실 및 대화 연대기 변경 쿼리 의미</strong> — <code>supersede()</code> / <code>mempalace_kg_supersede</code>는 하나의 공유 순간에 공개 사실을 닫고 후속 사실을 엽니다. 시간 쿼리는 이제 날짜 전용 사실(#1913, #1914)에 대해 하루 종일 의미 체계를 유지하면서 타임스탬프 정밀도로 반 개방 간격을 사용하므로 범위 논리를 사용하는 KG 소비자는 경계 동작을 확인해야 합니다. <code>authored_at</code>는 최신 순위 분류를 통해 검색 결과의 기록 시간을 보존합니다. 마이그레이션은 다시 포함하지 않고 기존 궁전을 업데이트하는 멱등성, 테스트 실행 우선 백필(#1890, #1891)이며 <code>mempalace_list_drawers</code>는 <code>since</code> / <code>before</code> 경계를 얻습니다.</li>
+<li><strong>대규모 시작, 메타데이터 및 복구가 훨씬 더 안전해집니다</strong> — 시작 프리플라이트가 백그라운드에서 실행되고 동시 도구가 하나의 평결(#1987, #1911)을 공유하는 동안 stdio는 즉시 <code>initialize</code>에 응답합니다. Qdrant 메타데이터 수는 서버 측 패싯(#1868, #1898)을 사용하고 pgVector 메타데이터 전용 가져오기에서는 문서 페이로드를 생략합니다(#1892). 복구는 손상되지 않은 콘텐츠에서 격리된 FTS5 손상을 자동 복구하고, 원자성 SQLite 검사를 제한하고, 읽기 전용 래칭 서버(#1930, #1960) 대신 쓰기기 임대를 자체 복구하며, <code>repair --mode from-sqlite</code>에는 이제 깨끗한 최종 <code>PRAGMA quick_check</code>(#2017)가 필요합니다. FTS5 수리 및 임대 수정은 로컬 사용자에게도 업그레이드가 필요한 강력한 이유입니다.</li>
+<li><strong>원격/팀 운영자, 대규모 궁전 사용자 및 변화하는 사실로 인해 KG 소비자를 위한 업그레이드 가치</strong> — <code>mempalace.yaml</code>의 <code>exclude_patterns</code>(수정된 <code>--limit</code> 의미론과 함께)(#1953), <code>.tex</code>/<code>.bib</code> LaTeX 적용 범위(#1901) 및 다음을 통해 노출되는 채굴된 세션 복도 파생을 통해 수집도 심화됩니다. <code>mempalace hallways</code>(#1894, #1895). 안정적인 사실이 있고 원격 요구가 없는 단일 프로세스 로컬 사용자는 합리적으로 건너뛸 수 있지만 강화 및 복구 수정은 위험도가 낮습니다. 이는 무작동, 태그 재지정 또는 메타데이터 전용 변경이 아닌 실질적인 릴리스입니다.</li>
+</ul>
+<h2>v3.6.0 — 안전한 원격 서비스, 임시 사실 및 탄력적인 복구</h2>
+<p>이번 릴리스를 통해 MemPalace는 단일 로컬 프로세스를 넘어 훨씬 더 쉽게 작동할 수 있게 되었으며, 동시에 수명이 긴 궁전을 보호하는 보장도 강화되었습니다. 새로운 기본 보안 <code>mempalace serve</code> 경로는 TLS 및 읽기 전용 적용을 통해 인증된 원격 및 팀 배포를 지원합니다. 옵트인 Milvus 백엔드는 내장형, 자체 호스팅 및 관리형 스토리지 옵션을 추가합니다. 원자 지식 그래프 대체는 변화하는 사실에 정확한 시간적 경계를 제공합니다. 대화 연대기, 마이닝 세션 그래프 파생, 프로젝트 제외 및 LaTeX 적용 범위는 수집을 심화하는 동시에 시작, 메타데이터 및 복구 작업은 대규모 궁전을 더 빠르고 안전하게 만듭니다. 이제 MCP 표면은 <strong>36개 도구</strong>로 구성됩니다.</p>
+<h3>기능</h3>
+<ul>
+<li><strong>턴키 보안 원격/팀 서버.</strong> <code>mempalace serve</code>는 보안 기본값을 사용하여 HTTP를 통해 전체 MCP 표면을 노출합니다. 비루프백 바인딩에는 전달자 토큰이 필요하고 생성된 토큰은 제한적인 권한으로 저장되며 argv가 아닌 하위 환경을 통해 전달되며 기본 TLS 1.2+가 지원되며 <code>--read-only</code>는 모두 변형 도구를 숨기고 거부합니다. Docker Compose, systemd 및 환경 템플릿이 포함되어 있습니다. (#1877, #1897, #1900)</li>
+<li><strong>Milvus 스토리지 백엔드.</strong> 새로운 옵트인 <code>milvus</code> 백엔드는 COSINE 벡터 검색, 새 컬렉션에 대한 기본 BM25 어휘 검색, 네임스페이스 격리, 대상 불일치 보호 및 선택적 종속성 추가 기능을 통해 Milvus Lite, 자체 호스팅 Milvus 및 Zilliz Cloud를 지원합니다. (#1899)</li>
+<li><strong>원자적 지식 그래프 사실 대체.</strong> <code>supersede()</code> / <code>mempalace_kg_supersede</code>는 공개 사실을 닫고 한 공유 순간에 후속 사실을 엽니다. 시간 쿼리는 날짜 전용 사실에 대해 하루 종일 의미 체계를 유지하면서 타임스탬프 정밀도로 반 개방 간격을 사용합니다. (#1913)</li>
+<li><strong>대화 연대순이 보존됩니다.</strong> 서랍은 녹취록 시간을 <code>authored_at</code>로 유지하고, 검색 결과에 이를 노출하며, 정확한 하이브리드 점수 동점은 최근에 작성된 콘텐츠를 선호하고, 멱등성 테스트 실행 우선 백필은 다시 포함하지 않고 기존 궁전을 업데이트합니다. <code>mempalace_list_drawers</code>는 또한 <code>since</code> / <code>before</code> 범위를 얻습니다. (#1890, #1891)</li>
+<li><strong>마이닝된 세션은 연관 그래프를 채웁니다.</strong> 정밀도 편향 구조 추출기는 코드 기호, URL, 경로 및 정규 식별자를 서랍 엔터티로 기록합니다. 대화 마이닝은 새로운 <code>mempalace hallways</code> CLI 명령에 의해 노출된 복도에서 파생됩니다. (#1894, #1895)</li>
+<li>수정된 <code>--limit</code> 의미 체계를 변경하지 않고 <code>mempalace.yaml</code>의 <code>exclude_patterns</code>를 통한 <strong>프로젝트별 마이닝 제외</strong>. (#1213, #1953)</li>
+<li><code>.tex</code> 및 <code>.bib</code> 산문 소스에 대한 <strong>LaTeX 프로젝트 적용 범위</strong>. (#1901)</li>
+<li><strong>공유 데몬 쓰기 라우팅 정책</strong>은 쓰기 가능 client를 로컬 데몬으로 라우팅하기 위한 하나의 일관된 정책 이음매를 제공합니다. (#2027)</li>
+<li><strong>체크포인트 작성자 속성</strong>은 이제 모든 체크포인트 서랍을 <code>checkpoint</code>로 하드 코딩하는 대신 파일링 에이전트를 보존합니다. (#2023, #2034)</li>
+</ul>
+<h3>성능</h3>
+<ul>
+<li><strong>MCP 초기화는 더 이상 궁전 전체의 무결성 작업을 기다리지 않습니다.</strong> stdio는 시작 프리플라이트가 백그라운드에서 실행되는 동안 즉시 <code>initialize</code>에 응답합니다. 동시 도구는 작업을 복제하는 대신 동일한 판정에 참여합니다. 대규모 궁전 시작 SQLite 프로브는 제한되어 있지만 수리 전 비행은 엄격하게 유지됩니다. (#1911, #1987)</li>
+<li><strong>Qdrant 메타데이터 계산은 모든 기록을 가져오고 집계하는 대신 서버 측 패싯을 사용합니다</strong>. 임베딩 래퍼는 패싯 및 대량 메타데이터 기능을 올바르게 전달합니다. (#1868, #1898)</li>
+<li><strong>pgVector 메타데이터 전용 가져오기는 문서 페이로드를 생략</strong>하여 전송 및 디코딩 작업을 줄입니다. (#1892)</li>
+</ul>
+<h3>버그 수정</h3>
+<ul>
+<li><strong>크로마 복구는 파생 인덱스 손상과 데이터 손실을 구별합니다.</strong> 유효한 전체 계층 0 HNSW 세그먼트는 더 이상 반복적으로 격리되지 않습니다. 격리된 FTS5 손상은 복구 중 및 마이닝 후에 손상되지 않은 콘텐츠에서 재구성됩니다. 내장된 NUL 바이트는 ChromaDB에 도달하기 전에 삭제됩니다. (#1716, #1872, #1878, #1927, #1928)</li>
+<li><strong>SQLite 복구는 제한적이고 원자적이며 정직합니다.</strong> 무결성 검사는 일시적인 기록기 경합을 기다립니다. 복구 아카이브는 원자 이름 변경을 사용합니다. <code>repair --mode from-sqlite</code>는 FTS5, 진공을 재구성하고 깨끗한 최종 <code>PRAGMA quick_check</code>가 필요합니다. 정리 실패는 거짓 성공을 인쇄하는 대신 0이 아닌 값을 반환합니다. (#1945, #2015, #2017)</li>
+<li><strong>CLI 검색은 ChromaDB를 열기 전에 HNSW 분기를 확인</strong>하여 손상된 궁전을 SQLite BM25로 직접 라우팅하는 동시에 정상적인 경로와 Chroma가 아닌 백엔드를 정상적인 경로에 남겨둡니다. (#2016)</li>
+<li><strong>작성기 임대는 읽기 전용 서버 대신 복구됩니다.</strong> 거부된 기록기는 피어 종료 후 다시 시도하고 승격됩니다. 상태는 작가 임대를 획득할 수 없습니다. 재진입 보유자는 중단을 통해 석방됩니다. <code>checkpoint</code> 및 <code>delete_by_source</code>는 돌연변이로 올바르게 분류됩니다. (#1923, #1930, #1934, #1960, #1970, #1971)</li>
+<li><strong>상태는 실제로 실행된 검사만 보고합니다.</strong> 비 Chroma 백엔드는 Chroma SQLite 무결성을 적용할 수 없는 것으로 표시합니다. (#1931, #1946)</li>
+<li><strong>대화 기록은 변경 가능한 것으로 처리됩니다.</strong> 추가되거나 다시 작성된 세션은 수정 시간에 따라 제거되고 다시 보관되며, Claude Code <code>tool-results/</code> 사이드카는 검색에서 제외됩니다. (#1957, #2010)</li>
+<li><strong>명시적인 궁전 선택 범위는 그래프 상태를 파생</strong>하므로 광산 복도와 터널은 선택된 <code>--palace</code> 옆에 유지됩니다. (#2018)</li>
+<li><strong>원격 및 로컬 서버 강화.</strong> 비루프백 HTTP에는 명시적으로 재정의되지 않는 한 토큰이 필요합니다. 공급자 프로브는 선택 전에 주변 외부 키를 재사용할 수 없습니다. 후크 기록 및 파일 복사/복구 경로는 더 엄격한 검증을 받습니다. MCP를 가져오면 더 이상 루트 로깅이 방해받지 않습니다. HTTP는 궁전 자물쇠를 안전하게 다시 입력합니다. 루틴 연결 해제는 더 이상 역추적을 내보내지 않습니다. (#1859, #1860, #1864, #1885, #2003, #2004)</li>
+<li><strong>마이닝 및 구성 정확성.</strong> 크기가 큰 파일은 시각적으로 경고하고, 구성된 <code>~</code> 경로는 일관되게 확장되며, 윙 슬러그는 특수 문자를 처리하고, Windows 백그라운드 프로세스는 콘솔 플래시를 방지합니다. (#923, #1852, #1857, #1863, #1865)</li>
+<li><strong>Windows <code>.gitignore</code> 처리에서는 UTF-8을 명시적으로 사용하여</strong> 로케일에 따른 오류를 방지합니다. (#1648)</li>
+<li><strong>L1 깨우기 기능은 중요도가 일치하는 최신 순간을 선호합니다</strong>. (#1630)</li>
+<li><strong>백엔드 감지에는 SQLite 매직 헤더가 필요합니다</strong>, 관련 없는 파일이 궁전으로 오인되는 것을 방지합니다. (#1893, #1896)</li>
+</ul>
+<h3>문서</h3>
+<ul>
+<li>스토리지 백엔드 구성 참조, 원격/팀 서버 배포 가이드, <code>authored_at</code> 마이그레이션 지침을 추가하고 전체 36개 도구 MCP 표면에 대한 OpenClaw 통합을 새로 고쳤습니다. (#1719, #1877, #1890, #1904, #1905)</li>
+</ul>
+<h3>내부</h3>
+<ul>
+<li>확장된 WAL 충돌 안전, 멱등성 및 수정 경로 적용 범위 업데이트된 GitHub 액션 및 러프; Ruff 0.15.20 및 Python 3.9 종속성 마커에 대한 <code>uv.lock</code> 드리프트를 복구했습니다. (#1869)
+이번 출시에 기여해주신 모든 분들께 깊은 감사를 드립니다. 기여자와 최초 기여자는 아래에 표시됩니다.</li>
+</ul>
+<h2>변경된 사항</h2>
+<ul>
+<li>수정: https://github.com/MemPalace/mempalace/pull/1864의 @igorls를 통해 로컬 가드 및 파일 처리를 강화합니다.</li>
+<li>테스트(wal): https://github.com/MemPalace/mempalace/pull/1869의 @arnoldwender가 WAL 충돌 안전, 멱등성 설정 및 수정 에지 경로를 다룹니다.</li>
+<li>수정: https://github.com/MemPalace/mempalace/pull/1857에서 @eldar702의 후크 마이너(#1783)와 일치하도록 CREATE_NO_WINDOW를 사용하여 데몬을 생성합니다.</li>
+<li>수정(cli): https://github.com/MemPalace/mempalace/pull/1670에 @jsiu93의 복구 재구축 인덱스 별칭을 추가합니다.</li>
+<li>https://github.com/MemPalace/mempalace/pull/1852의 @tp9imka가 슬러그 특수 문자를 수정/윙합니다.</li>
+<li>수정(후크): https://github.com/MemPalace/mempalace/pull/1863의 @davidfi01을 통해 Windows의 _mine_sync 비데몬 경로에서 conhost 창 숨기기</li>
+<li>수정: https://github.com/MemPalace/mempalace/pull/1865의 @joesebastian6079가 구성 파일에서 읽을 때 Palace_path에서 물결표를 확장합니다.</li>
+<li>수정(chroma): https://github.com/MemPalace/mempalace/pull/1872의 @igorls를 통해 유효한 모든 계층 0 HNSW 세그먼트(#1716) 격리를 중지합니다.</li>
+<li>수정(수리): https://github.com/MemPalace/mempalace/pull/1878의 @igorls에 의해 격리된 FTS5 반전 인덱스 손상(#1596)을 자동 복구합니다.</li>
+<li>수정(mcp): https://github.com/MemPalace/mempalace/pull/1885의 @mvalentsev에 의해 가져오기 시 호스트 앱 루트 로거 클로버링 중지(#1860)</li>
+<li>수정(레이어): 최신성(filed_at)별로 L1 깨우기를 주문하여 https://github.com/MemPalace/mempalace/pull/1630에서 @davidglidden의 최신 순간을 표시합니다.</li>
+<li>수정(cli): https://github.com/MemPalace/mempalace/pull/1648의 @ALaDingAhmad가 초기화에서 .gitignore를 읽고 쓸 때 UTF-8을 강제 적용합니다.</li>
+<li>잡일(deps): https://github.com/MemPalace/mempalace/pull/1882의 @dependentabot[bot]에 의해 6에서 7까지의 범프 작업/체크아웃</li>
+<li>잡일(deps): https://github.com/MemPalace/mempalace/pull/1880의 @dependentabot[bot]에 의해 docker/setup-qemu-action을 3에서 4로 범프</li>
+<li>잡일(deps): https://github.com/MemPalace/mempalace/pull/1881의 @dependentabot[bot]에 의해 docker/setup-buildx-action을 3에서 4로 범프</li>
+<li>잡일(deps-dev): https://github.com/MemPalace/mempalace/pull/1883의 @dependentabot[bot]에 의해 0.15.18에서 0.15.20로 범프 러프</li>
+<li>수정(백엔드): https://github.com/MemPalace/mempalace/pull/1896의 @messelink에 의해 크로마 + sqlite_exact 감지()(#1893)에 대한 SQLite 매직 헤더가 필요합니다.</li>
+<li>수정(pgVector): https://github.com/MemPalace/mempalace/pull/1892의 @messelink에 의한 메타데이터 전용 가져오기(#1840 후속 조치)에 대한 문서 열 건너뛰기</li>
+<li>feat(convo): https://github.com/MemPalace/mempalace/pull/1890의 @JosefAschauer가 작성한 녹취록에서 작성된 타임스탬프를 보존합니다.</li>
+<li>수정(palace): HTTP 전송이 https://github.com/MemPalace/mempalace/pull/1859의 @trongnguyenbinh에 의해 작성될 수 있도록 프로세스 전체의mine_palace_lock 재진입</li>
+<li>feat(mcp): https://github.com/MemPalace/mempalace/pull/1891의 @mvalentsev가 list_drawers(#1128)에 이후/이전 날짜 필터를 추가합니다.</li>
+<li>위업: https://github.com/MemPalace/mempalace/pull/1868에서 @Prayaksh의 Qdrant 서버측 패싯을 사용하여 메타데이터 계산 최적화</li>
+<li>feat(graph): https://github.com/MemPalace/mempalace/pull/1895의 @JosefAschauer가 채굴한 세션에서 연관 그래프를 자동으로 채웁니다.</li>
+<li>문서(가이드): https://github.com/MemPalace/mempalace/pull/1897의 @igorls가 작성한 원격/팀 서버 배포 가이드(#1877)</li>
+<li>feat(serve): https://github.com/MemPalace/mempalace/pull/1900의 @igorls가 제공하는 턴키 보안 원격 MCP 서버(#1877)</li>
+<li>docs(config): https://github.com/MemPalace/mempalace/pull/1904에 @igorls의 스토리지 백엔드 구성 참조 추가</li>
+<li>수정(문서): 넓은 테이블 레이아웃 — clipping 중지, https://github.com/MemPalace/mempalace/pull/1905의 @igorls로 백엔드 테이블 맞추기</li>
+<li>위업: https://github.com/MemPalace/mempalace/pull/1901의 @messelink를 통해 LaTeX(.tex, .bib)를 읽기 및 산문 확장에 추가하세요.</li>
+<li>문서(openclaw): https://github.com/MemPalace/mempalace/pull/1719의 @raman325가 제공하는 8개의 최신 MCP 도구로 SKILL.md를 따라잡으세요.</li>
+<li>수정: 읽기 전용 모드에서 https://github.com/MemPalace/mempalace/pull/1930의 @yusefhaddad가 작성한 _MUTATING_TOOLS의 체크포인트 및 delete_by_source가 누락되었습니다.</li>
+<li>수정(광산): 파일이 https://github.com/MemPalace/mempalace/pull/924의 @mvalentsev에 의해 MAX_FILE_SIZE(#923)를 초과할 때 경고를 기록합니다.</li>
+<li>수정(백엔드): https://github.com/MemPalace/mempalace/pull/1898의 @messelink를 통해 EmbeddingCollection에서 Facet_counts + get_all_metadata를 전달합니다.</li>
+<li>수정: https://github.com/MemPalace/mempalace/pull/1911의 @trek-e에 의한 대형 궁전에서 시작 SQLite 무결성 검사 건너뛰기(MCP 핸드셰이크 차단 해제)</li>
+<li>수정: 포함된 NUL 바이트가 https://github.com/MemPalace/mempalace/pull/1929의 @jrzmurray를 통해 ChromaDB에 도달하기 전에 삭제합니다.</li>
+<li>수정: 간격 기준 반 개방 + https://github.com/MemPalace/mempalace/pull/1914에서 @ggettert에 의해 KG 경계 이중 계산을 종료하기 위한 supersede()</li>
+<li>[codex] https://github.com/MemPalace/mempalace/pull/1934에서 @igorls에 의한 작가 임대 분류 상태 수정</li>
+<li>수정(mcp): https://github.com/MemPalace/mempalace/pull/1946의 @mvalentsev가 크로마가 아닌 백엔드에 sqlite_integrity를 적용할 수 없음으로 표시(#1931)</li>
+<li>fix(convo_miner): https://github.com/MemPalace/mempalace/pull/1957의 @jrzmurray에 의해 성적표를 불변이 아닌 가변으로 처리합니다.</li>
+<li>수정(mcp): https://github.com/MemPalace/mempalace/pull/1960의 @Evgen197310에 의해 평생 읽기 전용 래치 대신 자체 복구 작가 임대</li>
+<li>수정(수리): https://github.com/MemPalace/mempalace/pull/1945의 @KeilerHirsch가 만든 quitil.move가 아닌 내부 아카이브에 os.rename을 사용합니다.</li>
+<li>https://github.com/MemPalace/mempalace/pull/1899에 @zc277584121로 Milvus 스토리지 백엔드 추가</li>
+<li>스타일(테스트): https://github.com/MemPalace/mempalace/pull/1965의 @Evgen197310에 의해 #1960에 의해 왼쪽 빨간색 러프 형식 검사 수정</li>
+<li>위업: https://github.com/MemPalace/mempalace/pull/1953의 @jrzmurray가 mempalace.yaml(#1213의 리베이스)에exclude_patterns 구성 키를 추가합니다.</li>
+<li>수정(palace): https://github.com/MemPalace/mempalace/pull/1971의 @mvalentsev가 만든 릴리스(#1970)와mine_palace_lock 홀더 세트 업데이트를 연결합니다.</li>
+<li>수정(convo_miner): Claude Code를 채굴하지 마세요. tool-results/ dirs — 원시 도구 덤프가 https://github.com/MemPalace/mempalace/pull/2010의 @KeilerHirsch에 의해 궁전에 넘쳐납니다.</li>
+<li>fix(mcp): 즉시 초기화 응답 — https://github.com/MemPalace/mempalace/pull/1987의 @KeilerHirsch가 백그라운드 스레드에서 시작 프리플라이트를 실행합니다.</li>
+<li>광산: https://github.com/MemPalace/mempalace/pull/1928에서 @jrzmurray가 수동으로 복구하도록 강제하는 대신 격리된 FTS5 손상을 자동으로 복구합니다.</li>
+<li>수정(mcp): HTTP client가 https://github.com/MemPalace/mempalace/pull/2004의 @mvalentsev에 의해 중간 응답(#2003) 연결을 끊을 때 역추적을 기록하지 않습니다.</li>
+<li>수정(수리): https://github.com/MemPalace/mempalace/pull/2015에서 @igorls에 의한 일시적인 SQLite 경합을 기다립니다.</li>
+<li>수정(검색자): https://github.com/MemPalace/mempalace/pull/2016의 @igorls에 의해 Chroma가 열리기 전에 CLI 발산을 보호합니다.</li>
+<li>수정(수리): https://github.com/MemPalace/mempalace/pull/2017에서 @igorls의 깨끗한 SQLite 복구 마무리가 필요합니다.</li>
+<li>수정: 범위 파생 그래프 상태를 https://github.com/MemPalace/mempalace/pull/2018의 @igorls에 의한 명시적 궁전으로 지정</li>
+<li>잡일(출시): 3.6.0 by @igorls in https://github.com/MemPalace/mempalace/pull/2019</li>
+<li>집안일: https://github.com/MemPalace/mempalace/pull/2022의 @igorls가 3.6.0 이전 개발에 주요 핫픽스를 동기화합니다.</li>
+<li>수정(mcp): https://github.com/MemPalace/mempalace/pull/2034의 @mvalentsev에 의해 mempalace_checkpoint(#2023)에서 에이전트 속성을 유지합니다.</li>
+<li>feat(routing): https://github.com/MemPalace/mempalace/pull/2027에 @fatkobra의 공유 데몬 쓰기 라우팅 정책을 추가합니다.</li>
+<li>v3.6.0 출시 — https://github.com/MemPalace/mempalace/pull/2020의 @igorls를 통해 개발을 메인으로 승격</li>
+</ul>
+<h2>새로운 기여자</h2>
+<ul>
+<li>@tp9imka가 https://github.com/MemPalace/mempalace/pull/1852에 첫 번째 기여를 했습니다.</li>
+<li>@davidfi01이 https://github.com/MemPalace/mempalace/pull/1863에 첫 번째 기여를 했습니다.</li>
+<li>@joesebastian6079가 https://github.com/MemPalace/mempalace/pull/1865에 첫 번째 기여를 했습니다.</li>
+<li>@davidglidden이 https://github.com/MemPalace/mempalace/pull/1630에 처음으로 기여했습니다.</li>
+<li>@ALaDingAhmad가 https://github.com/MemPalace/mempalace/pull/1648에 첫 번째 기여를 했습니다.</li>
+<li>@JosefAschauer가 https://github.com/MemPalace/mempalace/pull/1890에 첫 번째 기여를 했습니다.</li>
+<li>@tronnguyenbinh가 https://github.com/MemPalace/mempalace/pull/1859에 첫 번째 기여를 했습니다.</li>
+<li>@Prayaksh가 https://github.com/MemPalace/mempalace/pull/1868에 첫 번째 기여를 했습니다.</li>
+<li>@raman325가 https://github.com/MemPalace/mempalace/pull/1719에 첫 번째 기여를 했습니다.</li>
+<li>@yusefhaddad가 https://github.com/MemPalace/mempalace/pull/1930에 첫 번째 기여를 했습니다.</li>
+<li>@jrzmurray가 https://github.com/MemPalace/mempalace/pull/1929에 첫 번째 기여를 했습니다.</li>
+<li>@Evgen197310이 https://github.com/MemPalace/mempalace/pull/1960에 첫 번째 기여를 했습니다.</li>
+<li>@KeilerHirsch는 https://github.com/MemPalace/mempalace/pull/1945에서 첫 번째 기여를 했습니다.</li>
+<li>@zc277584121이 https://github.com/MemPalace/mempalace/pull/1899에 첫 번째 기여를 했습니다.
+<strong>전체 Changelog</strong>: https://github.com/MemPalace/mempalace/compare/v3.5.0...v3.6.0</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>출처</strong> <a href="https://github.com/MemPalace/mempalace">MemPalace/mempalace</a> · <code>v3.6.0</code> · 2026-07-17 · <a href="https://github.com/MemPalace/mempalace/releases/tag/v3.6.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>mempalace v3.6.0</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：mempalace v3.6.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">mempalace v3.6.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="223.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no first-class</text>
+<text x="225.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">full 36-tool M</text>
+<text x="225.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="253.8" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="295.7" cy="70" r="5" fill="var(--live)"/>
+<text x="267.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="267.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no CLI command</text>
+<text x="297.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="267.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">new CLI comman</text>
+<text x="297.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1894, #1895</text>
+<rect x="325.7" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="367.5" cy="70" r="5" fill="var(--live)"/>
+<text x="339.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="339.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no per-project</text>
+<text x="369.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="339.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">exclude_patter</text>
+<text x="369.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1953</text>
+<rect x="397.5" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="439.4" cy="70" r="5" fill="var(--live)"/>
+<text x="411.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ingestion</text>
+<text x="411.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">incorrect --li</text>
+<text x="441.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="411.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">corrected --li</text>
+<text x="441.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1953</text>
+<rect x="469.4" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="511.2" cy="70" r="5" fill="var(--live)"/>
+<text x="483.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LaTeX ing</text>
+<text x="483.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no .tex/.bib s</text>
+<text x="513.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="483.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">.tex and .bib </text>
+<text x="513.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1901</text>
+<rect x="541.2" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="583.1" cy="70" r="5" fill="var(--accent)"/>
+<text x="555.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="555.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no temporal bo</text>
+<text x="585.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="555.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">gains since/be</text>
+<text x="585.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1890, #1891</text>
+<rect x="613.1" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="654.9" cy="70" r="5" fill="var(--live)"/>
+<text x="627.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="627.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no atomic fact</text>
+<text x="656.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="627.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">closes an open</text>
+<text x="656.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1913</text>
+<rect x="684.9" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="726.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="698.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">remote HT</text>
+<text x="698.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">non-loopback H</text>
+<text x="728.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="698.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">non-loopback H</text>
+<text x="728.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1859</text>
+<rect x="756.8" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="798.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="770.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">repair --</text>
+<text x="770.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no clean final</text>
+<text x="800.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="770.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">requires a cle</text>
+<text x="800.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2017</text>
+<rect x="828.6" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="870.5" cy="70" r="5" fill="var(--live)"/>
+<text x="842.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">checkpoin</text>
+<text x="842.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">every checkpoi</text>
+<text x="872.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="842.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">preserves the </text>
+<text x="872.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2023, #2034</text>
+<rect x="900.5" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="942.3" cy="70" r="5" fill="var(--accent)"/>
+<text x="914.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP tool </text>
+<text x="914.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fewer tools</text>
+<text x="944.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="914.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">36 tools</text>
+<rect x="972.3" y="54" width="59.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="986.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">mempalace</text>
+<text x="986.3" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1044.2" y="54" width="59.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1058.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">deploymen</text>
+<text x="1058.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">remote/te</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no secure remo</text>
+<text x="247.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">secure-by-defa</text>
+<text x="247.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="275.4" y="186" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="289.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP initi</text>
+<text x="289.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">initialize wai</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="289.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">stdio answers </text>
+<text x="340.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1987, #1911</text>
+<rect x="368.8" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="202" r="5" fill="var(--live)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">conversat</text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">mined sessions</text>
+<text x="434.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">precision-bias</text>
+<text x="434.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1894, #1895</text>
+<rect x="462.2" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--live)"/>
+<text x="476.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">authored_</text>
+<text x="476.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no transcript-</text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">idempotent dry</text>
+<text x="527.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1890, #1891</text>
+<rect x="555.6" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">daemon wr</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no consistent </text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">shared policy </text>
+<text x="621.0" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#2027</text>
+<rect x="649.0" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">recovery </text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">writer leases </text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">self-heals wri</text>
+<text x="714.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1930, #1960</text>
+<rect x="742.4" y="186" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="805.8" cy="202" r="5" fill="var(--accent)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">search ra</text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no recency tie</text>
+<text x="807.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">exact hybrid-s</text>
+<text x="807.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1890, #1891</text>
+<rect x="835.8" y="186" width="81.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--accent)"/>
+<text x="849.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">temporal </text>
+<text x="849.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no half-open i</text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="849.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">half-open inte</text>
+<text x="901.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1913, #1914</text>
+<rect x="929.2" y="186" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ingestion</text>
+<text x="943.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1022.6" y="186" width="81.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1036.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">checkpoin</text>
+<text x="1036.6" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MCP serve</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">stdio-only ser</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">full MCP surfa</text>
+<text x="257.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="285.8" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--live)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">bearer to</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no token auth </text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">required for n</text>
+<text x="361.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="389.6" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Milvus ba</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no Milvus supp</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">opt-in backend</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1899</text>
+<rect x="493.3" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FTS5 repa</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no auto-heal o</text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">auto-heals iso</text>
+<text x="569.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1930, #1960</text>
+<rect x="597.1" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">structura</text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no entity extr</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">precision-bias</text>
+<text x="672.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1894, #1895</text>
+<rect x="700.9" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LaTeX par</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no .tex/.bib p</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">.tex and .bib </text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1901</text>
+<rect x="804.7" y="318" width="91.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">supersede</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no atomic fact</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">supersede() cl</text>
+<text x="880.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1913</text>
+<rect x="908.4" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qdrant/pg</text>
+<text x="922.4" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1012.2" y="318" width="91.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">embedding</text>
+<text x="1026.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage, ind</text>
+<rect x="182.0" y="450" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">storage b</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">existing backe</text>
+<text x="270.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">new opt-in mil</text>
+<text x="270.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1899</text>
+<rect x="298.8" y="450" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="312.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Qdrant me</text>
+<text x="312.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">client-side me</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="312.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">server-side fa</text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1868, #1898</text>
+<rect x="415.5" y="450" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="502.2" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pgvector </text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">metadata-only </text>
+<text x="504.2" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">metadata-only </text>
+<text x="504.2" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1892</text>
+<rect x="532.2" y="450" width="104.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="546.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">drawer re</text>
+<text x="546.2" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no authored_at</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="546.2" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">authored_at pr</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1890, #1891</text>
+<rect x="649.0" y="450" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="735.8" cy="466" r="5" fill="var(--live)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">generated</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no token stora</text>
+<text x="737.8" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">tokens stored </text>
+<text x="737.8" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1877, #1897, #1900</text>
+<rect x="765.8" y="450" width="104.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--live)"/>
+<text x="779.8" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SQLite in</text>
+<text x="779.8" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unbounded atom</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="779.8" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">bounded atomic</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#1930, #1960, #2017</text>
+<rect x="882.5" y="450" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FTS5 inde</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="999.2" y="450" width="104.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1013.2" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">palace co</text>
+<text x="1013.2" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Substantial release: secure remote serving, opt-in Milvus backend, temporal KG semantics, and resilient recovery make it a must-upgrade for remote operators, large-palace users, and KG consumers, while local single-process users can reasonably skip though hardening fixes are low-risk wins.</text>
+</svg>
+<h2>Highlights</h2>
+<ul>
+<li><strong>Secure remote/team serving is now first-class</strong> — <code>mempalace serve</code> exposes the full 36-tool MCP surface over HTTP with secure defaults: non-loopback binds require a bearer token, generated tokens are stored with restrictive permissions and passed through the child environment rather than argv, native TLS 1.2+ is supported, and <code>--read-only</code> both hides and refuses mutating tools; Docker Compose, systemd, and env templates are included (#1877, #1897, #1900). <strong>Migration:</strong> non-loopback HTTP now requires a token unless explicitly overridden (#1859), so existing remote deployments must add auth or opt out deliberately.</li>
+<li><strong>New opt-in <code>milvus</code> storage backend</strong> — supports Milvus Lite, self-hosted Milvus, and Zilliz Cloud, with COSINE vector search, native BM25 lexical search for new collections, namespace isolation, and target-mismatch protection, behind an optional dependency extra (#1899). This is a new choice, not a forced migration — relevant if you want an embedded-to-managed storage path, skippable otherwise.</li>
+<li><strong>Temporal facts and conversation chronology change query semantics</strong> — <code>supersede()</code> / <code>mempalace_kg_supersede</code> closes an open fact and opens its successor at one shared instant; temporal queries now use half-open intervals at timestamp precision while preserving whole-day semantics for date-only facts (#1913, #1914), so KG consumers with as-of range logic should verify boundary behavior. <code>authored_at</code> preserves transcript time in search results with recency tie-breaking; the migration is an idempotent, dry-run-first backfill that updates existing palaces without re-embedding (#1890, #1891), and <code>mempalace_list_drawers</code> gains <code>since</code> / <code>before</code> bounds.</li>
+<li><strong>Large-palace startup, metadata, and recovery get substantially safer</strong> — stdio answers <code>initialize</code> immediately while startup preflight runs in the background and concurrent tools share one verdict (#1987, #1911); Qdrant metadata counts use server-side facets (#1868, #1898) and pgvector metadata-only fetches omit document payloads (#1892). Recovery auto-heals isolated FTS5 corruption from intact content, bounds atomic SQLite checks, self-heals writer leases instead of latching servers read-only (#1930, #1960), and <code>repair --mode from-sqlite</code> now requires a clean final <code>PRAGMA quick_check</code> (#2017). FTS5 repair and lease fixes are strong reasons to upgrade even for local users.</li>
+<li><strong>Worth upgrading for remote/team operators, large-palace users, and KG consumers with changing facts</strong> — ingestion also deepens via <code>exclude_patterns</code> in <code>mempalace.yaml</code> (alongside corrected <code>--limit</code> semantics) (#1953), <code>.tex</code> / <code>.bib</code> LaTeX coverage (#1901), and mined-session hallway derivation exposed through <code>mempalace hallways</code> (#1894, #1895). Single-process local users with stable facts and no remote needs can reasonably skip, though the hardening and recovery fixes are low-risk wins. This is a substantial release, not a no-op, re-tag, or metadata-only change.</li>
+</ul>
+<h2>v3.6.0 — secure remote serving, temporal facts, and resilient recovery</h2>
+<p>This release makes MemPalace substantially easier to operate beyond a single local process while tightening the guarantees that protect long-lived palaces. A new secure-by-default <code>mempalace serve</code> path supports authenticated remote and team deployments with TLS and read-only enforcement; an opt-in Milvus backend adds embedded, self-hosted, and managed storage choices; and atomic knowledge-graph supersession gives changing facts precise temporal boundaries. Conversation chronology, mined-session graph derivation, project exclusions, and LaTeX coverage deepen ingestion, while startup, metadata, and recovery work make large palaces faster and safer. The MCP surface now comprises <strong>36 tools</strong>.</p>
+<h3>Features</h3>
+<ul>
+<li><strong>Turnkey secure remote / team server.</strong> <code>mempalace serve</code> exposes the full MCP surface over HTTP with secure defaults: non-loopback binds require a bearer token, generated tokens are stored with restrictive permissions and passed through the child environment rather than argv, native TLS 1.2+ is supported, and <code>--read-only</code> both hides and refuses mutating tools. Docker Compose, systemd, and environment templates are included. (#1877, #1897, #1900)</li>
+<li><strong>Milvus storage backend.</strong> The new opt-in <code>milvus</code> backend supports Milvus Lite, self-hosted Milvus, and Zilliz Cloud, with COSINE vector search, native BM25 lexical search for new collections, namespace isolation, target-mismatch protection, and an optional dependency extra. (#1899)</li>
+<li><strong>Atomic knowledge-graph fact replacement.</strong> <code>supersede()</code> / <code>mempalace_kg_supersede</code> closes an open fact and opens its successor at one shared instant. Temporal queries use half-open intervals at timestamp precision while preserving whole-day semantics for date-only facts. (#1913)</li>
+<li><strong>Conversation chronology is preserved.</strong> Drawers retain transcript time as <code>authored_at</code>, search results expose it, exact hybrid-score ties prefer recently authored content, and an idempotent dry-run-first backfill updates existing palaces without re-embedding. <code>mempalace_list_drawers</code> also gains <code>since</code> / <code>before</code> bounds. (#1890, #1891)</li>
+<li><strong>Mined sessions populate the associative graph.</strong> A precision-biased structural extractor records code symbols, URLs, paths, and qualified identifiers as drawer entities; conversation mining derives hallways from them, exposed by the new <code>mempalace hallways</code> CLI command. (#1894, #1895)</li>
+<li><strong>Per-project mining exclusions</strong> through <code>exclude_patterns</code> in <code>mempalace.yaml</code>, without changing corrected <code>--limit</code> semantics. (#1213, #1953)</li>
+<li><strong>LaTeX project coverage</strong> for <code>.tex</code> and <code>.bib</code> prose sources. (#1901)</li>
+<li><strong>Shared daemon write-routing policy</strong> provides one consistent policy seam for routing write-capable clients toward the local daemon. (#2027)</li>
+<li><strong>Checkpoint author attribution</strong> now preserves the filing agent instead of hard-coding every checkpoint drawer as <code>checkpoint</code>. (#2023, #2034)</li>
+</ul>
+<h3>Performance</h3>
+<ul>
+<li><strong>MCP initialization no longer waits for palace-wide integrity work.</strong> stdio answers <code>initialize</code> immediately while startup preflight runs in the background; concurrent tools join the same verdict instead of duplicating work. Large-palace startup SQLite probes are bounded, while repair preflights remain strict. (#1911, #1987)</li>
+<li><strong>Qdrant metadata counts use server-side facets</strong> instead of fetching and tallying every record; the embedding wrapper forwards facet and bulk-metadata capabilities correctly. (#1868, #1898)</li>
+<li><strong>pgvector metadata-only fetches omit document payloads</strong>, reducing transfer and decoding work. (#1892)</li>
+</ul>
+<h3>Bug Fixes</h3>
+<ul>
+<li><strong>Chroma recovery distinguishes derived-index damage from data loss.</strong> Valid all-layer-0 HNSW segments are no longer quarantined repeatedly; isolated FTS5 corruption is rebuilt from intact content during repair and after mining; embedded NUL bytes are sanitized before reaching ChromaDB. (#1716, #1872, #1878, #1927, #1928)</li>
+<li><strong>SQLite recovery is bounded, atomic, and honest.</strong> Integrity checks wait out transient writer contention; recovery archives use atomic rename; <code>repair --mode from-sqlite</code> rebuilds FTS5, vacuums, and requires a clean final <code>PRAGMA quick_check</code>; cleanup failures return non-zero instead of printing false success. (#1945, #2015, #2017)</li>
+<li><strong>CLI search checks HNSW divergence before opening ChromaDB</strong>, routing damaged palaces directly to SQLite BM25 while leaving healthy and non-Chroma backends on their normal path. (#2016)</li>
+<li><strong>Writer leases recover instead of stranding servers read-only.</strong> Refused writers retry and promote after a peer exits; status cannot acquire the writer lease; re-entrant holders are released across interruption; <code>checkpoint</code> and <code>delete_by_source</code> are correctly classified as mutations. (#1923, #1930, #1934, #1960, #1970, #1971)</li>
+<li><strong>Status reports only checks that actually ran.</strong> Non-Chroma backends mark Chroma SQLite integrity as not applicable. (#1931, #1946)</li>
+<li><strong>Conversation transcripts are treated as mutable.</strong> Appended or rewritten sessions are purged and re-filed by modification time, while Claude Code <code>tool-results/</code> sidecars are excluded from scans. (#1957, #2010)</li>
+<li><strong>Explicit palace selection scopes derived graph state</strong> so mining hallways and tunnels remain beside the selected <code>--palace</code>. (#2018)</li>
+<li><strong>Remote and local server hardening.</strong> Non-loopback HTTP requires a token unless explicitly overridden; provider probes cannot reuse ambient external keys before selection; hook transcript and file-copy/repair paths receive stricter validation; importing MCP no longer clobbers root logging; HTTP writes re-enter the palace lock safely; routine disconnects no longer emit tracebacks. (#1859, #1860, #1864, #1885, #2003, #2004)</li>
+<li><strong>Mining and configuration correctness.</strong> Oversized files warn visibly, configured <code>~</code> paths expand consistently, wing slugs handle special characters, and Windows background processes avoid console flashes. (#923, #1852, #1857, #1863, #1865)</li>
+<li><strong>Windows <code>.gitignore</code> handling uses UTF-8 explicitly</strong>, avoiding locale-dependent failures. (#1648)</li>
+<li><strong>L1 wake-up prefers the latest moments</strong> when importance ties. (#1630)</li>
+<li><strong>Backend detection requires a SQLite magic header</strong>, preventing unrelated files from being mistaken for a palace. (#1893, #1896)</li>
+</ul>
+<h3>Documentation</h3>
+<ul>
+<li>Added a storage-backend configuration reference, a remote/team-server deployment guide, <code>authored_at</code> migration guidance, and refreshed the OpenClaw integration for the full 36-tool MCP surface. (#1719, #1877, #1890, #1904, #1905)</li>
+</ul>
+<h3>Internal</h3>
+<ul>
+<li>Expanded WAL crash-safety, idempotence, and redaction-path coverage; updated GitHub Actions and Ruff; repaired <code>uv.lock</code> drift for Ruff 0.15.20 and Python 3.9 dependency markers. (#1869)</li>
+</ul>
+<p>A big thank-you to everyone who contributed to this release. Contributors and first-time contributors are credited below.</p>
+<h2>What's Changed</h2>
+<ul>
+<li>fix: tighten local guards and file handling by @igorls in https://github.com/MemPalace/mempalace/pull/1864</li>
+<li>test(wal): cover WAL crash-safety, idempotent setup, and redaction edge paths by @arnoldwender in https://github.com/MemPalace/mempalace/pull/1869</li>
+<li>fix: spawn daemon with CREATE_NO_WINDOW to match hook miner (#1783) by @eldar702 in https://github.com/MemPalace/mempalace/pull/1857</li>
+<li>fix(cli): add repair rebuild-index alias by @jsiu93 in https://github.com/MemPalace/mempalace/pull/1670</li>
+<li>Fix/wing slug special chars by @tp9imka in https://github.com/MemPalace/mempalace/pull/1852</li>
+<li>fix(hooks): hide conhost window on Windows in _mine_sync non-daemon path by @davidfi01 in https://github.com/MemPalace/mempalace/pull/1863</li>
+<li>fix: expand tilde in palace_path when read from config file by @joesebastian6079 in https://github.com/MemPalace/mempalace/pull/1865</li>
+<li>fix(chroma): stop quarantining valid all-layer-0 HNSW segments (#1716) by @igorls in https://github.com/MemPalace/mempalace/pull/1872</li>
+<li>fix(repair): auto-heal isolated FTS5 inverted-index corruption (#1596) by @igorls in https://github.com/MemPalace/mempalace/pull/1878</li>
+<li>fix(mcp): stop clobbering host app root logger at import (#1860) by @mvalentsev in https://github.com/MemPalace/mempalace/pull/1885</li>
+<li>fix(layers): order L1 wake-up by recency (filed_at) so it surfaces the latest moments by @davidglidden in https://github.com/MemPalace/mempalace/pull/1630</li>
+<li>fix(cli): force UTF-8 when reading/writing .gitignore in init by @ALaDingAhmad in https://github.com/MemPalace/mempalace/pull/1648</li>
+<li>chore(deps): bump actions/checkout from 6 to 7 by @dependabot[bot] in https://github.com/MemPalace/mempalace/pull/1882</li>
+<li>chore(deps): bump docker/setup-qemu-action from 3 to 4 by @dependabot[bot] in https://github.com/MemPalace/mempalace/pull/1880</li>
+<li>chore(deps): bump docker/setup-buildx-action from 3 to 4 by @dependabot[bot] in https://github.com/MemPalace/mempalace/pull/1881</li>
+<li>chore(deps-dev): bump ruff from 0.15.18 to 0.15.20 by @dependabot[bot] in https://github.com/MemPalace/mempalace/pull/1883</li>
+<li>fix(backends): require SQLite magic header for chroma + sqlite_exact detect() (#1893) by @messelink in https://github.com/MemPalace/mempalace/pull/1896</li>
+<li>fix(pgvector): skip document column for metadata-only fetches (#1840 follow-up) by @messelink in https://github.com/MemPalace/mempalace/pull/1892</li>
+<li>feat(convo): preserve authored timestamp from transcripts by @JosefAschauer in https://github.com/MemPalace/mempalace/pull/1890</li>
+<li>fix(palace): process-wide mine_palace_lock re-entrancy so the HTTP transport can write by @trongnguyenbinh in https://github.com/MemPalace/mempalace/pull/1859</li>
+<li>feat(mcp): add since/before date filter to list_drawers (#1128) by @mvalentsev in https://github.com/MemPalace/mempalace/pull/1891</li>
+<li>feat: optimize metadata counting using Qdrant server-side facets by @Prayaksh in https://github.com/MemPalace/mempalace/pull/1868</li>
+<li>feat(graph): auto-populate the associative graph from mined sessions by @JosefAschauer in https://github.com/MemPalace/mempalace/pull/1895</li>
+<li>docs(guide): Remote / Team Server deployment guide (#1877) by @igorls in https://github.com/MemPalace/mempalace/pull/1897</li>
+<li>feat(serve): turnkey secure remote MCP server (#1877) by @igorls in https://github.com/MemPalace/mempalace/pull/1900</li>
+<li>docs(config): add storage backends configuration reference by @igorls in https://github.com/MemPalace/mempalace/pull/1904</li>
+<li>fix(docs): wide-table layout — stop clipping, fit backend table by @igorls in https://github.com/MemPalace/mempalace/pull/1905</li>
+<li>feat: add LaTeX (.tex, .bib) to readable and prose extensions by @messelink in https://github.com/MemPalace/mempalace/pull/1901</li>
+<li>docs(openclaw): catch up SKILL.md with 8 newer MCP tools by @raman325 in https://github.com/MemPalace/mempalace/pull/1719</li>
+<li>fix: read-only mode misses checkpoint and delete_by_source in _MUTATING_TOOLS by @yusefhaddad in https://github.com/MemPalace/mempalace/pull/1930</li>
+<li>fix(mine): log warning when files exceed MAX_FILE_SIZE (#923) by @mvalentsev in https://github.com/MemPalace/mempalace/pull/924</li>
+<li>fix(backends): forward facet_counts + get_all_metadata in EmbeddingCollection by @messelink in https://github.com/MemPalace/mempalace/pull/1898</li>
+<li>fix: skip startup SQLite integrity check on oversized palace (unblocks MCP handshake) by @trek-e in https://github.com/MemPalace/mempalace/pull/1911</li>
+<li>fix: sanitize embedded NUL bytes before they reach ChromaDB by @jrzmurray in https://github.com/MemPalace/mempalace/pull/1929</li>
+<li>fix: half-open as-of interval + supersede() to end KG boundary double-count by @ggettert in https://github.com/MemPalace/mempalace/pull/1914</li>
+<li>[codex] fix status writer lease classification by @igorls in https://github.com/MemPalace/mempalace/pull/1934</li>
+<li>fix(mcp): mark sqlite_integrity not-applicable on non-chroma backends (#1931) by @mvalentsev in https://github.com/MemPalace/mempalace/pull/1946</li>
+<li>fix(convo_miner): treat transcripts as mutable, not immutable by @jrzmurray in https://github.com/MemPalace/mempalace/pull/1957</li>
+<li>fix(mcp): self-heal writer lease instead of latching read-only for life by @Evgen197310 in https://github.com/MemPalace/mempalace/pull/1960</li>
+<li>fix(repair): use os.rename for in-place archive, not shutil.move by @KeilerHirsch in https://github.com/MemPalace/mempalace/pull/1945</li>
+<li>Add Milvus storage backend by @zc277584121 in https://github.com/MemPalace/mempalace/pull/1899</li>
+<li>style(tests): fix ruff format check left red by #1960 by @Evgen197310 in https://github.com/MemPalace/mempalace/pull/1965</li>
+<li>feat: add exclude_patterns config key to mempalace.yaml (rebase of #1213) by @jrzmurray in https://github.com/MemPalace/mempalace/pull/1953</li>
+<li>fix(palace): pair the mine_palace_lock holder-set update with its release (#1970) by @mvalentsev in https://github.com/MemPalace/mempalace/pull/1971</li>
+<li>fix(convo_miner): don't mine Claude Code tool-results/ dirs — raw tool dumps flood the palace by @KeilerHirsch in https://github.com/MemPalace/mempalace/pull/2010</li>
+<li>fix(mcp): answer initialize immediately — run startup preflight in a background thread by @KeilerHirsch in https://github.com/MemPalace/mempalace/pull/1987</li>
+<li>mine: auto-heal isolated FTS5 corruption instead of forcing manual repair by @jrzmurray in https://github.com/MemPalace/mempalace/pull/1928</li>
+<li>fix(mcp): don't log a traceback when an HTTP client disconnects mid-response (#2003) by @mvalentsev in https://github.com/MemPalace/mempalace/pull/2004</li>
+<li>fix(repair): wait out transient SQLite contention by @igorls in https://github.com/MemPalace/mempalace/pull/2015</li>
+<li>fix(searcher): guard CLI divergence before Chroma open by @igorls in https://github.com/MemPalace/mempalace/pull/2016</li>
+<li>fix(repair): require clean SQLite recovery finalization by @igorls in https://github.com/MemPalace/mempalace/pull/2017</li>
+<li>fix: scope derived graph state to explicit palace by @igorls in https://github.com/MemPalace/mempalace/pull/2018</li>
+<li>chore(release): 3.6.0 by @igorls in https://github.com/MemPalace/mempalace/pull/2019</li>
+<li>chore: sync main hotfixes into develop before 3.6.0 by @igorls in https://github.com/MemPalace/mempalace/pull/2022</li>
+<li>fix(mcp): preserve agent attribution in mempalace_checkpoint (#2023) by @mvalentsev in https://github.com/MemPalace/mempalace/pull/2034</li>
+<li>feat(routing): add shared daemon write-routing policy by @fatkobra in https://github.com/MemPalace/mempalace/pull/2027</li>
+<li>Release v3.6.0 — promote develop to main by @igorls in https://github.com/MemPalace/mempalace/pull/2020</li>
+</ul>
+<h2>New Contributors</h2>
+<ul>
+<li>@tp9imka made their first contribution in https://github.com/MemPalace/mempalace/pull/1852</li>
+<li>@davidfi01 made their first contribution in https://github.com/MemPalace/mempalace/pull/1863</li>
+<li>@joesebastian6079 made their first contribution in https://github.com/MemPalace/mempalace/pull/1865</li>
+<li>@davidglidden made their first contribution in https://github.com/MemPalace/mempalace/pull/1630</li>
+<li>@ALaDingAhmad made their first contribution in https://github.com/MemPalace/mempalace/pull/1648</li>
+<li>@JosefAschauer made their first contribution in https://github.com/MemPalace/mempalace/pull/1890</li>
+<li>@trongnguyenbinh made their first contribution in https://github.com/MemPalace/mempalace/pull/1859</li>
+<li>@Prayaksh made their first contribution in https://github.com/MemPalace/mempalace/pull/1868</li>
+<li>@raman325 made their first contribution in https://github.com/MemPalace/mempalace/pull/1719</li>
+<li>@yusefhaddad made their first contribution in https://github.com/MemPalace/mempalace/pull/1930</li>
+<li>@jrzmurray made their first contribution in https://github.com/MemPalace/mempalace/pull/1929</li>
+<li>@Evgen197310 made their first contribution in https://github.com/MemPalace/mempalace/pull/1960</li>
+<li>@KeilerHirsch made their first contribution in https://github.com/MemPalace/mempalace/pull/1945</li>
+<li>@zc277584121 made their first contribution in https://github.com/MemPalace/mempalace/pull/1899</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/MemPalace/mempalace/compare/v3.5.0...v3.6.0</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/MemPalace/mempalace">MemPalace/mempalace</a> · <code>v3.6.0</code> · 2026-07-17 · <a href="https://github.com/MemPalace/mempalace/releases/tag/v3.6.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/mempalace/3.7.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v3.7.0</span> </a> <a href="/releases/mempalace/3.5.0" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v3.5.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/MemPalace/mempalace/releases/tag/v3.6.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/MemPalace/mempalace" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>MemPalace/mempalace</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>하이라이트</a><a href="#" class data-astro-cid-leljebqj>v3.6.0 — 안전한 원격 서비스, 임시 사실 및 탄력적인 복구</a><a href="#" class="lv3" data-astro-cid-leljebqj>기능</a><a href="#" class="lv3" data-astro-cid-leljebqj>성능</a><a href="#" class="lv3" data-astro-cid-leljebqj>버그 수정</a><a href="#" class="lv3" data-astro-cid-leljebqj>문서</a><a href="#" class="lv3" data-astro-cid-leljebqj>내부</a><a href="#" class data-astro-cid-leljebqj>변경된 사항</a><a href="#" class data-astro-cid-leljebqj>새로운 기여자</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/mempalace/3.12.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.12.0</span> <span class="d" data-astro-cid-leljebqj>26-11-12</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/mempalace/3.11.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.11.0</span> <span class="d" data-astro-cid-leljebqj>26-10-14</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/mempalace/3.10.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.10.0</span> <span class="d" data-astro-cid-leljebqj>26-09-16</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/mempalace/3.9.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.9.0</span> <span class="d" data-astro-cid-leljebqj>26-08-31</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/mempalace/3.8.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.8.0</span> <span class="d" data-astro-cid-leljebqj>26-08-23</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/mempalace/3.7.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.7.1</span> <span class="d" data-astro-cid-leljebqj>26-08-14</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/mempalace/3.7.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.7.0</span> <span class="d" data-astro-cid-leljebqj>26-08-11</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/mempalace/3.6.0" aria-current="true" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.6.0</span> <span class="d" data-astro-cid-leljebqj>26-07-17</span> </a> </li> </ul> <a href="/ko/releases/mempalace" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

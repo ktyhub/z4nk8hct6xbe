@@ -1,0 +1,663 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>seatunnel 2.3.3 — STAGS NextStack</title><meta name="description" content="[Translation] [Spark] Fix SeaTunnelRowConvertor fail to convert when schema contains row type (#5170)"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/seatunnel/2.3.3/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="seatunnel 2.3.3 — STAGS NextStack"><meta property="og:description" content="[Translation] [Spark] Fix SeaTunnelRowConvertor fail to convert when schema contains row type (#5170)"><meta property="og:url" content="https://www.stags.cn/ko/releases/seatunnel/2.3.3/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/seatunnel/2.3.3/#article","headline":"seatunnel 2.3.3 release notes","datePublished":"2023-08-22","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/seatunnel"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/seatunnel/2.3.3/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/seatunnel/seatunnel_2.3.3" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/seatunnel/2.3.3/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/seatunnel/2.3.3/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/seatunnel/2.3.3/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/seatunnel/2.3.3/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/seatunnel/2.3.3/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/seatunnel/2.3.3/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/seatunnel/2.3.3/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/seatunnel/2.3.3/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/seatunnel/2.3.3/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/seatunnel/2.3.3/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/seatunnel/2.3.3/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/seatunnel/2.3.3/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/seatunnel/2.3.3/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/seatunnel/2.3.3/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/seatunnel/2.3.3/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/seatunnel/2.3.3/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/seatunnel/2.3.3/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/seatunnel/2.3.3/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/seatunnel/2.3.3/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/seatunnel/2.3.3/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/seatunnel/2.3.3/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/seatunnel/2.3.3/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/seatunnel/2.3.3/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/seatunnel/2.3.3/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/seatunnel/2.3.3/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/seatunnel/2.3.3/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/seatunnel/2.3.3/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/seatunnel/2.3.3/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/seatunnel/2.3.3/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/seatunnel/2.3.3/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/seatunnel/2.3.3/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/seatunnel/2.3.3/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/seatunnel/2.3.3/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/seatunnel" data-astro-cid-leljebqj>seatunnel</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>seatunnel</span> 2.3.3 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/apache/seatunnel" target="_blank" rel="noopener" data-astro-cid-leljebqj>apache/seatunnel ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>6687 단어 · 17 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--patch" data-astro-cid-leljebqj>반점</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2023년 8월 22일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/seatunnel/2.3.3/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>    <figure data-strength="strong" aria-labelledby="map-h" class="diagram" data-astro-cid-leljebqj>  <h2 id="map-h" data-astro-cid-leljebqj>변경 아키텍처</h2> <div class="diagram-scroll" data-astro-cid-leljebqj><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：seatunnel 2.3.3" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">seatunnel 2.3.3 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-facing </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">seatunnel.sh</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Job listing co</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Job listing ke</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5191, #4984</text>
+<rect x="493.3" y="54" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Zeta REST AP</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Browser client</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">REST API retur</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5267, #5063</text>
+<rect x="804.7" y="54" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Command refe</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Job orchestr</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoint a</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Checkpoints co</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Checkpoint and</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5263, #5051, #5152</text>
+<rect x="493.3" y="186" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Job submissi</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Jobs could be </text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Redundant subm</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5229, #5139, #4888</text>
+<rect x="804.7" y="186" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pipeline sch</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CDC conne</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CDC had connec</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">CDC connectors</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5057, #5037, #5184</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">JDBC and </text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">JDBC/database </text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">JDBC/database </text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5020, #4802, #5209</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">File, sto</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">File/Hive/Redi</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">These connecto</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5171, #5034, #5219</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Checkpoint s</text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoint a</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">HDFS checkpoin</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">HDFS checkpoin</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5054, #5238</text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dependency a</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Project metada</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Version update</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5043, #5284, #5219</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Catalog tabl</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Upgrade to 2.3.3-SNAPSHOT for broad connector and Zeta stability fixes with safer checkpointing and CDC behavior.</text>
+</svg></div> <figcaption data-astro-cid-leljebqj>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><h1>좌석터널 2.3.3</h1>
+<h1>2.3.3 Release Note</h1>
+<h2>버그 수정</h2>
+<h3>코어</h3>
+<ul>
+<li>[번역] [Spark] 스키마에 행 유형이 포함된 경우 SeaTunnelRowConvertor가 변환되지 않는 문제 수정(#5170)</li>
+</ul>
+<h3>커넥터</h3>
+<ul>
+<li>[커넥터] [Jdbc] JdbcOutputFormat 데이터베이스 연결 누수 문제 수정 (#4802)</li>
+<li>[Connector-V2] [AmazonDynamoDB] 모든 테이블 데이터를 가져오지 못하는 문제 수정(#5146)</li>
+<li>[Connector-V2] [CDC-base] cdc 연결이 닫히지 않는 문제 수정 (#4922)</li>
+<li>[Connector-V2] [Clickhouse] clickhouse 소스 커넥터 읽기 Nullable() 유형이 null이 아닌 문제 수정, 예: 값이 null인 동안 Nullable(Float64) 결과는 0.0(#5080)입니다.</li>
+<li>[Connector-V2] [ClickhouseFile] 필드 값이 null일 때 ClickhouseFile 쓰기 파일이 실패하는 문제 수정(#4937)</li>
+<li>[Connector-V2] [Doris] doris URLdecode 오류에 대한 스트림로드 콘텐츠 유형 추가(#4880)</li>
+<li>[Connector-V2] [E2E] Maven 범위 수정(#4901)</li>
+<li>[Connector-V2] [File-Base] Hadoop Kerberos 인증 관련 문제 수정(#5171)</li>
+<li>[Connector-V2] [Flink-runtime] Flink 레지스터 테이블 환경 실행 모드가 <code>job.mode</code>로 설정되었습니다. (#4826)</li>
+<li>[Connector-V2] [HbaseSink] 기본 타임스탬프 수정(#4958)</li>
+<li>[Connector-V2] [Hive] 사용자 정의 hive-site.xml 지원 (#4965)</li>
+<li>[커넥터-V2] [Jdbc] postgresql json 유형 지원 (#5194)</li>
+<li>[Connector-V2] [Jdbc] XA 트랜잭션 버그 수정 (#5020)</li>
+<li>[Connector-V2] [Jdbc] JdbcSourceConfigFactory에서 오류 설명 수정(#5088)</li>
+<li>[Connector-V2] [Jdbc-Oracle] Oracle 번호 유형 매핑 문제 수정 (#5209)</li>
+<li>[Connector-V2] [Jdbc-Postgres] 9.5 이하 버전의 PostgreSQL는 cdc 동기화 문제를 사용하여 호환됩니다. (#5120)</li>
+<li>[Connector-V2] [JindoOssFile] 플러그인-mapping.properties 수정 (#5215)</li>
+<li>[Connector-V2] [LocalFileSink] LocalFile Sink file_format_type 수정(#5118)</li>
+<li>[Connector-V2] [Mongodb] 문서 오류 내용 수정 및 중복 코드 제거 (#4982)</li>
+<li>[Connector-V2] [Mongodb] 과거 매개변수와 호환 가능 (#4997)</li>
+<li>[Connector-V2] [MongoDB-CDC] 스냅샷 단계의 증분 데이터 종류 오류 (#5184)</li>
+<li>[Connector-V2] [MongoDB-CDC] 시작 재개 토큰이 음수인 문제 해결(#5143)</li>
+<li>[Connector-V2] [MongoDB-CDC] 범용 로직에 맞게 데이터 형식 개선 (#5162)</li>
+<li>[Connector-V2] [MongoDB-CDC] #5057(#5195)로 인한 배열 인덱스 이상 현상 수정</li>
+<li>[커넥터-V2] [MySql-CDC] mysql에 대한 jdbc 연결 누출 수정(#5037)</li>
+<li>[커넥터-V2] [MySql-CDC] mysql 비트 열을 Java 바이트로 수정(#4817)</li>
+<li>[Connector-V2] [MySql-CDC] BinlogClient 재사용 시 리스너가 해제되지 않는 문제 수정(#5011)</li>
+<li>[커넥터-V2] [MySql-CDC] ServerId를 int에서 long으로(#5033)(#5035)</li>
+<li>[Connector-V2] [파이몬] 범프 파이몬 번들 버전을 0.4.0-incubating로 (#5219)</li>
+<li>[커넥터-V2] [Redis] redis 노드 형식 오류 수정(#4981)</li>
+<li>[Connector-V2] [StarRocks] StarRocksJsonSerializer가 배열/맵/행을 문자열로 변환하는 문제 수정(#5281)</li>
+<li>[Connector-V2] [StarRocks] 코드 스타일 수정 (#4966)</li>
+</ul>
+<h3>제타(ST-엔진)</h3>
+<ul>
+<li>[Zeta] tolerable-failure=0에서 체크포인트가 중단되는 문제 해결(#5263)</li>
+<li>[Zeta] 작업 재개 시 Seatunnel.sh -l 실행 시 두 개의 동일한 ID가 나타나는 문제 수정(#5191)</li>
+<li>[Zeta] lastCommitInfo 초기화 없이 SinkFlowLifeCycle 수정(#5152)</li>
+<li>[Zeta] MultipleTableJobConfigParser가 환경 옵션을 무시하도록 수정(#5067)</li>
+<li>[Zeta] 메시지 없이 체크포인트 오류 보고 수정 (#5137)</li>
+<li>[Zeta] [REST-API] 클래스를 찾을 수 없는 예외 수정(#5063)</li>
+<li>[Zeta] [REST-API] 브라우저 긴 유형 가로채기 수정(#5267)</li>
+<li>[Zeta] 작업 상태 메모리 누수 수정 (#5139)</li>
+<li>[Zeta] Seatunnel.sh 실행 시 콘솔에 오류가 인쇄될 수 있는 문제 수정(#4984)</li>
+<li>[Zeta] 작업 내결함성 또는 복원으로 인해 지표가 중복되는 문제 수정(#5214)</li>
+<li>[제타] 작업 상태를 확인하여 중복된 작업 제출 방지(#5229)</li>
+<li>[Zeta] 다중 노드 작업 중 GetMetricsOperation의 직렬화 문제 수정(#5206)</li>
+<li>[Zeta] 세이브포인트 작업이 복원된 후 체크포인트 파일을 생성할 수 없는 문제 수정 #4985 (#5051)</li>
+<li>[Zeta] 다중 테이블 작업 데이터 손실 및 지연 문제 수정 (#149) (#5031)</li>
+<li>[Zeta] HdfsStorage가 체크포인트 파일 #5046을 삭제할 수 없는 문제 수정(#5054)</li>
+<li>[Zeta] 초기화 작업에서 오류가 발생하고 작업이 마스터로 돌아갈 수 없는 경우 수정(#4888)</li>
+</ul>
+<h3>테스트</h3>
+<ul>
+<li>[테스트] 5부 분할 업데이트 모듈 통합 테스트 (#5208)</li>
+<li>[테스트] 문서 변경 시 코드 스타일 체크 추가 (#5183)</li>
+<li>[테스트] testSavepoint 테스트 켜기(#5199)</li>
+<li>[테스트] CI 작업명 오류 수정 (#5032)</li>
+<li>[테스트] [E2E] testGetErrorInfo 케이스 오류 수정(#5282)</li>
+<li>[테스트] [Kafka] Kafka e2e 오류 (#5200)</li>
+<li>[테스트] [MongoDB-CDC] mongodb cdc e2e 불안정성 수정 (#5128)</li>
+<li>[테스트] 체크아웃 시 항상 UNIX 줄 끝을 갖도록 파일을 선언합니다(#5221).</li>
+<li>[테스트] 사소한 버그 수정 (#5274)</li>
+<li>[테스트] IMap 파일 저장 e2e 버그 수정 (#5237)</li>
+<li>[테스트] 4부 분할 업데이트 모듈 통합 테스트 (#5028)</li>
+<li>[테스트] zeta ci 오류 수정 (#5254)</li>
+</ul>
+<h3>기타</h3>
+<ul>
+<li>프로젝트 설명 업데이트(#4967)</li>
+<li>2.3.3-SNAPSHOT로 업데이트 버전(#5043)</li>
+<li>com.google.common.base.Precondition을 Seatunnel 쉐이드 1로 수정합니다(#5284).</li>
+<li>스타일 오류 수정(#5280)</li>
+<li>코드 스타일 수정(#5092)</li>
+</ul>
+<h2>개선</h2>
+<h3>코어</h3>
+<ul>
+<li>[API &amp; Zeta] 커넥터 사용자 정의 직렬 변환기 인코딩/디코딩 상태 사용(#5238)</li>
+<li>[API]저장 모드 api 개선 (#4767)</li>
+</ul>
+<h3>커넥터</h3>
+<ul>
+<li>[CDC Base] optionRule에 일부 분할 매개변수 추가(#5161)</li>
+<li>[CDC Base] cdc를 정확히 한 번만 지원하고 BinlogOffset 비교 버그 수정(#5057)</li>
+<li>[CDC Base] 문자 유형을 지원하는 빠른 샘플링 방법 추가(#5179)</li>
+<li>[CDC Base] 드라이버 범위를 공급자로 변경(#5002)</li>
+<li>[CDC Base] CDC 커넥터용 드라이버 제거(#4952)</li>
+<li>[Connector-V2] [파일] 파일 커밋 순서 최적화 (#5045)</li>
+<li>[Connector-V2] [HiveSink] 중단 시 드롭 파티션 제거(#4940)</li>
+<li>[Connector-V2] [Jdbc] JDBC 싱크 #4736(#5168)에서 스케줄러 제거</li>
+<li>[Connector-V2] [Jdbc] URL이 null이 아닌지 확인하여 친숙한 메시지를 표시하세요(#5097)</li>
+<li>[Connector-V2] [Jdbc] 분할 키로 Decimal 유형 지원(#4634)</li>
+<li>[Connector-V2] [Mongodb] 싱크 지원 트랜잭션 업데이트/쓰기 (#5034)</li>
+<li>[Connector-V2] [Mongodb] 읽기 로직 최적화 (#5001)</li>
+<li>[Connector-V2] [Neo4j] neo4j 싱크 일괄 쓰기 및 업데이트 문서 지원 (#4841)</li>
+<li>[커넥터-V2] [OSS-진도] 진도 oss 커넥터 최적화 (#4964)</li>
+<li>[Connector-V2] [Tablestore 싱크] Tablestore 싱크에서 스케줄러 제거(#5272)</li>
+</ul>
+<h3>변환</h3>
+<ul>
+<li>[Transform-V2] [SQL] CatalogTableName을 SQL 표현식으로 사용 지원(#5273)</li>
+</ul>
+<h3>CI</h3>
+<ul>
+<li>[CI/CD] 'paths-ignore' 제거, 마크다운 파일에 대한 코드 스타일 검사 활성화(#5286)</li>
+</ul>
+<h3>제타(ST-엔진)</h3>
+<ul>
+<li>[제타] 키 로그 출력 레벨 업그레이드 (#4993)</li>
+<li>[Zeta] 복원 시 handlerSaveMode를 트리거하지 않음(#5192)</li>
+<li>[제타] 체크포인트 단계에서 체크포인트 이동 알림 완료 (#5185)</li>
+<li>[제타] Task에 Sleep을 추가하여 CPU 비용 절감 (#5117)</li>
+<li>[Zeta] JobMetrics 일괄 검색을 위한 인터페이스 추가(#4576)</li>
+<li>[Zeta] imap 저장 파일 종속성 패키지를 하위 모듈로 이동합니다(#5218)</li>
+<li>[Zeta] 작업 오류 보고 시 CheckpointCoordinator 로그 오류 개선(#178) (#5134)</li>
+<li>[Zeta] CheckpointCoordinator 복원 시 완료 알림 개선 (#5136)</li>
+</ul>
+<h2>기능</h2>
+<h3>커넥터</h3>
+<ul>
+<li>[Connector-V2] [CDC-base] 기본 키가 없는 테이블 지원(고유 키 포함) (#163) (#5150)</li>
+<li>[Connector-V2] [CDC-base] INITIAL에 대해 정확히 한 번 비활성화/활성화 지원(#4921)</li>
+<li>[Connector-V2] [CDC-base] 시간대를 기본 시간대로 변경합니다(#5030)</li>
+<li>[Connector-V2] [CDC-base] 스트링 형태의 샤드 필드 지원 (#5147)</li>
+<li>[Connector-V2] [Clickhouse] clickhouse 커넥터 시간대 키, 기본 시스템 시간대 추가 (#5078)</li>
+<li>[커넥터-V2] [Clickhouse] Clickhouse가 체크포인트로 쓰기(#4999)</li>
+<li>[커넥터-V2] [도리스] 도리스 팩토리형 컨버터 추가 (#5061)</li>
+<li>[Connector-V2] [파일] 파일 필터링에 사용되는 'file_filter_pattern' 구성 추가(#5153)</li>
+<li>[커넥터-V2] [파일] cos 소스&amp;싱크 추가 (#4979)</li>
+<li>[Connector-V2] [Hive] 웹이 필요해서 Hive 추가 옵션 (#5154)</li>
+<li>[Connector-V2] [Jdbc] JDBC 카탈로그 자동 생성 테이블 추가(#4917)</li>
+<li>[Connector-V2] [Jdbc] Oceanbase Dialect 팩토리 추가(#4989)</li>
+<li>[Connector-V2] [Jdbc] JDBC 소스는 문자열 형식을 파티션 키로 지원합니다. (#4947)</li>
+<li>[Connector-V2] [Jdbc-DM] DM upsert 지원 추가(#5073)</li>
+<li>[Connector-V2] [Kafka] Kafka에서 Debezium 형식 메시지 읽기 지원 (#5066)</li>
+<li>[Connector-V2] [Kafka] Connector-kafka 소스에서 추출된 kafka 연결 소스 데이터 변환 지원 (#4516)</li>
+<li>[Connector-V2] [Mongodb] Mongodb 지원 cdc 싱크 (#4833)</li>
+<li>[Connector-V2] [Mongodb-CDC] 지원 소스 mongodb cdc (#4923)</li>
+<li>[Connector-V2] [Mysql-CDC]tinyint(1)에서 bool로의 변환이 지원됩니다.(#5105)</li>
+<li>[Connector-V2] [Redis] 만료 시간 설정을 위한 redis 지원 (#4975)</li>
+</ul>
+<h3>제타(ST-엔진)</h3>
+<ul>
+<li>[Zeta] [CDC-base] 스키마 진화 프레임워크(DDL) 지원 (#5125)</li>
+<li>[Zeta] [REST-API] 작업 제출을 위해 REST API 추가(#5107)</li>
+<li>[Zeta] 체크포인트는 hdfs ha 모드를 지원합니다. (#4942)</li>
+<li>[Zeta] 과거 Job의 만료 시간을 설정할 수 있습니다. (#5180)</li>
+<li>[제타] 지원 내역 서비스 기록 작업 실행 오류 (#5114)</li>
+<li>[Zeta] 구성 파일은 사용자 변수 대체를 지원합니다. (#4969)</li>
+</ul>
+<h3>변환</h3>
+<ul>
+<li>[Transform-V2] [SQL] SQL Transform 플러그인에 'select *' 및 'like' 절 지원(#4991)</li>
+</ul>
+<h3>CI</h3>
+<ul>
+<li>[CI] 포크 저장소에서 CI 실행을 지원하도록 작업 구성 업데이트(#5065)</li>
+<li>[E2E] [FtpFile] FTP 파일 e2e 테스트 케이스 추가 (#4647)</li>
+</ul>
+<h2>문서</h2>
+<ul>
+<li>[Connector-V2][Clickhouse] clickhouse 커넥터 문서 재구성 (#5085)</li>
+<li>[Connector-V2][Doris] 도리스 커넥터 문서 재구성 (#4903)</li>
+<li>[Connector-V2][HDFS] 통합 형식 HDFS를 사용하여 커넥터-v2 문서를 리팩터링합니다(#4871).</li>
+<li>[Connector-V2][Http] Http 커넥터 문서 재구성 (#4962)</li>
+<li>[Connector-V2][Hudi] Hudi 커넥터 문서 재구성 (#4905)</li>
+<li>[Connector-V2][Jdbc] 라인 경계 저장 값 유형을 BigDecimal(#4900)로 변경합니다.</li>
+<li>[Connector-V2][Jdbc-DB2、Jdbc-Vertica] DB2 Source Vertica Source 및 DB2 Sink Vertica Sink 문서 개선(#5102)</li>
+<li>[Connector-V2][Jdbc-Oracle] JDBC Oracle 설명서 추가(#5239)</li>
+<li>[Connector-V2][Kafka] Kafka 커넥터 문서 재구성 (#4778)</li>
+<li>[Connector-V2][MyHours] MyHours 커넥터 문서 재구성(#5129)</li>
+<li>[Connector-V2][PostgreSQL] 통합 형식 PostgreSQL #4590(#4757)을 사용하여 커넥터-v2 문서를 리팩터링합니다.</li>
+<li>[Connector-V2][S3File] S3File 소스 및 S3File Sink 문서 개선 (#5101)</li>
+<li>[Connector-V2][SelectDB-Cloud] SelectDB-Cloud 커넥터 문서 재구성(#5130)</li>
+<li>[Connector-V2][StarRocks] StarRocks 커넥터 문서 재구성 (#5132)</li>
+<li>[Connector-V2][StarRocks] StarRocks <code>nodeUrls</code> 속성 이름 수정(#4951)</li>
+<li>[README] 쓸모없는 github 워크플로를 제거하고 '엔지니어링 구조' 설명을 조정합니다(#4305).</li>
+<li>[제타] 세이브포인트 문서 추가 (#5081)</li>
+<li>bug-report.yml 업데이트(#5160)</li>
+<li>Java의 값 유형을 스키마 기능에 추가합니다(#5087).</li>
+<li>문서화 및 부분 단어 최적화(#4936)</li>
+<li>저장소 이름을 incubator-seatunnel에서 situnnel로 변경합니다(#4868).</li>
+<li>.asf.yaml 업데이트(#5242)</li>
+<li>읽어보기 업데이트(#4968)</li>
+<li>docker 이미지 구성 시 Kubernetes, docker 파일 문서 오류로 설정(#5022)</li>
+<li>Kubernetes를 사용한 설정에서 Dockerfile 및 Seatunnel-flink.yaml 수정(#4793)</li>
+<li>변환 웹사이트 URL 변경(#4954)</li>
+<li>빠른 시작-seatunnel-engine.md 업데이트(#4943)</li>
+<li>문서에서 <code>incubating</code> 키워드 제거(#5257)</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>소스</strong> <a href="https://github.com/apache/seatunnel">apache/seatunnel</a> · <code>2.3.3</code> · 2023-08-22 · <a href="https://github.com/apache/seatunnel/releases/tag/2.3.3">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>seatunnel 2.3.3</h1>
+<h1>2.3.3 Release Note</h1>
+<h2>Change Architecture</h2>
+<svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：seatunnel 2.3.3" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">seatunnel 2.3.3 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-facing </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">seatunnel.sh</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Job listing co</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Job listing ke</text>
+<text x="465.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5191, #4984</text>
+<rect x="493.3" y="54" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Zeta REST AP</text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Browser client</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">REST API retur</text>
+<text x="776.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5267, #5063</text>
+<rect x="804.7" y="54" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Command refe</text>
+<text x="818.7" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Job orchestr</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoint a</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Checkpoints co</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Checkpoint and</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5263, #5051, #5152</text>
+<rect x="493.3" y="186" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Job submissi</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Jobs could be </text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Redundant subm</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5229, #5139, #4888</text>
+<rect x="804.7" y="186" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Pipeline sch</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CDC conne</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">CDC had connec</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">CDC connectors</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5057, #5037, #5184</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">JDBC and </text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">JDBC/database </text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">JDBC/database </text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5020, #4802, #5209</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">File, sto</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">File/Hive/Redi</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">These connecto</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5171, #5034, #5219</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Transform</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Checkpoint s</text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Checkpoint a</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">HDFS checkpoin</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">HDFS checkpoin</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5054, #5238</text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Dependency a</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Project metada</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Version update</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#5043, #5284, #5219</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Catalog tabl</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Upgrade to 2.3.3-SNAPSHOT for broad connector and Zeta stability fixes with safer checkpointing and CDC behavior.</text>
+</svg>
+<h2>Bug fix</h2>
+<h3>Core</h3>
+<ul>
+<li>[Translation] [Spark] Fix SeaTunnelRowConvertor fail to convert when schema contains row type (#5170)</li>
+</ul>
+<h3>Connector</h3>
+<ul>
+<li>[Connector] [Jdbc] Fix the problem of JdbcOutputFormat database connection leak (#4802)</li>
+<li>[Connector-V2] [AmazonDynamoDB] Fix the problem that all table data cannot be obtained (#5146)</li>
+<li>[Connector-V2] [CDC-base] Fix cdc connection does not close (#4922)</li>
+<li>[Connector-V2] [Clickhouse] Fix clickhouse source connector read Nullable() type is not null,example:Nullable(Float64) while value is null the result is 0.0 (#5080)</li>
+<li>[Connector-V2] [ClickhouseFile] Fix ClickhouseFile write file failed when field value is null (#4937)</li>
+<li>[Connector-V2] [Doris] Add streamload Content-type for doris URLdecode error (#4880)</li>
+<li>[Connector-V2] [E2E] Fix maven scope (#4901)</li>
+<li>[Connector-V2] [File-Base] Fix Hadoop Kerberos authentication related issues (#5171)</li>
+<li>[Connector-V2] [Flink-runtime] Flink register table Environment  The running mode is set to<code>job.mode</code> (#4826)</li>
+<li>[Connector-V2] [HbaseSink] Fix default timestamp (#4958)</li>
+<li>[Connector-V2] [Hive] Support user-defined hive-site.xml (#4965)</li>
+<li>[Connector-V2] [Jdbc] Support postgresql json type  (#5194)</li>
+<li>[Connector-V2] [Jdbc] Fix XA Transaction bug (#5020)</li>
+<li>[Connector-V2] [Jdbc] Modify error comment in JdbcSourceConfigFactory (#5088)</li>
+<li>[Connector-V2] [Jdbc-Oracle] Fix the Oracle number type mapping problem (#5209)</li>
+<li>[Connector-V2] [Jdbc-Postgres] PostgreSQL versions below 9.5 are compatible use cdc sync problem (#5120)</li>
+<li>[Connector-V2] [JindoOssFile] Fix plugin-mapping.properties (#5215)</li>
+<li>[Connector-V2] [LocalFileSink] Fix LocalFile Sink file_format_type (#5118)</li>
+<li>[Connector-V2] [Mongodb] Fix document error content and remove redundant code (#4982)</li>
+<li>[Connector-V2] [Mongodb] Compatible with historical parameters (#4997)</li>
+<li>[Connector-V2] [MongoDB-CDC] Incremental data kind error in snapshot phase (#5184)</li>
+<li>[Connector-V2] [MongoDB-CDC] Solve startup resume token is negative (#5143)</li>
+<li>[Connector-V2] [MongoDB-CDC] Refine data format to adapt to universal logic (#5162)</li>
+<li>[Connector-V2] [MongoDB-CDC] Fix array index anomalies caused by #5057 (#5195)</li>
+<li>[Connector-V2] [MySql-CDC] Fix jdbc connection leak for mysql (#5037)</li>
+<li>[Connector-V2] [MySql-CDC] Fix mysql bit column to java byte (#4817)</li>
+<li>[Connector-V2] [MySql-CDC] Fix listener not released when BinlogClient reuse (#5011)</li>
+<li>[Connector-V2] [MySql-CDC] ServerId from int to long (#5033) (#5035)</li>
+<li>[Connector-V2] [Paimon] Bump paimon-bundle version to 0.4.0-incubating (#5219)</li>
+<li>[Connector-V2] [Redis] Fix redis nodes format error (#4981)</li>
+<li>[Connector-V2] [StarRocks] Fix StarRocksJsonSerializer will transform array/map/row to string (#5281)</li>
+<li>[Connector-V2] [StarRocks] Fix code style (#4966)</li>
+</ul>
+<h3>Zeta(ST-Engine)</h3>
+<ul>
+<li>[Zeta] Resolved the issue causing checkpoints to halt on tolerable-failure=0 (#5263)</li>
+<li>[Zeta] Fix the issue of two identical IDs appearing when executing seatunnel.sh -l as the job resumes (#5191)</li>
+<li>[Zeta] Fix SinkFlowLifeCycle without init lastCommitInfo (#5152)</li>
+<li>[Zeta] Fix MultipleTableJobConfigParser ignore env option (#5067)</li>
+<li>[Zeta] Fix checkpoint error report without msg (#5137)</li>
+<li>[Zeta] [REST-API] Fix class not found exception (#5063)</li>
+<li>[Zeta] [REST-API] Fix browser long type intercept (#5267)</li>
+<li>[Zeta] Fix task state memory leak (#5139)</li>
+<li>[Zeta] Fix when execute seatunnel.sh, console may print error (#4984)</li>
+<li>[Zeta] Fixed the issue of duplicated metrics caused by job fault tolerance or restore (#5214)</li>
+<li>[Zeta] Avoid Redundant Job Submissions by Checking Job Status (#5229)</li>
+<li>[Zeta] Fix the serialization issue of GetMetricsOperation during multi-node operation (#5206)</li>
+<li>[Zeta] Fix after the savepoint job is restored, the checkpoint file cannot be generated #4985 (#5051)</li>
+<li>[Zeta] Fixed multi-table job data loss and latency issues (#149) (#5031)</li>
+<li>[Zeta] Fix the HdfsStorage can not delete checkpoint file #5046 (#5054)</li>
+<li>[Zeta] Fix if the initialization task throws an error and the task can not return to master (#4888)</li>
+</ul>
+<h3>TEST</h3>
+<ul>
+<li>[Test] Split updated modules integration test for part 5 (#5208)</li>
+<li>[Test] Add code style check when docs changed (#5183)</li>
+<li>[Test] Turn on the testSavepoint test (#5199)</li>
+<li>[Test] Fix the CI Job name error (#5032)</li>
+<li>[Test] [E2E] Fix testGetErrorInfo case error (#5282)</li>
+<li>[Test] [Kafka] Kafka e2e error (#5200)</li>
+<li>[Test] [MongoDB-CDC] Fix mongodb cdc e2e instability (#5128)</li>
+<li>[Test] Declare files that will always have UNIX line endings on checkout (#5221)</li>
+<li>[Test] Fixed a minor bug (#5274)</li>
+<li>[Test] Fixed IMap file storage e2e bug (#5237)</li>
+<li>[Test] Split updated modules integration test for part 4 (#5028)</li>
+<li>[Test] Fix zeta ci error (#5254)</li>
+</ul>
+<h3>Others</h3>
+<ul>
+<li>Update the project description (#4967)</li>
+<li>Update version to 2.3.3-SNAPSHOT (#5043)</li>
+<li>Fix com.google.common.base.Preconditions to seatunnel shade one (#5284)</li>
+<li>Fix style error (#5280)</li>
+<li>Fix code style (#5092)</li>
+</ul>
+<h2>Improve</h2>
+<h3>Core</h3>
+<ul>
+<li>[API &amp; Zeta] Using connector custom serializer encode/decode states (#5238)</li>
+<li>[API]Improve savemode api (#4767)</li>
+</ul>
+<h3>Connector</h3>
+<ul>
+<li>[CDC Base] Add some split parameters to the optionRule (#5161)</li>
+<li>[CDC Base] Support exactly-once of cdc and fix the BinlogOffset comparing bug (#5057)</li>
+<li>[CDC Base] Add a fast sampling method that supports character types (#5179)</li>
+<li>[CDC Base] Change driver scope to provider (#5002)</li>
+<li>[CDC Base] Remove  driver for cdc connector (#4952)</li>
+<li>[Connector-V2] [File] Optimize files commit order (#5045)</li>
+<li>[Connector-V2] [HiveSink] Remove drop partition when abort (#4940)</li>
+<li>[Connector-V2] [Jdbc] Remove scheduler in JDBC sink #4736 (#5168)</li>
+<li>[Connector-V2] [Jdbc] Check url not null throw friendly message (#5097)</li>
+<li>[Connector-V2] [Jdbc] Support for Decimal types as splict keys (#4634)</li>
+<li>[Connector-V2] [Mongodb] Sink support transaction update/writing (#5034)</li>
+<li>[Connector-V2] [Mongodb] Optimize reading logic (#5001)</li>
+<li>[Connector-V2] [Neo4j] Supports neo4j sink batch write and update docs (#4841)</li>
+<li>[Connector-V2] [OSS-Jindo] Optimize jindo oss connector (#4964)</li>
+<li>[Connector-V2] [Tablestore sink] Remove scheduler in Tablestore sink (#5272)</li>
+</ul>
+<h3>Transform</h3>
+<ul>
+<li>[Transform-V2] [SQL] Support use catalogTableName as SQL expression (#5273)</li>
+</ul>
+<h3>CI</h3>
+<ul>
+<li>[CI/CD] Remove 'paths-ignore', enable the code style check for markdown files (#5286)</li>
+</ul>
+<h3>Zeta(ST-Engine)</h3>
+<ul>
+<li>[Zeta] Upgrade the key log output level (#4993)</li>
+<li>[Zeta] Don't trigger handleSaveMode when restore (#5192)</li>
+<li>[Zeta] Move checkpoint notify complete in checkpoint stage (#5185)</li>
+<li>[Zeta] Add sleep for Task to reduce CPU cost (#5117)</li>
+<li>[Zeta] Add an interface for batch retrieval of JobMetrics (#4576)</li>
+<li>[Zeta] Move imap storage file dependency packages to submodules (#5218)</li>
+<li>[Zeta] Improve CheckpointCoordinator log error when report error from task (#178) (#5134)</li>
+<li>[Zeta] Improve CheckpointCoordinator notify complete when restore (#5136)</li>
+</ul>
+<h2>Feature</h2>
+<h3>Connector</h3>
+<ul>
+<li>[Connector-V2] [CDC-base] Support tables without primary keys (with unique keys) (#163) (#5150)</li>
+<li>[Connector-V2] [CDC-base] Support disable/enable exactly once for INITIAL (#4921)</li>
+<li>[Connector-V2] [CDC-base] Change the time zone to the default time zone (#5030)</li>
+<li>[Connector-V2] [CDC-base] Support string type shard fields (#5147)</li>
+<li>[Connector-V2] [Clickhouse] Add clickhouse connector time zone key,default system time zone (#5078)</li>
+<li>[Connector-V2] [Clickhouse] Clickhouse writes with checkpoints (#4999)</li>
+<li>[Connector-V2] [Doris] Add doris factory type convertor (#5061)</li>
+<li>[Connector-V2] [File] Add config of 'file_filter_pattern', which used for filtering files (#5153)</li>
+<li>[Connector-V2] [File] Add cos source&amp;sink (#4979)</li>
+<li>[Connector-V2] [Hive] Hive add option because web need (#5154)</li>
+<li>[Connector-V2] [Jdbc] Add JDBC Catalog auto create table (#4917)</li>
+<li>[Connector-V2] [Jdbc] Add oceanbase dialect factory (#4989)</li>
+<li>[Connector-V2] [Jdbc] JDBC source support string type as partition key (#4947)</li>
+<li>[Connector-V2] [Jdbc-DM] Add DM upsert support (#5073)</li>
+<li>[Connector-V2] [Kafka] Support read debezium format message from kafka (#5066)</li>
+<li>[Connector-V2] [Kafka] Connector-kafka source support data conversion extracted by kafka connect source (#4516)</li>
+<li>[Connector-V2] [Mongodb] Mongodb support cdc sink (#4833)</li>
+<li>[Connector-V2] [Mongodb-CDC] Support source mongodb cdc (#4923)</li>
+<li>[Connector-V2] [Mysql-CDC] Conversion of tinyint(1) to bool is supported (#5105)</li>
+<li>[Connector-V2] [Redis] Support redis to set expiration time (#4975)</li>
+</ul>
+<h3>Zeta(ST-Engine)</h3>
+<ul>
+<li>[Zeta] [CDC-base] Support schema evolution framework(DDL) (#5125)</li>
+<li>[Zeta] [REST-API] Add REST API To Submit Job (#5107)</li>
+<li>[Zeta] Checkpoint support hdfs ha mode (#4942)</li>
+<li>[Zeta] The expiration time of a historical Job can be config (#5180)</li>
+<li>[Zeta] Support history service record job execute error (#5114)</li>
+<li>[Zeta] Configuration files support user variable replacement (#4969)</li>
+</ul>
+<h3>Transform</h3>
+<ul>
+<li>[Transform-V2] [SQL] Support 'select *' and 'like' clause for SQL Transform plugin (#4991)</li>
+</ul>
+<h3>CI</h3>
+<ul>
+<li>[CI] Update action config to support run CI on fork repo (#5065)</li>
+<li>[E2E] [FtpFile] Add ftp file e2e test case (#4647)</li>
+</ul>
+<h2>Docs</h2>
+<ul>
+<li>[Connector-V2][Clickhouse] Reconstruct the clickhouse connector doc (#5085)</li>
+<li>[Connector-V2][Doris] Reconstruct the Doris connector document (#4903)</li>
+<li>[Connector-V2][HDFS] Refactor connector-v2 docs using unified format HDFS (#4871)</li>
+<li>[Connector-V2][Http] Reconstruct the Http connector document (#4962)</li>
+<li>[Connector-V2][Hudi] Reconstruct the Hudi connector document (#4905)</li>
+<li>[Connector-V2][Jdbc] Change the line boundary store value type to BigDecimal (#4900)</li>
+<li>[Connector-V2][Jdbc-DB2、Jdbc-Vertica] Improve DB2 Source Vertica Source &amp; DB2 Sink Vertica Sink document (#5102)</li>
+<li>[Connector-V2][Jdbc-Oracle] Add JDBC Oracle Documentation (#5239)</li>
+<li>[Connector-V2][Kafka] Reconstruct the kafka connector document (#4778)</li>
+<li>[Connector-V2][MyHours] Reconstruct the MyHours connector document (#5129)</li>
+<li>[Connector-V2][PostgreSQL] Refactor connector-v2 docs using unified format PostgreSQL #4590 (#4757)</li>
+<li>[Connector-V2][S3File] Improve S3File Source &amp; S3File Sink document (#5101)</li>
+<li>[Connector-V2][SelectDB-Cloud] Reconstruct the SelectDB-Cloud connector document (#5130)</li>
+<li>[Connector-V2][StarRocks] Reconstruct the StarRocks connector document (#5132)</li>
+<li>[Connector-V2][StarRocks] StarRocks <code>nodeUrls</code> property name fix (#4951)</li>
+<li>[README] Remove useless github workflow, and adjust description of 'engineering structure' (#4305)</li>
+<li>[Zeta] Add savepoint doc (#5081)</li>
+<li>Update bug-report.yml (#5160)</li>
+<li>Add Value types in Java to Schema feature (#5087)</li>
+<li>Documentation and partial word optimization (#4936)</li>
+<li>Change repository name from incubator-seatunnel to seatunnel (#4868)</li>
+<li>Update .asf.yaml (#5242)</li>
+<li>Update the Readme (#4968)</li>
+<li>Set Up with Kubernetes, dockerfile document error in constructing docker image (#5022)</li>
+<li>Fix Dockerfile and seatunnel-flink.yaml in Set Up with Kubernetes (#4793)</li>
+<li>Change the transform website url (#4954)</li>
+<li>Update quick-start-seatunnel-engine.md (#4943)</li>
+<li>Remove <code>incubating</code> keyword in document (#5257)</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/apache/seatunnel">apache/seatunnel</a> · <code>2.3.3</code> · 2023-08-22 · <a href="https://github.com/apache/seatunnel/releases/tag/2.3.3">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/seatunnel/2.3.4" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>2.3.4</span> </a> <a href="/releases/seatunnel/2.3.2" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>2.3.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/apache/seatunnel/releases/tag/2.3.3" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/apache/seatunnel" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>apache/seatunnel</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>Project deep dive</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/zh/analysis/seatunnel/" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>Project deep dive →（中文）</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div> <details class="rail-card rail-fold rail-toc" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>이 페이지에서</summary> <nav data-astro-cid-leljebqj> <a href="#" class data-astro-cid-leljebqj>버그 수정</a><a href="#" class="lv3" data-astro-cid-leljebqj>코어</a><a href="#" class="lv3" data-astro-cid-leljebqj>커넥터</a><a href="#" class="lv3" data-astro-cid-leljebqj>제타(ST-엔진)</a><a href="#" class="lv3" data-astro-cid-leljebqj>테스트</a><a href="#" class="lv3" data-astro-cid-leljebqj>기타</a><a href="#" class data-astro-cid-leljebqj>개선</a><a href="#" class="lv3" data-astro-cid-leljebqj>코어</a><a href="#" class="lv3" data-astro-cid-leljebqj>커넥터</a><a href="#" class="lv3" data-astro-cid-leljebqj>변환</a><a href="#" class="lv3" data-astro-cid-leljebqj>CI</a><a href="#" class="lv3" data-astro-cid-leljebqj>제타(ST-엔진)</a><a href="#" class data-astro-cid-leljebqj>기능</a><a href="#" class="lv3" data-astro-cid-leljebqj>커넥터</a><a href="#" class="lv3" data-astro-cid-leljebqj>제타(ST-엔진)</a><a href="#" class="lv3" data-astro-cid-leljebqj>변환</a><a href="#" class="lv3" data-astro-cid-leljebqj>CI</a><a href="#" class data-astro-cid-leljebqj>문서</a> </nav> </details> <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/seatunnel/3.1.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>3.1.0</span> <span class="d" data-astro-cid-leljebqj>26-11-17</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/seatunnel/3.0.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v3.0.0</span> <span class="d" data-astro-cid-leljebqj>26-09-29</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/seatunnel/2.3.13" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>2.3.13</span> <span class="d" data-astro-cid-leljebqj>26-03-14</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/seatunnel/2.3.12" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>2.3.12</span> <span class="d" data-astro-cid-leljebqj>25-09-12</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/seatunnel/2.3.11" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>2.3.11</span> <span class="d" data-astro-cid-leljebqj>25-05-27</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/seatunnel/2.3.10" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>2.3.10</span> <span class="d" data-astro-cid-leljebqj>25-03-26</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/seatunnel/2.3.9" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>2.3.9</span> <span class="d" data-astro-cid-leljebqj>25-01-19</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/seatunnel/2.3.8" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>2.3.8</span> <span class="d" data-astro-cid-leljebqj>24-10-14</span> </a> </li> </ul> <a href="/ko/releases/seatunnel" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 51 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 

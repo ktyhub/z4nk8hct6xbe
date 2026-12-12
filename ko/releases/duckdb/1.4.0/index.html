@@ -1,0 +1,1171 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>duckdb v1.4.0 — STAGS NextStack</title><meta name="description" content="This release of DuckDB is named 'Andium' after Anas Andium, a species of duck that lives in the Andes mountains in South America."><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/duckdb/1.4.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="duckdb v1.4.0 — STAGS NextStack"><meta property="og:description" content="This release of DuckDB is named 'Andium' after Anas Andium, a species of duck that lives in the Andes mountains in South America."><meta property="og:url" content="https://www.stags.cn/ko/releases/duckdb/1.4.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta property="og:locale:alternate" content="en_US"><meta property="og:locale:alternate" content="zh_CN"><meta property="og:locale:alternate" content="ja_JP"><meta property="og:locale:alternate" content="de_DE"><meta property="og:locale:alternate" content="fr_FR"><meta property="og:locale:alternate" content="es_ES"><meta property="og:locale:alternate" content="pt_BR"><meta property="og:locale:alternate" content="it_IT"><meta property="og:locale:alternate" content="ru_RU"><meta property="og:locale:alternate" content="tr_TR"><meta property="og:locale:alternate" content="id_ID"><meta property="og:locale:alternate" content="vi_VN"><meta property="og:locale:alternate" content="ar_SA"><meta property="og:locale:alternate" content="sv_SE"><meta property="og:locale:alternate" content="bg"><meta property="og:locale:alternate" content="bn"><meta property="og:locale:alternate" content="ca"><meta property="og:locale:alternate" content="cs"><meta property="og:locale:alternate" content="da"><meta property="og:locale:alternate" content="el"><meta property="og:locale:alternate" content="fi"><meta property="og:locale:alternate" content="hi"><meta property="og:locale:alternate" content="hr"><meta property="og:locale:alternate" content="hu"><meta property="og:locale:alternate" content="ms"><meta property="og:locale:alternate" content="nl"><meta property="og:locale:alternate" content="no"><meta property="og:locale:alternate" content="pl"><meta property="og:locale:alternate" content="ro"><meta property="og:locale:alternate" content="sk"><meta property="og:locale:alternate" content="sr"><meta property="og:locale:alternate" content="ta"><meta property="og:locale:alternate" content="th"><meta property="og:locale:alternate" content="uk"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/duckdb/1.4.0/#article","headline":"duckdb v1.4.0 release notes","datePublished":"2025-09-16","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/duckdb/duckdb"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.DagJ_ASO.css">
+<style>.by-origin[data-astro-cid-leljebqj]{font-family:var(--sans);font-weight:400}.verdict-neutral[data-astro-cid-leljebqj]{margin-top:var(--s4);font-family:var(--mono);font-size:12px;color:var(--fg-tertiary)}
+.ad-slot[data-astro-cid-fgwukgf6]{margin:var(--s10) 0 0;padding-top:var(--s5);border-top:1px solid var(--line)}.ad-slot-label[data-astro-cid-fgwukgf6]{margin-bottom:var(--s3);font-size:11px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-4)}.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{display:block;min-height:100px}@media(min-width:640px){.ad-slot[data-astro-cid-fgwukgf6] ins.adsbygoogle{min-height:250px}}
+</style></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/releases">릴리스</a><a href="/ko/projects">프로젝트</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/releases" class="navmenu-item">릴리스</a><a href="/ko/projects" class="navmenu-item">프로젝트</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/releases/duckdb/1.4.0/" hreflang="en" lang="en" data-on="false"> <span class="langmenu-label">English</span> <span class="langmenu-code">EN</span> </a><a class="langmenu-item" href="/zh/release_note/duckdb/duckdb_v1.4.0" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a><a class="langmenu-item" href="/ja/releases/duckdb/1.4.0/" hreflang="ja" lang="ja" data-on="false"> <span class="langmenu-label">日本語</span> <span class="langmenu-code">日</span> </a><a class="langmenu-item" href="/de/releases/duckdb/1.4.0/" hreflang="de" lang="de" data-on="false"> <span class="langmenu-label">Deutsch</span> <span class="langmenu-code">DE</span> </a><a class="langmenu-item" href="/fr/releases/duckdb/1.4.0/" hreflang="fr" lang="fr" data-on="false"> <span class="langmenu-label">Français</span> <span class="langmenu-code">FR</span> </a><a class="langmenu-item" href="/es/releases/duckdb/1.4.0/" hreflang="es" lang="es" data-on="false"> <span class="langmenu-label">Español</span> <span class="langmenu-code">ES</span> </a><a class="langmenu-item" href="/pt/releases/duckdb/1.4.0/" hreflang="pt-BR" lang="pt-BR" data-on="false"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/ko/releases/duckdb/1.4.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/it/releases/duckdb/1.4.0/" hreflang="it" lang="it" data-on="false"> <span class="langmenu-label">Italiano</span> <span class="langmenu-code">IT</span> </a><a class="langmenu-item" href="/ru/releases/duckdb/1.4.0/" hreflang="ru" lang="ru" data-on="false"> <span class="langmenu-label">Русский</span> <span class="langmenu-code">RU</span> </a><a class="langmenu-item" href="/tr/releases/duckdb/1.4.0/" hreflang="tr" lang="tr" data-on="false"> <span class="langmenu-label">Türkçe</span> <span class="langmenu-code">TR</span> </a><a class="langmenu-item" href="/id/releases/duckdb/1.4.0/" hreflang="id" lang="id" data-on="false"> <span class="langmenu-label">Bahasa Indonesia</span> <span class="langmenu-code">ID</span> </a><a class="langmenu-item" href="/vi/releases/duckdb/1.4.0/" hreflang="vi" lang="vi" data-on="false"> <span class="langmenu-label">Tiếng Việt</span> <span class="langmenu-code">VI</span> </a><a class="langmenu-item" href="/ar/releases/duckdb/1.4.0/" hreflang="ar" lang="ar" data-on="false"> <span class="langmenu-label">العربية</span> <span class="langmenu-code">ع</span> </a><a class="langmenu-item" href="/sv/releases/duckdb/1.4.0/" hreflang="sv" lang="sv" data-on="false"> <span class="langmenu-label">Svenska</span> <span class="langmenu-code">SV</span> </a><a class="langmenu-item" href="/bg/releases/duckdb/1.4.0/" hreflang="bg" lang="bg" data-on="false"> <span class="langmenu-label">български</span> <span class="langmenu-code">BG</span> </a><a class="langmenu-item" href="/bn/releases/duckdb/1.4.0/" hreflang="bn" lang="bn" data-on="false"> <span class="langmenu-label">বাংলা</span> <span class="langmenu-code">BN</span> </a><a class="langmenu-item" href="/ca/releases/duckdb/1.4.0/" hreflang="ca" lang="ca" data-on="false"> <span class="langmenu-label">català</span> <span class="langmenu-code">CA</span> </a><a class="langmenu-item" href="/cs/releases/duckdb/1.4.0/" hreflang="cs" lang="cs" data-on="false"> <span class="langmenu-label">čeština</span> <span class="langmenu-code">CS</span> </a><a class="langmenu-item" href="/da/releases/duckdb/1.4.0/" hreflang="da" lang="da" data-on="false"> <span class="langmenu-label">dansk</span> <span class="langmenu-code">DA</span> </a><a class="langmenu-item" href="/el/releases/duckdb/1.4.0/" hreflang="el" lang="el" data-on="false"> <span class="langmenu-label">Ελληνικά</span> <span class="langmenu-code">EL</span> </a><a class="langmenu-item" href="/fi/releases/duckdb/1.4.0/" hreflang="fi" lang="fi" data-on="false"> <span class="langmenu-label">suomi</span> <span class="langmenu-code">FI</span> </a><a class="langmenu-item" href="/hi/releases/duckdb/1.4.0/" hreflang="hi" lang="hi" data-on="false"> <span class="langmenu-label">हिन्दी</span> <span class="langmenu-code">HI</span> </a><a class="langmenu-item" href="/hr/releases/duckdb/1.4.0/" hreflang="hr" lang="hr" data-on="false"> <span class="langmenu-label">hrvatski</span> <span class="langmenu-code">HR</span> </a><a class="langmenu-item" href="/hu/releases/duckdb/1.4.0/" hreflang="hu" lang="hu" data-on="false"> <span class="langmenu-label">magyar</span> <span class="langmenu-code">HU</span> </a><a class="langmenu-item" href="/ms/releases/duckdb/1.4.0/" hreflang="ms" lang="ms" data-on="false"> <span class="langmenu-label">Melayu</span> <span class="langmenu-code">MS</span> </a><a class="langmenu-item" href="/nl/releases/duckdb/1.4.0/" hreflang="nl" lang="nl" data-on="false"> <span class="langmenu-label">Nederlands</span> <span class="langmenu-code">NL</span> </a><a class="langmenu-item" href="/no/releases/duckdb/1.4.0/" hreflang="no" lang="no" data-on="false"> <span class="langmenu-label">norsk</span> <span class="langmenu-code">NO</span> </a><a class="langmenu-item" href="/pl/releases/duckdb/1.4.0/" hreflang="pl" lang="pl" data-on="false"> <span class="langmenu-label">polski</span> <span class="langmenu-code">PL</span> </a><a class="langmenu-item" href="/ro/releases/duckdb/1.4.0/" hreflang="ro" lang="ro" data-on="false"> <span class="langmenu-label">română</span> <span class="langmenu-code">RO</span> </a><a class="langmenu-item" href="/sk/releases/duckdb/1.4.0/" hreflang="sk" lang="sk" data-on="false"> <span class="langmenu-label">slovenčina</span> <span class="langmenu-code">SK</span> </a><a class="langmenu-item" href="/sr/releases/duckdb/1.4.0/" hreflang="sr" lang="sr" data-on="false"> <span class="langmenu-label">српски</span> <span class="langmenu-code">SR</span> </a><a class="langmenu-item" href="/ta/releases/duckdb/1.4.0/" hreflang="ta" lang="ta" data-on="false"> <span class="langmenu-label">தமிழ்</span> <span class="langmenu-code">TA</span> </a><a class="langmenu-item" href="/th/releases/duckdb/1.4.0/" hreflang="th" lang="th" data-on="false"> <span class="langmenu-label">ไทย</span> <span class="langmenu-code">TH</span> </a><a class="langmenu-item" href="/uk/releases/duckdb/1.4.0/" hreflang="uk" lang="uk" data-on="false"> <span class="langmenu-label">українська</span> <span class="langmenu-code">UK</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap" data-astro-cid-leljebqj> <div class="detail" data-astro-cid-leljebqj> <article data-astro-cid-leljebqj> <header class="detail-hd" data-astro-cid-leljebqj> <nav class="crumbs" aria-label="Breadcrumb" data-astro-cid-leljebqj> <a href="/ko/" data-astro-cid-leljebqj>홈</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases" data-astro-cid-leljebqj>릴리스</a> <span class="sep" data-astro-cid-leljebqj>/</span> <a href="/ko/releases/duckdb" data-astro-cid-leljebqj>duckdb</a> </nav> <h1 class="detail-title" data-astro-cid-leljebqj> <span class="p" data-astro-cid-leljebqj>duckdb</span> v1.4.0 </h1> <div class="byline" role="group" aria-label="文章信息" data-astro-cid-leljebqj> <span class="by-origin" data-astro-cid-leljebqj> 업스트림 릴리스 노트의 내용이며, 사람이 수정하지 않았습니다. </span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span class="k" data-astro-cid-leljebqj>업스트림</span> <a href="https://github.com/duckdb/duckdb" target="_blank" rel="noopener" data-astro-cid-leljebqj>duckdb/duckdb ↗</a>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <span data-astro-cid-leljebqj>47119 단어 · 118 분 읽음</span>  <span class="by-mode mode-mirror" data-astro-cid-leljebqj>Release record</span> </div> <div class="detail-meta" data-astro-cid-leljebqj> <span class="chip chip--minor" data-astro-cid-leljebqj>미성년자</span> <span data-astro-cid-leljebqj><span class="k" data-astro-cid-leljebqj>게시일</span>2025년 9월 16일</span>  <span class="sep" aria-hidden="true" data-astro-cid-leljebqj></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/duckdb/1.4.0/" data-astro-cid-leljebqj>링크 복사</button> </div> </header> <div class="article-body" data-astro-cid-leljebqj> <p class="mt-notice" role="note" data-astro-cid-leljebqj>이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</p>      <section data-strength="weak" class="prose analysis-body" data-astro-cid-leljebqj><h1>duckdb v1.4.0</h1>
+<p>이번 DuckDB 릴리스는 남미 안데스 산맥에 서식하는 오리 종인 Anas Andium의 이름을 따서 &quot;Andium&quot;으로 명명되었습니다.
+발표 블로그 게시물(https://duckdb.org/2025/09/16/announcing-duckdb-140.html)도 참조하세요.</p>
+<h2>변경된 사항</h2>
+<ul>
+<li>https://github.com/duckdb/duckdb/pull/17483의 @evertlammerts가 Python 패키지 개발 경험을 개선했습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17551의 @samansmink에 의해 내부 예외가 되지 않도록 예외 유형을 변경합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17562의 @taniabogatsch가 ContributeManager에서 중복 코드 경로를 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17513에서 @wmTJc9IK0Q의 공용체 유형에 대한 ToSqlString 지원 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/17132의 @c-herrewijn을 통해 함수 설명 및 예제 업데이트</li>
+<li>https://github.com/duckdb/duckdb/pull/17595의 @taniabogatsch가 커밋/롤백한 후 쿼리 프로파일러의 EndQuery를 이동합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17616의 @simon0191이 제공하는 확장 문제 해결 링크 수정</li>
+<li>C API https://github.com/duckdb/duckdb/pull/17623의 @taniabogatsch가 정리 중입니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17677의 @c-herrewijn에 의해 DuckDB_jll을 v1.3.0로 범프</li>
+<li>https://github.com/duckdb/duckdb/pull/17675의 @jeewonhh가 생성한 generate_series 테스트 #43에 행 정렬을 추가합니다.</li>
+<li>[C API] https://github.com/duckdb/duckdb/pull/17666에서 @taniabogatsch의 duckdb_scalar_function_bind_get_extra_info 노출</li>
+<li>https://github.com/duckdb/duckdb/pull/17665의 @taniabogatsch를 통해 모든 연산자 유형에 대한 프로파일링 출력 활성화</li>
+<li>https://github.com/duckdb/duckdb/pull/17664의 @niykko에 의한 단위 테스트 및 수정 순서의 해시 출력</li>
+<li>https://github.com/duckdb/duckdb/pull/17584의 @lnkuiper에 의한 새로운 정렬 구현</li>
+<li>https://github.com/duckdb/duckdb/pull/17690의 @Mytherin을 통해 v1.3-ossivalis를 메인에 병합합니다.</li>
+<li>문제 #17040: https://github.com/duckdb/duckdb/pull/17686에서 @hawkfish의 FILL 창 기능</li>
+<li>https://github.com/duckdb/duckdb/pull/17699의 @taniabogatsch에 의해 버퍼 관리자의 client 컨텍스트에 액세스하기 위한 ClientBufferManager 래퍼</li>
+<li>https://github.com/duckdb/duckdb/pull/17708의 @carlopi가 &quot;MAIN_BRANCH_VERSIONING의 기본값을 false로 설정&quot;을 되돌립니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17717에서 @lnkuiper의 후속 작업 정렬</li>
+<li>https://github.com/duckdb/duckdb/pull/17716에서 @Damon07로 구분 오프셋을 올바르게 설정</li>
+<li>https://github.com/duckdb/duckdb/pull/17720의 @samansmink가 Linux 확장 ci를 수정함</li>
+<li>https://github.com/duckdb/duckdb/pull/17718에서 @lnkuiper의 집계 성능</li>
+<li>https://github.com/duckdb/duckdb/pull/17726에서 @adsharma의 windows-2025 빌드 오류 수정</li>
+<li>[SQLLogicTester] https://github.com/duckdb/duckdb/pull/17729의 @Tishj가 테스터에 <code>reset label &lt;query label&gt;</code>를 소개합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17508에 @ccfelius에 의한 암호화를 위한 추가 인증 데이터 추가</li>
+<li>csv_scanner: https://github.com/duckdb/duckdb/pull/17735에서 @Djfe의 올바른 코드 주석</li>
+<li>https://github.com/duckdb/duckdb/pull/17745에서 @hannes가 Windows-2019 실행기를 더 이상 사용하지 않습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17755에 @samansmink의 httpfs apply_patches를 다시 추가하세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/17760의 @Mytherin에 의해 데코레이터 이름을 test_nulls에서 null_test_parameters로 바꿉니다.</li>
+<li>[CAPI] https://github.com/duckdb/duckdb/pull/17722에서 @taniabogatsch의 ErrorData 노출</li>
+<li>https://github.com/duckdb/duckdb/pull/17750의 @gijsendriksen에 의해 parquet_file_metadata의 file_size_bytes 및 footer_size 노출</li>
+<li>확장 로드 시 <code>ExtensionLoader</code>를 전달하고 https://github.com/duckdb/duckdb/pull/17772에서 @Maxxen으로 확장 항목 입력 기능을 변경합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17776에서 @James-Gilbert의 glibc 2.28 환경 지원</li>
+<li>https://github.com/duckdb/duckdb/pull/17773의 @JelteF에 의해 Upper/LowerComparisonType을 const로 표시합니다.</li>
+<li>[인덱스] 버퍼 관리형 인덱스 파트 1: https://github.com/duckdb/duckdb/pull/17758에서 @taniabogatsch의 세그먼트 핸들</li>
+<li>[Julia] https://github.com/duckdb/duckdb/pull/15645의 @tqml에 의한 api 문서 개선</li>
+<li>https://github.com/duckdb/duckdb/pull/17790의 @lnkuiper가 <code>RadixPartitionedHashTable</code> 및 <code>GroupedAggregateHashTable</code>에서 동일한 레이아웃을 사용하는지 확인하세요.</li>
+<li>[프로파일링] https://github.com/duckdb/duckdb/pull/17754의 @taniabogatsch가 작성한 파일 핸들에 ClientContext를 전파합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17796에서 @suibianwanwank의 사례 expr에 대한 propagatesNullValues 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/17797의 @evertlammerts를 통해 Python GetTableNames API에 정규화된 매개변수를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17806의 @Mytherin을 통해 v1.3를 메인에 병합합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17801의 @flashmouse에 의한 푸시다운 피벗 필터</li>
+<li>암호화 api의 const 데이터 ptr에 대한 문자열을 https://github.com/duckdb/duckdb/pull/17825의 @ccfelius로 교체</li>
+<li>https://github.com/duckdb/duckdb/pull/17833에서 @carlopi의 Merge130</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/17839의 @akoshchiy가 JoinRef::ToString에서 using_columns를 이스케이프 처리합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17844의 @staticlibs에 의해 Windows ARM64로 ICE 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/17851의 @Mytherin을 통해 v1.3를 메인에 병합합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17852의 @Mytherin을 통해 parquet_schema에 <code>duckdb_type</code> 열을 추가합니다.</li>
+<li>내부 #4991: https://github.com/duckdb/duckdb/pull/17816에서 @hawkfish에 의해 Epoch_MS(MS) 제거</li>
+<li>#17853 유연한 페이지 크기를 활성화하고 워크플로에서 Android NDK를 r27로 업데이트하세요. 작성자: https://github.com/duckdb/duckdb/pull/17854의 @aprock</li>
+<li>[인덱스] 버퍼 관리형 인덱스 파트 2: https://github.com/duckdb/duckdb/pull/17828의 @taniabogatsch가 작성한 기본 노드에 대한 세그먼트 핸들</li>
+<li>함수 직렬화: https://github.com/duckdb/duckdb/pull/17864에서 @Mytherin에 의해 인수 유형이 변경된 경우 명시적으로 캐스팅하여 오버로드 제거에 적응합니다.</li>
+<li>julia: https://github.com/duckdb/duckdb/pull/17733의 @tqml을 통해 C-API에서 누락된 메서드를 추가합니다.</li>
+<li>문제 #17153: https://github.com/duckdb/duckdb/pull/17835에서 @hawkfish의 창 순서 열</li>
+<li>문제 #17040: https://github.com/duckdb/duckdb/pull/17821에서 @hawkfish로 FILL 보조 정렬</li>
+<li>https://github.com/duckdb/duckdb/pull/17799의 @evertlammerts가 MAP 캐스트 기능에 STRUCT를 추가했습니다.</li>
+<li>문제 #17849: https://github.com/duckdb/duckdb/pull/17869에서 @hawkfish의 FILL 중복 테스트</li>
+<li>https://github.com/duckdb/duckdb/pull/17882에 @szarnyasg의 GenAI 정책 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/17886의 @c-herrewijn을 통해 목록, 배열, 람다 함수에 대한 함수 설명 및 예제 업데이트</li>
+<li>문제 #17861: https://github.com/duckdb/duckdb/pull/17888에서 @hawkfish의 FILL 인수 유형</li>
+<li>https://github.com/duckdb/duckdb/pull/17895의 @szarnyasg가 GenAI 정책을 다시 설명합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17748의 @taniabogatsch가 물리적 운영자 어린이를 위해 경기장 연결 목록을 사용합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17459의 @kryonix가 인라인 대신 CTE 구체화를 기본값으로 설정</li>
+<li>https://github.com/duckdb/duckdb/pull/17897의 @Mytherin을 통해 v1.3를 메인에 병합합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17881의 @lnkuiper가 <code>ColumnDataCollection</code>의 <code>VectorType</code>를 활용합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17929에서 @platypii로 쪽모이 세공을 쓸 때 빈 BP 블록 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/17927의 @ruslandoga가 유효하지 않은 stmt에서 adbc에서 free 이후 사용 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/17937의 @staticlibs에 의해 실행되는 릴리스 CI에서 JDBC/ODBC 작업을 디스패치하지 마십시오.</li>
+<li>https://github.com/duckdb/duckdb/pull/17275의 @ccfelius에 의한 블록 기반 암호화</li>
+<li>https://github.com/duckdb/duckdb/pull/16833의 @hmerann이 작성한 Unittester 실패 요약</li>
+<li>https://github.com/duckdb/duckdb/pull/17906의 @hmerann이 만든 교차 버전 워크플로에 v1.3-ossivalis를 추가합니다.</li>
+<li>[CI Nightly Fix] https://github.com/duckdb/duckdb/pull/17957의 @taniabogatsch가 표준 블록 크기가 아닌 경우 로깅 테스트 건너뛰기</li>
+<li>https://github.com/duckdb/duckdb/pull/17948에서 @edouarda가 Visual Studio 17(2022) 수정</li>
+<li>[중첩] https://github.com/duckdb/duckdb/pull/17819에 @maiadegraaf의 <code>struct_position</code> 및 <code>struct_contains</code> 기능 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/17960에서 @staticlibs를 통해 건물 공간 및 인코딩 확장을 활성화합니다.</li>
+<li>[중첩] https://github.com/duckdb/duckdb/pull/17169의 @maiadegraaf가 <code>LIST_VALUE</code>의 구조체 최적화</li>
+<li>https://github.com/duckdb/duckdb/pull/17972의 @Mytherin에 의한 유닛 테스터 구성</li>
+<li>[중첩] https://github.com/duckdb/duckdb/pull/17968에서 @maiadegraaf에 의해 고정 크기 배열의 중첩 해제를 허용합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17973의 @Mytherin을 통해 v1.3-ossivalis를 메인에 병합합니다.</li>
+<li>[CI] https://github.com/duckdb/duckdb/pull/17949에서 @hmeriann이 트리 확장 SHA를 업데이트할 때 일부 워크플로를 건너뜁니다.</li>
+<li>문제 #5144: https://github.com/duckdb/duckdb/pull/17979의 @hawkfish에 의한 AsOf 조인 임계값</li>
+<li>[Fix] https://github.com/duckdb/duckdb/pull/17940의 @taniabogatsch가 쿼리를 준비하기 전에 프로파일링 정보를 재설정합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17938에서 @taniabogatsch에 의한 데이터베이스 무효화를 비활성화하는 플래그</li>
+<li>문제 #5123: https://github.com/duckdb/duckdb/pull/17908에서 @hawkfish의 make_timestamp_ms</li>
+<li>https://github.com/duckdb/duckdb/pull/17994의 @Mytherin이 스레드로부터 안전한 ExtensionManager를 통과하도록 확장 로드 재작업</li>
+<li>https://github.com/duckdb/duckdb/pull/17975에서 @pdet을 통해 Arrow Binary View의 소비 및 생산을 구현합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17947에서 @pdet가 Polars Lazy Dataframe을 생성하는 지원을 추가했습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17870에서 @abramk가 선택한 벡터를 복사하려면 c-api</li>
+<li>수정 #18007: https://github.com/duckdb/duckdb/pull/18020에서 @Mytherin이 피벗 연산자를 사용하여 표현식을 올바르게 실행합니다.</li>
+<li>[Chore] https://github.com/duckdb/duckdb/pull/18015에서 @taniabogatsch가 리팩토링하는 사소한 충돌 관리자</li>
+<li>https://github.com/duckdb/duckdb/pull/18012에서 @hmerann의 Linux(32비트) 작업 제거</li>
+<li>[설명] https://github.com/duckdb/duckdb/pull/17572에 @qsliu2017의 EXPLAIN 문에 대한 YAML 형식을 추가합니다.</li>
+<li>Unittest: https://github.com/duckdb/duckdb/pull/18034에서 @Mytherin이 내장된 C++ 테스트를 건너뛰는 데 사용할 수 있는 Skip_compiled 옵션을 추가했습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17837에 @mgiessing을 통해 ppc64le 스핀 대기 명령을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18036의 @taniabogatsch가 ossivalis를 메인에 병합합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18052의 @evertlammerts가 polars_io.py에서 대소문자 일치 문을 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18057의 @Mytherin이 파일에서 읽은 명령을 셸 기록에 추가하지 마세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/17955에 @ccfelius의 WAL 암호화 추가</li>
+<li>암호화: https://github.com/duckdb/duckdb/pull/17950에서 @ccfelius에 의해 명령줄에 -key 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18063의 @jayhan94에 의한 star expr 제외 오류 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18070에서 @Mytherin을 통한 클래스 기반 표현식 반복 지원 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18037의 @lnkuiper가 파일을 마지막으로 수정한 시간에는 <code>time_t</code> 대신 <code>timestamp_t</code>를 사용하세요.</li>
+<li>유닛 테스터: https://github.com/duckdb/duckdb/pull/18042에 @carlopi가 <code>on_new_connection</code> + <code>on_load</code> + <code>skip_tests</code> 옵션을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/17985의 @lnkuiper가 일부 스케일링 문제를 수정합니다.</li>
+<li>문제 #18071: https://github.com/duckdb/duckdb/pull/18083의 @hawkfish가 임시 inf -inf를 작성함</li>
+<li>https://github.com/duckdb/duckdb/pull/18078의 @evertlammerts가 폴라 게으른 데이터 프레임 함수의 유형 힌트를 선택 사항으로 전환합니다.</li>
+<li>Unittest: https://github.com/duckdb/duckdb/pull/18087에서 @carlopi의 건너뛰기 오류 메시지 구성</li>
+<li>https://github.com/duckdb/duckdb/pull/18090에서 @carlopi에 의해 토큰이 누락된 경우 시간 초과될 때까지 DraftPR.yml을 실행하지 마세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/18091의 @Flogex를 통해 Python 테스트 실행기에 시작/끝 오프셋 백분율 옵션을 추가합니다.</li>
+<li>[CSV 리더] https://github.com/duckdb/duckdb/pull/18096에서 @ackxolotl의 동일한 read_csv 호출에서 delim 및 sep 옵션을 금지합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18092에서 @flashmouse에 의한 상관 하위 쿼리 중첩 해제 실패 수정</li>
+<li>[CI] https://github.com/duckdb/duckdb/pull/18016의 @hmeriann이 작성한 PR 초안에서 작업을 실행하지 마세요.</li>
+<li>TPC-DS: https://github.com/duckdb/duckdb/pull/18098에서 @szarnyasg의 BIGINT 필드 사용</li>
+<li>https://github.com/duckdb/duckdb/pull/18105의 @lnkuiper가 <code>Sort::Sink</code>에 <code>InternalException</code>를 던지지 마십시오.</li>
+<li>ci: https://github.com/duckdb/duckdb/pull/18110의 @cpcloud가 제공하는 최신 emscripten에 대해 duckdb를 빌드합니다.</li>
+<li>[chore] https://github.com/duckdb/duckdb/pull/18109의 @carlopi가 메인에 v1.3-ossivalis를 병합합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18046에서 @szarnyasg의 'arrow_lossless_conversion' 설명 업데이트</li>
+<li>내부 #3273: https://github.com/duckdb/duckdb/pull/18113에서 @hawkfish에 의한 창 작업 생성</li>
+<li>https://github.com/duckdb/duckdb/pull/18072의 @hmerann이 테스트 실행자를 위한 ::오류:: 주석을 설정했습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18131의 @lnkuiper를 통해 정렬 키 비교 성능 향상</li>
+<li>https://github.com/duckdb/duckdb/pull/18135에서 @Mytherin의 <code>MERGE INTO</code>에 대한 지원 추가</li>
+<li>업데이트가 효과가 없는 시기를 감지하고 https://github.com/duckdb/duckdb/pull/18144의 @Mytherin에서 이러한 nop 업데이트가 발생하면 실제 업데이트 수행을 건너뜁니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18066에서 @kou의 AdbcConnectionGetObjects(table_type)에 대한 지원 추가</li>
+<li>문제 #17683: https://github.com/duckdb/duckdb/pull/18053에서 @hawkfish가 TIME_NS 편집</li>
+<li>https://github.com/duckdb/duckdb/pull/18077에서 @lnkuiper로 <code>replace_type</code> 기능 구현</li>
+<li>다시 공간 범프: https://github.com/duckdb/duckdb/pull/18170의 @carlopi가 Wasm에서 전역 객체를 처리하기 위한 재링크를 포함합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18162의 @madscientist가 일부 작은 빌드 문제를 해결합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18165에서 @felixhummel의 오타 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18174의 @lnkuiper가 작성한 CSV 작성기에서 <code>realloc</code>를 피하세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/18176에서 @samansmink의 allowed_paths 관련 버그 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18079의 @NiclasHaderer가 인스턴스 캐시에 대한 잠금 경합을 줄입니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18171의 @lnkuiper를 통해 <code>GetLastSegment</code>가 <code>ColumnData::RevertAppend</code>의 <code>nullptr</code>가 아닌지 확인하세요.</li>
+<li>[프로파일링] https://github.com/duckdb/duckdb/pull/17875의 @taniabogatsch가 client 컨텍스트를 더 많은 쓰기 기능으로 이동합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18185의 @hmerann에 의해 Julia를 v1.3.2로 범프</li>
+<li>https://github.com/duckdb/duckdb/pull/18188의 @carlopi에 의해 <code>v1.3-ossivalis</code>를 <code>main</code>로 병합</li>
+<li>https://github.com/duckdb/duckdb/pull/18172의 @lnkuiper에 의한 쪽모이 세공 리더 로깅</li>
+<li>https://github.com/duckdb/duckdb/pull/18198의 @staticlibs에 의해 Python 휠 빌드에 VS2019 호환 플래그를 추가합니다.</li>
+<li>[Parquet][Dev] https://github.com/duckdb/duckdb/pull/18195의 @Tishj를 통해 판매된 <code>parquet.thrift</code>를 <code>3ce0760</code>로 업데이트합니다.</li>
+<li>충돌 관리자의 2행 ID 리프 지원 및 https://github.com/duckdb/duckdb/pull/18194의 @taniabogatsch의 일반 리팩토링</li>
+<li>https://github.com/duckdb/duckdb/pull/18177의 @Maxxen에 의한 추가 내부 연결</li>
+<li>https://github.com/duckdb/duckdb/pull/18208에서 @Mytherin을 통한 임시 파일 암호화</li>
+<li>https://github.com/duckdb/duckdb/pull/18013에 @ccfelius에 의한 임시 파일 암호화 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18201의 @taniabogatsch가 수행한 더 작은 블록 크기에 대한 로깅 테스트 건너뛰기</li>
+<li>ci(pyodide): https://github.com/duckdb/duckdb/pull/18173의 @cpcloud에 의한 최신 pyodide 빌드에서 WASM 예외를 활성화합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18219에서 @lnkuiper를 통해 사용자 유형에 대한 명시적 압축 허용</li>
+<li>https://github.com/duckdb/duckdb/pull/18218의 @lnkuiper를 통해 <code>TupleDataLayout</code>에서 인코딩된 <code>SortKey</code> 유형을 가져옵니다.</li>
+<li>Parquet 리더 <code>NULL</code> 통계를 개선하고 https://github.com/duckdb/duckdb/pull/18217에서 @lnkuiper의 <code>CompressedMaterialization</code>를 사용하여 모든 <code>NULL</code> 열을 압축합니다.</li>
+<li>내부 #5264: NLJ Not Distinct(https://github.com/duckdb/duckdb/pull/18216의 @hawkfish 제작)</li>
+<li>Bug#18163 https://github.com/duckdb/duckdb/pull/18210에서 @minaracic에 의한 STDDEV_SAMP 비결정성 수정</li>
+<li>[Parquet] https://github.com/duckdb/duckdb/pull/18187에서 @Tishj의 <code>VARIANT</code> LogicalType에 대한 읽기 지원 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18191의 @lnkuiper를 통해 다양한 장소에서 <code>DataChunk</code> 메모리 사용량을 추적합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18069의 @lnkuiper가 <code>TupleDataLayout</code>에서 더 나은 <code>NULL</code> 처리를 수행합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18127의 @lnkuiper가 제공하는 사전 기능</li>
+<li>geoparquet 파일에 geoarrow로 인코딩된 도형에 대한 지원을 추가합니다. 작성자: https://github.com/duckdb/duckdb/pull/17942의 @cfi</li>
+<li>https://github.com/duckdb/duckdb/pull/17377의 @TheHillBright가 조인 알고리즘 선택에 영향을 미치는 임계값 변수에 대한 설명을 개선했습니다.</li>
+<li>하위 그래프에는 없지만 https://github.com/duckdb/duckdb/pull/18182에서 @Tmonster가 설정한 새 관계의 일부인 연결 관계</li>
+<li>[Fix] https://github.com/duckdb/duckdb/pull/18203에서 @taniabogatsch가 FSST 사전 압축을 위해 빈(부분) 블록을 쓰지 않음</li>
+<li>https://github.com/duckdb/duckdb/pull/18235에서 @lnkuiper가 테스트한 메모리 제한이 약간 더 높습니다.</li>
+<li>문자열 다시 추가 -&gt; https://github.com/duckdb/duckdb/pull/18234의 @lnkuiper에 의한 hugeint 압축 구체화 기능</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18247에서 @taniabogatsch의 데이터베이스 경로 충돌 해결</li>
+<li>https://github.com/duckdb/duckdb/pull/18242의 @taniabogatsch가 테스트 배치에서 요구 블록 크기를 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18239의 @evertlammerts가 트리 외부 python 확장을 위한 야간 빌드를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18244의 @taniabogatsch가 DB 무효화 플래그를 ossivalis로 백포트함</li>
+<li>https://github.com/duckdb/duckdb/pull/18205의 @carlopi가 Windows 10 기본 stdlib에서 vcpkg-duckdb-ports 및 테스트 확장을 범프합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18256의 @Mytherin을 통해 <code>FlatVector::GetData&lt;T&gt;</code>, <code>ConstantVector::GetData&lt;T&gt;</code> 및 <code>UnifiedVectorFormat::GetData&lt;T&gt;</code>에 유형 안전성을 추가합니다.</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18255에서 @taniabogatsch의 더 작은 블록 크기에 대한 테스트 조정</li>
+<li>https://github.com/duckdb/duckdb/pull/18245의 @xuke-hat에 의해 시퀀스 벡터의 정수 오버플로 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18257에서 @hannes의 일부 사소한 llvm 20 불만 사항 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/17976의 @hmerann에 의해 run_extension_medata_tests.sh 업데이트</li>
+<li>https://github.com/duckdb/duckdb/pull/18254의 @carlopi가 느슨하게 연결된 테스트/CI 수정 사항 모음</li>
+<li>https://github.com/duckdb/duckdb/pull/18129의 @hmeriann이 'workflow_dispatch' 이벤트에 의해 트리거된 NightlyTests에서 WebAssembly duckdb-wasm 빌드 작업을 비활성화합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18226의 @abramk를 통해 확장 종속성의 정적 라이브러리를 번들로 묶을 수 있습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18260에서 @lnkuiper의 사전 관련 주장 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18261의 @hannes가 gcc 15에 대한 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18264의 @xuke-hat이 Vector::Reinterpret에서 사본을 줄입니다.</li>
+<li>[Parquet] https://github.com/duckdb/duckdb/pull/18224의 @Tishj가 <code>VARIANT</code> LogicalType(파쇄된 인코딩 포함)에 대한 읽기 지원을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18243에서 @Dtenwolde의 확장된 자동 완성 제안</li>
+<li>https://github.com/duckdb/duckdb/pull/13277에서 @xuke-hat의 printf 및 형식으로 HUGEINT를 지원합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18269의 @evertlammerts를 통해 aarch64/arm64를 기본 github 러너로 이동합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18268의 @carlopi에 의한 OSX 연결을 해결하기 위해 vcpkg-duckdb-ports를 범프합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18271에서 @Mytherin이 MERGE INTO로 RETURNING에 대한 지원을 추가했습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18274의 @taniabogatsch가 인덱스 스캔 중 행 ID 스캔에 세트를 사용합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18275의 @Mytherin이 제공하는 새로운 uhugeint/hugeint 코드를 위해 fmt의 DuckDB 캐스트 인프라를 사용하세요.</li>
+<li>[Fix] https://github.com/duckdb/duckdb/pull/18277의 @taniabogatsch가 다양한 블록 크기로 실행되도록 테스트 조정</li>
+<li>https://github.com/duckdb/duckdb/pull/18281의 @lnkuiper가 <code>FileSystem::GetLastModifiedTime</code>에서 <code>FromTimeT</code> 대신 <code>FromEpochSeconds</code>를 사용합니다.</li>
+<li>Python deps 설치 대상을 추가합니다. 작성자: https://github.com/duckdb/duckdb/pull/18285의 @xevix</li>
+<li>https://github.com/duckdb/duckdb/pull/18282의 @c-herrewijn에 의한 백포트 '유닛 테스터 구성' pt2</li>
+<li>https://github.com/duckdb/duckdb/pull/18263의 @c-herrewijn에 의한 백포트 '유닛 테스터 구성'</li>
+<li>https://github.com/duckdb/duckdb/pull/18289의 @carlopi가 작성한 v1.3-ossivalis 게시물 https://github.com/duckdb/duckdb/pull/18282에 대한 Main.yml 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18179에서 @xevix의 &lt;qualified_name&gt; 테이블 표시</li>
+<li>[Unitester] https://github.com/duckdb/duckdb/pull/18290에 @carlopi의 자동 로딩 옵션 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18272의 @taniabogatsch가 ossivalis를 메인에 병합합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18292의 @c-herrewijn이 json 구성에서 중복된 db 이름과 숨겨진 병합 충돌을 해결합니다.</li>
+<li>vcpkg-duckdb-ports 범프, 이제 https://github.com/duckdb/duckdb/pull/18300에서 @carlopi의 mingw도 수정됨</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18293에서 @taniabogatsch가 필드 이름을 바꿀 때 블록이 누락됨</li>
+<li>[화살표] https://github.com/duckdb/duckdb/pull/18278에서 @Tishj의 사용되지 않는 정적 함수 경고 수정</li>
+<li>위업: Parquet 확장은 https://github.com/duckdb/duckdb/pull/18294에서 @mapleFU에 의해 row_group_compressed_size를 추가합니다.</li>
+<li>[Parquet][Write] https://github.com/duckdb/duckdb/pull/18273의 @Tishj가 Parquet에 타임스탬프 초 쓰기 문제를 수정했습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18258에서 @Tmonster의 httpfs 범프</li>
+<li>[Clang Tidy] https://github.com/duckdb/duckdb/pull/18276의 @Tishj가 <code>patas_scan.hpp</code>에 누락된 포함 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18246의 @pdet의 새로운 화살표 C-API</li>
+<li>https://github.com/duckdb/duckdb/pull/18317에서 @carlopi의 httpfs 업데이트로 인해 test/sql/copy/s3/url_encode.test를 건너뜁니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18324의 @Mytherin을 통해 스토리지 버전을 테스트 매개변수로 만듭니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18306의 @carlopi가 만든 백포트 #18254</li>
+<li>위업: Parquet가 https://github.com/duckdb/duckdb/pull/18307에서 @mapleFU로 RowGroup.total_compressed_size를 작성하도록 만들기</li>
+<li>https://github.com/duckdb/duckdb/pull/18004의 @peterboncz가 copy-from-bind에 매개변수로 from-table-function을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18343의 @evertlammerts가 Python 외부 디스패치 매개변수 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18345의 @evertlammerts에 의한 Aarch64 백포트</li>
+<li>https://github.com/duckdb/duckdb/pull/18344의 @Tmonster에 의한 조인 순서 최적화 프로그램의 디버그 오류 수정</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18302의 @taniabogatsch에 의한 필드 추가 및 삭제 정보 차단 확인</li>
+<li>https://github.com/duckdb/duckdb/pull/18346의 @hmerann이 자동 모드에서 Real Nest 데이터를 다운로드합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18341의 @Damon07에 의한 조인 필터 푸시다운의 조건 인덱스 수정</li>
+<li>[unittest] - https://github.com/duckdb/duckdb/pull/18314의 @hmerann이 <code>Unexpected failure</code>의 이중 오류 헤더 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18221에서 @Dtenwolde가 PEG 파서 문법을 확장합니다.</li>
+<li>[C API] https://github.com/duckdb/duckdb/pull/18142의 @taniabogatsch가 표현식을 노출하고 스칼라 함수 바인딩에 사용합니다.</li>
+<li>OSX 테스트를 복원하여 https://github.com/duckdb/duckdb/pull/18335의 @carlopi에 의해 단일 <code>--autoloading available</code> 단계로 이동합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18348에서 @Mytherin의 메모리 내 테이블 체크포인트 지원 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18355의 @Mytherin이 &quot;[unittest] - <code>Unexpected failure</code>에서 이중 오류 헤더 수정&quot;을 되돌립니다.</li>
+<li>Python https://github.com/duckdb/duckdb/pull/18359의 @evertlammerts가 외부 디스패치 매개변수 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18360에서 @Tmonster의 URL 인코딩 테스트를 다시 활성화합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18363의 @taniabogatsch가 번들 라이브러리에 대해 Linux에서 스택 추적을 활성화합니다.</li>
+<li>트리 외부 확장을 별도의 파일로 분할하고 https://github.com/duckdb/duckdb/pull/18357의 @Mytherin에서 BUILD_EXTENSIONS={ext_name}를 사용하여 트리 외부 확장을 빌드할 수 있도록 허용합니다.</li>
+<li><code>AttachOptions</code>를 <code>attach</code> 메소드로 전달하고 https://github.com/duckdb/duckdb/pull/18368의 @Mytherin을 통해 <code>StorageExtensionInfo</code>를 <code>optional_ptr</code>로 변환합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18364의 @carlopi에 의해 <code>v1.3-ossivalis</code>를 <code>main</code>로 병합</li>
+<li>https://github.com/duckdb/duckdb/pull/18353의 @carlopi가 사용하지 않는 확장 설정에 대해 더욱 강력해졌습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18373의 @Dtenwolde가 워크플로 파일에 누락된 닌자를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18380에서 @Tmonster의 httpfs 범프</li>
+<li>https://github.com/duckdb/duckdb/pull/18377의 @evertlammerts가 CMakeLists.txt의 CORE_EXTENSIONS를 다시 활성화하지만 더 이상 사용하지 않습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18372에서 @amoeba가 건너뛴 십진수 REE 테스트의 주석 처리를 해제합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18347에서 @c-herrewijn의 구성을 테스트하려면 'block_size' 옵션을 추가하세요.</li>
+<li>[일] https://github.com/duckdb/duckdb/pull/18385의 @carlopi가 8cf9ed43b60에서 부작용 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18388에서 @taniabogatsch의 httpfs 범프</li>
+<li>https://github.com/duckdb/duckdb/pull/18390의 @Mytherin에 의한 체크포인트 중에 테이블이 변경되지 않은 경우 테이블 메타데이터 재사용</li>
+<li>https://github.com/duckdb/duckdb/pull/18392의 @taniabogatsch가 제공하는 대략적인 데이터베이스 수 시스템 기능</li>
+<li>https://github.com/duckdb/duckdb/pull/18395에서 @Mytherin으로 테이블을 검사할 때 변경되지 않은 행 그룹의 메타데이터를 재사용합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18393의 @soerenwolfers가 작성한 정확하고 일관된 정수 산술 오류 메시지</li>
+<li>교차곱이 암시적인지 여부를 기록하고 이를 사용하여 https://github.com/duckdb/duckdb/pull/18394의 @Mytherin을 통해 쿼리를 다시 SQL로 변환합니다.</li>
+<li>CI: https://github.com/duckdb/duckdb/pull/18397에서 @szarnyasg의 토론 미러링 수정</li>
+<li>RowGroupPointer에 추가 메타데이터 블록을 저장하고 https://github.com/duckdb/duckdb/pull/18398에서 @Mytherin에 의해 더티 메타데이터 블록만 플러시합니다.</li>
+<li>내부 #3273: https://github.com/duckdb/duckdb/pull/18337의 @hawkfish를 기준으로 창 해시 정렬</li>
+<li>Runner.ExecuteFile을 래핑합니다. 그렇지 않으면 https://github.com/duckdb/duckdb/pull/18400의 @carlopi가 정리를 제대로 수행하지 않습니다.</li>
+<li>[BUGFIX] 상관 열이 https://github.com/duckdb/duckdb/pull/18375의 @Tmonster에 의한 교차곱의 RHS에 있는 경우 DELIM JOIN의 RHS에 대한 분리 오프셋 업데이트</li>
+<li>CI: https://github.com/duckdb/duckdb/pull/18407에 @szarnyasg의 토론 미러링을 위한 별도 작업 추가</li>
+<li>[ Python SQLLogic 테스터 ] https://github.com/duckdb/duckdb/pull/18402의 @hmerann에 의해 duckdb python에 <code>MERGE_INTO</code> 문 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18404에서 @Mytherin의 잘못된 주장을 제거합니다.</li>
+<li>내부 #5294: https://github.com/duckdb/duckdb/pull/18215에서 @hawkfish의 TIME_NS C API</li>
+<li>https://github.com/duckdb/duckdb/pull/18405에서 @Mytherin이 DuckLake를 다시 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18181에서 @kou가 작성한 AdbcConnectionGetObjects()의 table_constraints에 대한 지원 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18401의 @carlopi에 의해 <code>main</code>의 <code>v1.3-ossivalis</code> 병합</li>
+<li>위업: https://github.com/duckdb/duckdb/pull/18417의 @rustyconover에 의해 데이터베이스 이름에서 <code>?</code> 뒤에 오는 모든 항목을 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18423의 @Mytherin이 ColumnData::FetchUpdateData에서 기본 열 데이터만 올바르게 가져옵니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18361에서 @samansmink의 Extension-ci-tools를 사용하도록 확장 CI 리팩터링</li>
+<li>내부 #5367: https://github.com/duckdb/duckdb/pull/18408에서 @hawkfish에 의한 SortedAggregateFunction 정렬 업데이트</li>
+<li>내부 #5368: https://github.com/duckdb/duckdb/pull/18409에서 @hawkfish에 의한 WindowNaiveAggregator 정렬 업데이트</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18425의 @taniabogatsch가 야간에 블록 크기를 조정함</li>
+<li>[Chore] https://github.com/duckdb/duckdb/pull/18426의 @taniabogatsch가 작성한 깔끔한 테스트 구성</li>
+<li>https://github.com/duckdb/duckdb/pull/18183에 @rgbkrk의 pyodide 빌드 구성 포함</li>
+<li>Parquet: https://github.com/duckdb/duckdb/pull/18433에서 @mapleFU로 암호화를 쓰는 동안 행 그룹 서수를 추가합니다.</li>
+<li>[Fix] https://github.com/duckdb/duckdb/pull/18441에서 @taniabogatsch에 의해 새 접두사를 초기화할 때 세그먼트 메모리 재설정</li>
+<li>https://github.com/duckdb/duckdb/pull/18446의 @rgbkrk를 통해 pyodide 빌드를 0.28.0로 업데이트합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18410에서 @Maxxen의 &quot;템플릿&quot; 유형에 대한 지원 추가</li>
+<li>내부 #5384: https://github.com/duckdb/duckdb/pull/18442에서 @hawkfish에 의한 WindowDistinctAggregator 정렬 업데이트</li>
+<li>[Chore] 테스트 구성에서 건너뛴 테스트를 개선하고 https://github.com/duckdb/duckdb/pull/18436에 @taniabogatsch의 verify_fetch_row 구성 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18313의 @taniabogatsch에 의한 WAL 재생 중에 버퍼 인덱스가 추가됩니다.</li>
+<li>일반 설정에 대한 지원을 추가하고 https://github.com/duckdb/duckdb/pull/18447의 @Mytherin을 통해 많은 설정을 일반 설정으로 이동합니다.</li>
+<li>내부 #5385: https://github.com/duckdb/duckdb/pull/18461에서 @hawkfish에 의한 WindowMergeSortTree 정렬 업데이트</li>
+<li>Postgres를 https://github.com/duckdb/duckdb/pull/18464의 @Mytherin의 최신 메인으로 범프합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18456에서 @taniabogatsch의 ossivalis 병합</li>
+<li>내부 #5366: https://github.com/duckdb/duckdb/pull/18468의 @hawkfish가 제작한 WindowDeltaScanner</li>
+<li>https://github.com/duckdb/duckdb/pull/18424의 @pdet에 의한 Varint용 SUM 및 + 연산자</li>
+<li>[Fix] https://github.com/duckdb/duckdb/pull/18474의 @taniabogatsch에 의한 커밋, 롤백 및 체크포인트 경로의 트랜잭션 로직 재작업</li>
+<li>https://github.com/duckdb/duckdb/pull/18476의 @samansmink가 호출ci에서 확장 기능을 다시 활성화합니다.</li>
+<li>내부 #5384: https://github.com/duckdb/duckdb/pull/18484의 @hawkfish가 창 정렬 폴란드어를 작성함</li>
+<li>https://github.com/duckdb/duckdb/pull/18480에서 @Mytherin을 통해 <code>ON CONFLICT</code> 및 <code>MERGE INTO</code> 통합</li>
+<li>https://github.com/duckdb/duckdb/pull/18475의 @taniabogatsch가 dict_fsst 압축 실패에 대한 더 많은 통찰력을 제공합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18490에서 @tpot에 의한 버퍼링이 아닌 줄의 시작/끝으로 이동하려면 ctrl-a/ctrl-e를 변경하세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/18491의 @samansmink가 델타 리눅스를 ci에 다시 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18492에서 @hannes에 의한 유형 변환 시 실수로 발생한 내부 예외 수정</li>
+<li>[프로파일링] https://github.com/duckdb/duckdb/pull/18438의 @maiadegraaf를 통해 읽기 기능에 client 컨텍스트를 추가합니다.</li>
+<li>julia: https://github.com/duckdb/duckdb/pull/17585에서 @aplavin의 구성 개선</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18500의 @rustyconover가 AttachInfo::ToString()에 누락된 공간을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18502에서 @taniabogatsch의 ossivalis 병합</li>
+<li>https://github.com/duckdb/duckdb/pull/17586에서 @sheldonrobinson이 UNICODE를 UTF8로 변경합니다.</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18504에서 @Dtenwolde가 빈 문자열 값에 대해 지나치게 엄격한 어설션을 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18503의 @Mytherin이 여러 버그/퍼저 문제를 수정합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18515의 @Mytherin이 ATTACH/COPY 옵션에서 표현식을 사용할 수 있도록 허용합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18516의 @jeewonhh가 DB 구성 옵션에서 <code>immediate_transaction_mode</code>를 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18508에서 @hmerann이 <code>WASM</code> 휠을 제작하지 못하기 때문에 Python 3.11의 경우 <code>Build Pyodide wheel</code>를 일시적으로 제외합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18506의 @Dtenwolde에 의해 명명된 매개변수가 있는 Pragma에 대한 ParserException</li>
+<li>https://github.com/duckdb/duckdb/pull/18478의 @taniabogatsch를 통해 Main.yml에 가져오기 행 구성 확인을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/16581의 @niykko가 DuckDB에 WITH ORDINALITY 추가</li>
+<li>evicted_data_per_tag를 추적할 때 https://github.com/duckdb/duckdb/pull/18521에서 @Mytherin으로 임시 파일 압축 후 디스크의 실제 크기를 추적합니다.</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18374에서 @gropaul이 키 비교 값을 결정할 때 HT 오프셋과 함께 솔트를 작성합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18431의 @soutong이 Windows에서 GetLastErrorAsString의 잘못된 문자 인코딩 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18356의 @lnkuiper를 통해 Parquet 작성기(설정되지 않은 경우)의 사전 크기 제한을 동적으로 결정합니다.</li>
+<li>내부 #16560: https://github.com/duckdb/duckdb/pull/18511에서 @hawkfish의 숫자 TRUNC 정밀도</li>
+<li>https://github.com/duckdb/duckdb/pull/18522의 @lnkuiper에 의해 스레드 수와 관계없이 JSON 스키마를 일관되게 감지합니다.</li>
+<li>ALP 테스트: TPC-DS 67 건너뛰기 - https://github.com/duckdb/duckdb/pull/18528의 @Mytherin이 작성한 부동 소수점 숫자와 일치하지 않습니다.</li>
+<li>[Varint] https://github.com/duckdb/duckdb/pull/18477의 @pdet에 의한 부정, 빼기 및 오버/언더 흐름 검사</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18532에서 @samansmink의 변형 구조체에 대한 두 필드 순서를 모두 지원합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18520에서 @VGSML을 통해 테이블 함수에 대한 client 컨텍스트를 검색하려면 CAPI를 추가하세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/18529에 @lnkuiper가 <code>EXPLAIN</code>용 <code>StatementVerifier</code>를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18537의 @lnkuiper가 <code>MultiFileColumnMapper</code>에서 필터를 생성할 때 로컬 ID가 아닌 글로벌 인덱스를 사용합니다.</li>
+<li>테스트 구성에 명시적 정리 루틴에 대한 지원을 추가하고 https://github.com/duckdb/duckdb/pull/18539의 @Mytherin에서 오류가 발생하면 다중 문 실행을 종료합니다.</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18538에서 @samansmink의 변형 null 및 중첩 유형 처리 개선</li>
+<li>https://github.com/duckdb/duckdb/pull/18499에서 @abramk를 통한 FIPS 준수를 위한 openssl 버전 재정의 허용</li>
+<li>Unittester: https://github.com/duckdb/duckdb/pull/18542에서 @Mytherin이 지정한 정렬 스타일에 따라 결과를 정렬하는 대체 비교를 허용하는 <code>--sort-style</code> 매개변수를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18507에서 @hmerann이 누락된 <code>test/configs/small_block_size.json</code> 파일을 복원합니다.</li>
+<li>[Fix] https://github.com/duckdb/duckdb/pull/18545에서 @taniabogatsch의 고유 행 ID만 삭제하는 후속 PR</li>
+<li>[ART] Node::https://github.com/duckdb/duckdb/pull/18544에서 @taniabogatsch가 무료 리팩토링</li>
+<li>https://github.com/duckdb/duckdb/pull/18541의 @lnkuiper를 통해 특수 사례 <code>VARCHAR</code>에서 <code>JSON[]</code> 캐스트로 또는 그 반대로 구현합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18556에서 @lnkuiper가 <code>TupleDataCollection</code>의 청크를 파괴할 때 시작/종료하기 전에 <code>heap_block_ids</code>가 비어 있는지 확인하십시오.</li>
+<li>최적화/마루세공: https://github.com/duckdb/duckdb/pull/18510에서 @mapleFU로 마루세공을 위한 이동 가능한 유형을 생성합니다.</li>
+<li>[쉬움] [no-op] https://github.com/duckdb/duckdb/pull/15349에서 @dentiny에 의한 반복자 조회에 대한 사소한 최적화</li>
+<li>https://github.com/duckdb/duckdb/pull/18557에서 @hannes의 -std=cpp23을 사용한 컴파일 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/17433의 @flashmouse가 clang에 대한 컴파일 옵션 독립 실행형 디버그를 추가했습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18547에서 @pdet을 사용하여 Varint 유형의 이름을 Bignum으로 바꿉니다.</li>
+<li>[인덱스] 버퍼 관리형 인덱스 파트 3: https://github.com/duckdb/duckdb/pull/18567의 @taniabogatsch가 작성한 Node48 및 Node256용 세그먼트 핸들</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18566에서 @rustyconover로 행 수를 설명하는 형식을 추가합니다.</li>
+<li>[CSV 스니퍼] https://github.com/duckdb/duckdb/pull/18555의 @pdet에 의해 스니퍼에서 건너뛴 행을 제대로 설정하지 않는 버그 수정</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18583에서 @taniabogatsch의 깔끔한 확인 ossivalis</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18582의 @taniabogatsch에 의해 축소 임계값을 원래 개수 &gt; SHRINK_THRESHOLD로 다시 조정</li>
+<li>https://github.com/duckdb/duckdb/pull/18552의 @lnkuiper가 카디널리티를 기반으로 왼쪽/오른쪽 분리 조인 뒤집기</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18564의 @rustyconover에 의한 <code>duckbox</code> 출력 형식의 행 개수에 천 단위 구분 기호와 소수점 사용</li>
+<li>https://github.com/duckdb/duckdb/pull/18578의 @lnkuiper가 Parquet 단일 페이지에 <code>LIST</code>/<code>ARRAY</code> 하위 벡터를 강제 적용합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18580의 @lnkuiper에 의한 문자열 사전 해시 캐시</li>
+<li>수정: libduckdb.so https://github.com/duckdb/duckdb/pull/18305에서 @strop의 soversion이 누락되었습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18169의 @matteobilardi가 조인 조건 하에서 동등성을 비교한 병합된 외부 조인 키의 푸시다운 필터</li>
+<li>https://github.com/duckdb/duckdb/pull/15533의 @teaguesterling이 구조체의 값을 업데이트하고 추가하는 기능을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18589에서 @hannes의 숨겨진 병합 충돌 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18588의 @lnkuiper에 의해 벤치마크 파일에서 <code>DICT_FSST</code>를 활성화하기 위한 증분 스토리지 버전</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18598의 @taniabogatsch에 의한 test_struct_update.test의 숨겨진 테스트 실패</li>
+<li>https://github.com/duckdb/duckdb/pull/18536의 @xuke-hat에 의해 ThreadContext의 로그 트랜잭션 ID를 올바르게 설정함</li>
+<li>https://github.com/duckdb/duckdb/pull/18581의 @hmerann이 NightlyTests에서 구성 이름 <code>small_block_size.json</code>를 <code>block_size_16kB</code>로 변경하는 백포트</li>
+<li>https://github.com/duckdb/duckdb/pull/18614에서 @matthew-wright07이 README.md를 업데이트합니다.</li>
+<li>[테스트] https://github.com/duckdb/duckdb/pull/18610에서 @hmerann의 테스트 사례 및 벤치마크 수정</li>
+<li>[CI] https://github.com/duckdb/duckdb/pull/18607에서 @hmerann에 의해 코드 적용 범위가 취소된 경우 코드 적용 범위 테스트 결과를 압축하여 업로드하지 마세요.</li>
+<li>[프로파일링] https://github.com/duckdb/duckdb/pull/18514의 @maiadegraaf가 추가 읽기 기능에 client 컨텍스트를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18591의 @Tmonster가 httpfs를 범프합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18596의 @Maxxen에 의한 varargs 함수에 대한 직렬화 역호환성 수정</li>
+<li>문제 #18631: https://github.com/duckdb/duckdb/pull/18636에서 @hawkfish의 창 분할 분위수 스트리밍</li>
+<li>parquet/parquet_multi_file_info.cpp: https://github.com/duckdb/duckdb/pull/18634에서 @carlopi가 스택에서 이동하는 문제 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18624의 @pdet을 통해 필터 푸시다운을 최신 폴라 릴리스로 조정합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18622에서 @jeewonhh가 <code>hugeint</code>를 <code>__internal_compress_string</code>에 다시 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18617의 @Tmonster에 의한 위치 삭제를 위해 다중 파일 판독기에 Field IDS를 추가합니다.</li>
+<li>[CSV 스니퍼] https://github.com/duckdb/duckdb/pull/18606의 @pdet에 의한 통합 및 빈 열 유형 감지 문제 수정</li>
+<li>[ART] ART::https://github.com/duckdb/duckdb/pull/18595에서 @taniabogatsch의 삭제 리팩토링</li>
+<li>https://github.com/duckdb/duckdb/pull/18590의 @Tmonster에 의한 <code>WIN_32</code> 검사에서 httplib ::max() 호출을 래핑합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18467에서 @taniabogatsch가 실행하는 활성화 확인 구성을 추가합니다.</li>
+<li>위업: https://github.com/duckdb/duckdb/pull/18575의 @rustyconover가 DuckDB CLI의 진행률 표시줄에 ETA를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18623에 @lnkuiper가 실행하는 &quot;Hash Zero&quot; 검증 CI 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18592의 @jeewonhh가 일반 설정으로 더 많은 구성을 만듭니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18434의 @Tmonster에 의해 v1.4로 avro를 범프합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18197의 @Maxxen에 의한 범프 공간(메인)</li>
+<li>https://github.com/duckdb/duckdb/pull/18642에서 @pdet로 레코드 배치 리더를 내보내려면 화살표()를 변경하세요.</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18637에서 @taniabogatsch의 로거 교착 상태 방지</li>
+<li>https://github.com/duckdb/duckdb/pull/18645에서 @taniabogatsch가 <code>PRAGMA enable_verification</code>를 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18652에 @hannes의 1.4 릴리스 코드명 추가</li>
+<li>Python 테스트 실행기: https://github.com/duckdb/duckdb/pull/18625에서 @Flogex에 의한 <code>COPY ... RETURN_STATS</code> 쿼리에 대한 결과 확인 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18644의 @taniabogatsch가 ossivalis를 메인에 병합합니다.</li>
+<li>CLI: ETA를 더 추정치로 만들고 https://github.com/duckdb/duckdb/pull/18656에서 @Mytherin이 바닥글에 대해 Large_row_rendering을 지원합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18664에서 @taniabogatsch가 추가 <code>PRAGMA enable_verification</code>를 제거합니다.</li>
+<li>[CI] https://github.com/duckdb/duckdb/pull/18655의 @hmeriann이 InvokeCI에서 인코딩 확장 빌드 건너뛰기</li>
+<li>Python 테스트 실행기: https://github.com/duckdb/duckdb/pull/18626에서 @Flogex에 의해 출력된 해시 비교 오류 수정</li>
+<li>[개발자] https://github.com/duckdb/duckdb/pull/18620의 @Tishj가 확장 저장소의 변경 사항에서 패치를 생성하는 스크립트를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18563에서 @xuke-hat을 통해 느린 샘플링으로 전환할 때 저장소 샘플의 중량을 올바르게 설정합니다.</li>
+<li>내부 #5366: https://github.com/duckdb/duckdb/pull/18651에서 @hawkfish의 창 인터럽트 인수</li>
+<li>https://github.com/duckdb/duckdb/pull/18670의 @taniabogatsch가 수행한 추가 테스트에서 <code>PRAGMA enable_verification</code>를 제거합니다.</li>
+<li>[ Python SQLLogic 테스터 ] https://github.com/duckdb/duckdb/pull/18675의 @hmerann이 <code>result.py</code>의 <code>statement.type</code> 열거형에 <code>MERGE_INTO</code>를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18658의 @evertlammerts로 바인딩하기 전에 가져오기 캐시에 팬더를 로드합니다.</li>
+<li>내부 #5662: https://github.com/duckdb/duckdb/pull/18680의 @hawkfish가 작성한 IEJoin 테스트 계획</li>
+<li>https://github.com/duckdb/duckdb/pull/18678의 @Mytherin을 통해 많은 거대한 문자열에 대해 ZSTD에서 압축되지 않은 문자열 데이터를 올바르게 할당합니다.</li>
+<li>잠금을 잡고 https://github.com/duckdb/duckdb/pull/18677의 @Mytherin에 의해 MoveToCollection에 열이 로드되지 않았는지 다시 확인하세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/18671의 @LiranBri가 작성한 잘못된 메모리 장치와 관련된 오류 메시지 수정</li>
+<li>[CI] https://github.com/duckdb/duckdb/pull/18628에서 @hmerann이 <code>R Package Windows (Extensions)</code> 작업 트리거를 일시적으로 건너뜁니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18616의 @xuke-hat에서 for를 사용할 수 없는 경우 delta_for가 비트패킹에 사용되지 않는 문제 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18457에 @rcurtin의 <code>date_trunc()</code> 단순화 규칙을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/14213의 @hmerann에 의해 예상되는 오류 2053</li>
+<li>내부 #5366: https://github.com/duckdb/duckdb/pull/18676에서 @hawkfish의 창 상태 인수</li>
+<li>https://github.com/duckdb/duckdb/pull/18683에 @taniabogatsch가 실행하는 WAL 테스트 구성 추가</li>
+<li>다른 워크플로우를 사용하여 https://github.com/duckdb/duckdb/pull/18685의 @evertlammerts가 python 패키지를 릴리스합니다.</li>
+<li>구문 분석 오류가 https://github.com/duckdb/duckdb/pull/18682의 @evertlammerts에 의해 ErrorData에 래핑되었는지 확인하세요.</li>
+<li>[Python SQLLogicTest] https://github.com/duckdb/duckdb/pull/18689에서 @hmeriann이 설정한 SKIPPED_TESTS에 <code>test/sql/pragma/profiling/test_profiling_all.test</code>를 추가합니다.</li>
+<li>문제 #18457: https://github.com/duckdb/duckdb/pull/18687에서 @hawkfish가 작성한 DateTrunc 단순화 경고</li>
+<li>https://github.com/duckdb/duckdb/pull/18695의 @hmerann에 의해 예상되는 오류 2053</li>
+<li>https://github.com/duckdb/duckdb/pull/18694에서 @Mytherin이 MoveToCollection 전체 호출에 대해 행 그룹 잠금을 유지합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18699에서 @evertlammerts가 python(ossivalis에서)를 분리합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18698에서 @Mytherin이 IN(하위 쿼리)에 대한 데이터 정렬을 올바르게 처리합니다.</li>
+<li>연결된 데이터베이스를 https://github.com/duckdb/duckdb/pull/18693의 @Mytherin을 통해 CatalogSet에서 공유 포인터의 전용 맵으로 이동합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18702에서 @taniabogatsch의 ARTBuilder를 통해 ART 구성을 반복적으로 만듭니다.</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18700의 @taniabogatsch에 의한 WAL 재생 버퍼링에서 테이블 및 인덱스 청크를 올바르게 처리합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18684의 @lnkuiper가 매크로에 대한 Python 스타일 위치/명명 인수</li>
+<li>내부 #3273: https://github.com/duckdb/duckdb/pull/18690의 @hawkfish에 의한 해시 정렬 상태</li>
+<li>https://github.com/duckdb/duckdb/pull/17992의 @maiadegraaf가 <code>string_t</code>에서 아레나를 사용하여 할당하는 옵션을 추가했습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18714의 @kryonix가 작성한 flatten_dependent_join의 구체화된 CTE 최적화 관련 문제 수정</li>
+<li>[프로파일링] https://github.com/duckdb/duckdb/pull/18661의 @maiadegraaf가 읽기 기능에 프로파일링 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18715의 @Mytherin이 MERGE INTO INSERT에 너무 적은 열을 제공하면 오류가 올바르게 발생합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18716의 @NiclasHaderer가 문법 생성 스크립트를 개선했습니다.</li>
+<li>#Fix 18558: https://github.com/duckdb/duckdb/pull/18686에서 @flashmouse를 통한 row_group 스캔 빠른 경로 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18027에서 @dioptre에 의한 blob&lt;-&gt;uuid 변환에 대한 지원이 추가되었습니다.</li>
+<li>다른 카탈로그에 대한 사소한 수정 - 대부분 https://github.com/duckdb/duckdb/pull/18720의 @Mytherin이 지원하지 않는 작업에 대해 <code>IsDuckTable()</code>를 확인합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18729의 @evertlammerts가 여러 문에서 PIVOT을 수정했습니다.</li>
+<li>내부 #5669: https://github.com/duckdb/duckdb/pull/18733의 @hawkfish에 의한 루프 조인 임계값</li>
+<li>위업: https://github.com/duckdb/duckdb/pull/18641에서 @shivampr을 통한 스키마 명확성 및 필터링으로 .tables 명령 향상</li>
+<li>https://github.com/duckdb/duckdb/pull/17692에 @samansmink의 (CSV) 파일 로거 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18735에서 @lnkuiper를 사용하여 SQL 기반 JSON 배열 추출을 위해 1 기반 인덱싱을 사용합니다.</li>
+<li>[unittest] SkipLoggingSameError()는 유닛 테스터가 https://github.com/duckdb/duckdb/pull/18270의 @hmeriann에 의해 사례당 하나의 실패를 보고하도록 합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18240의 @samansmink가 기본 테이블에 대한 시간 이동 수정</li>
+<li>[C API] https://github.com/duckdb/duckdb/pull/18739에서 @taniabogatsch의 바인딩 데이터에 대한 복사 콜백을 설정하는 함수</li>
+<li>비밀: serialization_type이 지정되지 않은 경우 https://github.com/duckdb/duckdb/pull/18743의 @Mytherin에 의한 키 값 비밀이라고 가정합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18719의 @taniabogatsch가 ossivalis를 메인에 병합합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18744의 @Mytherin이 하위 쿼리에 데이터 정렬을 푸시하려면 올바른 유형을 사용하세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/18747에 @hannes가 작성한 DuckDB CLI 및 libduckdb.dylib에 대한 OS X 공증 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18746의 @hmerann이 누락된 예상 오류를 테스트 케이스에 추가합니다.</li>
+<li>노드 및 jdbc에 대한 자리 표시자 client 디렉터리를 제거했습니다. https://github.com/duckdb/duckdb/pull/18757에서 @hannes가 1년 이상 동안 작업했습니다.</li>
+<li>기본 테이블에 직접 추가하는 대신 SQL 쿼리를 사용하여 추가하고 https://github.com/duckdb/duckdb/pull/18738의 @Mytherin이 QueryAppender를 통해 사용자 제공 쿼리를 지원합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18752의 @lnkuiper에 의해 <code>v1.3-ossivalis</code>로 백포트 #18374</li>
+<li>https://github.com/duckdb/duckdb/pull/18748의 @Mytherin이 야간 실행에 누출 억제 기능을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18750에서 @Mytherin에 의한 별도의 WAL 암호화 플래그를 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18749의 @pdet에 의한 쿼리 결과에 대한 지연 극성 실행 수정</li>
+<li>[프로파일링] https://github.com/duckdb/duckdb/pull/18724의 @maiadegraaf가 작성한 함수 쓰기에 프로파일링 추가</li>
+<li>Extensions.yml은 https://github.com/duckdb/duckdb/pull/18754에서 @carlopi의 Convert_to_draft도 확인해야 합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18755의 @samansmink에 의한 사소한 로깅 수정 및 추가 벤치마킹</li>
+<li>누락된 예상 오류를 https://github.com/duckdb/duckdb/pull/18753의 @hmerann에 의해 테스트 사례(다음 청크)에 추가합니다.</li>
+<li>MultiFileFunction을 사용하도록 read_blob 및 read_text를 리팩터링합니다. 작성자: https://github.com/duckdb/duckdb/pull/18706의 @xevix</li>
+<li>디렉토리 내 자동 글로빙 지원 추가: 특정 경로에 대해 일치하는 항목이 없으면 https://github.com/duckdb/duckdb/pull/18760에 @Mytherin이 추가된 <code>/**/*.[ext]</code>를 사용하여 다시 시도합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18761에서 @ctsk에 의한 10비트 이상의 기수 파티셔닝 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18319의 @mach-kernel 뷰를 통해 인덱스가 있는 테이블을 쿼리할 때 인덱스 확인 문제 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18766의 @beryllw가 확장 프로그램의 CMake 경고 메시지에서 경로 오타 수정</li>
+<li><code>duckdb_log</code>가 https://github.com/duckdb/duckdb/pull/18768의 @Mytherin에 의해 TIMESTAMP_TZ를 반환하도록 만듭니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18758에서 @Mytherin이 &quot;SQL 기반 JSON 배열 추출에 1 기반 인덱싱 사용&quot;을 되돌립니다.</li>
+<li>[CI] https://github.com/duckdb/duckdb/pull/18771에서 @taniabogatsch의 테스트 구성 포스트 로거 PR 조정</li>
+<li>[테스트 수정] https://github.com/duckdb/duckdb/pull/18772의 @taniabogatsch를 통해 출력을 파일로 전달</li>
+<li>https://github.com/duckdb/duckdb/pull/18774에서 @Y--의 확장 및 테스트에서 <code>DUCKDB_*_VERSION</code>를 전파합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18775에 @lnkuiper에 의한 <code>file_size_bytes</code> (비)직렬화 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18776에서 @Mytherin으로 현재 타임스탬프를 인쇄하려면 마이크로초 해상도를 사용하세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/18777의 @Mytherin에 의한 병합/벡터 참조에 대한 오류 메시지 개선</li>
+<li>https://github.com/duckdb/duckdb/pull/18780의 @Mytherin을 통해 RowGroup에 인라인 처리하는 대신 RowIdColumnData 클래스를 분리하기 위해 행 ID 논리를 이동합니다.</li>
+<li>ENABLE_EXTENSION_AUTOINSTALL을 https://github.com/duckdb/duckdb/pull/18778의 @evertlammerts에 의한 BOOL로 처리합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18790의 @lnkuiper를 통해 <code>benchmark_runner</code>/<code>test_runner.py</code>에 <code>memory_limit</code> 매개변수를 추가합니다.</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18785의 @rustyconover를 통해 STRUCT 유형에 대한 GetValue() 속도를 향상합니다.</li>
+<li>내부 #3273: 병렬 창 마스크(https://github.com/duckdb/duckdb/pull/18731의 @hawkfish 제작)</li>
+<li>작업 스케줄러: 정확한 작업 수를 추적하고 https://github.com/duckdb/duckdb/pull/18792에 @Mytherin이 남긴 작업이 있는 경우 대기열 제거 실패 시 다시 신호를 보냅니다.</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18672의 @rustyconover가 터미널 쓰기를 줄이기 위해 쿼리 진행 업데이트를 통합합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18795의 @Mytherin에 의한 COPY 파일 대상으로 표현식 지원</li>
+<li>https://github.com/duckdb/duckdb/pull/18789에서 @evertlammerts와 관련된 모든 python 패키지를 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18773에서 @Dtenwolde의 자동 완성 제안 개선</li>
+<li>https://github.com/duckdb/duckdb/pull/18691에 @Tmonster의 컬 옵션이 포함되도록 httpfs를 범프합니다.</li>
+<li>문제 #18767: https://github.com/duckdb/duckdb/pull/18794에서 @hawkfish의 타임스탬프 오프셋 무시</li>
+<li>Progress_bar 수정: https://github.com/duckdb/duckdb/pull/18800에서 @carlopi가 선택하지 않은 double을 int32_t로 변환하는 것을 방지하세요.</li>
+<li>[잡일] https://github.com/duckdb/duckdb/pull/18801에서 @carlopi로 const 및 전달하여 src/logging/log_manager.cpp의 깔끔한 점검 수정</li>
+<li>내부 #3273: https://github.com/duckdb/duckdb/pull/18796에서 @hawkfish의 해시 정렬 콜백</li>
+<li>https://github.com/duckdb/duckdb/pull/18786의 @lnkuiper가 입력한 매크로 매개변수</li>
+<li>https://github.com/duckdb/duckdb/pull/18805의 @kryonix에 의해 <code>EMPTY_RESULT_PULLUP</code>와 <code>MATERIALIZED</code> CTE 간의 들여쓰기되지 않은 일부 상호 작용 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18788에서 @Maxxen의 비집합 창 기능에 대한 지원 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18810의 @hmerann에 의해 예상되는 오류 2053</li>
+<li>테스트 실행기: https://github.com/duckdb/duckdb/pull/18809에서 @carlopi를 통해 '{UUID}'를 임의의 UUID로 확장합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18814의 @Mytherin이 작성한 Parquet 리더 오류 메시지에 실패한 파일 이름을 제공하세요.</li>
+<li>[CI] https://github.com/duckdb/duckdb/pull/18811에서 @hmeriann의 apt-get을 사용하여 libcurl4-openssl-dev를 설치합니다.</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18819의 @shivampr을 통해 strpos 함수에 COLLATE NOCASE 지원 추가</li>
+<li>콜백을 추가하여 복사 옵션 목록을 가져옵니다. 이를 사용하여 제안을 제공하고 https://github.com/duckdb/duckdb/pull/18812의 @Mytherin이 내보내는 동안에만 사용되는 옵션을 가져오기에서 삭제합니다.</li>
+<li>BC 이유로 인해 - https://github.com/duckdb/duckdb/pull/18821의 @Mytherin이 BIGNUM에 대한 별칭으로 VARINT를 유지합니다.</li>
+<li>[수정] https://github.com/duckdb/duckdb/pull/18769에서 @taniabogatsch가 메모리 부족을 던질 때 고정 크기 버퍼의 버그</li>
+<li>https://github.com/duckdb/duckdb/pull/18824에서 @Mytherin이 copy_from을 지원하는지 실수로 제거한 확인을 다시 추가합니다.</li>
+<li>Fix format-fix는 https://github.com/duckdb/duckdb/pull/18827의 @staticlibs에 의해 Linux에서 실행됩니다.</li>
+<li>Extensions.yml: https://github.com/duckdb/duckdb/pull/18828의 @carlopi를 통해 save_cache를 내부 워크플로에 전달합니다.</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18482의 @rustyconover에 의해 DuckDB 셸에서 탭 완성을 위한 데이터베이스 구성 플래그를 유지합니다.</li>
+<li>WAL 파일이 https://github.com/duckdb/duckdb/pull/18823의 @taniabogatsch에 의한 DB 파일 및 체크포인트 반복과 일치하는지 확인하세요.</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18830에서 @samansmink가 활성화한 로깅에 대한 입력을 삭제합니다.</li>
+<li>수정: 서명된/서명되지 않은 변환에 대한 경고를 무음으로 표시합니다. 작성자: https://github.com/duckdb/duckdb/pull/18835의 @rustyconover</li>
+<li>https://github.com/duckdb/duckdb/pull/18829의 @Mytherin을 통해 행 그룹을 추가하고 마지막 행 그룹 수에 대한 진공 작업을 제한하여 값비싼 체크포인트를 피하고 쓰기 증폭을 방지합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18741의 @Evannnnnnnnn에 의한 트랜잭션 수정/실행 기능</li>
+<li>https://github.com/duckdb/duckdb/pull/18721의 @c-herrewijn에 의한 동시 테스트에 어펜더를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18832에서 @Maxxen의 기본 쪽모이 세공 기하학 유형 읽기/쓰기 지원 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18843의 @evertlammerts에 의해 git 설명 재정의가 설정된 경우 Py pkg에 알리지 마세요.</li>
+<li>'99시간'을 인쇄하지 마세요. 대부분의 경우 추정치는 다음과 같습니다. by @carlopi in https://github.com/duckdb/duckdb/pull/18839</li>
+<li>https://github.com/duckdb/duckdb/pull/18609에 @Tishj의 <code>VARIANT</code> LogicalType을 추가합니다.</li>
+<li>CLI의 문서 저장 버전 플래그 + https://github.com/duckdb/duckdb/pull/18841의 @Mytherin에 의한 사소한 렌더링 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18813에서 @d-justen의 구조체 통계에 대한 null 확인을 무시합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18842에 @Mytherin의 OnBeginExtensionLoad 콜백 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18848의 @Mytherin에 의한 범프 MySQL/Postgres/SQLite</li>
+<li>https://github.com/duckdb/duckdb/pull/18844의 @taniabogatsch에 의해 ossivalis를 메인으로 병합</li>
+<li>https://github.com/duckdb/duckdb/pull/18847의 @pdet를 통해 단위 테스터에 test_env를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18849에서 @Mytherin이 WAL &lt;&gt; DB 파일 일치 수정</li>
+<li>ATTACH 또는 REPLACE 원자성을 만들고 https://github.com/duckdb/duckdb/pull/18850의 @Mytherin을 통해 MetaTransaction에서 사용된 데이터베이스 목록을 유지합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18852의 @lnkuiper를 통해 <code>json_each</code>/<code>json_tree</code>에 대한 <code>NULL</code> 경로 수정</li>
+<li>더 이상 https://github.com/duckdb/duckdb/pull/18851에서 @jeewonhh의 <code>wal_encryption</code> 플래그가 없습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18825에서 @pdet의 범프 덕레이크(Bump Ducklake)</li>
+<li>https://github.com/duckdb/duckdb/pull/18619에서 @hannes의 암호화 모드 CTR 및 CBC를 더 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18857의 @Mytherin이 동일한 DBInstanceCache를 통해 생성된 데이터베이스 간에 공유되는 DatabaseFilePathManager에서 연결된 데이터베이스 경로를 중앙 집중화합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18859에서 @Mytherin이 GetColumnSegmentInfo 동안 세그먼트 잠금을 유지합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18868의 @benfleis가 1.4.0에 대한 duckdb azure 확장 참조를 업데이트합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18864의 @hmerann에 의해 예상되는 오류 2053</li>
+<li>https://github.com/duckdb/duckdb/pull/18872에서 @Mytherin의 FORCE_ASSERT와 유사한 FORCE_DEBUG 플래그를 추가하여 <code>-DDEBUG</code>를 강제 실행합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18869의 @samansmink가 작성한 델타, avro, Excel, 인코딩, fts에 대한 패치 범프 및 제거</li>
+<li>[사소한] 호환되지 않는 DB 오류 메시지: https://github.com/duckdb/duckdb/pull/18861에 @carlopi가 새 줄을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18871의 @Mytherin을 통해 mbedtl을 v3.6.4로 범프합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18876의 @Mytherin이 저장소 퍼징 + 여러 수정 사항을 수정했습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18873에서 @Tmonster의 ducdkb 빙산 해시 업데이트</li>
+<li>[테스트] https://github.com/duckdb/duckdb/pull/18862에서 @taniabogatsch의 동시 연결/분리 테스트에 대한 작은 수정</li>
+<li>내부 #5796: https://github.com/duckdb/duckdb/pull/18860에서 @hawkfish의 창 진행 상황</li>
+<li>https://github.com/duckdb/duckdb/pull/18840에 @Maxxen의 <code>COPY (...) TO ... (FORMAT BLOB)</code> 추가</li>
+<li>https://github.com/duckdb/duckdb/pull/18882의 @Maxxen이 v1.4에 대비하여 공간+vss+sqlsmith를 업데이트합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18881의 @Mytherin에 의해 데이터베이스 인스턴스가 무효화된 경우 자동 체크포인트를 방지합니다.</li>
+<li>Andium에도 <code>COPY (FORMAT BLOB)</code>를 추가하세요 :^) https://github.com/duckdb/duckdb/pull/18884의 @Maxxen 작성</li>
+<li>[C API] https://github.com/duckdb/duckdb/pull/18779에서 @hrl20이 작성한 문의 결과 스키마</li>
+<li>Json: https://github.com/duckdb/duckdb/pull/18886의 @carlopi가 &lt;size_t*&gt;를 재해석하지 않습니다.</li>
+<li>[Dev] https://github.com/duckdb/duckdb/pull/18885의 @Tishj가 <code>string_t::SetSizeAndFinalize</code>의 풋건 수정</li>
+<li>[chore] https://github.com/duckdb/duckdb/pull/18888의 @carlopi가 구성 test/configs/compressed_in_memory.json를 새로운 형식으로 범프합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18889의 @Tmonster가 AWS와 빙산을 범프합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18890의 @jeewonhh가 upsert_default.test에 행 정렬을 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18891에서 @hannes의 자동 지정 암호 수정 및 이중 저장소 제거</li>
+<li>https://github.com/duckdb/duckdb/pull/18892의 @hmerann에 의해 예상되는 오류 2053</li>
+<li>https://github.com/duckdb/duckdb/pull/18893의 @Mytherin에 의한 ColumnData::Update 호출에서 기본 데이터 스캔 상태를 활성 상태로 유지합니다.</li>
+<li>확장 프로그램 로드에 실패할 때를 위한 콜백을 추가하고 https://github.com/duckdb/duckdb/pull/18894에 @Mytherin으로 이를 기록합니다.</li>
+<li>암호화는 이제 비트로 인코딩되어 https://github.com/duckdb/duckdb/pull/18897의 @carlopi에 의해 set/getter로 중앙 집중화됩니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18898의 @carlopi에 의해 httpfs를 v1.4-andium 분기로 범프합니다.</li>
+<li>수정: https://github.com/duckdb/duckdb/pull/18880의 @rustyconover로 쿼리 ETA 디스플레이 및 칼만 필터 안정성을 개선합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18899에서 @samansmink의 inet 및 aws 범프</li>
+<li>[일] https://github.com/duckdb/duckdb/pull/18910의 @carlopi가 진행하는 진행률 막대에서 합병 빌드 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18912의 @Mytherin에서는 아직 변형에서 테이블을 생성할 수 없습니다.</li>
+<li>verifyZeroReaders에서는 https://github.com/duckdb/duckdb/pull/18909의 @Mytherin을 통해 블록 관리자 대신 교체할 버퍼에서 헤더 크기를 가져옵니다.</li>
+<li>수정 #18152: https://github.com/duckdb/duckdb/pull/18911의 @Mytherin이 작성한 COPY .. FROM을 사용하여 하이브 파티셔닝 자동 감지 방지</li>
+<li>CLI: https://github.com/duckdb/duckdb/pull/18920의 @Mytherin을 통해 줄 시작 부분으로 올바르게 이동합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18915의 @Mytherin에 의해 기본 임시 디렉토리에서 물음표 매개변수를 제거합니다.</li>
+<li>Hash Zero CI 실행을 https://github.com/duckdb/duckdb/pull/18925의 @Mytherin을 통해 야간으로 이동합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18917에서 @Tmonster의 Bump Iceberg</li>
+<li>문제 템플릿: https://github.com/duckdb/duckdb/pull/18928에 @szarnyasg를 통해 Python 저장소를 추가합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18923에서 @samansmink에 의한 확장 크기 증가 수정</li>
+<li>[Dev] https://github.com/duckdb/duckdb/pull/18921의 @Tishj에 의한 Variant 변환 첫 번째 전달에서 초기화되지 않은 메모리 참조 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18926의 @pdet에 의해 DuckLake를 최신 메인으로 범프</li>
+<li>https://github.com/duckdb/duckdb/pull/18922의 @Mytherin이 현재 실험적으로 행 그룹 메타데이터를 재사용하도록 만듭니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18924의 @mlafeldt가 C API에서 예외 전파를 수정함</li>
+<li>https://github.com/duckdb/duckdb/pull/18930에서 @carlopi의 httpfs 범프</li>
+<li>ducklake를 범프하고 https://github.com/duckdb/duckdb/pull/18936의 @Maxxen이 geoparquet 통계에 빈 bbox를 쓰지 마십시오.</li>
+<li>[프로파일링] https://github.com/duckdb/duckdb/pull/18935에서 @maiadegraaf가 PRAGMA 활성화_프로파일링 = 'no_output'일 때 빈 결과를 반환하는 EXPLAIN ANALYZE 수정</li>
+<li>Http_util은 https://github.com/duckdb/duckdb/pull/18940의 @Tmonster에 의한 리디렉션뿐만 아니라 모든 [200, 300) 응답에 대한 성공을 반환할 수 있습니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18941에서 @tdoehmen의 열거형 배열에 대한 TransformStringToLogicalType 수정</li>
+<li>[unittester] https://github.com/duckdb/duckdb/pull/18929의 @carlopi를 통해 데이터/폴더를 사용자 정의 위치로 재정의하도록 허용</li>
+<li>https://github.com/duckdb/duckdb/pull/18945의 @lnkuiper가 고정 크기 정렬 키를 고정 해제합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18946의 @lnkuiper가 <code>COPY ... (FORMAT JSON)</code>에 누락된 매개변수를 추가합니다.</li>
+<li>암호화된 데이터베이스 수정, 엔진 간 암호화 작업 수행, https://github.com/duckdb/duckdb/pull/18951에서 @hannes의 테스트 확장</li>
+<li>https://github.com/duckdb/duckdb/pull/18953의 @samansmink가 만든 Windows 연결 문제 ducklake 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18957의 @Tmonster가 만든 범프 빙산</li>
+<li>[SQLLogicTest] https://github.com/duckdb/duckdb/pull/18950의 @Tishj가 <code>require</code> 문의 <code>LoadExtension</code>에서 발생한 오류를 감지합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18949에서 @lnkuiper의 문자열 사전 해시에 <code>VectorOperations::Copy</code>를 사용하지 마세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/18958의 @staticlibs에 의한 SSLClient의 오류 보고 수정</li>
+<li>https://github.com/duckdb/duckdb/pull/18961의 @Maxxen에 의한 범프 공간</li>
+<li>https://github.com/duckdb/duckdb/pull/18962에서 @ywelsch를 통해 확장 프로그램이 ATTACH 또는 REPLACE 충돌 동작을 사용자 정의하도록 허용합니다.</li>
+<li>테스트 실행기 키워드 교체를 통합하고 https://github.com/duckdb/duckdb/pull/18963에서 @Mytherin을 통해 기본적으로 <code>LOAD [ext]</code>를 실행하지 않습니다.</li>
+<li>[chore] httpfs를 범프하고 https://github.com/duckdb/duckdb/pull/18965에서 @carlopi의 패치를 제거합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18966의 @Mytherin에 의한 체크포인트 이후 행 그룹 데이터 포인터와 루트 테이블 포인터를 올바르게 업데이트합니다.</li>
+<li>첨부: 중복 데이터 경로 처리를 정리하고 https://github.com/duckdb/duckdb/pull/18974에서 @Mytherin에 의해 동일한 이름의 경로를 추가하는 경우 IF NOT EXISTS가 더 이상 중단되지 않도록 합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18975에서 @pdet의 DuckLake 및 HTTPFS 범프</li>
+<li>문제 #18971: https://github.com/duckdb/duckdb/pull/18976의 @hawkfish가 정렬하지 않은 빈 창</li>
+<li>https://github.com/duckdb/duckdb/pull/18981의 @Mytherin에 의한 테이블 스캔에서 context.interrupted 플래그를 확인하세요.</li>
+<li>https://github.com/duckdb/duckdb/pull/18668의 @szarnyasg에 의해 정상 값인 경우에만 cgroup 메모리 제한을 반환합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/18992의 @lnkuiper가 매크로 수정</li>
+<li>존재하지 않는 경우 연결 - https://github.com/duckdb/duckdb/pull/18993의 @Mytherin이 반환하기 전에 데이터베이스가 완전히 연결될 때까지 기다립니다.</li>
+<li>WALReplay 수정: UpdateColumn에서 더 이상 모든 업데이트가 동일한 벡터의 일부라고 가정하지 않고 대신 이를 확인하고 https://github.com/duckdb/duckdb/pull/18999의 @Mytherin을 통해 벡터별로 일괄 업데이트를 확인합니다.</li>
+<li>https://github.com/duckdb/duckdb/pull/19001에서 @Tmonster가 빙산을 범프시킵니다.
+<strong>전체 Changelog</strong>: https://github.com/duckdb/duckdb/compare/v1.3.2...v1.4.0</li>
+</ul>
+<hr />
+<blockquote>
+<p><strong>소스</strong> <a href="https://github.com/duckdb/duckdb">duckdb/duckdb</a> · <code>v1.4.0</code> · 2025-09-16 · <a href="https://github.com/duckdb/duckdb/releases/tag/v1.4.0">업스트림 릴리스</a>
+<em>인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.</em></p>
+</blockquote></section>    <details class="source-raw" data-strength="weak" data-astro-cid-leljebqj> <summary data-astro-cid-leljebqj>전체 업스트림 원본 표시</summary> <div class="prose" data-astro-cid-leljebqj><h1>duckdb v1.4.0</h1>
+<p>This release of DuckDB is named &quot;Andium&quot; after Anas Andium, a species of duck that lives in the Andes mountains in South America.</p>
+<p>Please also refer to the announcement blog post: https://duckdb.org/2025/09/16/announcing-duckdb-140.html</p>
+<h2>What's Changed</h2>
+<ul>
+<li>Python package devexp improvements by @evertlammerts in https://github.com/duckdb/duckdb/pull/17483</li>
+<li>change exception type to not be an internal exception by @samansmink in https://github.com/duckdb/duckdb/pull/17551</li>
+<li>Remove redundant code path in the ConflictManager by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17562</li>
+<li>Add support for ToSqlString for union types by @wmTJc9IK0Q in https://github.com/duckdb/duckdb/pull/17513</li>
+<li>Update function descriptions and examples by @c-herrewijn in https://github.com/duckdb/duckdb/pull/17132</li>
+<li>Move query profiler's EndQuery after commit/rollback by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17595</li>
+<li>fix extension troubleshooting link by @simon0191 in https://github.com/duckdb/duckdb/pull/17616</li>
+<li>C API tidying by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17623</li>
+<li>bump DuckDB_jll to v1.3.0 by @c-herrewijn in https://github.com/duckdb/duckdb/pull/17677</li>
+<li>Add rowsort in generate_series test #43 by @jeewonhh in https://github.com/duckdb/duckdb/pull/17675</li>
+<li>[C API] Expose duckdb_scalar_function_bind_get_extra_info by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17666</li>
+<li>Enable profiling output for all operator types by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17665</li>
+<li>Output hashes in unittest and fix order by @niykko in https://github.com/duckdb/duckdb/pull/17664</li>
+<li>New Sorting Implementation by @lnkuiper in https://github.com/duckdb/duckdb/pull/17584</li>
+<li>Merge v1.3-ossivalis into main by @Mytherin in https://github.com/duckdb/duckdb/pull/17690</li>
+<li>Issue #17040: FILL Window Function  by @hawkfish in https://github.com/duckdb/duckdb/pull/17686</li>
+<li>ClientBufferManager wrapper to access the client context in the buffer manager by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17699</li>
+<li>Revert &quot;set default for MAIN_BRANCH_VERSIONING to false&quot; by @carlopi in https://github.com/duckdb/duckdb/pull/17708</li>
+<li>Sorting followup by @lnkuiper in https://github.com/duckdb/duckdb/pull/17717</li>
+<li>Correctly setting the delim offset by @Damon07 in https://github.com/duckdb/duckdb/pull/17716</li>
+<li>fix linux extension ci by @samansmink in https://github.com/duckdb/duckdb/pull/17720</li>
+<li>Aggregation performance by @lnkuiper in https://github.com/duckdb/duckdb/pull/17718</li>
+<li>Fix windows-2025 build errors by @adsharma in https://github.com/duckdb/duckdb/pull/17726</li>
+<li>[SQLLogicTester] Introduce <code>reset label &lt;query label&gt;</code> in the tester by @Tishj in https://github.com/duckdb/duckdb/pull/17729</li>
+<li>Adding additional authenticated data for encryption by @ccfelius in https://github.com/duckdb/duckdb/pull/17508</li>
+<li>csv_scanner: correct code comment by @Djfe in https://github.com/duckdb/duckdb/pull/17735</li>
+<li>Deprecate windows-2019 runners  by @hannes in https://github.com/duckdb/duckdb/pull/17745</li>
+<li>re-add httpfs apply_patches by @samansmink in https://github.com/duckdb/duckdb/pull/17755</li>
+<li>Rename decorator from test_nulls to null_test_parameters by @Mytherin in https://github.com/duckdb/duckdb/pull/17760</li>
+<li>[CAPI] Expose ErrorData by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17722</li>
+<li>Expose file_size_bytes and footer_size in parquet_file_metadata by @gijshendriksen in https://github.com/duckdb/duckdb/pull/17750</li>
+<li>Pass <code>ExtensionLoader</code> when loading extensions, change extension entry function by @Maxxen in https://github.com/duckdb/duckdb/pull/17772</li>
+<li>Support glibc 2.28 environments by @James-Gilbert- in https://github.com/duckdb/duckdb/pull/17776</li>
+<li>Mark Upper/LowerComparisonType as const by @JelteF in https://github.com/duckdb/duckdb/pull/17773</li>
+<li>[Indexes] Buffer-managed indexes part 1: segment handles by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17758</li>
+<li>[Julia] api docs improvements  by @tqml in https://github.com/duckdb/duckdb/pull/15645</li>
+<li>Ensure we use the same layout in <code>RadixPartitionedHashTable</code> and <code>GroupedAggregateHashTable</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/17790</li>
+<li>[Profiling] Propagate the ClientContext into file handle writes by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17754</li>
+<li>Fix propagatesNullValues for case expr by @suibianwanwank in https://github.com/duckdb/duckdb/pull/17796</li>
+<li>Add qualified parameter to Python GetTableNames API by @evertlammerts in https://github.com/duckdb/duckdb/pull/17797</li>
+<li>Merge v1.3 into main by @Mytherin in https://github.com/duckdb/duckdb/pull/17806</li>
+<li>Pushdown pivot filter by @flashmouse in https://github.com/duckdb/duckdb/pull/17801</li>
+<li>Replace string for const data ptr in encryption api by @ccfelius in https://github.com/duckdb/duckdb/pull/17825</li>
+<li>Merge130 by @carlopi in https://github.com/duckdb/duckdb/pull/17833</li>
+<li>fix: escape using_columns on JoinRef::ToString by @akoshchiy in https://github.com/duckdb/duckdb/pull/17839</li>
+<li>Fix ICE with Windows ARM64 by @staticlibs in https://github.com/duckdb/duckdb/pull/17844</li>
+<li>Merge v1.3 into main by @Mytherin in https://github.com/duckdb/duckdb/pull/17851</li>
+<li>Add <code>duckdb_type</code> column to parquet_schema by @Mytherin in https://github.com/duckdb/duckdb/pull/17852</li>
+<li>Internal #4991: Remove Epoch_MS(MS) by @hawkfish in https://github.com/duckdb/duckdb/pull/17816</li>
+<li>#17853 Enable flexible page sizes and update Android NDK to r27 in workflow. by @aprock in https://github.com/duckdb/duckdb/pull/17854</li>
+<li>[Indexes] Buffer-managed indexes part 2: segment handle for base nodes by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17828</li>
+<li>Function Serialization: adapt to removal of overloads by explicitly casting if argument types have changed by @Mytherin in https://github.com/duckdb/duckdb/pull/17864</li>
+<li>julia: add missing methods from C-API by @tqml in https://github.com/duckdb/duckdb/pull/17733</li>
+<li>Issue #17153: Window Order Columns by @hawkfish in https://github.com/duckdb/duckdb/pull/17835</li>
+<li>Issue #17040: FILL Secondary Sorts by @hawkfish in https://github.com/duckdb/duckdb/pull/17821</li>
+<li>Add STRUCT to MAP cast function by @evertlammerts in https://github.com/duckdb/duckdb/pull/17799</li>
+<li>Issue #17849: Test FILL Duplicates by @hawkfish in https://github.com/duckdb/duckdb/pull/17869</li>
+<li>Add GenAI policy by @szarnyasg in https://github.com/duckdb/duckdb/pull/17882</li>
+<li>Update function descriptions and examples for list, array, lambda functions by @c-herrewijn in https://github.com/duckdb/duckdb/pull/17886</li>
+<li>Issue #17861: FILL Argument Types by @hawkfish in https://github.com/duckdb/duckdb/pull/17888</li>
+<li>Reword GenAI policy by @szarnyasg in https://github.com/duckdb/duckdb/pull/17895</li>
+<li>Use an arena linked list for the physical operator children by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17748</li>
+<li>Make CTE Materialization the Default Instead of Inlining by @kryonix in https://github.com/duckdb/duckdb/pull/17459</li>
+<li>Merge v1.3 into main by @Mytherin in https://github.com/duckdb/duckdb/pull/17897</li>
+<li>Leverage <code>VectorType</code> in <code>ColumnDataCollection</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/17881</li>
+<li>Fix empty BP block when writing parquet by @platypii in https://github.com/duckdb/duckdb/pull/17929</li>
+<li>fix use after free in adbc on invalid stmt by @ruslandoga in https://github.com/duckdb/duckdb/pull/17927</li>
+<li>Do not dispatch JDBC/ODBC jobs in release CI runs by @staticlibs in https://github.com/duckdb/duckdb/pull/17937</li>
+<li>Block based encryption by @ccfelius in https://github.com/duckdb/duckdb/pull/17275</li>
+<li>Unittester failures summary by @hmeriann in https://github.com/duckdb/duckdb/pull/16833</li>
+<li>Add v1.3-ossivalis to Cross version workflow by @hmeriann in https://github.com/duckdb/duckdb/pull/17906</li>
+<li>[CI Nightly Fix] Skip logging test if not standard block size by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17957</li>
+<li>Visual Studio 17 (2022) fixes by @edouarda in https://github.com/duckdb/duckdb/pull/17948</li>
+<li>[Nested] Add <code>struct_position</code> and <code>struct_contains</code> functions by @maiadegraaf in https://github.com/duckdb/duckdb/pull/17819</li>
+<li>Enable building spatial and encodings extensions by @staticlibs in https://github.com/duckdb/duckdb/pull/17960</li>
+<li>[Nested] Optimize structs in <code>LIST_VALUE</code> by @maiadegraaf in https://github.com/duckdb/duckdb/pull/17169</li>
+<li>Unit Tester Configuration by @Mytherin in https://github.com/duckdb/duckdb/pull/17972</li>
+<li>[nested] Allow fixed-size arrays to be unnested by @maiadegraaf in https://github.com/duckdb/duckdb/pull/17968</li>
+<li>Merge v1.3-ossivalis into main by @Mytherin in https://github.com/duckdb/duckdb/pull/17973</li>
+<li>[CI] Skip some workflows when updating out of tree extensions SHA by @hmeriann in https://github.com/duckdb/duckdb/pull/17949</li>
+<li>Issue #5144: AsOf Join Threshold by @hawkfish in https://github.com/duckdb/duckdb/pull/17979</li>
+<li>[Fix] Reset profiling info before preparing a query by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17940</li>
+<li>Flag to disable database invalidation by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17938</li>
+<li>Issue #5123: make_timestamp_ms by @hawkfish in https://github.com/duckdb/duckdb/pull/17908</li>
+<li>Rework extension loading to go through thread-safe ExtensionManager by @Mytherin in https://github.com/duckdb/duckdb/pull/17994</li>
+<li>Implement consumption and production of Arrow Binary View by @pdet in https://github.com/duckdb/duckdb/pull/17975</li>
+<li>Add support to produce Polars Lazy Dataframes by @pdet in https://github.com/duckdb/duckdb/pull/17947</li>
+<li>c-api to copy vector with selection by @abramk in https://github.com/duckdb/duckdb/pull/17870</li>
+<li>Fix #18007: correctly execute expressions with pivot operator by @Mytherin in https://github.com/duckdb/duckdb/pull/18020</li>
+<li>[Chore] Minor conflict manager refactoring by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18015</li>
+<li>Remove Linux (32 Bit) job by @hmeriann in https://github.com/duckdb/duckdb/pull/18012</li>
+<li>[Explain] Add the YAML format for EXPLAIN statements by @qsliu2017 in https://github.com/duckdb/duckdb/pull/17572</li>
+<li>Unittest: Add skip_compiled option that can be used to skip built-in C++ tests by @Mytherin in https://github.com/duckdb/duckdb/pull/18034</li>
+<li>Add ppc64le spin-wait instruction by @mgiessing in https://github.com/duckdb/duckdb/pull/17837</li>
+<li>Merge ossivalis into main by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18036</li>
+<li>Remove match-case statements from polars_io.py by @evertlammerts in https://github.com/duckdb/duckdb/pull/18052</li>
+<li>Avoid adding commands read from a file to the shell history by @Mytherin in https://github.com/duckdb/duckdb/pull/18057</li>
+<li>Adding WAL encryption by @ccfelius in https://github.com/duckdb/duckdb/pull/17955</li>
+<li>Encryption: adding -key for the command line by @ccfelius in https://github.com/duckdb/duckdb/pull/17950</li>
+<li>fix star expr exclude error by @jayhan94 in https://github.com/duckdb/duckdb/pull/18063</li>
+<li>Add support for class-based expression iteration by @Mytherin in https://github.com/duckdb/duckdb/pull/18070</li>
+<li>Use <code>timestamp_t</code> instead of <code>time_t</code> for file last modified time by @lnkuiper in https://github.com/duckdb/duckdb/pull/18037</li>
+<li>Unittester: add <code>on_new_connection</code> + <code>on_load</code> + <code>skip_tests</code> options by @carlopi in https://github.com/duckdb/duckdb/pull/18042</li>
+<li>Fix some scaling issues by @lnkuiper in https://github.com/duckdb/duckdb/pull/17985</li>
+<li>Issue #18071: Temporal inf -inf by @hawkfish in https://github.com/duckdb/duckdb/pull/18083</li>
+<li>Switch to Optional for type hints in polars lazy dataframe function by @evertlammerts in https://github.com/duckdb/duckdb/pull/18078</li>
+<li>Unittest: Configure skip error messages by @carlopi in https://github.com/duckdb/duckdb/pull/18087</li>
+<li>Avoid running DraftPR.yml until timeout if token is missing by @carlopi in https://github.com/duckdb/duckdb/pull/18090</li>
+<li>Add start/end offset percentage options to Python test runner by @Flogex in https://github.com/duckdb/duckdb/pull/18091</li>
+<li>[CSV Reader] Prohibit options delim and sep in same read_csv call by @ackxolotl in https://github.com/duckdb/duckdb/pull/18096</li>
+<li>Fix  correlated subquery unnest fail by @flashmouse in https://github.com/duckdb/duckdb/pull/18092</li>
+<li>[CI] don't run jobs on draft PRs by @hmeriann in https://github.com/duckdb/duckdb/pull/18016</li>
+<li>TPC-DS: Use BIGINT fields by @szarnyasg in https://github.com/duckdb/duckdb/pull/18098</li>
+<li>Don't throw <code>InternalException</code> in <code>Sort::Sink</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18105</li>
+<li>ci: build duckdb against the latest emscripten by @cpcloud in https://github.com/duckdb/duckdb/pull/18110</li>
+<li>[chore] Merge v1.3-ossivalis on main by @carlopi in https://github.com/duckdb/duckdb/pull/18109</li>
+<li>Update description of 'arrow_lossless_conversion' by @szarnyasg in https://github.com/duckdb/duckdb/pull/18046</li>
+<li>Internal #3273: Window Task Generation by @hawkfish in https://github.com/duckdb/duckdb/pull/18113</li>
+<li>set ::error:: annotations for test runners by @hmeriann in https://github.com/duckdb/duckdb/pull/18072</li>
+<li>Improve sort key comparison performance by @lnkuiper in https://github.com/duckdb/duckdb/pull/18131</li>
+<li>Add support for <code>MERGE INTO</code> by @Mytherin in https://github.com/duckdb/duckdb/pull/18135</li>
+<li>Detect when updates have no effect, and skip performing the actual updates if we encounter these nop updates by @Mytherin in https://github.com/duckdb/duckdb/pull/18144</li>
+<li>Add support for AdbcConnectionGetObjects(table_type) by @kou in https://github.com/duckdb/duckdb/pull/18066</li>
+<li>Issue #17683: TIME_NS Compilation by @hawkfish in https://github.com/duckdb/duckdb/pull/18053</li>
+<li>Implement <code>replace_type</code> function by @lnkuiper in https://github.com/duckdb/duckdb/pull/18077</li>
+<li>Bump spatial again: include re-linking for handling global objects in Wasm by @carlopi in https://github.com/duckdb/duckdb/pull/18170</li>
+<li>Resolve some small build issues by @madscientist in https://github.com/duckdb/duckdb/pull/18162</li>
+<li>fix typo by @felixhummel in https://github.com/duckdb/duckdb/pull/18165</li>
+<li>Avoid <code>realloc</code> in CSV writer by @lnkuiper in https://github.com/duckdb/duckdb/pull/18174</li>
+<li>fix bug with allowed_paths by @samansmink in https://github.com/duckdb/duckdb/pull/18176</li>
+<li>Reduce lock contention for the instance cache by @NiclasHaderer in https://github.com/duckdb/duckdb/pull/18079</li>
+<li>Check if <code>GetLastSegment</code> is not <code>nullptr</code> in <code>ColumnData::RevertAppend</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18171</li>
+<li>[Profiling] Move the client context into more write functions by @taniabogatsch in https://github.com/duckdb/duckdb/pull/17875</li>
+<li>Bump Julia to v1.3.2 by @hmeriann in https://github.com/duckdb/duckdb/pull/18185</li>
+<li>Merge <code>v1.3-ossivalis</code> into <code>main</code> by @carlopi in https://github.com/duckdb/duckdb/pull/18188</li>
+<li>Parquet reader logging by @lnkuiper in https://github.com/duckdb/duckdb/pull/18172</li>
+<li>Add VS2019 compat flag to Python wheel build by @staticlibs in https://github.com/duckdb/duckdb/pull/18198</li>
+<li>[Parquet][Dev] Update the vendored <code>parquet.thrift</code> to <code>3ce0760</code> by @Tishj in https://github.com/duckdb/duckdb/pull/18195</li>
+<li>Two-rowID-leaf support in the conflict manager and general refactoring by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18194</li>
+<li>More internal-linkage by @Maxxen in https://github.com/duckdb/duckdb/pull/18177</li>
+<li>Temporary file encryption by @Mytherin in https://github.com/duckdb/duckdb/pull/18208</li>
+<li>Adding temporary file encryption by @ccfelius in https://github.com/duckdb/duckdb/pull/18013</li>
+<li>Skip logging test for smaller block sizes by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18201</li>
+<li>ci(pyodide): enable WASM exceptions on the latest pyodide build by @cpcloud in https://github.com/duckdb/duckdb/pull/18173</li>
+<li>Allow explicit compression for user types by @lnkuiper in https://github.com/duckdb/duckdb/pull/18219</li>
+<li>Get type of encoded <code>SortKey</code> from <code>TupleDataLayout</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18218</li>
+<li>Improve Parquet reader <code>NULL</code> statistics and compress all-<code>NULL</code> columns using <code>CompressedMaterialization</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18217</li>
+<li>Internal #5264: NLJ Not Distinct by @hawkfish in https://github.com/duckdb/duckdb/pull/18216</li>
+<li>Bug#18163 Fix STDDEV_SAMP undeterminism by @minaracic in https://github.com/duckdb/duckdb/pull/18210</li>
+<li>[Parquet] Add read support for the <code>VARIANT</code> LogicalType by @Tishj in https://github.com/duckdb/duckdb/pull/18187</li>
+<li>Track <code>DataChunk</code> memory usage in various places by @lnkuiper in https://github.com/duckdb/duckdb/pull/18191</li>
+<li>Better <code>NULL</code> handling in <code>TupleDataLayout</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18069</li>
+<li>Dictionary functions by @lnkuiper in https://github.com/duckdb/duckdb/pull/18127</li>
+<li>Add support for geoarrow encoded geometries in geoparquet files. by @cfis in https://github.com/duckdb/duckdb/pull/17942</li>
+<li>Improve descriptions of thresholds vars affecting join algorithm selection by @TheHillBright in https://github.com/duckdb/duckdb/pull/17377</li>
+<li>Connect relations that are not in a subgraph, but are still part of the new relation set by @Tmonster in https://github.com/duckdb/duckdb/pull/18182</li>
+<li>[Fix] Don't write empty (partial) blocks for FSST dictionary compression by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18203</li>
+<li>Slightly higher memory limit for test by @lnkuiper in https://github.com/duckdb/duckdb/pull/18235</li>
+<li>Re-add string -&gt; hugeint compressed materialization function by @lnkuiper in https://github.com/duckdb/duckdb/pull/18234</li>
+<li>[Fix] Database path conflict resolution by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18247</li>
+<li>Remove require block size from a batch of tests by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18242</li>
+<li>Add nightly builds for out-of-tree python extension by @evertlammerts in https://github.com/duckdb/duckdb/pull/18239</li>
+<li>Backport DB invalidation flag to ossivalis by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18244</li>
+<li>Bump vcpkg-duckdb-ports and test extensions on Windows 10 default stdlib by @carlopi in https://github.com/duckdb/duckdb/pull/18205</li>
+<li>Add type safety to <code>FlatVector::GetData&lt;T&gt;</code>, <code>ConstantVector::GetData&lt;T&gt;</code> and <code>UnifiedVectorFormat::GetData&lt;T&gt;</code> by @Mytherin in https://github.com/duckdb/duckdb/pull/18256</li>
+<li>[Fix] Adjust test for smaller block sizes by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18255</li>
+<li>Fix integer overflow in sequence vector by @xuke-hat in https://github.com/duckdb/duckdb/pull/18245</li>
+<li>fixes for some minor llvm 20 complaints by @hannes in https://github.com/duckdb/duckdb/pull/18257</li>
+<li>update run_extension_medata_tests.sh by @hmeriann in https://github.com/duckdb/duckdb/pull/17976</li>
+<li>Bunch of loosely connected test/CI fixes by @carlopi in https://github.com/duckdb/duckdb/pull/18254</li>
+<li>disable WebAssembly duckdb-wasm builds job in NightlyTests triggered by 'workflow_dispatch' event by @hmeriann in https://github.com/duckdb/duckdb/pull/18129</li>
+<li>Allow for static libs from extension dependencies to be bundled by @abramk in https://github.com/duckdb/duckdb/pull/18226</li>
+<li>Fix dictionary-related assertions by @lnkuiper in https://github.com/duckdb/duckdb/pull/18260</li>
+<li>Fixes for gcc 15 by @hannes in https://github.com/duckdb/duckdb/pull/18261</li>
+<li>Reduce copy in Vector::Reinterpret by @xuke-hat in https://github.com/duckdb/duckdb/pull/18264</li>
+<li>[Parquet] Add read support for the <code>VARIANT</code> LogicalType (with shredded encoding) by @Tishj in https://github.com/duckdb/duckdb/pull/18224</li>
+<li>Expanded autocomplete suggestions by @Dtenwolde in https://github.com/duckdb/duckdb/pull/18243</li>
+<li>Support HUGEINT in printf and format by @xuke-hat in https://github.com/duckdb/duckdb/pull/13277</li>
+<li>Move aarch64 / arm64 to native github runner by @evertlammerts in https://github.com/duckdb/duckdb/pull/18269</li>
+<li>Bump vcpkg-duckdb-ports to solve OSX linking by @carlopi in https://github.com/duckdb/duckdb/pull/18268</li>
+<li>Add support for RETURNING to MERGE INTO by @Mytherin in https://github.com/duckdb/duckdb/pull/18271</li>
+<li>Use set for row ID scanning during index scans by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18274</li>
+<li>Use DuckDB cast infrastructure in fmt for new uhugeint/hugeint code by @Mytherin in https://github.com/duckdb/duckdb/pull/18275</li>
+<li>[Fix] Adjust test to run with different block sizes by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18277</li>
+<li>Use <code>FromEpochSeconds</code> instead of <code>FromTimeT</code> in <code>FileSystem::GetLastModifiedTime</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18281</li>
+<li>Add target for installing Python deps. by @xevix in https://github.com/duckdb/duckdb/pull/18285</li>
+<li>backport 'Unit Tester Configuration' pt2 by @c-herrewijn in https://github.com/duckdb/duckdb/pull/18282</li>
+<li>backport 'Unit Tester Configuration' by @c-herrewijn in https://github.com/duckdb/duckdb/pull/18263</li>
+<li>Fixup Main.yml for v1.3-ossivalis post https://github.com/duckdb/duckdb/pull/18282 by @carlopi in https://github.com/duckdb/duckdb/pull/18289</li>
+<li>SHOW TABLES FROM &lt;qualified_name&gt; by @xevix in https://github.com/duckdb/duckdb/pull/18179</li>
+<li>[Unittester] Add autoloading option by @carlopi in https://github.com/duckdb/duckdb/pull/18290</li>
+<li>Merge ossivalis into main by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18272</li>
+<li>resolve hidden merge conflict with duplicate db name in json configs by @c-herrewijn in https://github.com/duckdb/duckdb/pull/18292</li>
+<li>Bump vcpkg-duckdb-ports, now fixing also mingw by @carlopi in https://github.com/duckdb/duckdb/pull/18300</li>
+<li>[Fix] Missing block when renaming fields by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18293</li>
+<li>[Arrow] Fix unused static function warning by @Tishj in https://github.com/duckdb/duckdb/pull/18278</li>
+<li>feat: Parquet extension add row_group_compressed_size by @mapleFU in https://github.com/duckdb/duckdb/pull/18294</li>
+<li>[Parquet][Write] Fix timestamp sec writes to parquet by @Tishj in https://github.com/duckdb/duckdb/pull/18273</li>
+<li>bump httpfs by @Tmonster in https://github.com/duckdb/duckdb/pull/18258</li>
+<li>[Clang Tidy] Fix missing includes in <code>patas_scan.hpp</code> by @Tishj in https://github.com/duckdb/duckdb/pull/18276</li>
+<li>New Arrow C-API by @pdet in https://github.com/duckdb/duckdb/pull/18246</li>
+<li>Skip test/sql/copy/s3/url_encode.test due to httpfs update by @carlopi in https://github.com/duckdb/duckdb/pull/18317</li>
+<li>Make storage-version a test parameter by @Mytherin in https://github.com/duckdb/duckdb/pull/18324</li>
+<li>Backport #18254 by @carlopi in https://github.com/duckdb/duckdb/pull/18306</li>
+<li>feat: making Parquet write RowGroup.total_compressed_size by @mapleFU in https://github.com/duckdb/duckdb/pull/18307</li>
+<li>add the from-table-function as parameter to copy-from-bind by @peterboncz in https://github.com/duckdb/duckdb/pull/18004</li>
+<li>Python external dispatch param fixes by @evertlammerts in https://github.com/duckdb/duckdb/pull/18343</li>
+<li>Aarch64 backport by @evertlammerts in https://github.com/duckdb/duckdb/pull/18345</li>
+<li>Fix debug error in join order optimizer by @Tmonster in https://github.com/duckdb/duckdb/pull/18344</li>
+<li>[Fix] Block verification for add and drop field info by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18302</li>
+<li>download Real Nest data in quiet mode by @hmeriann in https://github.com/duckdb/duckdb/pull/18346</li>
+<li>Fix condition indexes in join filter pushdown by @Damon07 in https://github.com/duckdb/duckdb/pull/18341</li>
+<li>[unittest] - fix doubled error headers on <code>Unexpected failure</code> by @hmeriann in https://github.com/duckdb/duckdb/pull/18314</li>
+<li>Extend PEG parser grammar by @Dtenwolde in https://github.com/duckdb/duckdb/pull/18221</li>
+<li>[C API] Expose expressions and use them in scalar function binding by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18142</li>
+<li>Restore OSX tests, moving them to single <code>--autoloading available</code> step by @carlopi in https://github.com/duckdb/duckdb/pull/18335</li>
+<li>Add support for checkpointing in-memory tables by @Mytherin in https://github.com/duckdb/duckdb/pull/18348</li>
+<li>Revert &quot;[unittest] - fix doubled error headers on <code>Unexpected failure</code>&quot; by @Mytherin in https://github.com/duckdb/duckdb/pull/18355</li>
+<li>Python external dispatch param fixes by @evertlammerts in https://github.com/duckdb/duckdb/pull/18359</li>
+<li>Re-enable url-encode test by @Tmonster in https://github.com/duckdb/duckdb/pull/18360</li>
+<li>Enable stack traces on linux for bundled libraries by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18363</li>
+<li>Split up out-of-tree extensions into separate files, and allow out-of-tree extensions to be built using BUILD_EXTENSIONS={ext_name} by @Mytherin in https://github.com/duckdb/duckdb/pull/18357</li>
+<li>Pass <code>AttachOptions</code> to <code>attach</code> method, and turn <code>StorageExtensionInfo</code> into an <code>optional_ptr</code> by @Mytherin in https://github.com/duckdb/duckdb/pull/18368</li>
+<li>Merge <code>v1.3-ossivalis</code> into <code>main</code> by @carlopi in https://github.com/duckdb/duckdb/pull/18364</li>
+<li>More robustness around deprecated extension settings by @carlopi in https://github.com/duckdb/duckdb/pull/18353</li>
+<li>Add missing ninja to workflow file by @Dtenwolde in https://github.com/duckdb/duckdb/pull/18373</li>
+<li>bump httpfs by @Tmonster in https://github.com/duckdb/duckdb/pull/18380</li>
+<li>Re-enable but deprecate CORE_EXTENSIONS in CMakeLists.txt by @evertlammerts in https://github.com/duckdb/duckdb/pull/18377</li>
+<li>Uncomment skipped decimal REE tests by @amoeba in https://github.com/duckdb/duckdb/pull/18372</li>
+<li>add option 'block_size' to test configs by @c-herrewijn in https://github.com/duckdb/duckdb/pull/18347</li>
+<li>[chore] Fixup side-effects from 8cf9ed43b60 by @carlopi in https://github.com/duckdb/duckdb/pull/18385</li>
+<li>Bump httpfs by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18388</li>
+<li>Re-use table metadata when table is not altered during checkpoint by @Mytherin in https://github.com/duckdb/duckdb/pull/18390</li>
+<li>Approx database count system function by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18392</li>
+<li>Re-use metadata of unaltered row groups when checkpointing a table by @Mytherin in https://github.com/duckdb/duckdb/pull/18395</li>
+<li>Correct and consistent integer arithmetic error messages by @soerenwolfers in https://github.com/duckdb/duckdb/pull/18393</li>
+<li>Record whether or not cross products are implicit or not, and use this for converting queries back to SQL by @Mytherin in https://github.com/duckdb/duckdb/pull/18394</li>
+<li>CI: Fix Discussion mirroring by @szarnyasg in https://github.com/duckdb/duckdb/pull/18397</li>
+<li>Store extra metadata blocks in RowGroupPointer, and only flush dirty Metadata blocks by @Mytherin in https://github.com/duckdb/duckdb/pull/18398</li>
+<li>Internal #3273: Window Hashed Sort by @hawkfish in https://github.com/duckdb/duckdb/pull/18337</li>
+<li>Wrap runner.ExecuteFile, otherwise cleanup is not properly performed by @carlopi in https://github.com/duckdb/duckdb/pull/18400</li>
+<li>[BUGFIX] Update delim offset for RHS of DELIM JOIN when correlated column is in RHS of Cross product by @Tmonster in https://github.com/duckdb/duckdb/pull/18375</li>
+<li>CI: Add separate job for discussion mirroring by @szarnyasg in https://github.com/duckdb/duckdb/pull/18407</li>
+<li>[ Python SQLLogic Tester ] Add <code>MERGE_INTO</code> statement to duckdb python by @hmeriann in https://github.com/duckdb/duckdb/pull/18402</li>
+<li>Remove incorrect assertion by @Mytherin in https://github.com/duckdb/duckdb/pull/18404</li>
+<li>Internal #5294: TIME_NS C API by @hawkfish in https://github.com/duckdb/duckdb/pull/18215</li>
+<li>Add DuckLake back in by @Mytherin in https://github.com/duckdb/duckdb/pull/18405</li>
+<li>Add support for table_constraints of AdbcConnectionGetObjects() by @kou in https://github.com/duckdb/duckdb/pull/18181</li>
+<li>Merge <code>v1.3-ossivalis</code> in <code>main</code> by @carlopi in https://github.com/duckdb/duckdb/pull/18401</li>
+<li>feat: remove anything following <code>?</code> in database name by @rustyconover in https://github.com/duckdb/duckdb/pull/18417</li>
+<li>Correctly fetch only base column data in ColumnData::FetchUpdateData by @Mytherin in https://github.com/duckdb/duckdb/pull/18423</li>
+<li>Refactor extension CI to use extension-ci-tools by @samansmink in https://github.com/duckdb/duckdb/pull/18361</li>
+<li>Internal #5367: SortedAggregateFunction Sort Update  by @hawkfish in https://github.com/duckdb/duckdb/pull/18408</li>
+<li>Internal #5368: WindowNaiveAggregator Sort Update  by @hawkfish in https://github.com/duckdb/duckdb/pull/18409</li>
+<li>[Fix] Block size nightly by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18425</li>
+<li>[Chore] Tidy test configs by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18426</li>
+<li>Include pyodide build configuration by @rgbkrk in https://github.com/duckdb/duckdb/pull/18183</li>
+<li>Parquet: add row-group ordinal during writing encryption by @mapleFU in https://github.com/duckdb/duckdb/pull/18433</li>
+<li>[Fix] Reset segment memory when initialising new Prefix by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18441</li>
+<li>Update pyodide build to 0.28.0 by @rgbkrk in https://github.com/duckdb/duckdb/pull/18446</li>
+<li>Add support for &quot;template&quot; types by @Maxxen in https://github.com/duckdb/duckdb/pull/18410</li>
+<li>Internal #5384: WindowDistinctAggregator Sort Update  by @hawkfish in https://github.com/duckdb/duckdb/pull/18442</li>
+<li>[Chore] Improve skipped tests in test config and add verify_fetch_row config by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18436</li>
+<li>Buffer index appends during WAL replay by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18313</li>
+<li>Add support for generic settings, and move many settings over to generic settings by @Mytherin in https://github.com/duckdb/duckdb/pull/18447</li>
+<li>Internal #5385: WindowMergeSortTree Sort Update by @hawkfish in https://github.com/duckdb/duckdb/pull/18461</li>
+<li>Bump postgres to latest main by @Mytherin in https://github.com/duckdb/duckdb/pull/18464</li>
+<li>Merge ossivalis by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18456</li>
+<li>Internal #5366: WindowDeltaScanner  by @hawkfish in https://github.com/duckdb/duckdb/pull/18468</li>
+<li>SUM and + Operator for Varints by @pdet in https://github.com/duckdb/duckdb/pull/18424</li>
+<li>[Fix] Rework transaction logic in commit, rollback and checkpoint paths by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18474</li>
+<li>re-nable extensions in invokeci by @samansmink in https://github.com/duckdb/duckdb/pull/18476</li>
+<li>Internal #5384: Window Sorting Polish by @hawkfish in https://github.com/duckdb/duckdb/pull/18484</li>
+<li>Unify <code>ON CONFLICT</code> and <code>MERGE INTO</code> by @Mytherin in https://github.com/duckdb/duckdb/pull/18480</li>
+<li>More insights around dict_fsst compression failure by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18475</li>
+<li>Change ctrl-a/ctrl-e to move to start/end of line, not buffer by @tpot in https://github.com/duckdb/duckdb/pull/18490</li>
+<li>add delta linux back to ci by @samansmink in https://github.com/duckdb/duckdb/pull/18491</li>
+<li>Fix accidental internal exception in type transformation by @hannes in https://github.com/duckdb/duckdb/pull/18492</li>
+<li>[Profiling] Add client context into read functions by @maiadegraaf in https://github.com/duckdb/duckdb/pull/18438</li>
+<li>julia: config improvements by @aplavin in https://github.com/duckdb/duckdb/pull/17585</li>
+<li>fix: add missing space in AttachInfo::ToString() by @rustyconover in https://github.com/duckdb/duckdb/pull/18500</li>
+<li>Merge ossivalis by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18502</li>
+<li>Change UNICODE to UTF8 by @sheldonrobinson in https://github.com/duckdb/duckdb/pull/17586</li>
+<li>Fix: Remove overly strict assertion on empty string value by @Dtenwolde in https://github.com/duckdb/duckdb/pull/18504</li>
+<li>Fix several bugs/fuzzer issues by @Mytherin in https://github.com/duckdb/duckdb/pull/18503</li>
+<li>Allow expressions to be used in ATTACH / COPY options by @Mytherin in https://github.com/duckdb/duckdb/pull/18515</li>
+<li>Remove <code>immediate_transaction_mode</code> from DB config options by @jeewonhh in https://github.com/duckdb/duckdb/pull/18516</li>
+<li>Temporarily excluding <code>Build Pyodide wheel</code> for Python 3.11 because it fails to build <code>WASM</code> wheels  by @hmeriann in https://github.com/duckdb/duckdb/pull/18508</li>
+<li>ParserException for Pragma with named parameters by @Dtenwolde in https://github.com/duckdb/duckdb/pull/18506</li>
+<li>Add verify fetch row config to Main.yml by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18478</li>
+<li>Adding WITH ORDINALITY to DuckDB by @niykko in https://github.com/duckdb/duckdb/pull/16581</li>
+<li>When tracking evicted_data_per_tag, track actual size on disk after temp file compression by @Mytherin in https://github.com/duckdb/duckdb/pull/18521</li>
+<li>Fix: Write the salt together with the HT offset when determining the value for key comparison by @gropaul in https://github.com/duckdb/duckdb/pull/18374</li>
+<li>Fix incorrect character encoding in GetLastErrorAsString on Windows by @soutong in https://github.com/duckdb/duckdb/pull/18431</li>
+<li>Dynamically determine dictionary size limit in Parquet writer (if unset) by @lnkuiper in https://github.com/duckdb/duckdb/pull/18356</li>
+<li>Internal #16560: Numeric TRUNC Precision by @hawkfish in https://github.com/duckdb/duckdb/pull/18511</li>
+<li>Consistently detect JSON schema indepent of number of threads by @lnkuiper in https://github.com/duckdb/duckdb/pull/18522</li>
+<li>ALP test: skip TPC-DS 67 - it is not consistent with floating point numbers by @Mytherin in https://github.com/duckdb/duckdb/pull/18528</li>
+<li>[Varint] Negation, Subtraction and Over/under-flow checking by @pdet in https://github.com/duckdb/duckdb/pull/18477</li>
+<li>fix: support both field orders for variant struct by @samansmink in https://github.com/duckdb/duckdb/pull/18532</li>
+<li>Add CAPI to retrieve client context for table functions by @VGSML in https://github.com/duckdb/duckdb/pull/18520</li>
+<li>Add <code>StatementVerifier</code> for <code>EXPLAIN</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18529</li>
+<li>Use global index, not local id when creating filters in <code>MultiFileColumnMapper</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18537</li>
+<li>Add support for explicit clean-up routine in test config, and exit multi-statement execution when an error is encountered by @Mytherin in https://github.com/duckdb/duckdb/pull/18539</li>
+<li>fix: improve handling variant nulls and nested types by @samansmink in https://github.com/duckdb/duckdb/pull/18538</li>
+<li>Allow overriding openssl version for FIPS compliance by @abramk in https://github.com/duckdb/duckdb/pull/18499</li>
+<li>Unittester: Add the <code>--sort-style</code> parameter that allows a fallback comparison where results are sorted according to a given sort-style by @Mytherin in https://github.com/duckdb/duckdb/pull/18542</li>
+<li>Restore missing <code>test/configs/small_block_size.json</code> file by @hmeriann in https://github.com/duckdb/duckdb/pull/18507</li>
+<li>[Fix] Follow-up PR to only delete unique row IDs by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18545</li>
+<li>[ART] Node::Free refactoring by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18544</li>
+<li>Implement special-case <code>VARCHAR</code> to <code>JSON[]</code> casts and vice versa by @lnkuiper in https://github.com/duckdb/duckdb/pull/18541</li>
+<li>Check if <code>heap_block_ids</code> is empty before getting start/end when destroying chunks in <code>TupleDataCollection</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18556</li>
+<li>optimize/parquet: generate movable types for parquet by @mapleFU in https://github.com/duckdb/duckdb/pull/18510</li>
+<li>[easy] [no-op] Minor optimization on iterator lookup by @dentiny in https://github.com/duckdb/duckdb/pull/15349</li>
+<li>Fixing compilation with -std=cpp23 by @hannes in https://github.com/duckdb/duckdb/pull/18557</li>
+<li>Add compile option standalone-debug for clang by @flashmouse in https://github.com/duckdb/duckdb/pull/17433</li>
+<li>Rename the Varint type to Bignum by @pdet in https://github.com/duckdb/duckdb/pull/18547</li>
+<li>[Indexes] Buffer-managed indexes part 3: segment handle for Node48 and Node256 by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18567</li>
+<li>fix: add formatting to explain row counts by @rustyconover in https://github.com/duckdb/duckdb/pull/18566</li>
+<li>[CSV Sniffer] Fixing bug of not properly setting skipped rows from sniffer by @pdet in https://github.com/duckdb/duckdb/pull/18555</li>
+<li>[Fix] Tidy check ossivalis by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18583</li>
+<li>[Fix] Adjust shrink threshold back to original count &gt; SHRINK_THRESHOLD by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18582</li>
+<li>Flip left/right delim join based on cardinalities by @lnkuiper in https://github.com/duckdb/duckdb/pull/18552</li>
+<li>fix: use thousands separator and decimal for row counts in<code>duckbox</code> output format by @rustyconover in https://github.com/duckdb/duckdb/pull/18564</li>
+<li>Force <code>LIST</code>/<code>ARRAY</code> child vectors on a Parquet single page by @lnkuiper in https://github.com/duckdb/duckdb/pull/18578</li>
+<li>String dictionary hash cache by @lnkuiper in https://github.com/duckdb/duckdb/pull/18580</li>
+<li>fix: libduckdb.so missing soversion by @strophy in https://github.com/duckdb/duckdb/pull/18305</li>
+<li>Pushdown filters on coalesced outer join keys compared for equality under the join condition by @matteobilardi in https://github.com/duckdb/duckdb/pull/18169</li>
+<li>Adds a function for updating and adding values in a struct by @teaguesterling in https://github.com/duckdb/duckdb/pull/15533</li>
+<li>fix hidden merge conflict by @hannes in https://github.com/duckdb/duckdb/pull/18589</li>
+<li>Increment storage version to enable <code>DICT_FSST</code> in benchmark file by @lnkuiper in https://github.com/duckdb/duckdb/pull/18588</li>
+<li>[Fix] Hidden test failure in test_struct_update.test by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18598</li>
+<li>correctly setting log transaction id in ThreadContext by @xuke-hat in https://github.com/duckdb/duckdb/pull/18536</li>
+<li>Backport renaming a config name <code>small_block_size.json</code> to <code>block_size_16kB</code> in NightlyTests by @hmeriann in https://github.com/duckdb/duckdb/pull/18581</li>
+<li>Update README.md by @matthew-wright07 in https://github.com/duckdb/duckdb/pull/18614</li>
+<li>[Test] Fix test case and a benchmark by @hmeriann in https://github.com/duckdb/duckdb/pull/18610</li>
+<li>[CI] Don't zip and upload Code Coverage tests results when Code Coverage got cancelled by @hmeriann in https://github.com/duckdb/duckdb/pull/18607</li>
+<li>[Profiling] Add client context into more read functions by @maiadegraaf in https://github.com/duckdb/duckdb/pull/18514</li>
+<li>bump httpfs by @Tmonster in https://github.com/duckdb/duckdb/pull/18591</li>
+<li>Fix serialization backwards compatability for varargs functions by @Maxxen in https://github.com/duckdb/duckdb/pull/18596</li>
+<li>Issue #18631: Streaming Windowed Quantile by @hawkfish in https://github.com/duckdb/duckdb/pull/18636</li>
+<li>parquet/parquet_multi_file_info.cpp: fix move from stack by @carlopi in https://github.com/duckdb/duckdb/pull/18634</li>
+<li>Adjust filter pushdown to latest polars release by @pdet in https://github.com/duckdb/duckdb/pull/18624</li>
+<li>Re-add <code>hugeint</code> to <code>__internal_compress_string</code> by @jeewonhh in https://github.com/duckdb/duckdb/pull/18622</li>
+<li>Add Field IDS to multi file reader for positional deletes by @Tmonster in https://github.com/duckdb/duckdb/pull/18617</li>
+<li>[CSV Sniffer] Fix type detection issue with union and empty columns by @pdet in https://github.com/duckdb/duckdb/pull/18606</li>
+<li>[ART] ART::Erase refactoring by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18595</li>
+<li>wrap httplib ::max() call in <code>WIN_32</code> check by @Tmonster in https://github.com/duckdb/duckdb/pull/18590</li>
+<li>Add enable verification config run by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18467</li>
+<li>feat: add ETA to progress bar in DuckDB CLI by @rustyconover in https://github.com/duckdb/duckdb/pull/18575</li>
+<li>Add &quot;Hash Zero&quot; verification CI run by @lnkuiper in https://github.com/duckdb/duckdb/pull/18623</li>
+<li>Make more configs into generic settings by @jeewonhh in https://github.com/duckdb/duckdb/pull/18592</li>
+<li>bump avro to v1.4 by @Tmonster in https://github.com/duckdb/duckdb/pull/18434</li>
+<li>bump spatial (on main) by @Maxxen in https://github.com/duckdb/duckdb/pull/18197</li>
+<li>Change arrow() to export record batch reader by @pdet in https://github.com/duckdb/duckdb/pull/18642</li>
+<li>[Fix] Prevent logger deadlock by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18637</li>
+<li>Remove <code>PRAGMA enable_verification</code> by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18645</li>
+<li>Add 1.4 release codename by @hannes in https://github.com/duckdb/duckdb/pull/18652</li>
+<li>Python test runner: Fix result check for <code>COPY ... RETURN_STATS</code> queries by @Flogex in https://github.com/duckdb/duckdb/pull/18625</li>
+<li>Merge ossivalis into main by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18644</li>
+<li>CLI: Make ETA more of an estimate, and support large_row_rendering for footers by @Mytherin in https://github.com/duckdb/duckdb/pull/18656</li>
+<li>Remove more <code>PRAGMA enable_verification</code> by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18664</li>
+<li>[CI] skip building encodings extension in InvokeCI by @hmeriann in https://github.com/duckdb/duckdb/pull/18655</li>
+<li>Python test runner: Fix hash comparison error output by @Flogex in https://github.com/duckdb/duckdb/pull/18626</li>
+<li>[Dev] Add script to create patch from changes in an extension repository by @Tishj in https://github.com/duckdb/duckdb/pull/18620</li>
+<li>Correctly set weights in reservoir sample when switch to slow sampling by @xuke-hat in https://github.com/duckdb/duckdb/pull/18563</li>
+<li>Internal #5366: Window Interrupt Arguments by @hawkfish in https://github.com/duckdb/duckdb/pull/18651</li>
+<li>Remove <code>PRAGMA enable_verification</code> in more tests by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18670</li>
+<li>[ Python SQLLogic Tester ] Add <code>MERGE_INTO</code> to <code>statement.type</code> enum in <code>result.py</code> by @hmeriann in https://github.com/duckdb/duckdb/pull/18675</li>
+<li>Load pandas in import cache before binding by @evertlammerts in https://github.com/duckdb/duckdb/pull/18658</li>
+<li>Internal #5662: IEJoin Test Plans by @hawkfish in https://github.com/duckdb/duckdb/pull/18680</li>
+<li>Correctly allocate uncompressed string data in ZSTD for many giant strings by @Mytherin in https://github.com/duckdb/duckdb/pull/18678</li>
+<li>Grab lock and double-check that column is not loaded in MoveToCollection by @Mytherin in https://github.com/duckdb/duckdb/pull/18677</li>
+<li>fix error message related to wrong memory unit by @LiranBri in https://github.com/duckdb/duckdb/pull/18671</li>
+<li>[CI] Temporarily skip triggering <code>R Package Windows (Extensions)</code> job by @hmeriann in https://github.com/duckdb/duckdb/pull/18628</li>
+<li>Fix the issue where delta_for isn't used in bitpacking when for is unavailable by @xuke-hat in https://github.com/duckdb/duckdb/pull/18616</li>
+<li>Add <code>date_trunc()</code> simplification rules by @rcurtin in https://github.com/duckdb/duckdb/pull/18457</li>
+<li>Expected errors 2053 by @hmeriann in https://github.com/duckdb/duckdb/pull/14213</li>
+<li>Internal #5366: Window State Arguments  by @hawkfish in https://github.com/duckdb/duckdb/pull/18676</li>
+<li>Add WAL test config run by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18683</li>
+<li>Using a different workflow to release the python package by @evertlammerts in https://github.com/duckdb/duckdb/pull/18685</li>
+<li>Make sure parse errors are wrapped in ErrorData by @evertlammerts in https://github.com/duckdb/duckdb/pull/18682</li>
+<li>[Python SQLLogicTest] Add <code>test/sql/pragma/profiling/test_profiling_all.test</code> to the SKIPPED_TESTS set by @hmeriann in https://github.com/duckdb/duckdb/pull/18689</li>
+<li>Issue #18457: DateTrunc Simplification Warnings by @hawkfish in https://github.com/duckdb/duckdb/pull/18687</li>
+<li>Expected errors 2053 by @hmeriann in https://github.com/duckdb/duckdb/pull/18695</li>
+<li>Hold row group lock for entire call of MoveToCollection by @Mytherin in https://github.com/duckdb/duckdb/pull/18694</li>
+<li>Unplug python (in ossivalis) by @evertlammerts in https://github.com/duckdb/duckdb/pull/18699</li>
+<li>Correctly handle collations for IN (subquery) by @Mytherin in https://github.com/duckdb/duckdb/pull/18698</li>
+<li>Move attached databases from a CatalogSet to a dedicated map of shared pointers by @Mytherin in https://github.com/duckdb/duckdb/pull/18693</li>
+<li>Make ART construction iterative via ARTBuilder by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18702</li>
+<li>[Fix] Correctly handle table and index chunks in WAL replay buffering by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18700</li>
+<li>Python-style positional/named arguments for macro's by @lnkuiper in https://github.com/duckdb/duckdb/pull/18684</li>
+<li>Internal #3273: Hashed Sort States by @hawkfish in https://github.com/duckdb/duckdb/pull/18690</li>
+<li>Add Option to Allocate Using an Arena in <code>string_t</code> by @maiadegraaf in https://github.com/duckdb/duckdb/pull/17992</li>
+<li>Fix issue with materialized CTE optimization in flatten_dependent_join by @kryonix in https://github.com/duckdb/duckdb/pull/18714</li>
+<li>[Profiling] Add Profiling to Read Function by @maiadegraaf in https://github.com/duckdb/duckdb/pull/18661</li>
+<li>Correctly throw an error when too few columns are supplied in MERGE INTO INSERT by @Mytherin in https://github.com/duckdb/duckdb/pull/18715</li>
+<li>Improved grammar generation script by @NiclasHaderer in https://github.com/duckdb/duckdb/pull/18716</li>
+<li>#Fix 18558: add row_group scan fast path by @flashmouse in https://github.com/duckdb/duckdb/pull/18686</li>
+<li>Added support for blob&lt;-&gt;uuid conversions by @dioptre in https://github.com/duckdb/duckdb/pull/18027</li>
+<li>Minor fixes for other catalogs - mostly checking <code>IsDuckTable()</code> for unsupported operations by @Mytherin in https://github.com/duckdb/duckdb/pull/18720</li>
+<li>Fix PIVOT in multiple statements by @evertlammerts in https://github.com/duckdb/duckdb/pull/18729</li>
+<li>Internal #5669: Loop Join Thresholds by @hawkfish in https://github.com/duckdb/duckdb/pull/18733</li>
+<li>feat: enhance .tables command with schema disambiguation and filtering by @shivampr in https://github.com/duckdb/duckdb/pull/18641</li>
+<li>Add (CSV) file logger by @samansmink in https://github.com/duckdb/duckdb/pull/17692</li>
+<li>Use 1-based indexing for SQL-based JSON array extraction by @lnkuiper in https://github.com/duckdb/duckdb/pull/18735</li>
+<li>[unittest] SkipLoggingSameError() to make unittester report one failure per case by @hmeriann in https://github.com/duckdb/duckdb/pull/18270</li>
+<li>fix timetravel for default tables by @samansmink in https://github.com/duckdb/duckdb/pull/18240</li>
+<li>[C API] Function to set a copy callback for bind data by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18739</li>
+<li>Secrets: if serialization_type is not specified, assume it's a key value secret by @Mytherin in https://github.com/duckdb/duckdb/pull/18743</li>
+<li>Merge ossivalis into main by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18719</li>
+<li>Use correct type for pushing collations in subqueries by @Mytherin in https://github.com/duckdb/duckdb/pull/18744</li>
+<li>Add OS X notarization for DuckDB CLI and libduckdb.dylib by @hannes in https://github.com/duckdb/duckdb/pull/18747</li>
+<li>Add missing expected errors to the test cases by @hmeriann in https://github.com/duckdb/duckdb/pull/18746</li>
+<li>removed placeholder client directories for node and jdbc, its been &gt; 1 yr by @hannes in https://github.com/duckdb/duckdb/pull/18757</li>
+<li>Append using a SQL query, instead of directly appending to a base table, and support user-provided queries through the QueryAppender by @Mytherin in https://github.com/duckdb/duckdb/pull/18738</li>
+<li>Backport #18374 to <code>v1.3-ossivalis</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18752</li>
+<li>Add leak suppressions to nightly runs by @Mytherin in https://github.com/duckdb/duckdb/pull/18748</li>
+<li>Remove separate WAL encryption flag by @Mytherin in https://github.com/duckdb/duckdb/pull/18750</li>
+<li>Fixing lazy polars execution on query result by @pdet in https://github.com/duckdb/duckdb/pull/18749</li>
+<li>[Profiling] Add Profiling to Write Function by @maiadegraaf in https://github.com/duckdb/duckdb/pull/18724</li>
+<li>Extensions.yml should also check converted_to_draft by @carlopi in https://github.com/duckdb/duckdb/pull/18754</li>
+<li>Minor logging fixes and more benchmarking by @samansmink in https://github.com/duckdb/duckdb/pull/18755</li>
+<li>Add missing expected errors to the test cases (next chunk) by @hmeriann in https://github.com/duckdb/duckdb/pull/18753</li>
+<li>Refactor read_blob and read_text to use MultiFileFunction. by @xevix in https://github.com/duckdb/duckdb/pull/18706</li>
+<li>Add support for auto-globbing within a directory: if no matches are found for a specific path, we retry with <code>/**/*.[ext]</code> appended by @Mytherin in https://github.com/duckdb/duckdb/pull/18760</li>
+<li>Fix radix partitioning with more than 10 bits by @ctsk in https://github.com/duckdb/duckdb/pull/18761</li>
+<li>Fix index resolution when querying table with index via view by @mach-kernel in https://github.com/duckdb/duckdb/pull/18319</li>
+<li>Fix Path Typo in Extension's CMake Warning Message by @beryllw in https://github.com/duckdb/duckdb/pull/18766</li>
+<li>Make <code>duckdb_log</code> return a TIMESTAMP_TZ by @Mytherin in https://github.com/duckdb/duckdb/pull/18768</li>
+<li>Revert &quot;Use 1-based indexing for SQL-based JSON array extraction&quot; by @Mytherin in https://github.com/duckdb/duckdb/pull/18758</li>
+<li>[CI] Adjust test configs post logger PR by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18771</li>
+<li>[Test Fix] Forward output to file by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18772</li>
+<li>Propagate <code>DUCKDB_*_VERSION</code> in extensions and tests by @Y-- in https://github.com/duckdb/duckdb/pull/18774</li>
+<li>Add <code>file_size_bytes</code> (de-)serialization by @lnkuiper in https://github.com/duckdb/duckdb/pull/18775</li>
+<li>Use microsecond resolution for printing the current timestamp by @Mytherin in https://github.com/duckdb/duckdb/pull/18776</li>
+<li>Improve error messages for merge / vector reference by @Mytherin in https://github.com/duckdb/duckdb/pull/18777</li>
+<li>Move row id logic to separate RowIdColumnData class instead of inlining it into the RowGroup by @Mytherin in https://github.com/duckdb/duckdb/pull/18780</li>
+<li>Treat ENABLE_EXTENSION_AUTOINSTALL as the BOOL that it is by @evertlammerts in https://github.com/duckdb/duckdb/pull/18778</li>
+<li>Add <code>memory_limit</code> parameter to <code>benchmark_runner</code>/<code>test_runner.py</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18790</li>
+<li>fix: improve speed of GetValue() for STRUCT type by @rustyconover in https://github.com/duckdb/duckdb/pull/18785</li>
+<li>Internal #3273: Parallel Window Masks by @hawkfish in https://github.com/duckdb/duckdb/pull/18731</li>
+<li>Task Scheduler: track exact task count, and re-signal on dequeue failure if there are tasks left by @Mytherin in https://github.com/duckdb/duckdb/pull/18792</li>
+<li>fix: coalesce query progress updates to reduce terminal writes by @rustyconover in https://github.com/duckdb/duckdb/pull/18672</li>
+<li>Support expressions as COPY file target by @Mytherin in https://github.com/duckdb/duckdb/pull/18795</li>
+<li>Remove everything python-package related by @evertlammerts in https://github.com/duckdb/duckdb/pull/18789</li>
+<li>Improve autocomplete suggestions by @Dtenwolde in https://github.com/duckdb/duckdb/pull/18773</li>
+<li>bump httpfs so it includes curl option by @Tmonster in https://github.com/duckdb/duckdb/pull/18691</li>
+<li>Issue #18767: Ignore Timestamp Offsets by @hawkfish in https://github.com/duckdb/duckdb/pull/18794</li>
+<li>Fixup progress_bar: avoid converting doubles into int32_t unchecked by @carlopi in https://github.com/duckdb/duckdb/pull/18800</li>
+<li>[chore] Fixup tidy-check on src/logging/log_manager.cpp by passing const &amp; by @carlopi in https://github.com/duckdb/duckdb/pull/18801</li>
+<li>Internal #3273: Hashed Sort Callbacks by @hawkfish in https://github.com/duckdb/duckdb/pull/18796</li>
+<li>Typed macro parameters by @lnkuiper in https://github.com/duckdb/duckdb/pull/18786</li>
+<li>Fix some unindented interactions between <code>EMPTY_RESULT_PULLUP</code> and <code>MATERIALIZED</code> CTEs by @kryonix in https://github.com/duckdb/duckdb/pull/18805</li>
+<li>Add support for non-aggregate window functions by @Maxxen in https://github.com/duckdb/duckdb/pull/18788</li>
+<li>Expected errors 2053 by @hmeriann in https://github.com/duckdb/duckdb/pull/18810</li>
+<li>Test runner: Expand '{UUID}' into a random UUID by @carlopi in https://github.com/duckdb/duckdb/pull/18809</li>
+<li>Provide failing file name in Parquet reader error messages by @Mytherin in https://github.com/duckdb/duckdb/pull/18814</li>
+<li>[CI] install  libcurl4-openssl-dev with apt-get by @hmeriann in https://github.com/duckdb/duckdb/pull/18811</li>
+<li>fix: Add COLLATE NOCASE support to strpos function by @shivampr in https://github.com/duckdb/duckdb/pull/18819</li>
+<li>Add callback to get a list of copy options, use this to provide suggestions and to erase options from import that are only used during exporting by @Mytherin in https://github.com/duckdb/duckdb/pull/18812</li>
+<li>For BC reasons - keep VARINT as alias for BIGNUM by @Mytherin in https://github.com/duckdb/duckdb/pull/18821</li>
+<li>[Fix] Bug in fixed-size buffer when throwing out-of-memory by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18769</li>
+<li>Re-add accidentally removed check if copy_from is supported by @Mytherin in https://github.com/duckdb/duckdb/pull/18824</li>
+<li>Fix format-fix runs on Linux by @staticlibs in https://github.com/duckdb/duckdb/pull/18827</li>
+<li>Extensions.yml: Pass down save_cache to inner workflows by @carlopi in https://github.com/duckdb/duckdb/pull/18828</li>
+<li>Fix: Preserve database configuration flags for tab completion in DuckDB shell by @rustyconover in https://github.com/duckdb/duckdb/pull/18482</li>
+<li>Ensure a WAL file matches the DB file and checkpoint iteration by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18823</li>
+<li>fix: sanitize input for enable_logging by @samansmink in https://github.com/duckdb/duckdb/pull/18830</li>
+<li>fix: silence warnings about signed/unsigned conversions. by @rustyconover in https://github.com/duckdb/duckdb/pull/18835</li>
+<li>Avoid expensive checkpoints and write amplification by appending row groups, and limiting vacuum operations for the last number of row groups by @Mytherin in https://github.com/duckdb/duckdb/pull/18829</li>
+<li>Fix/run function in transaction by @Evannnnnnnn in https://github.com/duckdb/duckdb/pull/18741</li>
+<li>add appender to concurrent test by @c-herrewijn in https://github.com/duckdb/duckdb/pull/18721</li>
+<li>Add support for reading/writing native parquet geometry types by @Maxxen in https://github.com/duckdb/duckdb/pull/18832</li>
+<li>Don't notify Py pkg when override git describe is set by @evertlammerts in https://github.com/duckdb/duckdb/pull/18843</li>
+<li>Avoid printing '99 hours', given in most cases that means estimate is… by @carlopi in https://github.com/duckdb/duckdb/pull/18839</li>
+<li>Add the <code>VARIANT</code> LogicalType by @Tishj in https://github.com/duckdb/duckdb/pull/18609</li>
+<li>Document storage version flag in CLI + minor rendering fix by @Mytherin in https://github.com/duckdb/duckdb/pull/18841</li>
+<li>Ignore null verification for statistics on structs by @d-justen in https://github.com/duckdb/duckdb/pull/18813</li>
+<li>Add OnBeginExtensionLoad callback by @Mytherin in https://github.com/duckdb/duckdb/pull/18842</li>
+<li>Bump MySQL/Postgres/SQLite by @Mytherin in https://github.com/duckdb/duckdb/pull/18848</li>
+<li>Merge ossivalis into main by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18844</li>
+<li>Add test_env to unit tester by @pdet in https://github.com/duckdb/duckdb/pull/18847</li>
+<li>WAL &lt;&gt; DB File Match Fixes by @Mytherin in https://github.com/duckdb/duckdb/pull/18849</li>
+<li>Make ATTACH OR REPLACE atomic, keep list of used databases in MetaTransaction by @Mytherin in https://github.com/duckdb/duckdb/pull/18850</li>
+<li>Fix <code>NULL</code> path for <code>json_each</code>/<code>json_tree</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18852</li>
+<li>No more <code>wal_encryption</code> flag by @jeewonhh in https://github.com/duckdb/duckdb/pull/18851</li>
+<li>Bump Ducklake by @pdet in https://github.com/duckdb/duckdb/pull/18825</li>
+<li>Add more encryption modes CTR and CBC by @hannes in https://github.com/duckdb/duckdb/pull/18619</li>
+<li>Centralize attached database paths in a DatabaseFilePathManager which is shared across databases created through the same DBInstanceCache by @Mytherin in https://github.com/duckdb/duckdb/pull/18857</li>
+<li>Hold segment lock during GetColumnSegmentInfo by @Mytherin in https://github.com/duckdb/duckdb/pull/18859</li>
+<li>update duckdb azure extension ref for 1.4.0 by @benfleis in https://github.com/duckdb/duckdb/pull/18868</li>
+<li>Expected errors 2053 by @hmeriann in https://github.com/duckdb/duckdb/pull/18864</li>
+<li>Add a FORCE_DEBUG flag to force <code>-DDEBUG</code>, similar to FORCE_ASSERT by @Mytherin in https://github.com/duckdb/duckdb/pull/18872</li>
+<li>Bump &amp; remove patches for delta, avro, excel, encodings, fts  by @samansmink in https://github.com/duckdb/duckdb/pull/18869</li>
+<li>[minor] Incompatible DB error message: add newline by @carlopi in https://github.com/duckdb/duckdb/pull/18861</li>
+<li>Bump mbedtls to v3.6.4 by @Mytherin in https://github.com/duckdb/duckdb/pull/18871</li>
+<li>Storage fuzzing + several fixes by @Mytherin in https://github.com/duckdb/duckdb/pull/18876</li>
+<li>Update ducdkb iceberg hash by @Tmonster in https://github.com/duckdb/duckdb/pull/18873</li>
+<li>[Test] Small fixes to concurrent attach/detach test by @taniabogatsch in https://github.com/duckdb/duckdb/pull/18862</li>
+<li>Internal #5796: Window Progress by @hawkfish in https://github.com/duckdb/duckdb/pull/18860</li>
+<li>Add <code>COPY (...) TO ... (FORMAT BLOB)</code> by @Maxxen in https://github.com/duckdb/duckdb/pull/18840</li>
+<li>Update spatial+vss+sqlsmith in preparation for v1.4 by @Maxxen in https://github.com/duckdb/duckdb/pull/18882</li>
+<li>Avoid automatically checkpointing if the database instance has been invalidated by @Mytherin in https://github.com/duckdb/duckdb/pull/18881</li>
+<li>Add <code>COPY (FORMAT BLOB)</code> to Andium too :^) by @Maxxen in https://github.com/duckdb/duckdb/pull/18884</li>
+<li>[C API] Result schema of prepared statements by @hrl20 in https://github.com/duckdb/duckdb/pull/18779</li>
+<li>Json: no reinterpret&lt;size_t*&gt; by @carlopi in https://github.com/duckdb/duckdb/pull/18886</li>
+<li>[Dev] Fix footgun in <code>string_t::SetSizeAndFinalize</code> by @Tishj in https://github.com/duckdb/duckdb/pull/18885</li>
+<li>[chore] Bump config test/configs/compressed_in_memory.json to new format by @carlopi in https://github.com/duckdb/duckdb/pull/18888</li>
+<li>bump aws and iceberg by @Tmonster in https://github.com/duckdb/duckdb/pull/18889</li>
+<li>Add rowsort to upsert_default.test by @jeewonhh in https://github.com/duckdb/duckdb/pull/18890</li>
+<li>fixing auto-specifying ciphers and remove double storage by @hannes in https://github.com/duckdb/duckdb/pull/18891</li>
+<li>Expected errors 2053 by @hmeriann in https://github.com/duckdb/duckdb/pull/18892</li>
+<li>Keep base data scan state alive in ColumnData::Update call by @Mytherin in https://github.com/duckdb/duckdb/pull/18893</li>
+<li>Add callback for when an extension fails to load, and also log this by @Mytherin in https://github.com/duckdb/duckdb/pull/18894</li>
+<li>Encryption now encoded as a bit, centralizing in set/getter by @carlopi in https://github.com/duckdb/duckdb/pull/18897</li>
+<li>Bump httpfs to v1.4-andium branch by @carlopi in https://github.com/duckdb/duckdb/pull/18898</li>
+<li>fix: refine query ETA display and Kalman filter stability by @rustyconover in https://github.com/duckdb/duckdb/pull/18880</li>
+<li>Bump inet &amp; aws by @samansmink in https://github.com/duckdb/duckdb/pull/18899</li>
+<li>[chore] Fix amalgamation build in progress_bar by @carlopi in https://github.com/duckdb/duckdb/pull/18910</li>
+<li>Cannot create table from variant yet by @Mytherin in https://github.com/duckdb/duckdb/pull/18912</li>
+<li>In VerifyZeroReaders, get the header size from the buffer we are replacing instead of from the block manager by @Mytherin in https://github.com/duckdb/duckdb/pull/18909</li>
+<li>Fix #18152: avoid auto-detecting hive partitioning with COPY .. FROM by @Mytherin in https://github.com/duckdb/duckdb/pull/18911</li>
+<li>CLI: Correctly move to start of line by @Mytherin in https://github.com/duckdb/duckdb/pull/18920</li>
+<li>Strip question mark parameters from default temporary directory by @Mytherin in https://github.com/duckdb/duckdb/pull/18915</li>
+<li>Move Hash Zero CI run to nightly by @Mytherin in https://github.com/duckdb/duckdb/pull/18925</li>
+<li>Bump Iceberg by @Tmonster in https://github.com/duckdb/duckdb/pull/18917</li>
+<li>Issue template: Add the Python repository by @szarnyasg in https://github.com/duckdb/duckdb/pull/18928</li>
+<li>fix extension size increase by @samansmink in https://github.com/duckdb/duckdb/pull/18923</li>
+<li>[Dev] Fix reference of uninitialized memory in Variant conversion first pass by @Tishj in https://github.com/duckdb/duckdb/pull/18921</li>
+<li>Bump DuckLake to Latest Main by @pdet in https://github.com/duckdb/duckdb/pull/18926</li>
+<li>Make row-group metadata re-use experimental for now by @Mytherin in https://github.com/duckdb/duckdb/pull/18922</li>
+<li>Fix exception propagation in C API  by @mlafeldt in https://github.com/duckdb/duckdb/pull/18924</li>
+<li>Bump httpfs by @carlopi in https://github.com/duckdb/duckdb/pull/18930</li>
+<li>Bump ducklake and don't write empty bbox in geoparquet stats by @Maxxen in https://github.com/duckdb/duckdb/pull/18936</li>
+<li>[PROFILING] Fix EXPLAIN ANALYZE returning empty results when PRAGMA enabled_profiling = 'no_output' by @maiadegraaf in https://github.com/duckdb/duckdb/pull/18935</li>
+<li>Http_util can return success for all [200, 300) responses, as well as redirects by @Tmonster in https://github.com/duckdb/duckdb/pull/18940</li>
+<li>Fix TransformStringToLogicalType for enums arrays by @tdoehmen in https://github.com/duckdb/duckdb/pull/18941</li>
+<li>[unittester] Allow overriding data/ folder to custom location by @carlopi in https://github.com/duckdb/duckdb/pull/18929</li>
+<li>Unpin fixed-size sorting keys by @lnkuiper in https://github.com/duckdb/duckdb/pull/18945</li>
+<li>Add missing parameters to <code>COPY ... (FORMAT JSON)</code> by @lnkuiper in https://github.com/duckdb/duckdb/pull/18946</li>
+<li>Fixes for encrypted database, make cross-engine encryption work, and expand testing by @hannes in https://github.com/duckdb/duckdb/pull/18951</li>
+<li>fix windows linking issue ducklake by @samansmink in https://github.com/duckdb/duckdb/pull/18953</li>
+<li>bump iceberg by @Tmonster in https://github.com/duckdb/duckdb/pull/18957</li>
+<li>[SQLLogicTest] Detect errors thrown in <code>LoadExtension</code> of the <code>require</code> statement by @Tishj in https://github.com/duckdb/duckdb/pull/18950</li>
+<li>Don't use <code>VectorOperations::Copy</code> for string dictionary hashes by @lnkuiper in https://github.com/duckdb/duckdb/pull/18949</li>
+<li>Fix error reporting in SSLClient by @staticlibs in https://github.com/duckdb/duckdb/pull/18958</li>
+<li>bump spatial by @Maxxen in https://github.com/duckdb/duckdb/pull/18961</li>
+<li>Allow extensions to customize ATTACH OR REPLACE conflict behavior by @ywelsch in https://github.com/duckdb/duckdb/pull/18962</li>
+<li>Unify test runner keyword replacement, and don't run <code>LOAD [ext]</code> by default by @Mytherin in https://github.com/duckdb/duckdb/pull/18963</li>
+<li>[chore] Bump httpfs and remove patches by @carlopi in https://github.com/duckdb/duckdb/pull/18965</li>
+<li>Correctly update row group data pointers and root table pointer after checkpoint by @Mytherin in https://github.com/duckdb/duckdb/pull/18966</li>
+<li>Attach: Cleanup duplicate data path handling, and make IF NOT EXISTS no longer abort if we are adding a path with the same name by @Mytherin in https://github.com/duckdb/duckdb/pull/18974</li>
+<li>Bump DuckLake and HTTPFS by @pdet in https://github.com/duckdb/duckdb/pull/18975</li>
+<li>Issue #18971: Empty Unsorted Windows by @hawkfish in https://github.com/duckdb/duckdb/pull/18976</li>
+<li>Check context.interrupted flag in table scan by @Mytherin in https://github.com/duckdb/duckdb/pull/18981</li>
+<li>Only return cgroup memory limit if it's a sane value by @szarnyasg in https://github.com/duckdb/duckdb/pull/18668</li>
+<li>Macro fixes by @lnkuiper in https://github.com/duckdb/duckdb/pull/18992</li>
+<li>ATTACH IF NOT EXISTS - wait until database is fully attached before returning by @Mytherin in https://github.com/duckdb/duckdb/pull/18993</li>
+<li>WALReplay Fix: In UpdateColumn, no longer assume all updates are part of the same vector, but instead verify this and batch updates per vector by @Mytherin in https://github.com/duckdb/duckdb/pull/18999</li>
+<li>Bump iceberg by @Tmonster in https://github.com/duckdb/duckdb/pull/19001</li>
+</ul>
+<p><strong>Full Changelog</strong>: https://github.com/duckdb/duckdb/compare/v1.3.2...v1.4.0</p>
+<hr />
+<blockquote>
+<p><strong>Source</strong> <a href="https://github.com/duckdb/duckdb">duckdb/duckdb</a> · <code>v1.4.0</code> · 2025-09-16 · <a href="https://github.com/duckdb/duckdb/releases/tag/v1.4.0">upstream release</a></p>
+</blockquote>
+<p><em>Mirrored verbatim for indexing. All rights belong to the upstream project.</em></p>
+</div> </details> </div> <p class="muted attribution" style="margin-top:var(--s8);font-size:12.5px;border-top:1px solid var(--line);padding-top:var(--s4)" data-astro-cid-leljebqj> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation" data-astro-cid-leljebqj> <a href="/releases/duckdb/1.4.1" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>← 다음</span> <span class="t" data-astro-cid-leljebqj>v1.4.1</span> </a> <a href="/releases/duckdb/1.3.2" data-astro-cid-leljebqj> <span class="k" data-astro-cid-leljebqj>이전 →</span> <span class="t" data-astro-cid-leljebqj>v1.3.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement" data-astro-cid-fgwukgf6><div class="ad-slot-label" data-astro-cid-fgwukgf6>Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true" data-astro-cid-fgwukgf6></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail" data-astro-cid-leljebqj> <div class="rail-card" data-astro-cid-leljebqj> <div class="rail-title" data-astro-cid-leljebqj>출처</div> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="https://github.com/duckdb/duckdb/releases/tag/v1.4.0" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>GitHub의 원본</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> <li data-astro-cid-leljebqj> <a href="https://github.com/duckdb/duckdb" target="_blank" rel="noopener" data-astro-cid-leljebqj> <span data-astro-cid-leljebqj>duckdb/duckdb</span> <span class="d" data-astro-cid-leljebqj>↗</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold data-astro-cid-leljebqj> <summary class="rail-title" data-astro-cid-leljebqj>버전 기록</summary> <ul class="rail-list" data-astro-cid-leljebqj> <li data-astro-cid-leljebqj> <a href="/releases/duckdb/2.0.1" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.0.1</span> <span class="d" data-astro-cid-leljebqj>26-11-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/duckdb/2.0.0" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v2.0.0</span> <span class="d" data-astro-cid-leljebqj>26-10-21</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/duckdb/1.5.6" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.5.6</span> <span class="d" data-astro-cid-leljebqj>26-09-28</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/duckdb/1.5.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.5.5</span> <span class="d" data-astro-cid-leljebqj>26-07-22</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/duckdb/1.5.4" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.5.4</span> <span class="d" data-astro-cid-leljebqj>26-06-17</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/duckdb/1.4.5" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.4.5</span> <span class="d" data-astro-cid-leljebqj>26-06-17</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/duckdb/1.5.3" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.5.3</span> <span class="d" data-astro-cid-leljebqj>26-05-20</span> </a> </li><li data-astro-cid-leljebqj> <a href="/releases/duckdb/1.5.2" data-astro-cid-leljebqj> <span class="v" data-astro-cid-leljebqj>v1.5.2</span> <span class="d" data-astro-cid-leljebqj>26-04-13</span> </a> </li> </ul> <a href="/ko/releases/duckdb" class="mono rail-all" data-astro-cid-leljebqj> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases">릴리스</a></li> <li><a href="/ko/projects">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul> <li><a href="/zh/release_note" hreflang="zh-Hans">중국어 아카이브</a></li> <li><a href="/zh/chapters/" hreflang="zh-Hans">기술 노트</a></li> <li><a href="/zh/downloads/">Stags Tracker</a></li> </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy">개인 정보 보호 정책</a></li> <li><a href="/releases.xml">RSS</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="color:var(--ink-4);flex:none"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span style="margin-left:auto" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 961px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script> 
