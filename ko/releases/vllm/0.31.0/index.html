@@ -1,0 +1,401 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>vllm v0.31.0 Upgrade call — STAGS NextStack</title><meta name="description" content="대규모 서비스 또는 HiSparse 사용자는 업그레이드 및 코어 캐시 예약이 가능합니다. 나머지는 기다리면 돼. affects 다중 모드 kwargs, 접두사 캐시, 스케줄링"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/vllm/0.31.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="vllm v0.31.0 Upgrade call — STAGS NextStack"><meta property="og:description" content="대규모 서비스 또는 HiSparse 사용자는 업그레이드 및 코어 캐시 예약이 가능합니다. 나머지는 기다리면 돼. affects 다중 모드 kwargs, 접두사 캐시, 스케줄링"><meta property="og:url" content="https://www.stags.cn/ko/releases/vllm/0.31.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/vllm/0.31.0/#article","headline":"vllm v0.31.0 Upgrade call","datePublished":"2026-10-05","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/vllm-project/vllm"},"opinion":"대규모 서비스 또는 HiSparse 사용자는 업그레이드 및 코어 캐시 예약이 가능합니다. 나머지는 기다리면 돼"}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/projects/">프로젝트</a><a href="/ko/releases/">릴리스</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/projects/" class="navmenu-item">프로젝트</a><a href="/ko/releases/" class="navmenu-item">릴리스</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/ko/releases/vllm/0.31.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/zh/release_note/vllm/vllm_0.31.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ko/">홈</a> <span class="sep">/</span> <a href="/ko/projects/">프로젝트</a> <span class="sep">/</span> <a href="/ko/releases/vllm/">vllm</a> </nav> <h1 class="detail-title"> <span class="p">vllm</span> v0.31.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ko/releases/vllm/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">업스트림</span> <a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener">vllm-project/vllm<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>2223 단어 · 6 분 읽음</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">미성년자</span> <span><span class="k">게시일</span>2026년 10월 5일</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/vllm/0.31.0/">링크 복사</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">STAGS 분석</p> <div class="verdict-hd"> <h2 id="verdict-h">업그레이드 판정</h2> <span class="verdict-level level-upgrade">권장 업그레이드</span> </div> <p class="verdict-text">대규모 서비스 또는 HiSparse 사용자는 업그레이드 및 코어 캐시 예약이 가능합니다. 나머지는 기다리면 돼</p> <div class="verdict-row"> <span class="verdict-k">누가 신경써야 할까?</span> <span class="verdict-tags"> <span class="tag">다중 모드 kwargs</span><span class="tag">접두사 캐시</span><span class="tag">스케줄링</span><span class="tag">HiSparse</span> </span> </div>    </section>  <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">변경 아키텍처</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vllm v0.31.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vllm v0.31.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">CLI flags, c</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="223.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vllm prel</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="225.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">CLI launches w</text>
+<text x="225.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#56680</text>
+<rect x="253.8" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="295.7" cy="70" r="5" fill="var(--live)"/>
+<text x="267.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">vllm snap</text>
+<text x="267.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="297.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="267.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Experimental C</text>
+<text x="297.7" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#51360</text>
+<rect x="325.7" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="367.5" cy="70" r="5" fill="var(--live)"/>
+<text x="339.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--max-num</text>
+<text x="339.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="369.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="339.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Caps RUNNING a</text>
+<text x="369.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#56758</text>
+<rect x="397.5" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="439.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="411.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--long-pr</text>
+<text x="411.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Chunks a lone </text>
+<text x="441.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="411.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Adapts to numb</text>
+<text x="441.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57951, #58459</text>
+<rect x="469.4" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="511.2" cy="70" r="5" fill="var(--accent)"/>
+<text x="483.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--trust-r</text>
+<text x="483.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Per-request mm</text>
+<text x="513.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="483.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Rejected unles</text>
+<text x="513.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#58830</text>
+<rect x="541.2" y="54" width="59.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="583.1" cy="70" r="5" fill="var(--amber)"/>
+<text x="555.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--enable-</text>
+<text x="555.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">--enable-mamba</text>
+<text x="585.1" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="555.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Renamed flag</text>
+<text x="585.1" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57382</text>
+<rect x="613.1" y="54" width="59.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="654.9" cy="70" r="5" fill="var(--amber)"/>
+<text x="627.1" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">tokenizer</text>
+<text x="627.1" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Supported</text>
+<text x="656.9" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="627.1" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed</text>
+<text x="656.9" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#58545</text>
+<rect x="684.9" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="726.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="698.9" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">quantizat</text>
+<text x="698.9" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">quantization=f</text>
+<text x="728.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="698.9" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Replaced by fp</text>
+<text x="728.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#53585, #51800</text>
+<rect x="756.8" y="54" width="59.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="798.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="770.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--enforce</text>
+<text x="770.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Disables CUDA </text>
+<text x="800.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="770.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Also disables </text>
+<text x="800.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#58197</text>
+<rect x="828.6" y="54" width="59.8" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="870.5" cy="70" r="5" fill="var(--amber)"/>
+<text x="842.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">VLLM_XPU_</text>
+<text x="842.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Env var to ena</text>
+<text x="872.5" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="842.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed; XPU g</text>
+<text x="872.5" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#51600</text>
+<rect x="900.5" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="942.3" cy="70" r="5" fill="var(--live)"/>
+<text x="914.5" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">--all2all</text>
+<text x="914.5" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="944.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="914.5" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MoonEP balance</text>
+<text x="944.3" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#52101</text>
+<rect x="972.3" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1014.2" cy="70" r="5" fill="var(--live)"/>
+<text x="986.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">/health e</text>
+<text x="986.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="1016.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="986.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Health endpoin</text>
+<text x="1016.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#58552</text>
+<rect x="1044.2" y="54" width="59.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--live)"/>
+<text x="1058.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">granite_t</text>
+<text x="1058.2" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1058.2" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Built-in reaso</text>
+<text x="1088.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#55957</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Scheduling, </text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="236.9" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Waiting q</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Requests sched</text>
+<text x="238.9" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Reworked so re</text>
+<text x="238.9" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#58947</text>
+<rect x="266.9" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="321.8" cy="202" r="5" fill="var(--live)"/>
+<text x="280.9" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV connec</text>
+<text x="280.9" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Deadlock under</text>
+<text x="323.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="280.9" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Deadlock fixed</text>
+<text x="323.8" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57104</text>
+<rect x="351.8" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="406.7" cy="202" r="5" fill="var(--live)"/>
+<text x="365.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HiSparse </text>
+<text x="365.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Livelock</text>
+<text x="408.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="365.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed</text>
+<text x="408.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#59494</text>
+<rect x="436.7" y="186" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="491.6" cy="202" r="5" fill="var(--accent)"/>
+<text x="450.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DFlash as</text>
+<text x="450.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Synchronous</text>
+<text x="493.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="450.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Async scheduli</text>
+<text x="493.6" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#58065, #57632</text>
+<rect x="521.6" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="576.5" cy="202" r="5" fill="var(--live)"/>
+<text x="535.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DSpark ve</text>
+<text x="535.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="578.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="535.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Adaptive verif</text>
+<text x="578.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57263, #56723</text>
+<rect x="606.5" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="661.5" cy="202" r="5" fill="var(--live)"/>
+<text x="620.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MRV2 prof</text>
+<text x="620.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MoE memory not</text>
+<text x="663.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="620.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MoE memory cou</text>
+<text x="663.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57270, #58411</text>
+<rect x="691.5" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="746.4" cy="202" r="5" fill="var(--live)"/>
+<text x="705.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Prefill c</text>
+<text x="705.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="748.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="705.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Prefill CP wit</text>
+<text x="748.4" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57075</text>
+<rect x="776.4" y="186" width="72.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="831.3" cy="202" r="5" fill="var(--live)"/>
+<text x="790.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV offloa</text>
+<text x="790.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="833.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="790.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Back-pressure </text>
+<text x="833.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#50045</text>
+<rect x="861.3" y="186" width="72.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="916.2" cy="202" r="5" fill="var(--accent)"/>
+<text x="875.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Weight-ca</text>
+<text x="875.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="918.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="875.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Data paralleli</text>
+<text x="918.2" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57386, #57312, #58370</text>
+<rect x="946.2" y="186" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="960.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Engine co</text>
+<text x="960.2" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="1031.1" y="186" width="72.9" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="1045.1" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">OpenAI-co</text>
+<text x="1045.1" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Attention ke</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="39.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="203.9" cy="334" r="5" fill="var(--accent)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FlashMLA </text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Non-default at</text>
+<text x="205.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">SM100 default </text>
+<text x="205.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#56935</text>
+<rect x="233.9" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="255.8" cy="334" r="5" fill="var(--live)"/>
+<text x="247.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepGEMM </text>
+<text x="247.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="257.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="247.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sparse MQA log</text>
+<text x="257.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#56254</text>
+<rect x="285.8" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--live)"/>
+<text x="299.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Mega-Gate</text>
+<text x="299.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Separate gate </text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="299.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fused gate GEM</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#56266</text>
+<rect x="337.7" y="318" width="39.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="359.6" cy="334" r="5" fill="var(--accent)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Decoder b</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unfused TP all</text>
+<text x="361.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Fused TP all-r</text>
+<text x="361.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57643, #58586</text>
+<rect x="389.6" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="411.4" cy="334" r="5" fill="var(--live)"/>
+<text x="403.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Fused WO-</text>
+<text x="403.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unfused</text>
+<text x="413.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="403.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fused small-ba</text>
+<text x="413.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#58634, #57428</text>
+<rect x="441.4" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="455.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LiLiCorr </text>
+<text x="455.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="455.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">New draft-mode</text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57934</text>
+<rect x="493.3" y="318" width="39.9" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="515.2" cy="334" r="5" fill="var(--amber)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">AllSpark </text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Present</text>
+<text x="517.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">Removed</text>
+<text x="517.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#58001</text>
+<rect x="545.2" y="318" width="39.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="567.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="559.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Quark onl</text>
+<text x="559.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Silent online </text>
+<text x="569.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="559.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Removed; AMD-Q</text>
+<text x="569.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#51800, #57071, #56176</text>
+<rect x="597.1" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="611.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HiSparse </text>
+<text x="611.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Acceptance col</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="611.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Union residenc</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#59235, #59309</text>
+<rect x="649.0" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="670.9" cy="334" r="5" fill="var(--live)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HiSparse </text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">GPU pages with</text>
+<text x="672.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">No GPU pages w</text>
+<text x="672.9" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#59036, #59450, #59007, #59282</text>
+<rect x="700.9" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="722.8" cy="334" r="5" fill="var(--live)"/>
+<text x="714.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Custom lo</text>
+<text x="714.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="724.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="714.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Supported on M</text>
+<text x="724.8" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#56497</text>
+<rect x="752.8" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--live)"/>
+<text x="766.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vision to</text>
+<text x="766.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No CUDA graphs</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="766.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Encoder CUDA g</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#56625</text>
+<rect x="804.7" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="826.6" cy="334" r="5" fill="var(--live)"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Diffusion</text>
+<text x="818.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="828.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Structured gen</text>
+<text x="828.6" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57250</text>
+<rect x="856.6" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="878.4" cy="334" r="5" fill="var(--live)"/>
+<text x="870.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MiMo V2 /</text>
+<text x="870.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="880.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="870.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">MiMo V2 MXFP4 </text>
+<text x="880.4" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57784, #49819, #51915</text>
+<rect x="908.4" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="334" r="5" fill="var(--live)"/>
+<text x="922.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">NCCL M2N </text>
+<text x="922.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="932.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="922.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Sharding-aware</text>
+<text x="932.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#51520</text>
+<rect x="960.3" y="318" width="39.9" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="982.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DeepEP ba</text>
+<text x="974.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DeepEP without</text>
+<text x="984.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">DeepEPv2 with </text>
+<text x="984.2" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57210, #57236</text>
+<rect x="1012.2" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1034.1" cy="334" r="5" fill="var(--live)"/>
+<text x="1026.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Multimoda</text>
+<text x="1026.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Stale cache en</text>
+<text x="1036.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1026.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixed</text>
+<text x="1036.1" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57833</text>
+<rect x="1064.1" y="318" width="39.9" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--live)"/>
+<text x="1078.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Kimi-K3 d</text>
+<text x="1078.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">none</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1078.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Variable-lengt</text>
+<text x="1088.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#52988</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">KV caches, p</text>
+<rect x="182.0" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="285.4" cy="466" r="5" fill="var(--live)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Prefix-ca</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Extra keys unt</text>
+<text x="287.4" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Extra keys tag</text>
+<text x="287.4" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#51899, #59335</text>
+<rect x="315.4" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="418.9" cy="466" r="5" fill="var(--accent)"/>
+<text x="329.4" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">SWA slidi</text>
+<text x="329.4" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Sliding-window</text>
+<text x="420.9" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="329.4" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Bounded replay</text>
+<text x="420.9" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#56227</text>
+<rect x="448.9" y="450" width="121.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="552.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="462.9" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Engram wk</text>
+<text x="462.9" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Unsharded; per</text>
+<text x="554.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="462.9" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">wkv sharded ac</text>
+<text x="554.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#58678, #57651</text>
+<rect x="582.3" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="685.7" cy="466" r="5" fill="var(--live)"/>
+<text x="596.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Weight-ca</text>
+<text x="596.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Weights re-qua</text>
+<text x="687.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="596.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Post-quantized</text>
+<text x="687.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#56680</text>
+<rect x="715.7" y="450" width="121.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="819.1" cy="466" r="5" fill="var(--live)"/>
+<text x="729.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Multimoda</text>
+<text x="729.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Stale entries </text>
+<text x="821.1" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="729.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Stale replacem</text>
+<text x="821.1" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#57833</text>
+<rect x="849.1" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="863.1" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">KV cache </text>
+<text x="863.1" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="982.6" y="450" width="121.4" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="996.6" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Model wei</text>
+<text x="996.6" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">A large performance- and scale-focused upgrade (717 commits) centered on DeepSeek-V4.1-Flash fused kernels, fast restart, Model Runner V2 speculative decoding and HiSparse hardening, with several breaking CLI/config changes requiring migration review.</text>
+</svg></div> <figcaption>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>vllm v0.31.0</h1>
+<h1>v0.31.0</h1>
+<h2>하이라이트</h2>
+<p>이번 릴리스에는 307명의 기여자로부터 717개의 커밋(신규 96개)이 포함되어 있습니다!</p>
+<ul>
+<li><strong>DeepSeek-V4.1-Flash 성능</strong>: V4.1 NVFP4 압축 KV 캐시를 갖춘 FlashMLA의 큰 관심은 이제 SM100 기본값입니다(#56935). 인덱서용 DeepGEMM 희소 MQA 로지트(#56254) 및 게이트 GEMM을 전문가 선택과 융합하는 Mega-Gate(#56266) 디코더 경계는 TP 전체 감소, mHC 입력 준비(#57643) 및 MoE 마무리(#58586)를 융합합니다. SM100/SM103에서 역 RoPE 및 MXFP8 퀀트를 포함하는 융합된 소규모 배치 WO-A(#58634); 서열 병렬 감소 산란과 융합된 MXFP8 <code>wo_b</code> GEMM(#57428); 엔그램 <code>wkv</code>는 TP 랭크(#58678)에 걸쳐 샤딩되고 엔그램 호스트 테이블은 기본적으로 같은 위치에 있는 DP 복제본 간에 공유됩니다(#57651). 비전 타워용 인코더 CUDA 그래프(#56625) 슬라이딩 윈도우 KV를 접두사 캐싱에서 제외하는 SWA 제한 재생(#56227).</li>
+<li><strong>빠른 재시작</strong>: 새로운 <code>vllm preload</code> CLI는 엔진 재시작(#56680) 시 GPU 메모리에 사후 양자화된 가중치를 유지하는 가중치 캐시 데몬을 시작합니다. 이제 데이터 병렬 처리(#57386), MTP 초안 모델(#57312), <code>/health</code> 엔드포인트(#58552) 및 준비 대기(#58370)가 포함됩니다. 실험적인 초기화 엔진 스냅샷(<code>vllm snapshot create/restore</code>)은 CRIU를 사용하여 완전히 초기화된 TP1 엔진(#51360)을 복원합니다.</li>
+<li><strong>Model Runner V2 및 추론적 디코딩</strong>: Model Runner V2의 초안 모델 추측적 디코딩(#43091) 및 사용자 정의 로지트 프로세서(#56497) 새로운 LiLiCorr 드래프터(#57934); 초안 CUDA 그래프(#57632)에 캡처된 컨텍스트 K/V 사전 계산을 사용하는 DFlash(#58065)에 대한 비동기 스케줄링 Gemma4용 DSpark 적응형 검증(#57263) 및 Kimi-K3용 가변 길이 디코드(#52988) DCP가 아닌 DSpark 초안이 있는 DCP 대상(#56723) 이제 MRV2 프로파일링 중에 MoE 메모리가 계산되어 WideEP 배포에서 OOM을 방지합니다(#57270, #58411).</li>
+<li><strong>대규모 서비스</strong>: <code>--all2all-backend moonep</code>를 통한 MoonEP 균형 잡힌 EP all2all 백엔드(#52101), 데이터 병렬 처리가 포함된 사전 채우기 컨텍스트 병렬 처리(#57075), SM100/SM103을 위한 낮은 SM 다중 메모리 분산 감소(#55072), 시퀀스 병렬 처리가 포함된 DeepEPv2(#57210) 및 공유 전문가 중첩이 포함된 EPLB(#57236), RL용 샤딩 인식 NCCL M2N 중량 전송 백엔드(#51520) 및 KV 오프로딩 역압 감지(#50045).</li>
+<li><strong>일정 제어</strong>: <code>--max-num-active-seqs</code>는 <code>max_num_seqs</code>와 독립적으로 RUNNING 허용을 제한합니다(#56758). 이제 <code>--long-prefill-token-threshold</code>는 단일 요청을 청크하는 대신 대기 미리 채우기 수에 적응하고(#57951, #58459) 대기 대기열이 재작업되어 이미 KV 블록을 보유하고 있는 요청이 먼저 예약되고(#58947) KV 커넥터 + MTP 교착 상태가 KV 압력이 고정되었습니다(#57104).</li>
+<li><strong>HiSparse 강화</strong>: 통합 레지던시 커널(#59235)로 해결된 MTP 확인 행, 전체 그래프에서 MTP 수용 축소 수정(#59309), 호스트 지원 없이 GPU 페이지 없음(#59036), 청크 프리필 선점 라이브록 수정(#59494), HiSparse 할당 그룹에서 크기가 지정된 KV 캐시(#59450), 호스트 접두사 게시 및 GPU 접두사 채택 수정(#59007, #59282).</li>
+<li><strong>보안</strong>: <code>--trust-request-mm-kwargs</code>가 설정되지 않으면 요청별 <code>mm_processor_kwargs</code> 및 <code>media_io_kwargs</code>가 거부됩니다(#58830). 접두사 캐시 추가 키는 소스별로 태그가 지정되어 LoRA 이름과 <code>cache_salt</code>가 더 이상 충돌할 수 없으며(#51899) LoRA 경로는 블록 해시의 일부입니다(#59335). 오래된 다중 모달 수신자 캐시 항목은 더 이상 새로운 페이로드를 대체할 수 없습니다(#57833).</li>
+<li><strong>주요 변경 사항</strong>: 요청별 다중 모달 kwargs 제한(#58830); <code>tokenizer_mode=&quot;slow&quot;</code>가 제거되었습니다(#58545). <code>--enable-mamba-fine-grained-prefix-cache</code>는 <code>--enable-mamba-shared-prefix-checkpoint</code>(#57382)로 이름이 변경되었습니다. <code>quantization=&quot;fp8&quot;</code>를 통한 온라인 양자화는 <code>fp8_per_tensor</code> 속기(#53585)로 대체되었으며 Quark 자동 온라인 양자화는 제거되었습니다(#51800). AllSpark INT8 W8A16 백엔드가 제거되었습니다(#58001). <code>--enforce-eager</code>는 이제 JIT 커널 워밍업도 비활성화합니다(#58197). <code>VLLM_XPU_ENABLE_XPU_GRAPH</code>가 제거된 XPU 그래프는 기본적으로 활성화됩니다(#51600).</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/vllm-project/vllm/releases/tag/v0.31.0" target="_blank" rel="noopener"> 목록 변경 · GitHub의 원본 <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 출처 · 검토됨 </h2>  </div> <dl class="trust-source-dl"> <div> <dt>업스트림</dt> <dd><a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener">vllm-project/vllm<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>목록 변경</dt> <dd><a href="https://github.com/vllm-project/vllm/releases/tag/v0.31.0" target="_blank" rel="noopener">GitHub의 원본<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>출처</dt> <dd>업스트림</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/vllm/0.32.0/"> <span class="k">← 다음</span> <span class="t">v0.32.0</span> </a> <a href="/releases/vllm/0.30.0/"> <span class="k">이전 →</span> <span class="t">v0.30.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">출처</div> <ul class="rail-list"> <li> <a href="https://github.com/vllm-project/vllm/releases/tag/v0.31.0" target="_blank" rel="noopener"> <span>GitHub의 원본</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/vllm-project/vllm" target="_blank" rel="noopener"> <span>vllm-project/vllm</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/vllm/vllm_0.31.0/" hreflang="zh-Hans"> <span>중국어 번역</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">버전 기록</summary> <ul class="rail-list"> <li> <a href="/releases/vllm/0.34.0/"> <span class="v">v0.34.0</span> <span class="d">26-11-16</span> </a> </li><li> <a href="/releases/vllm/0.33.0rc3/"> <span class="v">v0.33.0rc3</span> <span class="d">26-11-02</span> </a> </li><li> <a href="/releases/vllm/0.32.0/"> <span class="v">v0.32.0</span> <span class="d">26-10-18</span> </a> </li><li> <a href="/releases/vllm/0.31.0/" aria-current="true"> <span class="v">v0.31.0</span> <span class="d">26-10-05</span> </a> </li><li> <a href="/releases/vllm/0.30.0/"> <span class="v">v0.30.0</span> <span class="d">26-09-22</span> </a> </li><li> <a href="/releases/vllm/0.29.0/"> <span class="v">v0.29.0</span> <span class="d">26-09-09</span> </a> </li><li> <a href="/releases/vllm/0.28.0/"> <span class="v">v0.28.0</span> <span class="d">26-08-26</span> </a> </li><li> <a href="/releases/vllm/0.27.1/"> <span class="v">v0.27.1</span> <span class="d">26-08-11</span> </a> </li> </ul> <a href="/ko/releases/vllm/" class="mono rail-all"> 모두 보기 21 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases/">릴리스</a></li> <li><a href="/ko/projects/">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">중국어 아카이브</a></li>   </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy/">개인 정보 보호 정책</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> <a href="/privacy/">개인 정보 보호 정책</a> <span>정적 사이트 · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

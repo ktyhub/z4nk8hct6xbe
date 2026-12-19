@@ -1,0 +1,296 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>peft v0.21.0 Release review — STAGS NextStack</title><meta name="description" content="Riemannian-preconditioned LoRA optimizer (#3382), contributed, is a new LoRA-specific optimizer similar to LoRA-FA or LoRA+ that applies a Riemannian pre-c"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/peft/0.21.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="peft v0.21.0 Release review — STAGS NextStack"><meta property="og:description" content="Riemannian-preconditioned LoRA optimizer (#3382), contributed, is a new LoRA-specific optimizer similar to LoRA-FA or LoRA+ that applies a Riemannian pre-c"><meta property="og:url" content="https://www.stags.cn/ko/releases/peft/0.21.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/peft/0.21.0/#article","headline":"peft v0.21.0 Release review","datePublished":"2026-09-15","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/huggingface/peft"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/projects/">프로젝트</a><a href="/ko/releases/">릴리스</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/projects/" class="navmenu-item">프로젝트</a><a href="/ko/releases/" class="navmenu-item">릴리스</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/ko/releases/peft/0.21.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/zh/release_note/peft/peft_0.21.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ko/">홈</a> <span class="sep">/</span> <a href="/ko/projects/">프로젝트</a> <span class="sep">/</span> <a href="/ko/releases/peft/">peft</a> </nav> <h1 class="detail-title"> <span class="p">peft</span> v0.21.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ko/releases/peft/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">업스트림</span> <a href="https://github.com/huggingface/peft" target="_blank" rel="noopener">huggingface/peft<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>14814 단어 · 38 분 읽음</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">미성년자</span> <span><span class="k">게시일</span>2026년 9월 15일</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/peft/0.21.0/">링크 복사</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">변경 아키텍처</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：peft v0.21.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">peft v0.21.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-facing </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="455.0" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">API &amp; in</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">VeRA documenta</text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Expanded VeRA </text>
+<text x="621.0" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3476, #3494</text>
+<rect x="649.0" y="54" width="455.0" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">CLI &amp; tr</text>
+<text x="663.0" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Adapter life</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Adapter life</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Adding/loading</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Preserves exis</text>
+<text x="465.3" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3495, #3504, #3639</text>
+<rect x="493.3" y="186" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Adapter comb</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">LoRA SVD-weigh</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Fixes SVD scal</text>
+<text x="776.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3111, #3534, #3667</text>
+<rect x="804.7" y="186" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Training ses</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core PEFT me</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">LoRA opti</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">LoRA training </text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Adds Riemannia</text>
+<text x="387.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3382, #3446, #3518</text>
+<rect x="415.5" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Adaptatio</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">No ShadowPEFT </text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Adds ShadowPEF</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3354, #3524, #3355</text>
+<rect x="649.0" y="318" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MoE LoRA </text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">MoE target par</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Folds weight a</text>
+<text x="854.5" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3577</text>
+<rect x="882.5" y="318" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Base mode</text>
+<text x="896.5" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Model state </text>
+<rect x="182.0" y="450" width="299.3" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">State dict s</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">State dict loa</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Refactored sta</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#3490</text>
+<rect x="493.3" y="450" width="299.3" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Quantization</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">TorchAO integr</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">Supports torch</text>
+<rect x="804.7" y="450" width="299.3" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Adapter chec</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">PEFT v0.21.0 expands adaptation options with new LoRA/PEFT methods while tightening adapter lifecycle safety and improving performance/compatibility.</text>
+</svg></div> <figcaption>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="weak" class="prose analysis-body"><h1>페프트 v0.21.0</h1>
+<h1>하이라이트</h1>
+<img width="1248" height="560" alt="peft-v0 21 0" src="https://github.com/user-attachments/assets/c2b8b162-6564-4c7f-b5b6-130b8808ea18" />
+## 새로운 방법
+### 리만-선제 조건 LoRA 최적화 프로그램
+@smellslikeml이 기여한 Riemannian 사전 조정 LoRA 최적화 도구(#3382)는 [LoRA-FA](https://huggingface.co/docs/peft/main/en/package_reference/lora#lora-fa-optimizer) 또는 [LoRA+](https://huggingface.co/docs/peft/main/en/package_reference/lora#lora-optimized-lora)와 유사한 새로운 LoRA 관련 최적화 도구로, 경사도에 Riemannian 사전 조정을 적용하여 특징 학습을 개선하고 LoRA의 A 및 B 행렬에 대한 학습 속도를 별도로 조정하는 것을 방지합니다.
+### LoRA 변형: KaSA(지식 인식 특이값 적응)
+[KaSA](https://huggingface.co/docs/peft/main/en/package_reference/lora_variant_kasa)는 기본 가중치에서 지식 인식 특이값을 식별하는 것을 목표로 합니다. 그런 다음 해당 가중치에서 시끄러운 지식을 제거하고 특히 작업과 가장 관련성이 높은 특이값을 훈련합니다. @robbiebusinessacc 및 @iabogeumkim이 #3446에서 구현했습니다.
+### 슈퍼튜닝(#3518)
+[수퍼 튜닝](https://huggingface.co/docs/peft/main/en/package_reference/supertuning)은 교정이 필요 없는 크기 점수를 사용하여 희박한 튜닝 예산을 할당합니다. `BottomK` 선택을 통해 Super는 더 큰 크기의 사전 훈련된 가중치를 그대로 유지하면서 새로운 작업을 학습하기 위한 자유도를 제공한다는 아이디어에 영감을 받아 낮은 크기의 가중치를 적용합니다. Supra는 이 희박한 업데이트 위에 LoRA를 추가합니다. 특히 추론이 많은 미세 조정 작업에서 상위 적응과 함께 희소성을 탐색하는 데 적합합니다. @smellslikeml에게 감사드립니다.
+### ShadowPEFT(#3354)
+[ShadowPEFT](https://huggingface.co/docs/peft/main/en/package_reference/shadow)는 고정된 기본 모델과 함께 소규모 섀도우 네트워크를 실행합니다.  해당 섀도우 상태는 모든 디코더 레이어에서 업데이트되므로 각 대상 선형 레이어(예: LoRA)에서 별도의 낮은 순위 업데이트 대신 스택 전체에서 적응이 공유됩니다. 다운스트림 또는 OOD 성능에 관심이 있고 LoRA와 동일한 학습 가능 매개변수 범위를 유지하려는 경우 또는 가장자리의 작은 그림자와 클라우드의 고정된 베이스를 원하는 경우 좋은 선택입니다. 이는 그림자 모델이 사전 훈련된 작은 모델에서 시작하는 경우 가장 잘 작동합니다. @SeanLee97이 제공했습니다.
+## 개선 사항
+* MoE 대상 매개변수 계산 속도 향상(#3577): 하나의 활성 어댑터의 일반적인 사용 사례의 경우 무게 및 MoE LoRA 델타 계산이 단일 `baddbmm` 작업으로 통합됩니다. 이 경우 약간의 수치 차이가 있을 것으로 예상됩니다.
+* 최신 Int8Tensor, Float8Tensor 등의 텐서 하위 클래스를 지원하여 torchao v0.18.0를 지원합니다.
+* [직교 부분 공간 미세 조정](https://huggingface.co/docs/peft/main/en/package_reference/osf)은 #3524에서 작업 정확도를 유지하고 안정적인 망각을 유지하면서 MetaMathQA 벤치마크에 따라 메모리 사용량을 22%, 훈련 시간을 46% 줄이는 중요한 업데이트를 받았습니다. 특히 fp16, bf16에서는 약간의 수치 차이가 있을 것으로 예상됩니다.
+* https://github.com/huggingface/peft/pull/3639: @amogh-nagri-11 덕분에 이제 프롬프트 학습 방법을 통해 어댑터를 삭제할 수 있습니다. 적응 프롬프트의 경우 다른 PEFT 방법이 이를 처리하는 방식에 따라 두 번째 어댑터를 추가하거나 로드해도 더 이상 자동으로 활성화되지 않습니다.
+## 변경 사항
+### 리팩터링된 상태 사전 처리(#3490)
+내부 변경 이동 상태는 각 튜너에 대한 메소드별 코드 경로 로드/저장을 지시합니다. 이는 최종 사용자에게 투명해야 하며 광범위한 테스트를 거쳐 이전과 정확히 동일하게 작동해야 합니다. 그러나 모델이 다르게 동작한다고 의심되는 경우 알려주십시오.
+### 주입 중 어댑터 훈련 가능성 유지(#3495)
+이전에는 두 번째, 세 번째 등의 어댑터를 로드하거나 추가할 때 `is_trainable` 값에 따라 기존 어댑터(또는 기본 모델)의 `requires_grad`에 영향을 미칠 수 있었습니다. @DaoyuanLi2816 덕분에 더 이상 이런 일이 발생하지 않습니다.
+### LoRA 어댑터 결합 관련 버그 수정(#3111)
+`add_weighted_adapter`를 사용하여 LoRA 어댑터를 결합하면 `SVD` 경로에 버그가 있어 LoRA 스케일링이 두 번 적용됩니다. 이제 이 문제가 해결되었습니다.
+### OFT는 일반 양자화 백엔드를 사용합니다(#3355).
+우리는 OFT를 메소드별 양자화 백엔드에서 일반 양자화 백엔드로 옮겼습니다. 이는 비트샌드바이트, GPT-Q 등에 영향을 미칩니다. 기존 체크포인트에는 영향을 미치지 않지만 문제가 발생하면 알려 주시기 바랍니다.
+### 어댑터 처리에 대한 더욱 엄격한 검사
+* #3667: 이제 `inject_adapter_in_model`는 상위 모델(예: VeRA)에 존재하는 공유 상태가 있는 PEFT 메서드를 거부합니다. 이러한 상위 모델이 존재하지 않기 때문입니다. @CoralGarden52 제공.
+* #3534: @LK-maker-007 덕분에 이제 존재하지 않는 레이어를 대상으로 하는 `add_adapter`를 사용하여 PEFT 모델에 두 번째 어댑터를 추가할 때 PEFT에서 오류가 발생합니다. 이전에는 어댑터가 아무것도 적용하지 않고 이에 대해 침묵했습니다.  `peft_model.targeted_module_names` 및 `peft_model.targeted_parameter_names`에는 더 이상 중복 항목이 포함되지 않습니다. 여전히 삽입 순서(세트 아님)를 기준으로 정렬됩니다. 잠재적인 오류를 억제하려면 `peft.PeftError`를 포착하세요.
+* #3504: 어댑터 삭제 시 어댑터가 병합되었는지 확인하는 기능이 추가되었습니다. 병합된 경우 삭제해도 효과가 제거되지 않으므로 오류가 발생합니다. 이것은 @DaoyuanLi2816이 제공한 것입니다.
+## 모든 변경 사항
+* https://github.com/huggingface/peft/pull/3482의 @DaoyuanLi2816에 의해 FRoD, HiRA 및 PEANuT에 대한 순차적 병합 불변성을 수정합니다.
+* 문서: https://github.com/huggingface/peft/pull/3476의 @Ashmitharaja가 작성한 VeRA 문서 개선
+* https://github.com/huggingface/peft/pull/3484의 @BenjaminBossan에 의해 0.20.1.dev0로의 범프 버전
+* https://github.com/huggingface/peft/pull/3494에서 @latent-9의 DeepSpeed 가이드 예제 스크립트 경로 수정
+* CI: https://github.com/huggingface/peft/pull/3496의 @dependentabot[bot]에 의한 2가지 업데이트로 ci-actions 그룹 강화
+* 집안일: https://github.com/huggingface/peft/pull/3501에서 @hf-security-analytic[bot]을 통해 torch_compile_tests.yml을 업데이트하세요.
+* https://github.com/huggingface/peft/pull/3382에 @smellslikeml의 Riemannian 사전 조건 LoRA 최적화 프로그램 추가
+* 문서: API 적용 도구 + https://github.com/huggingface/peft/pull/3465의 @githubnemo 수정
+* ENH https://github.com/huggingface/peft/pull/3446에서 @robbiebusinessacc의 LoRA 변형으로 KaSA(Knowledge-aware Singular-value Adaptation)를 추가합니다.
+* 활성 어댑터가 https://github.com/huggingface/peft/pull/3455의 @javierdejesusda에 의해 module_to_save를 사용하지 않는 모델을 언로드할 때 충돌이 발생하는 문제 수정
+* TST https://github.com/huggingface/peft/pull/3489에서 @BenjaminBossan의 PEFT 체크포인트 로딩에 대한 회귀 테스트를 추가합니다.
+* https://github.com/huggingface/peft/pull/3504의 @DaoyuanLi2816에 의한 병합된 어댑터 삭제 거부
+* TST RandLoRA를 추가하여 https://github.com/huggingface/peft/pull/3513에서 @ishan-1010의 추출, 디코더, 인코더-디코더 및 seq 분류기 테스트 기능을 제공합니다.
+* https://github.com/huggingface/peft/pull/3514의 @DaoyuanLi2816을 통해 학습 가능한 토큰을 한 번에 하나씩 병합할 때 병합된 어댑터를 확인하세요.
+* CHORE https://github.com/huggingface/peft/pull/3493의 @BenjaminBossan이 PeftModel 및 get_peft_model의 유형 주석을 개선합니다.
+* FIX https://github.com/huggingface/peft/pull/3503의 @Kaif10에 의해 LoRA 매개변수를 LoRA+ 포함 그룹으로 포함하는 경로
+* MetaMathQA: https://github.com/huggingface/peft/pull/3526에서 @githubnemo의 일관된 토크나이저 패딩 동작
+* 문서: https://github.com/huggingface/peft/pull/3536에 @mfuntowicz가 작성한 NVIDIA Spark(ARM64) 장치에 대한 설치 지침을 추가하세요.
+* https://github.com/huggingface/peft/pull/3529의 @RudrenduPaul이 helpers.py, hotswap.py, Constants.py, Integrations.py(통합 #3448, #3452)에 유형 힌트를 추가합니다.
+* https://github.com/huggingface/peft/pull/3490에서 @BenjaminBossan이 처리하는 리팩터링 상태 dict 처리
+* TST https://github.com/huggingface/peft/pull/3458에서 @BenjaminBossan의 일부 다중 GPU 테스트 수정
+* 방법 비교: https://github.com/huggingface/peft/pull/3523에서 @BenjaminBossan의 image-gen에 대한 소규모 최적화
+* FIX TST https://github.com/huggingface/peft/pull/3502의 @peft-jambot에 의해 변압기 >= 5.13를 사용한 TP 테스트에 distribution_config kwarg를 사용하세요.
+* https://github.com/huggingface/peft/pull/3468에서 @BenjaminBossan이 디스크 오프로드를 처리할 때 키 일치 문제를 수정했습니다.
+* FEAT https://github.com/huggingface/peft/pull/3385의 @peft-jambot에 의한 method_comparison 벤치마크 결과에 git dirty 플래그 추가
+* 방법 비교: https://github.com/huggingface/peft/pull/3395의 @BenjaminBossan이 이미지 생성 작업의 최대 메모리 사용량을 줄입니다.
+* CHORE https://github.com/huggingface/peft/pull/3545의 @BenjaminBossan이 러프를 0.16.2로 업그레이드합니다.
+* FIX https://github.com/huggingface/peft/pull/3425에서 @winklemad의 레이어_패턴과 함께 레이어_to_transform=0을 허용합니다.
+* 문서: https://github.com/huggingface/peft/pull/3550의 @mfuntowicz가 작성한 cuda windows arm64 업데이트 설치 지침
+* MetaMathQA: https://github.com/huggingface/peft/pull/3546에 @szzhoujiarui의bank-1024 VBLoRA 구성 추가
+* https://github.com/huggingface/peft/pull/3551의 @kaixuanliu가 작성한 README 문서와 예제에서 장치에 구애받지 않게 만듭니다.
+* method_comparison/LoKr: https://github.com/huggingface/peft/pull/3535의 @githubnemo가 만든 새로운 하이퍼 매개변수
+* FIX DoRA가 https://github.com/huggingface/peft/pull/3532의 @LK-maker-007에 의해 fan_in_fan_out 레이어에서 병합 해제됨
+* https://github.com/huggingface/peft/pull/3516의 @akshansh47이 from_pretrained config-field kwargs를 무시할 때 경고합니다.
+* FIX inject_adapter는 https://github.com/huggingface/peft/pull/3534의 @LK-maker-007에 의해 첫 번째가 아닌 어댑터가 아무것도 일치하지 않을 때 발생합니다.
+* DOC https://github.com/huggingface/peft/pull/3547의 @BenjaminBossan이 LoHa 및 LoKr에 대한 잘못된 문서 링크를 수정했습니다.
+* CI: https://github.com/huggingface/peft/pull/3497의 @dependentabot[bot]에 의한 7개 업데이트로 1개 디렉터리에 걸쳐 타사 작업 그룹을 범프합니다.
+* https://github.com/huggingface/peft/pull/3505에서 @uttam12331의 Conv3d를 참조하도록 IA3 Conv3d 레이어 오류 메시지 수정
+* FIX Transformers 경고는 return dict를 사용하고 inputs_embeds 인수가 누락되었으며 https://github.com/huggingface/peft/pull/3558에서 @BenjaminBossan의 causal_mask_creation_function 호출을 수정했습니다.
+* CHORE Dockerfile은 https://github.com/huggingface/peft/pull/3557의 @BenjaminBossan에 의해 mslk를 다르게 설치합니다.
+* https://github.com/huggingface/peft/pull/3564의 @sywangyi에 의해 가속에서 제거되었으므로 ipex 구성을 제거합니다.
+* STY https://github.com/huggingface/peft/pull/3567의 @rajarshidattapy에 의해 src/peft에서 사용되지 않는 지역 변수를 제거합니다.
+* https://github.com/huggingface/peft/pull/3563의 @rajarshidattapy가 모듈별 PVeRA 샘플_at_inference 및 생성기 장치를 수정했습니다.
+* DOC https://github.com/huggingface/peft/pull/3568의 @rajarshidattapy가 GraLoRA target_modules 문서에서 남은 인용문을 수정합니다.
+* FIX https://github.com/huggingface/peft/pull/3559에서 @tandede를 사용하여 중복된 어댑터 이름을 거부합니다.
+* https://github.com/huggingface/peft/pull/3518에서 @smellslikeml의 새로운 PEFT 방법으로 슈퍼 튜닝을 추가합니다.
+* https://github.com/huggingface/peft/pull/3576의 @qgallouedec이 lora.ParamWrapper에서 ZeRO-3 분할 모양을 해결합니다.
+* 수정(peft): https://github.com/huggingface/peft/pull/3565의 @lllakshit에 의해 비활성화_어댑터 컨텍스트 관리자 재진입(#3555)을 만듭니다.
+* FIX https://github.com/huggingface/peft/pull/3596에서 @aswanth-07에 의해 어댑터 로딩 중 입력 상태 dict 유지
+* MoE LoRA 델타를 https://github.com/huggingface/peft/pull/3577의 @qgallouedec에 의해 단일 `baddbmm`로 접습니다.
+* https://github.com/huggingface/peft/pull/3575의 @DaoyuanLi2816에 의한 FIX IA3 그룹화 컨볼루션 피드포워드 병합
+* https://github.com/huggingface/peft/pull/3602의 @albertvillanova에 의한 자동 전송 시 dtype 오류를 발생시키는 LoRA target_parameters 수정
+* AdaMSS, PSOFT 수정: https://github.com/huggingface/peft/pull/3598에서 @jiqing-feng을 통해 실제 장치의 RNG를 포크합니다.
+* DOC https://github.com/huggingface/peft/pull/3603의 @davidnichols-ops가 하이브리드 아키텍처 target_modules에 대한 문제 해결 섹션을 추가했습니다.
+* https://github.com/huggingface/peft/pull/3607의 @Sergasgr에 의한 image-gen 벤치마크에 BEFT 실험 및 결과 추가
+* FSDP2 샤딩 모델의 LoRA 수정: https://github.com/huggingface/peft/pull/3578의 @qgallouedec에 의한 모양 추론 및 모듈 후크
+* 특징: https://github.com/huggingface/peft/pull/3354에서 @SeanLee97의 ShadowPEFT 지원
+* https://github.com/huggingface/peft/pull/3613의 @BenjaminBossan이 CI 수정 러프 버전을 0.16.4로 수정했습니다.
+* https://github.com/huggingface/peft/pull/3495의 @DaoyuanLi2816을 통해 주입 중에 어댑터 훈련 가능성을 유지합니다.
+* TST https://github.com/huggingface/peft/pull/3599의 @jiqing-feng에 의한 그래디언트 체크포인트 테스트에서 부동 소수점 노이즈를 무시합니다.
+* https://github.com/huggingface/peft/pull/3616에서 @DaoyuanLi2816으로 어댑터를 추가할 때 LN 튜닝 어댑터 장치를 유지합니다.
+* CI: https://github.com/huggingface/peft/pull/3634에서 @dependentbot[bot]의 6개 업데이트로 타사 작업 그룹 강화
+* 수정: https://github.com/huggingface/peft/pull/3571에서 @peft-jambot에 의해 AffineQuantizedTensor를 제거한 torchao v0.18.0 지원
+* https://github.com/huggingface/peft/pull/3527의 @AshNicolus에 의해 그룹화된 Conv2d 레이어에서 FIX BOFT 및 HRA 충돌이 발생함
+* https://github.com/huggingface/peft/pull/2158에서 @BenjaminBossan의 레이어 패턴 로직 변경
+* FIX DoRA는 https://github.com/huggingface/peft/pull/3609의 @LK-maker-007에 의해 동일한 레이어의 여러 어댑터와 병합됩니다.
+* https://github.com/huggingface/peft/pull/3590의 @Sravanjangam에 의해 기본 중량에 병합되는 동안 핫스왑 어댑터를 거부합니다.
+* https://github.com/huggingface/peft/pull/3640의 @Sergasgr에 의한 image-gen 벤치마크에 HiRA 실험 및 결과 추가
+* AdaMSS 실험 및 결과를 이미지 생성 벤치마크에 추가합니다. https://github.com/huggingface/peft/pull/3641에서 @Sergasgr을 통해 ASA 교육 콜백 연결
+* https://github.com/huggingface/peft/pull/3627의 @sywangyi가 `prepare_model_for_kbit_training` 메모리 누수 회귀 분석을 확장합니다.
+* https://github.com/huggingface/peft/pull/3587에서 @Sravanjangam이 저장/로드한 후 자동으로 dicts를 유지하는 중첩된 LoRA 하위 구성을 수정합니다.
+* 기차 모드에 있는 동안 LoHa/LoKr 병합 및 병합 해제를 결정적으로 만듭니다. 작성자: https://github.com/huggingface/peft/pull/3589의 @Sravanjangam
+* CI https://github.com/huggingface/peft/pull/3652의 @BenjaminBossan이 만든 토치 2.14와 충돌하므로 Dockerfile에 EETQ를 설치하지 마세요.
+* TST 커널 버전과 관련된 야간 CI 수정, https://github.com/huggingface/peft/pull/3653의 @BenjaminBossan에 의한 torchao 오류
+* AI https://github.com/huggingface/peft/pull/3544의 @BenjaminBossan이 PEFT 방법을 변경하는 기술을 추가했습니다.
+* https://github.com/huggingface/peft/pull/3647에서 @victorzhong0110으로 어댑터를 저장할 때 빈 base_model_name_or_path가 누락된 것으로 처리합니다.
+* https://github.com/huggingface/peft/pull/3661에서 @Sergasgr이 조정한 학습률로 HiRA 실험을 업데이트합니다.
+* https://github.com/huggingface/peft/pull/3663의 @Sergasgr이 확장한 target_modules를 사용하여 BEFT 실험을 업데이트합니다.
+* https://github.com/huggingface/peft/pull/3573에서 @BenjaminBossan의 TST 업데이트 적응 프롬프트 테스트
+* 리팩터링: https://github.com/huggingface/peft/pull/3355의 @peft-jambot을 통해 OFT를 일반 양자화 프레임워크로 이동합니다.
+* https://github.com/huggingface/peft/pull/3611의 @Robertboy18이 기본 가중치 변경으로 인해 실패한 LoRA 안전 병합을 유지합니다.
+* DOC https://github.com/huggingface/peft/pull/3657의 @blipbyte가 제공하는 peft_model 및 튜너 모델의 깨진 독스트링 예제를 수정했습니다.
+* https://github.com/huggingface/peft/pull/3629의 @aswanth-07이 왼쪽 패딩을 사용하여 ShadowPEFT 마지막 토큰 풀링을 수정했습니다.
+* https://github.com/huggingface/peft/pull/3656에서 @DaoyuanLi2816에 의해 훈련 가능한 토큰 무작위 초기화 병합 해제 수정
+* https://github.com/huggingface/peft/pull/3665의 @DaoyuanLi2816을 통해 어댑터 전반에 걸쳐 슈퍼 튜닝 인덱스 지속성을 검증합니다.
+* FIX X-LoRA 어댑터 라이프사이클: 비활성화_어댑터, 훈련 모드 및 고정 분류기(https://github.com/huggingface/peft/pull/3636의 @amogh-nagri-11 제공)
+* https://github.com/huggingface/peft/pull/3667의 @CoralGarden52가 공유 어댑터 상태를 사용하는 튜너에 대한 직접 주입을 거부합니다.
+* 문서: https://github.com/huggingface/peft/pull/3696의 @githubnemo로 중복된 TOC 항목 수정
+* CHORE https://github.com/huggingface/peft/pull/3680의 @BenjaminBossan이 GitHub PR용 분류 봇을 추가합니다.
+* 특징: https://github.com/huggingface/peft/pull/3524의 @peft-jambot을 통해 메모리를 줄이고 계산하기 위한 OSF용 델타 기반 정방향 패스
+* https://github.com/huggingface/peft/pull/3639의 @amogh-nagri-11에 의한 신속한 학습 및 적응 프롬프트를 위한 FIX 어댑터 관리
+* https://github.com/huggingface/peft/pull/3694의 @Robertboy18이 안전한 병합을 수행하기 전에 IA3 바이어스를 검증합니다.
+* TST https://github.com/huggingface/peft/pull/3630에서 @BenjaminBossan의 혼합 어댑터 배치 테스트 가속화
+* TST https://github.com/huggingface/peft/pull/3648에 @BenjaminBossan의 PEFT 테스트 가이드 추가
+* https://github.com/huggingface/peft/pull/3111에서 @BenjaminBossan이 병합한 LoRA 가중치를 추가할 때 발생하는 몇 가지 버그 수정
+* https://github.com/huggingface/peft/pull/3251의 @akshansh47에 의해 샤딩되지 않은 LoRA 텐서에 대한 save_pretrained()에서 크게 실패합니다.
+* https://github.com/huggingface/peft/pull/3552의 @peft-jambot이 조정한 하이퍼파라미터로 UniLoRA MetaMathQA 벤치마크 구성을 업데이트합니다.
+* FIX Reject MiSS 및 PSOFT 순위는 https://github.com/huggingface/peft/pull/3708의 @behroozazarkhalili에 의해 레이어가 지원할 수 없음을 나타냅니다.
+* FIX 작업 유형 add_adapter: autocast_adapter_dtype을 전달하고 https://github.com/huggingface/peft/pull/3668의 @Vedant-Agarwal에 의해 module_to_save 변경을 중지합니다.
+* https://github.com/huggingface/peft/pull/3515의 @DaoyuanLi2816을 통해 모든 보조 어댑터를 삭제하고 레이어 전체에 걸쳐 나머지 활성 어댑터를 해결합니다.
+* https://github.com/huggingface/peft/pull/3740에 @Sergasgr의 UniLoRA 실험 추가
+* 문서: https://github.com/huggingface/peft/pull/3687의 @simpleqt가 4개의 작은 문서 수정 사항을 하나의 PR로 풀링합니다.
+* https://github.com/huggingface/peft/pull/3588의 @Sravanjangam에 의해 Rank_pattern / alpha_pattern 키가 대상 모듈과 일치하지 않을 때 경고합니다.
+* 수정: https://github.com/huggingface/peft/pull/3699에서 @aswanth-07로 스칼라 어댑터 상태 항목을 처리합니다.
+* 출시: 0.21.0, @githubnemo, https://github.com/huggingface/peft/pull/3748
+## 새로운 기여자
+* @Ashmitharaja가 https://github.com/huggingface/peft/pull/3476에 첫 번째 기여를 했습니다.
+* @latent-9가 https://github.com/huggingface/peft/pull/3494에 처음으로 기여했습니다.
+* @smellslikeml이 https://github.com/huggingface/peft/pull/3382에 첫 번째 기여를 했습니다.
+* @robbiebusinessacc가 https://github.com/huggingface/peft/pull/3446에 첫 번째 기여를 했습니다.
+* @ishan-1010이 https://github.com/huggingface/peft/pull/3513에 첫 번째 기여를 했습니다.
+* @Kaif10이 https://github.com/huggingface/peft/pull/3503에 첫 번째 기여를 했습니다.
+* @mfuntowicz가 https://github.com/huggingface/peft/pull/3536에 처음으로 기여했습니다.
+* @winklemad가 https://github.com/huggingface/peft/pull/3425에 첫 번째 기여를 했습니다.
+* @szzhoujiarui가 https://github.com/huggingface/peft/pull/3546에 첫 번째 기여를 했습니다.
+* @LK-maker-007이 https://github.com/huggingface/peft/pull/3532에 첫 번째 기여를 했습니다.
+* @akshansh47이 https://github.com/huggingface/peft/pull/3516에 첫 번째 기여를 했습니다.
+* @uttam12331이 https://github.com/huggingface/peft/pull/3505에 첫 번째 기여를 했습니다.
+* @rajarshidattapy가 https://github.com/huggingface/peft/pull/3567에 첫 번째 기여를 했습니다.
+* @tandede는 https://github.com/huggingface/peft/pull/3559에서 첫 번째 기여를 했습니다.
+* @lllakshit이 https://github.com/huggingface/peft/pull/3565에 첫 번째 기여를 했습니다.
+* @aswanth-07이 https://github.com/huggingface/peft/pull/3596에 첫 번째 기여를 했습니다.
+* @albertvillanova가 https://github.com/huggingface/peft/pull/3602에 처음으로 기여했습니다.
+* @davidnichols-ops는 https://github.com/huggingface/peft/pull/3603에서 첫 번째 기여를 했습니다.
+* @Sergasgr은 https://github.com/huggingface/peft/pull/3607에서 첫 번째 기여를 했습니다.
+* @SeanLee97이 https://github.com/huggingface/peft/pull/3354에 첫 번째 기여를 했습니다.
+* @Sravanjangam이 https://github.com/huggingface/peft/pull/3590에 첫 번째 기여를 했습니다.
+* @victorzhong0110이 https://github.com/huggingface/peft/pull/3647에 첫 번째 기여를 했습니다.
+* @Robertboy18이 https://github.com/huggingface/peft/pull/3611에 첫 번째 기여를 했습니다.
+* @amogh-nagri-11이 https://github.com/huggingface/peft/pull/3636에 첫 번째 기여를 했습니다.
+* @CoralGarden52가 https://github.com/huggingface/peft/pull/3667에 첫 번째 기여를 했습니다.
+* @behroozazarkhalili가 https://github.com/huggingface/peft/pull/3708에 첫 번째 기여를 했습니다.
+* @Vedant-Agarwal이 https://github.com/huggingface/peft/pull/3668에 처음으로 기여했습니다.
+* @simpleqt가 https://github.com/huggingface/peft/pull/3687에 첫 번째 기여를 했습니다.
+**전체 Changelog**: https://github.com/huggingface/peft/compare/v0.20.0...v0.21.0
+---
+> **출처** [huggingface/peft](https://github.com/huggingface/peft) · `v0.21.0` · 2026-09-15 · [업스트림 릴리스](https://github.com/huggingface/peft/releases/tag/v0.21.0)
+*인덱싱을 위해 그대로 미러링됩니다. 모든 권리는 업스트림 프로젝트에 속합니다.*</section>  <p class="upstream-link"> <a href="https://github.com/huggingface/peft/releases/tag/v0.21.0" target="_blank" rel="noopener"> 목록 변경 · GitHub의 원본 <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 출처 · 검토됨 </h2>  </div> <dl class="trust-source-dl"> <div> <dt>업스트림</dt> <dd><a href="https://github.com/huggingface/peft" target="_blank" rel="noopener">huggingface/peft<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>목록 변경</dt> <dd><a href="https://github.com/huggingface/peft/releases/tag/v0.21.0" target="_blank" rel="noopener">GitHub의 원본<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>출처</dt> <dd>업스트림</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/peft/0.21.1/"> <span class="k">← 다음</span> <span class="t">v0.21.1</span> </a> <a href="/releases/peft/0.20.0/"> <span class="k">이전 →</span> <span class="t">v0.20.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">출처</div> <ul class="rail-list"> <li> <a href="https://github.com/huggingface/peft/releases/tag/v0.21.0" target="_blank" rel="noopener"> <span>GitHub의 원본</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/huggingface/peft" target="_blank" rel="noopener"> <span>huggingface/peft</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/peft/peft_0.21.0/" hreflang="zh-Hans"> <span>중국어 번역</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">버전 기록</summary> <ul class="rail-list"> <li> <a href="/releases/peft/0.21.3/"> <span class="v">v0.21.3</span> <span class="d">26-11-13</span> </a> </li><li> <a href="/releases/peft/0.21.2/"> <span class="v">v0.21.2</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/peft/0.21.1/"> <span class="v">v0.21.1</span> <span class="d">26-09-29</span> </a> </li><li> <a href="/releases/peft/0.21.0/" aria-current="true"> <span class="v">v0.21.0</span> <span class="d">26-09-15</span> </a> </li><li> <a href="/releases/peft/0.20.0/"> <span class="v">v0.20.0</span> <span class="d">26-07-28</span> </a> </li><li> <a href="/releases/peft/0.19.1/"> <span class="v">v0.19.1</span> <span class="d">26-04-16</span> </a> </li><li> <a href="/releases/peft/0.19.0/"> <span class="v">v0.19.0</span> <span class="d">26-04-14</span> </a> </li><li> <a href="/releases/peft/0.18.1/"> <span class="v">v0.18.1</span> <span class="d">26-01-09</span> </a> </li> </ul> <a href="/ko/releases/peft/" class="mono rail-all"> 모두 보기 11 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases/">릴리스</a></li> <li><a href="/ko/projects/">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">중국어 아카이브</a></li>   </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy/">개인 정보 보호 정책</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> <a href="/privacy/">개인 정보 보호 정책</a> <span>정적 사이트 · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

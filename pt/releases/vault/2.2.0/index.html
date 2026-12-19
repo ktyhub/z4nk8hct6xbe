@@ -1,0 +1,948 @@
+<!DOCTYPE html><html lang="pt-BR" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>vault v2.2.0 Release review — STAGS NextStack</title><meta name="description" content="containers: Remove cap_ipc_lock capability on vault at build time to allow running Vault in common container runtimes."><meta name="keywords" content="release notes de código aberto, rastreador de lançamento, agregador changelog, alterações significativas, rastreador de descontinuação, lançamentos Kafka, lançamentos Spring Boot, lançamentos Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/pt/releases/vault/2.2.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/pt/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="vault v2.2.0 Release review — STAGS NextStack"><meta property="og:description" content="containers: Remove cap_ipc_lock capability on vault at build time to allow running Vault in common container runtimes."><meta property="og:url" content="https://www.stags.cn/pt/releases/vault/2.2.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"pt-BR","description":"STAGS indexa notas de versão de projetos de infraestrutura e IA – mudanças incompatíveis, descontinuações e migrações – em um feed único em inglês.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/pt/releases/vault/2.2.0/#article","headline":"vault v2.2.0 Release review","datePublished":"2026-10-15","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/hashicorp/vault"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Ir para o conteúdo</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/pt/" class="brand" aria-label="STAGS NextStack — Inteligência de versões open source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/pt/projects/">Projetos</a><a href="/pt/releases/">Versões</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/pt/projects/" class="navmenu-item">Projetos</a><a href="/pt/releases/" class="navmenu-item">Versões</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Buscar versões"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Buscar</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Idioma"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">PT</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Idioma"> <p class="langmenu-head">Idioma</p> <a class="langmenu-item" href="/pt/releases/vault/2.2.0/" hreflang="pt-BR" lang="pt-BR" aria-current="true" data-on="true"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/zh/release_note/vault/vault_v2.2.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/pt/">Início</a> <span class="sep">/</span> <a href="/pt/projects/">Projetos</a> <span class="sep">/</span> <a href="/pt/releases/vault/">vault</a> </nav> <h1 class="detail-title"> <span class="p">vault</span> v2.2.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/pt/releases/vault/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Esta página é traduzida automaticamente. O texto original em inglês é a referência.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/hashicorp/vault" target="_blank" rel="noopener">hashicorp/vault<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>15561 palavras · 71 minutos de leitura</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Minor</span> <span><span class="k">Publicado</span>15 de out. de 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/pt/releases/vault/2.2.0/">Copiar link</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Alterar arquitetura</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：vault v2.2.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">vault v2.2.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Operator-fac</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">container</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">cap_ipc_lock s</text>
+<text x="309.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">cap_ipc_lock r</text>
+<rect x="337.7" y="54" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="463.3" cy="70" r="5" fill="var(--amber)"/>
+<text x="351.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">UBI conta</text>
+<text x="351.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">gnupg, openssl</text>
+<text x="465.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="351.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">gnupg, openssl</text>
+<rect x="493.3" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="70" r="5" fill="var(--live)"/>
+<text x="507.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pki ACME </text>
+<text x="507.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">sign-verbatim </text>
+<text x="621.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">rejects CSRs w</text>
+<rect x="649.0" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="774.7" cy="70" r="5" fill="var(--live)"/>
+<text x="663.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">auth/radi</text>
+<text x="663.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">case-sensitive</text>
+<text x="776.7" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">case_insensiti</text>
+<rect x="804.7" y="54" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="930.3" cy="70" r="5" fill="var(--live)"/>
+<text x="818.7" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sys/audit</text>
+<text x="818.7" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">path/file_path</text>
+<text x="932.3" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="818.7" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">both path and </text>
+<rect x="960.3" y="54" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="70" r="5" fill="var(--accent)"/>
+<text x="974.3" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">container</text>
+<text x="974.3" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no IPC_LOCK re</text>
+<text x="1088.0" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="974.3" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">cap_ipc_lock s</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Authenticati</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="245.4" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">acl polic</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">mixed-case pol</text>
+<text x="247.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">policies param</text>
+<rect x="275.4" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="202" r="5" fill="var(--live)"/>
+<text x="289.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core exac</text>
+<text x="289.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">case-variant r</text>
+<text x="340.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="289.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">case-variant n</text>
+<rect x="368.8" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="432.2" cy="202" r="5" fill="var(--live)"/>
+<text x="382.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/acl </text>
+<text x="382.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">trailing-slash</text>
+<text x="434.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">trailing-slash</text>
+<rect x="462.2" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="202" r="5" fill="var(--live)"/>
+<text x="476.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">auth/aws </text>
+<text x="476.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">incorrect AWS </text>
+<text x="527.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="476.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">AWS client cac</text>
+<rect x="555.6" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="569.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">auth/cert</text>
+<text x="569.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">renewed cert n</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">renewed certif</text>
+<rect x="649.0" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core reco</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">non-constant-t</text>
+<text x="714.4" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">constant-time </text>
+<rect x="742.4" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="805.8" cy="202" r="5" fill="var(--live)"/>
+<text x="756.4" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core Auth</text>
+<text x="756.4" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Vault tokens c</text>
+<text x="807.8" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">header forward</text>
+<rect x="835.8" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="202" r="5" fill="var(--live)"/>
+<text x="849.8" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/poli</text>
+<text x="849.8" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">malformed lega</text>
+<text x="901.2" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="849.8" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">traversal-styl</text>
+<rect x="929.2" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="992.6" cy="202" r="5" fill="var(--live)"/>
+<text x="943.2" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/iden</text>
+<text x="943.2" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">wildcards acce</text>
+<text x="994.6" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="943.2" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">wildcards reje</text>
+<rect x="1022.6" y="186" width="81.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="202" r="5" fill="var(--live)"/>
+<text x="1036.6" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core (ent</text>
+<text x="1036.6" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">ACL parameter </text>
+<text x="1088.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1036.6" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">canonicalizati</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="210.4" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core/plug</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">catalog entrie</text>
+<text x="212.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">such entries c</text>
+<rect x="240.4" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="268.8" cy="334" r="5" fill="var(--live)"/>
+<text x="254.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pki ACME </text>
+<text x="254.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">default sign-v</text>
+<text x="270.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="254.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">finalization r</text>
+<rect x="298.8" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="327.1" cy="334" r="5" fill="var(--live)"/>
+<text x="312.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">api/auth/</text>
+<text x="312.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">go.opentelemet</text>
+<text x="329.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="312.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="357.1" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="385.5" cy="334" r="5" fill="var(--live)"/>
+<text x="371.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">api/auth </text>
+<text x="371.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/go-</text>
+<text x="387.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="371.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="415.5" y="318" width="46.4" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="443.9" cy="334" r="5" fill="var(--amber)"/>
+<text x="429.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">sdk/helpe</text>
+<text x="429.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/doc</text>
+<text x="445.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="429.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">github.com/mob</text>
+<rect x="473.9" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="502.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="487.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core gRPC</text>
+<text x="487.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">google.golang.</text>
+<text x="504.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="487.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v1.83.2 (fixes</text>
+<rect x="532.2" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="560.6" cy="334" r="5" fill="var(--live)"/>
+<text x="546.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core go-g</text>
+<text x="546.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/has</text>
+<text x="562.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="546.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="590.6" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="604.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core thri</text>
+<text x="604.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/apa</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="604.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v0.24.0 (fixes</text>
+<rect x="649.0" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="677.4" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core circ</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">cloudflare/cir</text>
+<text x="679.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v1.6.3 (fixes </text>
+<rect x="707.4" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="735.8" cy="334" r="5" fill="var(--accent)"/>
+<text x="721.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core edwa</text>
+<text x="721.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">filippo.io/edw</text>
+<text x="737.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="721.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v1.1.1 (fixes </text>
+<rect x="765.8" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="794.1" cy="334" r="5" fill="var(--accent)"/>
+<text x="779.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core go-p</text>
+<text x="779.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">software.sslma</text>
+<text x="796.1" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="779.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v0.7.2 (fixes </text>
+<rect x="824.1" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="334" r="5" fill="var(--live)"/>
+<text x="838.1" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core go-n</text>
+<text x="838.1" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/Azu</text>
+<text x="854.5" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="838.1" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="882.5" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="910.9" cy="334" r="5" fill="var(--live)"/>
+<text x="896.5" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core aws-</text>
+<text x="896.5" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">vulnerable ver</text>
+<text x="912.9" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="896.5" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to fix</text>
+<rect x="940.9" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="969.2" cy="334" r="5" fill="var(--accent)"/>
+<text x="954.9" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core x/cr</text>
+<text x="954.9" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">golang.org/x/c</text>
+<text x="971.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="954.9" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v0.56.0 (fixes</text>
+<rect x="999.2" y="318" width="46.4" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="1027.6" cy="334" r="5" fill="var(--live)"/>
+<text x="1013.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core x/ne</text>
+<text x="1013.2" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">golang.org/x/n</text>
+<text x="1029.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="1013.2" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">updated to res</text>
+<rect x="1057.6" y="318" width="46.4" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="1086.0" cy="334" r="5" fill="var(--accent)"/>
+<text x="1071.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">core etcd</text>
+<text x="1071.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">go.etcd.io/etc</text>
+<text x="1088.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="1071.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v3.7.1 (fixes </text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage back</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">physical/</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Managed Identi</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Azure Workload</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--amber)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">pgx depen</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">github.com/jac</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">pgx/v5 (resolv</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">raft snap</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">restored entri</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">entries constr</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">go-pgmult</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pre-v1.1.0</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">v1.1.0</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">physical/</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">raft inte</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Security-hardening release: major ACL case-normalization and plugin-catalog fixes, PostgreSQL auth migration to Workload Identity, and container capability changes make this a breaking but strongly recommended upgrade.</text>
+</svg></div> <figcaption>Desenhado pela STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>cofre v2.2.0</h1>
+<h3>15 de outubro de 2026</h3>
+<p>MUDANÇAS DE QUEBRA:</p>
+<ul>
+<li>contêineres: remova o recurso <code>cap_ipc_lock</code> no <code>vault</code> no momento da construção para permitir a execução do Vault em tempos de execução de contêineres comuns. O Vault em contêineres não poderá mais chamar <code>mlock()</code> para bloquear memória. Os operadores devem definir <code>disable_mlock = true</code> na configuração do Vault. Os operadores de tempo de execução são aconselhados a desabilitar a troca para garantir a segurança dos dados.</li>
+<li>containers: Os seguintes pacotes foram removidos das imagens de contêiner baseadas em UBI: gnupg, openssl, procps.</li>
+<li>containers: defina a capacidade cap_ipc_lock no vault no momento da construção. Os tempos de execução do contêiner precisarão adicionar recursos <code>IPC_LOCK</code> ao executar o contêiner do vault.</li>
+<li>físico/postgresql: alteração significativa – a autenticação de back-end de armazenamento PostgreSQL agora prefere a Identidade de Carga de Trabalho do Azure em vez da Identidade Gerenciada. Atualize <code>go-pgmultiauth</code> para v1.1.0. As configurações existentes do PostgreSQL baseadas em Identidade Gerenciada podem parar de funcionar se a Identidade da Carga de Trabalho estiver configurada.  Os usuários afetados devem migrar a autenticação PostgreSQL para Workload Identity.</li>
+<li>pki: A finalização ACME com a política de diretório padrão <code>sign-verbatim</code> agora rejeita CSRs que contenham URI SANs, SANs de e-mail ou outras SANs. Os desafios da ACME verificam apenas nomes DNS e endereços IP; esses tipos de SAN nunca são validados e não devem aparecer em certificados emitidos. Os operadores que exigem o comportamento anterior podem definir <code>default_directory_policy = &quot;sign-verbatim-unsafe&quot;</code> em <code>config/acme</code>, aceitando que os certificados resultantes possam conter declarações de identidade não verificadas.</li>
+<li>sdk/helpers/docker: migre os auxiliares docker de github.com/docker/docker para github.com/moby/moby. Isso foi necessário porque github.com/docker/docker não é mais mantido. Resolve GHSA-x744-4wpc-v9h2 e GHSA-pxq6-2prw-chj9.
+SEGURANÇA:</li>
+<li>Atualize <code>cloudflare/circl</code> para v1.6.3 para resolver CVE-2026-1229</li>
+<li>Atualize <code>filippo.io/edwards25519</code> para v1.1.1 para resolver GO-2026-4503</li>
+<li>acl: Corrige a vulnerabilidade de escalonamento de privilégios onde uma restrição <code>denied_parameters</code> no campo de solicitação <code>policies</code> poderia ser contornada enviando um nome de política misto (por exemplo, &quot;Super-Admin&quot; em vez de &quot;super-admin&quot;). O Vault agora normaliza o parâmetro <code>policies</code> para letras minúsculas antes de avaliar as restrições <code>allowed_parameters</code>/<code>denied_parameters</code>.</li>
+<li>api/auth/gcp: Atualize go.opentelemetry.io/otel/sdk para corrigir CVE-2026-39883.</li>
+<li>api/auth: Atualize github.com/go-jose/go-jose para corrigir a vulnerabilidade de segurança CVE-2026-34986 e GHSA-78h2-9frx-2jm8.</li>
+<li>api: Atualize golang.org/x/net para resolver GO-2026-4918</li>
+<li>auth/aws: correção de um problema em que um usuário pode ignorar a autenticação no Vault devido ao armazenamento em cache incorreto do AWS client</li>
+<li>auth/cert: Certifique-se de que o certificado que está sendo renovado corresponde ao certificado anexado à sessão.</li>
+<li>auth/radius: Adicionada alternância case_insensitive_names para evitar colisões de nomes de usuário e permitir o tratamento de usuários sem distinção entre maiúsculas e minúsculas.</li>
+<li>core (corporativo): evita desvios de canonização de nomes de políticas em restrições de parâmetros ACL.</li>
+<li>core/acl: Corrige o desvio de LIST ACL onde uma solicitação de barra final poderia ignorar uma regra de negação mais específica.</li>
+<li>core/identity: rejeita curingas em modelos de identidade renderizados.</li>
+<li>core/plugin: Corrige entradas de catálogo de plugins restauradas de um instantâneo de raft, escrito através de <code>sys/raw</code>, ou replicado sendo capaz de executar um binário fora de <code>plugin_directory</code>.</li>
+<li>core/policy: Fortaleça a construção da ACL no momento da solicitação para ignorar referências de políticas herdadas malformadas contendo segmentos de navegação de caminho (<code>.</code> ou <code>..</code>) para que nomes de estilo transversal nunca sejam resolvidos ou aplicados.</li>
+<li>core: Remova corretamente todos os tokens do Vault do cabeçalho de autorização quando este cabeçalho for encaminhado para back-ends do plug-in. O cabeçalho só será encaminhado se &quot;Autorização&quot; estiver explicitamente incluída na lista de cabeçalhos de solicitação de passagem.</li>
+<li>núcleo: corrigido um desvio de políticas ACL de negação exata em que nomes de função AppRole, AWS, Azure, GCP, Kubernetes, SCEP ou TPM variantes de caso, chaves de mapeamento de política de usuário ou equipe GitHub, nomes de certificado ou CRL, nomes de política ACL/RGP/EGP ou nomes de usuário de passe de usuário poderiam evitar a negação e serem resolvidos pelo back-end para o mesmo recurso protegido. Nomes de grupos Okta, nomes LDAP e RADIUS em montagens deixadas em sua configuração padrão sem distinção entre maiúsculas e minúsculas e nomes Enterprise SCIM client (<code>identity/scim/client/&lt;name&gt;</code>, onde uma gravação de variante de maiúsculas e minúsculas substitui o client existente) não são cobertos por esta correção e permanecem sujeitos ao mesmo desvio; evite combinar uma permissão curinga com uma negação exata nessas montagens e caminhos.</li>
+<li>core: Resolva GHSA-j88v-2chj-qfwx removendo nossa dependência de github.com/jackc/pgx/v3 e github.com/jackc/pgx/v4</li>
+<li>núcleo: Resolva GO-2026-4518 e GHSA-jqcq-xjh3-6g23 atualizando para github.com/jackc/pgx/v5</li>
+<li>core: atualize github.com/Azure/go-ntlmssp para corrigir a vulnerabilidade de segurança v0.1.1.</li>
+<li>core: Atualize github.com/apache/thrift para corrigir a vulnerabilidade de segurança GHSA-wf45-q9ch-q8gh</li>
+<li>core: atualize github.com/apache/thrift para v0.24.0 para corrigir a vulnerabilidade de segurança ghsa-8wv5-x4w7-5gww.</li>
+<li>core: atualize github.com/aws/aws-sdk-go-v2/ para corrigir a vulnerabilidade de segurança GHSA-xmrv-pmrh-hhx2.</li>
+<li>núcleo: atualize github.com/go-jose/go-jose para corrigir a vulnerabilidade de segurança CVE-2026-34986 e GHSA-78h2-9frx-2jm8.</li>
+<li>core: Atualize github.com/hashicorp/go-getter para corrigir a vulnerabilidade de segurança GHSA-92mm-2pjq-r785.</li>
+<li>núcleo: atualize github.com/jackc/pgx/v5 para corrigir a vulnerabilidade de segurança GHSA-j88v-2chj-qfwx.</li>
+<li>core: atualize go.etcd.io/etcd/client/pkg/v3 para v3.7.1 para corrigir a vulnerabilidade de segurança GO-2026-6107.</li>
+<li>core: atualize go.opentelemetry.io/otel/sdk para corrigir CVE-2026-39883.</li>
+<li>core: atualize golang.org/x/crypto para v0.56.0 para corrigir vulnerabilidades de segurança GO-2026-6354 e GO-2026-6355.</li>
+<li>core: atualize golang.org/x/net para resolver GO-2026-4918&quot;</li>
+<li>core: atualize google.golang.org/grpc para v1.83.2 para corrigir a vulnerabilidade de segurança GHSA-2v4p-qf9q-27wj.</li>
+<li>core: atualize software.sslmate.com/src/go-pkcs12 para v0.7.2 para corrigir a vulnerabilidade de segurança GO-2026-5052.</li>
+<li>core: Use comparação de token de recuperação em tempo constante.</li>
+<li>core: Validar <code>path</code> e <code>file_path</code> não pode ficar vazio para solicitações para <code>sys/audit/{path}</code></li>
+<li>core: rejeita caminhos codificados em URL que não especificam um caminho canônico.</li>
+<li>http: Adicionada opção de ouvinte <code>max_token_header_size</code> configurável (padrão 8 KB) para limitar o tamanho dos cabeçalhos de token de autenticação (<code>X-Vault-Token</code> e <code>Authorization: Bearer</code>), evitando um possível ataque de negação de serviço por meio de conteúdo de cabeçalho superdimensionado. O backstop <code>MaxHeaderBytes</code> de nível stdlib também está agora definido no servidor HTTP. Configure <code>max_token_header_size = -1</code> para desabilitar o limite.
+*identidade/scim (empresa): O endpoint <code>identity/entity/merge</code> agora rejeita solicitações que envolvem qualquer entidade gerenciada por SCIM, evitando que operadores privilegiados contornem as proteções de propriedade do SCIM para transferir aliases, associações de grupo ou políticas através dos limites do SCIM.</li>
+<li>identidade: evita que o endpoint de exclusão em lote da entidade (identidade/entidade/exclusão em lote) exclua o armazenamento subjacente de entidades que pertencem a outro namespace.</li>
+<li>identidade: as atualizações de nome de entidade agora rejeitam seletores de id ou external_id incompatíveis para evitar atualizações de redirecionamento para uma entidade diferente.</li>
+<li>sdk: Resolva GHSA-j88v-2chj-qfwx removendo nossa dependência de github.com/jackc/pgx/v3 e github.com/jackc/pgx/v4</li>
+<li>sdk: Resolva GO-2026-4518 e GHSA-jqcq-xjh3-6g23 atualizando para github.com/jackc/pgx/v5</li>
+<li>sdk: atualize github.com/Azure/go-ntlmssp para corrigir a vulnerabilidade de segurança v0.1.1.</li>
+<li>sdk: Atualize github.com/go-jose/go-jose para corrigir a vulnerabilidade de segurança CVE-2026-34986 e GHSA-78h2-9frx-2jm8.</li>
+<li>sdk: Atualize github.com/jackc/pgx/v5 para corrigir a vulnerabilidade de segurança GHSA-j88v-2chj-qfwx.</li>
+<li>sdk: Atualize golang.org/x/net para resolver GO-2026-4918&quot;</li>
+<li>secrets/spiffe (enterprise): certifique-se de que os valores do modelo tenham escape adequado.</li>
+<li>transform (enterprise): Adicione cotação específica apropriada do banco de dados e escaping.</li>
+<li>ui: Atualize dompurify para 3.4.0</li>
+<li>ui: Desative a análise de cache para compilações de interface do usuário.</li>
+<li>vault/sdk: Atualize <code>cloudflare/circl</code> para v1.6.3 para resolver CVE-2026-1229</li>
+<li>vault/sdk: Atualize <code>go.opentelemetry.io/otel/sdk</code> para v1.40.0 para resolver GO-2026-4394
+MUDANÇAS:</li>
+<li>Licença: adicione termos Agentic IAM ao modelo de licenciamento client e atualize os termos para o modelo de licenciamento da plataforma Vault.</li>
+<li>api: Removidos os campos <code>hcp_link_status</code> e <code>hcp_link_resource_ID</code> da resposta <code>sys/seal-status</code>.
+*auditoria: Uma nova chave de nível superior chamada <code>supplemental_audit_data</code> agora pode aparecer nas entradas de auditoria do tipo &quot;resposta&quot; nas estruturas de dados de solicitação e resposta. Esses novos campos podem conter dados que descrevem melhor os dados de solicitação/resposta e são usados principalmente para solicitações e respostas não baseadas em JSON para ajudar na auditoria. O <code>audit-non-hmac-request-keys</code> e o <code>audit-non-hmac-response-keys</code> aplicam-se às chaves dentro do <code>supplemental_audit_data</code> para remover o HMAC dos valores dos campos, se desejado.</li>
+<li>auth/alicloud: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-auth-alicloud/releases/tag/v0.24.0">v0.24.0</a></li>
+<li>auth/azure: atualize o plugin para <a href="https://github.com/hashicorp/vault-plugin-auth-azure/releases/tag/v0.25.1">v0.25.1</a></li>
+<li>auth/cf: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-auth-cf/releases/tag/v0.24.0">v0.24.0</a></li>
+<li>auth/gcp: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-auth-gcp/releases/tag/v0.24.1">v0.24.1</a></li>
+<li>auth/jwt: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-auth-jwt/releases/tag/v0.27.1">v0.27.1</a></li>
+<li>auth/kerberos: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-auth-kerberos/releases/tag/v0.18.0">v0.18.0</a></li>
+<li>auth/kubernetes: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-auth-kubernetes/releases/tag/v0.25.0">v0.25.0</a></li>
+<li>auth/oci: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-auth-oci/releases/tag/v0.22.0">v0.22.0</a></li>
+<li>auth/saml: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-auth-saml/releases/tag/v0.9.0">v0.9.0</a>
+*auth/token: a revogação do JWT via <code>auth/token/revoke-self</code> e <code>auth/token/revoke-accessor</code> não é mais suportada. <code>auth/token/revoke</code> e <code>auth/token/revoke-orphan</code> agora exigem o JWT completo para revogar um JWT OAuth e rejeitar o formulário de ID JWT armazenado internamente. O comportamento do token não JWT Vault permanece inalterado.</li>
+<li>cli: <code>vault operator diagnose</code> não executa mais uma verificação de conectividade do HCP Link e <code>vault status</code> não mostra mais o status do HCP Link.</li>
+<li>cli/status: <code>vault status</code> não força mais o namespace raiz ao consultar o status do selo. Agora ele respeita o namespace definido por meio de <code>VAULT_NAMESPACE</code> ou do sinalizador <code>-namespace</code>, consistente com outros comandos CLI.</li>
+<li>core/acl: Solicitações LIST com uma barra final agora respeitam corretamente políticas de negação mais específicas. Anteriormente, uma negação em <code>path &quot;kv/*&quot; { deny }</code> poderia ser contornada para <code>LIST kv/private/</code> se também existisse uma permissão mais ampla <code>path &quot;kv/*&quot;</code>. As políticas que se baseiam no comportamento anterior (incorreto) podem agora ser negadas.</li>
+<li>core/gerenciado-chaves (empresa): A resposta ao endpoint API GET sys/gerido-chaves/:type/:name agora
+retorna uma matriz de valores de string para usos de chaves, em vez de uma matriz de valores inteiros. As strings usadas são 'encrypt' (1), 'decrypt' (2), 'sign' (3), 'verify' (4), 'wrap' (5), 'unwrap' (6), 'generate_random' (7) e 'mac' (8).</li>
+<li>core/oauth-resource-server (enterprise): A resposta de gravação para <code>sys/config/oauth-resource-server/:name</code> agora retorna HTTP 200 com o objeto de perfil completo em vez de HTTP 204 com um corpo vazio. Os avisos de validação são retornados juntamente com os dados do perfil, e não no lugar deles.</li>
+<li>core/plugin: As entradas do catálogo de plug-ins agora são verificadas em relação ao <code>plugin_directory</code> sempre que são usadas, não apenas no registro. Uma entrada cujo comando é resolvido fora do diretório, inclusive por meio de um link simbólico, é recusada com <code>plugin command is outside of configured plugin directory</code>, e as montagens que o utilizam são ignoradas na inicialização, mantendo seus dados. Tais plugins devem ser registrados novamente com seu binário dentro do <code>plugin_directory</code>.</li>
+<li>core/policy: o Vault agora valida nomes de políticas com verificações com reconhecimento de segmento. Nomes vazios e nomes contendo segmentos de caminho <code>.</code> ou <code>..</code> são rejeitados para novas gravações e atribuições de política, enquanto nomes contendo <code>/</code> e <code>\</code> permanecem suportados. Durante a construção da ACL no momento da solicitação, as referências de política de estilo transversal legado não são aplicadas (tratadas como inválidas e não resolvidas), o que pode reduzir as permissões de token efetivas. Os operadores devem auditar e renomear as políticas afetadas antes de atualizar.</li>
+<li>core/jangada: Limitado a 20 trabalhadores simultâneos de nova tentativa de junção. Qualquer outra tentativa de nova tentativa enquanto 20 estiverem em andamento resultará em um erro (<code>too many concurrent raft retry joins in progress</code>).</li>
+<li>núcleo: caminhos de regras ACL e Sentinel EGP direcionados a uma função específica de AppRole, AWS, Azure, GCP, Kubernetes, SCEP ou TPM, equipe GitHub ou chave de mapeamento de política de usuário, certificado ou nome CRL, nome de política ACL/RGP/EGP ou nome de usuário userpass agora são comparados com o nome do recurso em letras minúsculas, uma vez que esses back-ends resolvem esses nomes sem distinção entre maiúsculas e minúsculas. Uma regra escrita com um nome de recurso com letras maiúsculas e minúsculas (por exemplo, <code>auth/approle/role/MyRole</code>) não corresponde mais às solicitações desse recurso e deve ser reescrita usando o nome em letras minúsculas (<code>auth/approle/role/myrole</code>). A forma em letras minúsculas também é o que as políticas Sentinel RGP e EGP observam como <code>request.path</code>, portanto, as regras de política que comparam esse valor com um caminho misto (por exemplo, <code>request.path is &quot;auth/approle/role/MyRole&quot;</code>) também devem ser atualizadas. Plugins externos de autenticação e secretos não são afetados por essa normalização e continuam recebendo solicitações com sua caixa original. As regras de negação existentes que usam nomes de recursos com letras maiúsculas e minúsculas falharão na abertura (se tornarão permitir tudo) após a atualização, até que sejam reescritas com nomes em letras minúsculas.</li>
+<li>núcleo: versão Bump Go para 1.27.1.</li>
+<li>core: Requer capacidade sudo para <code>sys/mounts/auth/&lt;path&gt;/tune</code>, correspondente a <code>sys/auth/&lt;path&gt;/tune</code>.</li>
+<li>core: o Vault agora rejeita caminhos que não são canônicos, como caminhos contendo barras duplas (<code>path//to/resource</code>)</li>
+<li>core: o Vault agora redirecionará caminhos não canônicos (contendo <code>/./</code>, <code>/../</code> ou <code>//</code>) para um caminho limpo, em vez de rejeitar essas solicitações</li>
+<li>núcleo: aumente github.com/hashicorp/cap para v0.12.0</li>
+<li>core: remove o suporte para atributos duplicados em arquivos de configuração HCL e definições de políticas. A análise de HCL com atributos duplicados agora sempre falha e a variável de ambiente VAULT_ALLOW_PENDING_REMOVAL_DUPLICATE_HCL_ATTRIBUTES que anteriormente restaurava o comportamento legado foi removida.</li>
+<li>core: solicitações de DR secundárias agora podem ser autenticadas usando um token raiz gerado no primário.</li>
+<li>core: os endpoints sys/generate-root e sys/replication/dr/secondary/generate-operation-token agora são autenticados por padrão, com o antigo comportamento não autenticado habilitado pela configuração da nova chave de configuração HCL enable_unauthenticated_access para incluir o valor &quot;generate-root&quot; ou &quot;generate-operation-token&quot; respectivamente.</li>
+<li>core: os endpoints sys/rekey agora são autenticados por padrão, com o antigo comportamento não autenticado habilitado pela configuração da nova chave de configuração HCL enable_unauthenticated_access para incluir o valor &quot;rekey&quot;.</li>
+<li>core: suporte removido para HCP Link, que conectava clusters Vault autogerenciados à HashiCorp Cloud Platform (HCP). O Vault não inicia mais uma conexão HCP Link e a sub-rotina <code>cloud</code> na configuração do servidor não tem mais efeito e não será reconhecida.</li>
+<li>banco de dados/couchbase: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-database-couchbase/releases/tag/v0.17.0">v0.17.0</a></li>
+<li>banco de dados/elasticsearch: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-database-elasticsearch/releases/tag/v0.21.0">v0.21.0</a></li>
+<li>database/mongodbatlas: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-database-mongodbatlas/releases/tag/v0.18.0">v0.18.0</a></li>
+<li>banco de dados/redis-elasticache: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-database-redis-elasticache/releases/tag/v0.9.1">v0.9.1</a></li>
+<li>banco de dados/redis: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-database-redis/releases/tag/v0.9.0">v0.9.0</a></li>
+<li>banco de dados/floco de neve: atualize o plugin para <a href="https://github.com/hashicorp/vault-plugin-database-snowflake/releases/tag/v0.17.0">v0.17.0</a></li>
+<li>http: Retorna o código de status 431 em vez de 400 quando a validação do tamanho do cabeçalho do token falha.</li>
+<li>identidade/scim (empresa): Adicionada alternância &quot;allow_group_adoption&quot; para permitir ou proibir um SCIM client de adotar grupos.
+*identidade/scim (empresa): Adicionada uma verificação de recursos de identidade duplicados que, se detectados, farão com que a operação SCIM falhe com uma mensagem de erro. Para desduplicar identidades, use o sinalizador de ativação <code>force-identity-deduplication</code>.
+*identidade/scim (empresa): Carregar SCIM clients agora testará e removerá nomes client duplicados. SCIM clients agora não diferenciam maiúsculas de minúsculas.
+*identidade/scim: Remove o sinalizador de ativação do SCIM; Os endpoints SCIM v2 agora estão sempre disponíveis sem ativação prévia</li>
+<li>identidade: Requer capacidade <code>sudo</code> para invocar o endpoint API de mesclagem de entidade de identidade (<code>identity/entity/merge</code>).</li>
+<li>relatórios de utilização de licença (empresarial): Os pacotes de relatórios manuais gerados pelo <code>vault operator utilization</code> têm um formato alterado. Notavelmente, eles contêm uma matriz de <code>snapshot_records</code> em vez de <code>snapshots</code>. O campo <code>decoded_snapshot</code> em cada registro contém os dados legíveis por humanos que estavam anteriormente na matriz <code>snapshots</code>.</li>
+<li>mfa/duo: Atualize duo_api_golang client para 0.2.0 para incluir as novas autoridades certificadoras Duo</li>
+<li>oauth-resource-server: Impede que issuer_id sofra mutação após a criação do perfil do OAuth Resource Server. Os operadores devem excluir e recriar perfis para alterar o issuer_id.</li>
+<li>oauth-resource-server: evita que unique_id_claim sofra mutação após a criação do perfil do OAuth Resource Server. Os operadores devem excluir e recriar perfis para alterar o unique_id_claim.</li>
+<li>oauth-resource-server: O recurso OAuth Resource Server não requer mais ativação por meio do endpoint <code>sys/activation-flags/oauth-resource-server/activate</code>.</li>
+<li>oauth-resource-server: atualize a configuração do OAuth Resource Server para incluir opções de declaração personalizadas para o identificador e ator exclusivo do token.</li>
+<li>embalagem: as imagens de contêiner agora são exportadas usando um layout de imagem OCI compactado.</li>
+<li>embalagem: as imagens de contêiner UBI agora são construídas na imagem mínima UBI 10.</li>
+<li>segredos/anúncio: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-ad/releases/tag/v0.23.0">v0.23.0</a></li>
+<li>secrets/alicloud: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-alicloud/releases/tag/v0.23.0">v0.23.0</a></li>
+<li>secrets/azure: atualize o plug-in de segredos corporativos do Azure para incluir funções estáticas.</li>
+<li>secrets/azure: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-azure/releases/tag/v0.28.3+ent">v0.28.3+ent</a></li>
+<li>secrets/gcp: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-gcp/releases/tag/v0.25.0">v0.25.0</a></li>
+<li>secrets/gcpkms: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-gcpkms/releases/tag/v0.25.0">v0.25.0</a></li>
+<li>secrets/keymgmt: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-keymgmt/releases/tag/v0.20.1+ent">v0.20.1+ent</a></li>
+<li>secrets/kmip: Atualizar plugin para v0.20.0</li>
+<li>secrets/kubernetes: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-kubernetes/releases/tag/v0.14.0">v0.14.0</a></li>
+<li>secrets/kv: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-kv/releases/tag/v0.27.0">v0.27.0</a></li>
+<li>secrets/ldap (enterprise): funções estáticas serão migradas de uma fila gerenciada por plug-in para o sistema Vault Enterprise Rotation Manager. O progresso da migração de função estática pode ser verificado e gerenciado por meio de um novo endpoint de migração estática. Consulte a <a href="https://developer.hashicorp.com/vault/docs/secrets/ldap#static-role-migration-to-rotation-manager">documentação LDAP</a> para obter mais detalhes sobre este processo.</li>
+<li>secrets/mongodbatlas: Atualize o plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-mongodbatlas/releases/tag/v0.18.0">v0.18.0</a></li>
+<li>secrets/openldap: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-openldap/releases/tag/v0.19.3+ent">v0.19.3+ent</a></li>
+<li>secrets/pki: endpoints sign-verbatim não ignoram mais extensões de restrições básicas em CSRs, usando-as em certificados gerados se isCA=false ou retornando um erro se isCA=true</li>
+<li>secrets/ssh: os tamanhos das chaves RSA agora estão limitados a um tamanho máximo de 8.192 bits, endereçando CVE-2026-39829</li>
+<li>secrets/terraform: Atualizar plugin para <a href="https://github.com/hashicorp/vault-plugin-secrets-terraform/releases/tag/v0.15.0">v0.15.0</a></li>
+<li>secure-plugin-api: Atualização para v0.2.0</li>
+<li>armazenamento: atualize a biblioteca aerospike client para v8.</li>
+<li>ui/secrets: Caminhos de URL dos mecanismos de segredos renomeados de '/secrets' para '/secrets-engines'</li>
+<li>ui: Remove o indicador de status do HCP Link após a descontinuação do HCP Link.</li>
+<li>ui: Remove a capacidade de excluir mecanismos de segredos em massa da visualização de lista.
+RECURSOS:</li>
+<li><strong>Transform FF1 Support (Enterprise)</strong>: Adiciona suporte para o algoritmo de criptografia de preservação de formato FF1 (FPE) aprovado pelo NIST e uma nova operação de rewrap para auxiliar na transição
+de FF3-1 a FF1.</li>
+<li><strong>CA externa PKI (empresa)</strong>: um novo plug-in que oferece a capacidade de adquirir certificados PKI de provedores de CA pública por meio do protocolo ACME</li>
+<li><strong>Suporte a agentes de IA (Beta/Enterprise)</strong>: Adiciona suporte beta para agentes de IA de primeira classe. Adiciona um registro de agente para registrar agentes e adiciona suporte para usar o Vault como um servidor de recursos OAuth para entidades de agente registradas. Quando configurado, permite que JWTs OAuth 2.0 sejam usados ​​para autorizar solicitações diretamente ao Vault, sem a necessidade de um token do Vault.</li>
+<li><strong>Suporte ao agente de IA (empresarial)</strong>: o suporte do Vault para agentes de IA de primeira classe agora está em disponibilidade geral. Adiciona um registro de agente para registrar agentes e adiciona suporte para usar o Vault como um servidor de recursos OAuth para entidades de agente registradas. Quando configurado, permite que JWTs OAuth 2.0 sejam usados ​​para autorizar solicitações diretamente ao Vault, sem a necessidade de um token do Vault.</li>
+<li><strong>IU do Agent Registry (Enterprise)</strong>: adiciona uma nova seção Agentic Security à navegação principal com uma página Agent Registry onde os operadores podem visualizar, pesquisar e gerenciar agentes de IA registrados, suas entidades e aliases associados do Vault, políticas atribuídas e status operacional.</li>
+<li><strong>Cumprimento automático do desafio DNS-01 para CA externa PKI</strong>: Integre-se aos seguintes provedores de DNS para cumprimento automático do desafio DNS-01: AWS Route53, Azure DNS, Google Cloud DNS e BIND e outros servidores compatíveis com RFC2136.</li>
+<li><strong>Recarregamento automático de certificado TLS</strong>: os ouvintes TCP aceitam uma nova opção <code>tls_reload_interval</code>. Quando definido, o Vault verifica periodicamente <code>tls_cert_file</code> e <code>tls_key_file</code> em busca de alterações e recarrega o certificado automaticamente, de forma que os certificados rotacionados sejam coletados sem reiniciar o nó ou enviar SIGHUP.</li>
+<li><strong>Painel de métricas de faturamento</strong>: crie um novo painel de faturamento com layout responsivo para exibir dados de métricas.</li>
+<li><strong>Modo escuro (beta)</strong>: Adicionado suporte ao modo escuro à IU do Vault. Os usuários agora podem escolher entre temas claros, escuros ou preferidos pelo sistema na seção Aparência nas preferências do usuário.</li>
+<li><strong>Health Check Manager</strong>: Adiciona um sistema dedicado para gerenciar e monitorar a integridade dos plug-ins do Vault Enterprise. Isso fornece aos operadores e engenheiros de plataforma um mecanismo explícito para verificar a conectividade e a autenticação em sistemas externos.</li>
+<li><strong>Integração de licença IBM PAO</strong>: Adicionado suporte à licença IBM PAO, permitindo o uso do Vault Enterprise com uma chave de licença IBM PAO. Uma nova sub-rotina de configuração <code>license_entitlement</code> é necessária na configuração do Vault para usar uma licença IBM. Para obter mais detalhes, consulte a <a href="https://developer.hashicorp.com/vault/docs/license#ibm-pao-license-keys">documentação da licença</a>.</li>
+<li><strong>KMIP Traga sua própria CA</strong>: Adicione o novo API para gerenciar várias CAs para verificação client e possibilitar a importação de CAs externas.</li>
+<li><strong>Plug-in LDAP Secrets Engine Enterprise</strong>: Adicione o novo plug-in LDAP Secrets Engine Enterprise. Esta versão empresarial adiciona suporte para funções estáticas autogerenciadas e suporte do Rotation Manager para rotação automática de funções estáticas. Novas configurações de plug-in podem ser definidas como &quot;autogerenciadas&quot;, ignorando o requisito de um campo bindpass e permitindo que funções estáticas usem sua própria senha para alternar suas credenciais. A rotação automatizada de credenciais de função estática oferece suporte a rotações programadas refinadas e políticas de repetição por meio do Vault Enterprise.</li>
+<li><strong>Rotação na leitura do mecanismo de segredos LDAP (Enterprise)</strong>: adiciona suporte de rotação na leitura para funções estáticas no mecanismo de segredos LDAP, acionando uma rotação imediata de credenciais na leitura, com um período de espera configurável e substituição por função.</li>
+<li><strong>Autoinscrição MFA TOTP de login (Empresa)</strong>: Simplifique a criação de credenciais de login MFA TOTP para usuários, permitindo que eles se inscrevam automaticamente no MFA TOTP usando um código QR (segredo TOTP) gerado durante o login. A nova funcionalidade é configurável na tela de configuração do método MFA de login TOTP e através do parâmetro <code>enable_self_enrollment</code> no API.</li>
+<li><strong>Suporte ML-DSA em PKI</strong>: Adicione suporte para assinaturas pós-quânticas com chaves ML-DSA no mecanismo de segredos PKI.</li>
+<li><strong>Namespace (Enterprise)</strong>: Adicione <code>operator_namespace_path</code> à configuração do ouvinte para restringir o acesso HTTP a uma subárvore de namespace específica, permitindo o isolamento do namespace por ouvinte.</li>
+<li><strong>Migração de chave CA PKI BYOK (empresarial)</strong>: um novo endpoint <code>POST /pki/keys/:uuid/export</code> protegido por sudo agrupa uma chave privada CA com uma chave pública fornecida pelo chamador usando RSA-OAEP-SHA256, ECDH-ES ou ML-KEM. A instância do Vault de destino pode importar o blob via <code>POST /pki/keys/import</code> usando <code>wrapped_key</code> e <code>export_key_hmac</code>. Os eventos de exportação são registrados como registros de auditoria invioláveis ​​digitados na impressão digital SPKI da chave CA, que sobrevivem aos ciclos de exclusão e reimportação e aparecem como avisos nas leituras do emissor.</li>
+<li><strong>Suporte PKI PKCS#12 e JKS</strong>: Adiciona suporte para pacotes de certificados PKCS#12 (PFX) e Java keytool (JKS) a terminais PKI relevantes. Os pacotes são retornados como arquivos codificados em base64 e protegidos por senha.</li>
+<li><strong>Exportação de chave segura PKI (Enterprise)</strong>: Adicione o endpoint CRUD de gerenciamento de chave de exportação (LIST/WRITE/READ/DELETE /pki/export) para oferecer suporte à migração segura de chave privada de CA entre montagens PKI.</li>
+<li><strong>Plugins (Enterprise)</strong>: permitem substituir a versão fixada ao criar e atualizar mecanismos de banco de dados</li>
+<li><strong>Plugins (Enterprise)</strong>: permitem substituir a versão fixada ao ativar e ajustar back-ends de autenticação e segredos</li>
+<li><strong>Políticas de rotação</strong>: adicione suporte para parâmetros de rotação automatizados às políticas de rotação</li>
+<li><strong>SCIM 2.0 Identity Provisioning Beta (Beta/Enterprise)</strong>: Adiciona suporte beta para o Vault atuar como um servidor SCIM 2.0, permitindo o gerenciamento externo de entidades, aliases e grupos do Vault.</li>
+<li><strong>Suporte a token SCIM (empresarial)</strong>: Adicione suporte para tokens SCIM via <code>token_type=scim</code> com limites de token ativo por client e limites máximos de TTL.</li>
+<li><strong>Suporte SLH-DSA para sinalização/verificação híbrida no mecanismo Transit (Enterprise)</strong>: Adicione suporte para SLH-DSA como o componente PQC para operações de sinalização/verificação híbrida. Isto é compatível com ECDSA (p-256, P-384, P-521) e Ed25519.</li>
+<li><strong>IU de sincronização de segredos</strong>: suporte adicionado à Federação de Identidade de Carga de Trabalho (WIF) na IU para destinos de sincronização AWS, Azure e GCP</li>
+<li><strong>IU de sincronização de segredos</strong>: adiciona suporte para sincronizar funções estáticas do banco de dados</li>
+<li><strong>IU do Secrets Sync</strong>: implementa suporte a ID de chave KMS da AWS e chaves KMS regionais</li>
+<li><strong>IU de sincronização de segredos</strong>: implementa regiões de réplica do GCP e suporte para criptografia</li>
+<li><strong>Renovação do catálogo da interface do usuário dos mecanismos de segredos</strong>: visualização redesenhada do catálogo dos mecanismos de segredos ao ativar um mecanismo, adicionando mais descritores de mecanismo e capacidade de pesquisar no catálogo o mecanismo ideal a ser utilizado.</li>
+<li><strong>Banner de consentimento de telemetria</strong>: adicione um banner de consentimento que permite aos usuários aceitar ou descartar a coleta anônima de dados de uso para ajudar a melhorar o Vault.</li>
+<li><strong>Integração de modelos para PublicPKICA</strong>: os modelos do Vault Agent agora são renderizados automaticamente quando um certificado CA externo PKI é emitido ou renovado.</li>
+<li><strong>Terraform Code Generator</strong>: Adiciona trechos de código TFVP às superfícies de política ACL (show, submenu e formulário), alimentado por um novo mecanismo de mapeamento reutilizável para gerar HCL a partir de cargas úteis do Vault API.</li>
+<li><strong>Transit Crypto Agility</strong>: permite que os clientes alterem primitivas criptográficas no mecanismo de trânsito. Isso adiciona novos endpoints <code>/transit/keys/:name/algorithm</code> e <code>/transit/keys/:name/import_version</code>.</li>
+<li><strong>Introdução às políticas UI ACL</strong>: introdução de integração que fornece contexto de recursos aos usuários.</li>
+<li><strong>Introdução aos métodos de autenticação da UI</strong>: introdução de integração que fornece contexto de recursos aos usuários.</li>
+<li><strong>UI Namespace Wizard (Enterprise)</strong>: assistente de integração que fornece orientação aos usuários com base no uso pretendido e os orienta na criação de namespace.</li>
+<li><strong>UI Policy Generator (Enterprise)</strong>: Adiciona o submenu do gerador de políticas aos mecanismos de segredos KV V2 e PKI pré-preenchidos com solicitações API relevantes para cada página.</li>
+<li><strong>Introdução aos mecanismos secretos da UI</strong>: introdução de integração que fornece contexto de recursos aos usuários.</li>
+<li><strong>Login do certificado UI TLS</strong>: Adicione suporte de login da UI para a autenticação do certificado TLS (certificado).</li>
+<li><strong>IU: suporte a plug-ins externos criados em Hashi</strong>: reconhece e oferece suporte a plug-ins criados em Hashi quando executados como binários externos</li>
+<li><strong>IU: Suporte a plug-ins externos construídos em Hashi</strong>: Suporta atualizações de versão de plug-ins externos por meio da GUI.</li>
+<li><strong>IU: montar plug-ins externos com versão</strong>: adiciona a capacidade de montar plug-ins externos registrados anteriormente e especificar uma versão ao ativar mecanismos de segredos.</li>
+<li><strong>IU: CA externa PKI</strong>: adiciona visualizações para inspecionar pedidos ACME (pedidos ativos por função, pesquisa por ID de pedido ou certificado), conta ACME, provedor de DNS e configurações de função e recuperar certificados armazenados em cache.</li>
+<li><strong>Configurações de preferências do usuário</strong>: Adicionada uma página de preferências do usuário (<code>/vault/&lt;cluster&gt;/user-preferences</code>) acessível no menu da conta. Inclui uma seção Dados e privacidade com alternância de consentimento de telemetria que persiste por navegador no localStorage.</li>
+<li><strong>Agente do Vault: suporte ao protocolo ACME</strong>: adicione suporte para suporte nativo a fluxos de trabalho públicos do CA ACME</li>
+<li><strong>Vault Client (Enterprise)</strong>: introduza <code>vault-client</code>, um binário menor que inclui Vault Agent, Vault Proxy e os comandos CLI para interagir com um servidor Vault, mas não o próprio servidor. Ele está disponível como pacotes zip e imagens de contêiner Alpine.</li>
+<li><strong>oauth-resource-server</strong>: Adicionada métrica <code>oauth_denylist.entries.gauge</code> para monitorar entradas ativas da lista de bloqueios de token OAuth.</li>
+<li><strong>secrets-sync (enterprise)</strong>: Adicionado suporte para o mecanismo de segredos do banco de dados como fonte de sincronização, permitindo que credenciais de função estática sejam sincronizadas com destinos externos.</li>
+<li>oauth-resource-server: Adicionado endpoint de metadados de recursos protegidos OAuth (RFC 9728) para publicar tipos de Authorization_details e permitir a descoberta automatizada por servidores de autorização via /.well-known/oauth-protected-resource</li>
+<li>secrets-sync: suporte implementado à federação de identidade de carga de trabalho para fluxos de sincronização de segredos.</li>
+<li>segredos: Adicionada capacidade de visualizar segredos no formato YAML
+MELHORIAS:</li>
+<li><strong>Melhoria na interface do usuário dos mecanismos de segredos</strong>: visualizações de configuração atualizadas e suporte de ajuste adicionado para configurações em todos os mecanismos de segredos compatíveis.</li>
+<li><strong>Melhoria da interface da barra lateral</strong>: adicione barra de navegação superior, atualize a estrutura de navegação da barra lateral e atualize os cabeçalhos das páginas.</li>
+<li>Atualize github.com/dvsekhvalnov/jose2go para corrigir a vulnerabilidade de segurança CVE-2025-63811.</li>
+<li>atividade (empresa): Adicione um namespace cumulativo client contagem API em <code>sys/internal/counters/activity/cumulative</code>. Para cada namespace na resposta, ele retorna a soma de suas próprias contagens client e de todos os seus namespaces filhos.</li>
+<li>registro de agente (empresa): Adicione um sinalizador <code>local</code> aos registros de agente. Quando <code>local=true</code>, os registros não são replicados para outros clusters de replicação de desempenho e são mantidos locais no cluster atual.</li>
+<li>registro de agente (empresa): Removida a restrição que proibia o uso de 'negação' em políticas de teto, resultando em erros de solicitação.</li>
+<li>agent/pkiexternalca: Substitua go.uber.org/atomic por sync/atomic (stdlib) para operações booleanas atômicas no pacote pkiexternalca.</li>
+<li>api: Adicione os parâmetros <code>start_month</code> e <code>end_month</code> ao endpoint <code>/sys/billing/overview</code> para permitir a consulta de dados de faturamento para intervalos de tempo específicos.</li>
+<li>api: Adicione um campo de soma SHA256 à resposta da lista json para plugins externos.</li>
+<li>api: Adicione migração_done_at_epoch à resposta sys/seal-status.</li>
+<li>api: Adicionado endpoint <code>sys/reporting/scan</code> com permissão sudo que gerará um conjunto de arquivos contendo informações sobre o estado do Vault no local especificado pelo item de configuração <code>reporting_scan_directory</code>.</li>
+<li>auth/aws: Adicionados metadados OpenAPI ausentes para os endpoints de autenticação do aws</li>
+<li>auth/aws: migre o método de autenticação AWS, seu API client público (<code>api/auth/aws</code>) e o auxiliar de dados de login compartilhado (<code>internal/awsutil/v2</code>) do AWS SDK para Go v1 a v2.</li>
+<li>auth/cert: suporta login por meio de cabeçalhos de certificado encaminhados por x, mesmo com tls desabilitado no ouvinte do vault.</li>
+<li>auth/jwt (OAuth RS): Adicione suporte EdDSA/Ed25519 ao caminho de validação JWT do servidor de recursos OAuth. As chaves públicas Ed25519 agora podem ser registradas via <code>public_keys</code> e <code>supported_algorithms = [&quot;EdDSA&quot;]</code> agora é aceito em tempo de configuração e execução.</li>
+<li>auth/jwt: Adicione campos de restrição de parâmetro (allowed_parameters, negados_parameters, require_parameters) ao esquema e metadados do tipo RAR vault:path_access para suporte completo à solicitação de autorização de recurso OAuth</li>
+<li>auth/ldap: Exige senhas não vazias no comando de login para evitar acesso não autenticado ao Vault.</li>
+<li>auth/okta: Adicione a descrição do caminho OpenAPI ausente para o caminho /auth/{okta_mount_path}/verify/{nonce}.</li>
+<li>auth/okta: Adicionados metadados OpenAPI ausentes para endpoints de autenticação do plugin Okta</li>
+<li>auth/spiffe (empresa): Adicionar manipulador cli de login SPIFFE.</li>
+<li>auth/token: Adicione uma lista de bloqueios global para revogar JWTs OAuth para evitar a autorização de tokens específicos em todos os namespaces.</li>
+<li>auth/token: Adicione o endpoint <code>revoke-oauth</code> para revogar um token OAuth externo por seu emissor e ID exclusivo.</li>
+<li>auth/token: auth/token/revoke-accessor agora suporta a revogação de tokens JWT pelo acessador</li>
+<li>ci (empresa): Carregue métricas de duração do estágio de construção para Instana para observabilidade de CI.</li>
+<li>cli: Mova os métodos de login spiffe e tpm CLI para CE.</li>
+<li>comando/agente: migre AWS client de aws-sdk-go v1 para aws-sdk-go-v2.</li>
+<li>config/listener: registra avisos sobre configurações x-forwarded-for inválidas.</li>
+<li>faturamento de consumo: Adicione um novo endpoint <code>sys/billing/config</code> para permitir a configuração da retenção de dados de faturamento (mínimo 13 meses, máximo 6 anos).</li>
+<li>faturamento de consumo: adicione rastreamento de faturamento para conta de serviço LDAP e OpenLDAP
+conjuntos de bibliotecas como parte das métricas de função HWM e da métrica de uso do produto de contagem em execução.</li>
+<li>faturamento de consumo: adicione rastreamento de faturamento para funções estáticas de conta local do sistema operacional para oferecer suporte a métricas de faturamento baseadas em consumo e rastreamento de limite máximo (HWM).</li>
+<li>faturamento de consumo: Adicionadas métricas de faturamento de consumo para operações de proteção de dados KMS do GCP.</li>
+<li>faturamento de consumo: Adicionadas métricas de faturamento de consumo para tokens OIDC.</li>
+<li>faturamento de consumo: Adicionadas métricas de faturamento de consumo para certificados de CA externa PKI.</li>
+<li>faturamento de consumo: Adicionadas métricas de faturamento de consumo para tokens SPIFFE JWT.</li>
+<li>faturamento de consumo: Adiciona um novo endpoint <code>sys/billing/overview</code> que retorna métricas de faturamento de consumo do mês atual e anterior. Acessível através do método API client <code>client.Sys().BillingOverview()</code>.</li>
+<li>consumo-faturamento: endpoint <code>sys/billing/overview</code> ativado no namespace admin.
+*consumo-faturamento: Os valores Float64 retornados por <code>sys/billing/overview</code> agora são arredondados para 4 casas decimais.</li>
+<li>faturamento de consumo: Aumento da retenção de dados de faturamento de 2 meses para 37 meses. O endpoint <code>/sys/internal/billing/overview</code> API agora retorna 37 meses de dados históricos de faturamento de consumo por padrão.</li>
+<li>faturamento de consumo: os dados de atribuição de montagem agora são armazenados para métricas de faturamento de consumo. O período de retenção pode ser configurado através do novo parâmetro <code>attribution_retention_months</code> no <code>sys/billing/config</code> (0–72 meses, padrão 37). Definir como 0 desativa o armazenamento de atribuição e apaga imediatamente todos os dados de atribuição existentes.</li>
+<li>consumo-faturamento: O endpoint <code>/sys/internal/billing/overview</code> API agora sempre retorna todos os tipos de métricas na resposta, mesmo quando seus valores são zero. Isso garante uma estrutura de resposta consistente para uma análise mais fácil do lado client.</li>
+<li>core (enterprise): Torne a detecção de deadlock no sealwrap configurável adicionando &quot;sealwrap&quot; à configuração existente detect_deadlocks.</li>
+<li>core (enterprise): A configuração higienizada agora mostra a configuração kms_library.</li>
+<li>core (corporativo): adicionar endpoints de descoberta do tipo autorização_details do servidor de recurso OAuth e alinhar a semântica de correspondência da declaração vault:path_access com a avaliação de caminho/capacidades; os pontos de extremidade de descoberta não são autenticados.</li>
+<li>core (enterprise): Adicione <code>disallow_env_vars</code> em PKCS#11 para permitir a configuração por chave para o algoritmo de criptografia RSA.</li>
+<li>core (corporativo): Adicione o endpoint <code>sys/config/ui/checklist-state</code> para persistir e recuperar o progresso da lista de verificação de integração.</li>
+<li>core (enterprise): Adicione um endpoint em <code>sys/config/oauth-resource-server/id/:config_id</code> para ler perfis de servidor de recursos oauth por <code>config_id</code></li>
+<li>core (enterprise): Adicione a configuração common_criteria_mode feature_flags que limita os conjuntos de cifras TLS do ouvinte.</li>
+<li>core (enterprise): Adicionada uma nova métrica de telemetria <code>vault.core.license.termination_time_epoch</code>.</li>
+<li>core (corporativo): Torna a validação JWT <code>typ</code> do servidor de recursos OAuth mais permissiva para tokens de IdPs como Okta, permitindo um cabeçalho <code>typ</code> ausente e restringindo os valores <code>typ</code> atuais a <code>at+jwt</code>, <code>application/at+jwt</code> e <code>JWT</code>.</li>
+<li>core (enterprise): permite que a configuração do seal wrap do secretmounts seja alterada via autenticação e/ou ajuste de montagem em vez de apenas na criação da montagem.</li>
+<li>core (enterprise): permite que o gerenciador de rotação envie informações de rotação exigidas pelos back-ends do plugin durante as operações de registro e rotação. Isso permite que os back-ends do plugin tenham o contexto necessário para gerenciar seu estado de rotação de forma eficaz.</li>
+<li>core (corporativo): permite que o gerenciador de rotação use políticas de novas tentativas configuráveis ​​para limitar o comportamento de novas tentativas para entradas de rotação e inclua um mecanismo órfão para lidar com entradas que excedem o máximo de tentativas de novas tentativas.</li>
+<li>core (corporativo): melhora o tratamento de erros do gerenciador de rotação implementando uma espera ao reenfileirar rotações com falha</li>
+<li>core (empresa): Contenção de bloqueio Sealwrap Ameriolate para caminhos principais.</li>
+<li>core/acl: Adiciona uma opção de configuração global <code>deny_slash_in_templated_path</code> para rejeitar a presença de barras em modelos de identidade renderizados em políticas, padronizando <code>false</code>.</li>
+<li>núcleo/censo: adição da métrica de uso do produto <code>vault.secret.engine.transform.role.count</code>, relatando o número de funções do mecanismo secreto do Transform.</li>
+<li>núcleo/censo: adicione métricas de uso do produto <code>vault.auth.method.cert.role.count</code>, <code>vault.auth.method.cert.crl.count</code>, <code>vault.auth.method.spiffe.role.count</code> e <code>vault.auth.method.scep.role.count</code> relatando o número de funções de autenticação de certificado e CRLs, funções de autenticação SPIFFE e funções de autenticação SCEP em todos os namespaces e montagens, e <code>vault.auth.method.spiffe_enabled</code> relatando se o método de autenticação SPIFFE está habilitado.</li>
+<li>núcleo/censo: adicione métricas de uso do produto relatando o número de transformações, modelos, alfabetos e armazenamentos do mecanismo secreto do Transform, além de escopos de mecanismo secreto KMIP, funções de escopo e CAs.</li>
+<li>core/identity: Adicione dois novos campos ao alias API, external_id e issuer. Esses campos não fazem nada significativo inerentemente e fazem parte de um recurso futuro.</li>
+<li>core/identity: Adiciona uma opção de configuração global <code>deny_slash_in_templated_path</code> para rejeitar a presença de barras em modelos de identidade renderizados em políticas, padronizando para <code>false</code>.</li>
+<li>chaves principais/gerenciadas (empresas): permitem que chaves gerenciadas do GCP aproveitem credenciais de federação de identidade de carga de trabalho</li>
+<li>núcleo/chaves gerenciadas/PKCS#11 (empresa): Adicione o parâmetro de back-end PKCS#11 <code>rsa_oaep_hash</code> para usar para criptografia RSA-OAEP com mecanismo CKM_RSA_PKCS_OAEP.</li>
+<li>core/gerenciado-chaves/PKCS#11 (empresa): Fornecer um valor não vazio para um campo enquanto o outro já está salvo é rejeitado. Para alternar os modos de endereçamento, você deve limpar explicitamente o campo antigo enviando-o como uma string vazia (&quot;&quot;) na mesma solicitação junto com o novo valor.</li>
+<li>core/gerenciado-chaves/PKCS#11 (empresa): slot e token_label agora são estritamente aplicados como identificadores mutuamente exclusivos para um token HSM</li>
+<li>core/metrics: a leitura e a listagem de um snapshot agora são rastreadas pelas métricas <code>vault.route.read-snapshot.{mount_point}</code> e <code>vault.route.list-snapshot.{mount_point}</code>.</li>
+<li>core/oauth-resource-server (enterprise): As respostas de leitura e lista para <code>sys/config/oauth-resource-server</code> agora incluem um campo <code>mount_accessor</code> contendo a string do acessador sintético pré-montado (<code>oauth-resource-server_&lt;namespace_id&gt;_&lt;config_id&gt;</code>). Este é o acessador relatado para aliases baseados em perfil na saída de identidade e auditoria, e o valor usado para selecionar esses aliases em políticas modelo.</li>
+<li>core/oauth-resource-server (enterprise): suporte à definição de um nome de declaração alternativo em uma configuração de recurso OAuth, especificando onde ler os detalhes de autorização em um JWT apresentado. A nova opção &quot;authorization_details_claim&quot; tem como padrão &quot;authorization_details&quot;.</li>
+<li>core/oauth-resource-server (enterprise): A resposta da lista para <code>sys/config/oauth-resource-server</code> agora inclui um mapa <code>key_info</code> codificado pelo nome do perfil, cada entrada contendo <code>config_id</code> e <code>mount_accessor</code>. Os nomes dos perfis listados agora são classificados e os perfis cujos detalhes não podem ser lidos são relatados em um aviso de resposta.</li>
+<li>core/oauth-resource-server: Suporta localidade de dados para perfis de configuração do OAuth Resource Server (perfis não replicados).</li>
+<li>core/seal (enterprise): Possibilita que novos nós se juntem a um cluster configurado com Seal High Availability.</li>
+<li>core/seal (enterprise): Atualize a biblioteca do Oracle Cloud para permitir a integração do selo com regiões mais recentes.</li>
+<li>core/seal: Aprimore sys/seal-backend-status para fornecer mais informações sobre back-ends de vedação.</li>
+<li>core: Adicione uma sub-rotina de configuração <code>ui_settings</code> com uma opção <code>ui_telemetry</code>, exibida na UI por meio do terminal <code>sys/internal/ui/settings</code>, que bloqueia a telemetria de uso da UI anônima.</li>
+<li>core: Grava automaticamente um dump goroutine em um diretório temporário no desligamento (SIGTERM/SIGINT). O diretório de saída pode ser substituído por <code>VAULT_STACKTRACE_FILE_PATH</code> e o dump pode ser suprimido com o campo de configuração <code>disable_goroutine_trace_dump</code>.</li>
+<li>core: impõe restrições OAuthauthorization_details vault:path_access com caminhos/recursos estritos e controles em nível de parâmetro.</li>
+<li>core: Melhora a terminação da goroutine durante a pré-selagem.</li>
+<li>core: verifique a fila do gerenciador de rotação a cada 5 segundos em vez de 10 segundos para melhorar a capacidade de resposta</li>
+<li>dockerfile: o contêiner agora será executado como usuário do vault por padrão
+*eventos (empresarial): Adicione suporte a notificações de eventos para eventos de locação.
+*eventos (empresa): encaminhar notificações de eventos de clusters primários para secundários
+*eventos: Adicione a variável de ambiente <code>VAULT_EVENT_NOTIFICATIONS_BOUNDED_QUEUE_SIZE</code> para configurar filas de eventos limitadas para assinantes de notificação de eventos. Defina como um número inteiro positivo (por exemplo, 16) para ativar canais em buffer desse tamanho (máximo 1.000). Isso evita o esgotamento de recursos em implantações com altas contagens de assinantes, mas tem o custo da possibilidade de os assinantes perderem eventos. O padrão é 0 (sem buffer) para compatibilidade com versões anteriores.</li>
+<li>events/sqs: migre o plug-in de assinatura de eventos SQS de aws-sdk-go v1 para aws-sdk-go-v2.</li>
+<li>vá: atualize para golang/x/crypto para v0.45.0 para resolver GHSA-f6x5-jh6r-wrfv, GHSA-j5w8-q4qc-rx2x, GO-2025-4134 e GO-2025-4135.</li>
+<li>identidade/alias de entidade: Adicionados campos <code>profile_name</code> e <code>config_id</code> como atalhos para resolver um perfil de servidor de recursos OAuth ao criar aliases de entidade, sem exigir um <code>mount_accessor</code>. A resolução de um perfil também vincula o alias ao emissor desse perfil, o que a autenticação do OAuth Resource Server exige. Os campos são mutuamente exclusivos entre si e com <code>mount_accessor</code>.
+*identidade/scim (empresa): Adicione o endpoint <code>POST identity/scim/client/&lt;client-name&gt;/link-entity</code> para restabelecer a propriedade do SCIM sobre uma entidade não gerenciada, restaurando aliases gerenciados e associações de grupos.
+*identidade/scim (empresa): Adicionar endpoints administrativos <code>POST identity/scim/client/&lt;client-name&gt;/link-group</code> e <code>POST identity/scim/client/&lt;client-name&gt;/unlink-group</code>. <code>link-group</code> transfere a propriedade de um grupo de identidades do Vault não gerenciado existente para o SCIM nomeado client; todos os membros atuais do grupo já devem pertencer a esse client. <code>unlink-group</code> remove a propriedade do SCIM de um grupo que client possui atualmente, retornando-o ao status não gerenciado.
+*identity/scim (enterprise): Adicione o endpoint <code>POST identity/scim/client/&lt;client-name&gt;/unlink-entity</code> para remover o link de propriedade do SCIM de uma entidade sem excluí-lo.
+*identidade/scim (empresa): Adicione o campo <code>allow_user_adoption</code> à configuração do SCIM client. Quando definido como <code>true</code>, uma solicitação <code>POST /Users</code> cujo <code>userName</code> corresponde a um alias de login existente adotará a entidade pré-existente em vez de retornar um conflito. O padrão é <code>false</code>.
+*identity/scim (enterprise): Adiciona suporte para parâmetros de consulta <code>attributes</code> e <code>excludedAttributes</code> em endpoints de usuário e grupo SCIM, permitindo que os chamadores solicitem um subconjunto ou exclusão de atributos em respostas de acordo com RFC 7644.</li>
+<li>identidade/scim (empresa): Adicionado suporte de filtragem aos endpoints <code>GET /scim/v2/Users</code> e <code>GET /scim/v2/Groups</code> de acordo com RFC 7644. Filtros suportados: <code>userName eq</code>, <code>externalId eq</code>, <code>active eq</code> e <code>meta.lastModified gt/ge/lt/le</code> para usuários; <code>displayName eq</code> e <code>meta.lastModified gt/ge/lt/le</code> para Grupos. Expressões de filtro não suportadas retornam HTTP 400. <code>ServiceProviderConfig</code> agora anuncia <code>filter.supported: true</code>.
+*identity/scim (enterprise): Correção do Group PATCH para suportar caminhos de membros filtrados no formato <code>members[value eq &quot;uuid&quot;]</code> para operações <code>add</code> e <code>replace</code>, correspondendo ao formato de caminho já suportado para <code>remove</code>. Isso resolve um erro Okta (&quot;caminho não suportado&quot;) durante as atualizações de associação do Group Push. As incompatibilidades de propriedade do grupo agora retornam 403 Proibido (anteriormente 404 Não Encontrado); tentar adicionar/substituir membros pertencentes a um SCIM client diferente agora retorna 403 (anteriormente 400 com um detalhe de estilo não encontrado).</li>
+<li>identidade/scim (empresa): Melhore o desempenho do endpoint de listagem de usuários e grupos do SCIM usando classificação por prefixo em vez de uma passagem de classificação separada.
+*identidade/scim (empresa): renomeado o parâmetro de consentimento <code>unlink_aliases</code> para <code>unlink_secondary_aliases</code> e separado a carga útil de resposta em <code>unlinked_main_alias_id</code> e <code>unlinked_secondary_alias_ids</code>.
+*identidade/scim (empresa): A extensão de usuário 2.1 agora suporta um atributo <code>aliases</code> gerenciado por client. SCIM clients pode enviar uma matriz de entradas <code>{mount_accessor, name}</code> em <code>POST</code>, <code>PUT</code> e <code>PATCH /Users</code> para criar, renomear ou remover aliases secundários em uma entidade além do alias primário controlado por <code>alias_mount_accessor</code>.
+*identity/scim (enterprise): Atualizar operações PATCH em scim/v2/Users para permitir múltiplas modificações na mesma chamada de patch, suporte para operações de patch em metadados e nome do usuário, além do status ativo, e permitir a especificação do valor <code>path</code> em operações de patch
+*identity/scim: Novas extensões SCIM para usuários e grupos são suportadas, mas mutuamente exclusivas com a extensão de metadados do usuário.
+*identity/scim: POST /Users para um client com alias_mount_accessor agora adota uma entidade pré-existente quando o userName corresponde a um alias de login existente na montagem de destino, em vez de falhar com um conflito.
+*identidade/scim: grupos não gerenciados (sem proprietário de SCIM) agora estão visíveis para todos os SCIM clients via GET /Groups e GET /Groups/<id>. Grupos pertencentes a um client diferente permanecem ocultos (403 na leitura direta). Para grupos não gerenciados, a matriz de membros é filtrada na leitura apenas para os membros pertencentes ao client solicitante.
+*identity/scim: <code>externalId</code> agora é opcional em <code>POST /Users</code> e não precisa mais ser exclusivo em um namespace. Vários usuários podem compartilhar o mesmo valor <code>externalId</code>.
+*identidade/scim: permite a adoção de grupos do Vault não gerenciados somente em solicitações PUT ou PATCH SCIM.</li>
+<li>identidade: inclui o status da entidade e os detalhes do carimbo de data/hora da entidade/alias nas respostas key_info da lista de entidades.</li>
+<li>jwt/oauth-resource-server: a resolução do perfil agora percorre a cadeia ancestral do namespace, permitindo que um JWT cujo perfil de configuração do servidor de recursos OAuth esteja registrado em um namespace pai autentique solicitações direcionadas a recursos em namespaces filhos.</li>
+<li>kmip (empresa): Adicione API experimental para executar solicitações KMIP.</li>
+<li>relatórios de utilização de licença (empresarial): Adicione métricas para o número de certificados PKI emitidos.</li>
+<li>relatórios de utilização de licença (empresarial): Os relatórios de utilização agora incluem novos campos de metadados de licença <code>issuer</code>, <code>edition</code>, <code>add_ons</code>, <code>license_start_time</code>, <code>license_expiration_time</code> e <code>license_termination_time</code>.</li>
+<li>Relatórios de utilização de licença: Adicionadas métricas de faturamento de consumo.</li>
+<li>oauth-resource-server: Adiciona suporte para opções de controle de políticas refinadas (restrições de parâmetros) em Rich Authorization Requests (RAR), incluindo <code>allowed_parameters</code>, <code>denied_parameters</code> e <code>required_parameters</code> dentro de <code>authorization_details</code>.</li>
+<li>oauth-resource-server: Adiciona suporte para expressões de modelo de identidade (por exemplo, <code>{{identity.entity.id}}</code>) em Rich Authorization Requests (RAR).</li>
+<li>oauth-resource-server: Corpo de erro aprimorado retornado quando a permissão é negada pelas políticas de teto para indicar que foram as políticas de teto que negaram a solicitação (<code>CEILING_POLICY_DENIED</code>).</li>
+<li>pki: rejeita alvos de validação obviamente inseguros durante a verificação de desafio ACME HTTP-01 e TLS-ALPN-01</li>
+<li>políticas: adicione aviso sobre comparação de lista ao usar parâmetros_permitidos ou parâmetros_negados</li>
+<li>relatórios de uso do produto (empresarial): Adicione a métrica de uso do produto <code>vault.secure_hub_connected</code> Census para relatar se um cluster está conectado ao Secure Hub.</li>
+<li>rotação: certifique-se de que as rotações para caminhos compartilhados sejam executadas apenas no nó ativo do cluster primário. Certifique-se de que as rotações para caminhos locais sejam executadas no nó ativo local do cluster.</li>
+<li>scim: O manipulador SCIM Group PATCH agora suporta o campo path no formulário member[value eq &quot;id&quot;] em operações de remoção.</li>
+<li>scim: os recursos do usuário agora incluem um campo <code>groups</code> somente leitura listando as associações diretas ao grupo gerenciadas pelo SCIM client solicitante, de acordo com RFC 7643.</li>
+<li>sdk/helper/keysutil: A função GetPolicy do gerenciador de bloqueio agora sempre retorna uma Política bloqueada, mesmo quando o cache está habilitado. A estrutura PolicyRequest possui um novo campo para indicar se o chamador requer um bloqueio de gravação na política.</li>
+<li>sdk/rotação: Impede tentativas de rotação em armazenamento somente leitura</li>
+<li>sdk: Adiciona suporte NewTestDockerCluster para executar plug-ins externos no mesmo contêiner do servidor.  Adicione também suporte para esses plug-ins exporem seus próprios ouvintes, como faz o KMIP.</li>
+<li>sdk: Adicione alias_metadata aos campos tokenutil que as funções do método de autenticação usam.</li>
+<li>sdk: Expanda o suporte para opções de cluster de teste docker, como selos, bibliotecas kms e aumento de entropia. DockerClusterNode.UpdateConfig agora usa um conjunto completo de opções de cluster em vez de apenas configuração de nó.</li>
+<li>sdk: adicione WIF e auxiliares de rotação para verificar se os parâmetros foram atualizados para permitir que o consumidor saiba quando as alterações precisam ser persistidas no armazenamento</li>
+<li>secret-sync (enterprise): Adicionados contadores de telemetria para operações de loop de reconciliação, incluindo o número de correções detectadas, novas tentativas e resultados de operação (sucesso ou falha com rótulos de causa interna/externa).</li>
+<li>secret-sync (enterprise): Adicionados contadores de telemetria para operações de sincronização/dessincronização com divisão de status por tipo de destino e contadores de operação expostos na resposta da lista de destinos API.</li>
+<li>secret-sync: adicione suporte de paralelização para operações de sincronização e dessincronização para associações de granularidade de chave secreta</li>
+<li>importação de segredos: Adicione suporte para <code>allowed_ipv4_cidrs</code> nos blocos de configuração <code>source_aws</code> e <code>source_azure</code> para permitir conexões com intervalos IPv4 privados explicitamente permitidos.</li>
+<li>secrets-pki (enterprise): Adicione dados de resposta em um formato analisado ao log de auditoria para protocolos de registro.</li>
+<li>secrets-sync (enterprise): Adicionado suporte para um sinalizador booleano force_delete (padrão: false). Quando definido como verdadeiro, este sinalizador permite a exclusão de um destino mesmo que suas associações não possam ser dessincronizadas. Esta opção deve ser usada apenas como mecanismo de exclusão de último recurso, pois quaisquer segredos já sincronizados com o provedor externo permanecerão órfãos e exigirão limpeza manual.</li>
+<li>secrets-sync (enterprise): melhorou a experiência do usuário durante as alterações do ciclo de vida da montagem, acionando a dessincronização imediata de segredos externos quando uma montagem do mecanismo de segredos é excluída ou desativada. Ao mover essa lógica do loop de reconciliação em segundo plano para um retorno de chamada direto, o sistema evita &quot;vazamentos&quot; percebidos e garante que os recursos secretos externos sejam limpos de forma síncrona com a desmontagem do Vault.</li>
+<li>secrets-sync: Adiciona suporte para criptografia controlada pelo cliente (gerenciada por CSP) em fluxos de sincronização de segredos para destino AWS.</li>
+<li>segredos/aws: Adicionados metadados OpenAPI ausentes para os endpoints do mecanismo secreto aws</li>
+<li>segredos/aws: migre AWS client de aws-sdk-go v1 para aws-sdk-go-v2.</li>
+<li>segredos/banco de dados: adiciona suporte à rotação de raiz para mecanismos de segredos do banco de dados Snowflake usando credenciais de par de chaves.</li>
+<li>secrets/keymgmt (enterprise): adiciona suporte para chaves AWS KMS multirregionais.</li>
+<li>secrets/kmip (enterprise): Obedeça best_effort_wal_wait_duration configurado ao encaminhar solicitações kmip.</li>
+<li>secrets/kv (enterprise): Suporta leitura e recuperação de segredos KVv2 de um snapshot carregado, incluindo recuperação no local e cópia do caminho dentro da mesma montagem e namespace.</li>
+<li>secrets/ldap: Os usuários agora podem gerenciar e ajustar totalmente o mecanismo de segredos LDAP. Isso inclui a capacidade de visualizar, editar e configurar o mecanismo LDAP.</li>
+<li>secrets/pki (enterprise): permite que o SCEP use um emissor que é apoiado por uma chave gerenciada PKCS#11 baseada em RSA</li>
+<li>secrets/pki (enterprise): Retorne o recurso POSTPKIOperation no endpoint SCEP GetCACaps para melhor suporte legado client.</li>
+<li>secrets/pki (enterprise): Valida toda a cadeia no modo de critérios comuns; adicione campo para permitir verificações de tempo na validação</li>
+<li>secrets/pki (enterprise): Quando o sinalizador de recurso common_criteria_mode estiver habilitado, NotBefore sempre será tratado como zero.</li>
+<li>secrets/pki (enterprise): quando o sinalizador de recurso common_criteria_mode estiver ativado, imponha um conjunto mínimo de usos de chave para cada conjunto de uso de chave ext com base na seção 4.2.1.12 da RFC 5280 durante atualizações de função PKI.</li>
+<li>secrets/pki: Adicione os campos de configuração ACME challenge_permitted_ip_ranges e challenge_excluded_ip_ranges para controlar quais endereços IP são permitidos ou não para validação de desafio.</li>
+<li>secrets/pki: Adicionar extensão CRL mais recente (pontos de distribuição Delta CRL) às CRLs base</li>
+<li>secrets/pki: Adicione o campo <code>extra_subject_names_oids</code> às funções para permitir a especificação de componentes adicionais de nome de assunto OID.</li>
+<li>secrets/pki: evite carregar informações do emissor várias vezes por assinatura de certificado folha</li>
+<li>secrets/pki: inclua o AuthorityKeyID do certificado nos campos de resposta para endpoints API que emitem, assinam ou buscam certificados.</li>
+<li>secrets/pki: OCSP preenche os detalhes da resposta na nova seção <code>supplemental_audit_data</code> das entradas de resposta do log de auditoria. Detalhes como issuer_id, next_update, ocsp_status, serial_number, revoked_at aparecerão como valores hmac por padrão, a menos que sejam adicionados ao conjunto de chaves <code>audit-non-hmac-response-keys</code> da montagem.</li>
+<li>secrets/pki: adicione um campo adicional para incluir um motivo de revogação RFC 5280 para (/pki/revoke) e (/pki/revoke-with-key).</li>
+<li>secrets/pki: quando em modo de critérios comuns, não permite upload de certificados sem uma cadeia de trust.</li>
+<li>segredos/trânsito (empresa): Implemente suporte de preenchimento OAEP/PKCS1v15 para criptografar/descriptografar operações para chaves gerenciadas.</li>
+<li>segredos/trânsito, núcleo: Aumente o limite de bytes aleatórios recuperáveis ​​por meio de APIs de bytes aleatórios.  E adicione a opção de obter bytes aleatórios PRNG propagados por fontes aleatórias. Observe que as solicitações de um grande número de bytes aumentarão o uso da memória do Vault de acordo.</li>
+<li>segredos/trânsito: Adicione o parâmetro hash_algorithm nas operações de criptografia/descriptografia para chaves RSA.</li>
+<li>segredos/trânsito: mudança para uso de bibliotecas Trail of Bits para implementação de assinatura PQC em trânsito</li>
+<li>segredos/trânsito: Melhore os erros de importação de chaves não PKCS#8 para exigir claramente o PKCS#8.</li>
+<li>armazenamento/dynamodb: migre o back-end de armazenamento do DynamoDB de aws-sdk-go v1 para aws-sdk-go-v2.</li>
+<li>storage/s3: migre back-end de armazenamento físico S3 e testes de instantâneo automático do AWS SDK v1 para AWS SDK v2.</li>
+<li>sys (empresa): Adicione o endpoint sys/billing/certificates API para recuperar o número de certificados PKI emitidos.</li>
+<li>token: Adicionar registro de depuração para manipulação de token consistente no lado do servidor externo</li>
+<li>trânsito (empresa): Adicione parâmetro de contexto às chaves de dados e ao endpoint de chaves derivadas, para permitir a criptografia de chave derivada dos DEKs.</li>
+<li>trânsito (corporativo): criptografia/descriptografia agora é suportada para chaves gerenciadas para todos
+back-ends de chaves gerenciadas compatíveis.</li>
+<li>ui (empresa): Adicione um widget de lista de verificação de integração ao painel que orienta os novos operadores nas etapas iniciais de configuração do Vault, com acompanhamento do progresso e estado de conclusão em nível de etapa.</li>
+<li>ui (empresa): O item de navegação do registro do agente agora está oculto com base no módulo de licença presente.</li>
+<li>ui (empresa): migre gráficos de gráficos lineares para gráficos de carbono na visão geral de uso do Client e no painel de uso do Vault.</li>
+<li>ui/activity (enterprise): Adicionar texto esclarecedor para explicar que a coluna &quot;Uso inicial&quot; só terá carimbos de data e hora para clients usados ​​inicialmente após a atualização para a versão 1.21</li>
+<li>ui/activity (enterprise): Permite a consulta manual do uso do client se houver um problema ao recuperar o horário de início da licença.</li>
+<li>ui/activity (enterprise): Reduza as solicitações para a exportação de atividades API buscando novos dados apenas quando o painel for carregado inicialmente ou atualizado manualmente.</li>
+<li>ui/activity (enterprise): Suporta filtragem suspensa de meses por carimbo de data/hora ISO ou valor de exibição.</li>
+<li>ui/activity: exibe o total em vez dos novos clients mensais para clusters gerenciados por HCP</li>
+<li>ui/dashboard: Widgets do painel reorganizados para melhorar o layout e a usabilidade. Widgets atualizados para usar componentes de tabela HDS para melhor consistência. Cartão de ações rápidas aprimorado com links usados ​​com frequência junto com ações existentes.</li>
+<li>ui/pki: Adiciona suporte para configurar os parâmetros <code>server_flag</code>, <code>client_flag</code>, <code>code_signing_flag</code> e <code>email_protection_flag</code> para criar/atualizar uma função.</li>
+<li>ui/secrets-sync: Melhore a sincronização de funções estáticas de banco de dados prefixando nomes de funções digitadas com &quot;static-roles/&quot; e vinculando funções sincronizadas ao caminho de montagem correto.</li>
+<li>ui/secrets-sync: Remova legendas vazias e elementos de navegação estrutural dos cabeçalhos das páginas de sincronização do Secrets.</li>
+<li>ui: Adicione a seção &quot;Sobre este mecanismo&quot; ao formulário de montagem do mecanismo de segredos para mecanismos KV, AWS, Azure, GCP e banco de dados.</li>
+<li>ui: Adicione os campos &quot;Caminho de configuração&quot; e &quot;Caminho de metadados de configuração&quot; à página de caminhos secretos do KV v2, mostrando caminhos sem o prefixo /v1/ para uso em políticas, configurações do Vault Agent e outras ferramentas que fazem referência ao caminho lógico.</li>
+<li>ui: Adicione um botão &quot;Enviar feedback&quot; à barra lateral de navegação esquerda e ao menu suspenso do menu de ajuda que abre uma pesquisa de feedback em uma nova guia. Disponível em Comunidade, Empresa e HVD.</li>
+<li>ui: Adicione uma opção de visualização YAML somente leitura à página de detalhes secretos do KV v2, junto com a UI existente e as visualizações JSON.</li>
+<li>ui: Adicione a telemetria do navegador de aceitação de eventos, emitida para Segmentar quando a telemetria da UI estiver habilitada e o usuário tiver consentido. Abrange o assistente de namespace, criação de recursos (mecanismos de segredos, métodos de autenticação e políticas), ações rápidas do painel, widget de mecanismos de segredos e páginas de introdução.</li>
+<li>ui: Adiciona suporte para leitura e recuperação de segredos KV v2 de instantâneos. Adicionada opção de formato de visualização YAML ao ler o instantâneo.</li>
+<li>ui: Adiciona suporte para funções estáticas LDAP autogerenciadas, incluindo a configuração da senha da conta nas páginas de criação e edição e visualização na página de detalhes da função.</li>
+<li>ui: Adicione cobertura de teste para garantir que os snippets de automação permaneçam visíveis ao editar uma política ACL existente</li>
+<li>ui: Adicionado o componente Page::Tabs e migrando todos os usos de Hds::Tabs para ele</li>
+<li>ui: Adiciona uma introdução de integração para entidades que fornece contexto de recursos aos usuários.</li>
+<li>ui: Adiciona uma introdução de integração para Grupos que fornece contexto de recursos aos usuários.</li>
+<li>ui: Adiciona uma introdução de integração para o provedor OIDC que fornece contexto de recursos aos usuários.</li>
+<li>ui: Após cli clicar em Salvar ou Descartar no modal de alterações não salvas, o usuário navegará agora para o link de destino pretendido.</li>
+<li>ui: a identidade do Analytics agora é armazenada em cache e aplicada quando o usuário aceita o banner de consentimento, garantindo que as sessões sejam identificadas corretamente mesmo quando o consentimento é concedido após o carregamento da rota do cluster.</li>
+<li>ui: Transfira <code>@hashicorp/design-system-components</code> de 4.24.1 para 5.2.0 e migre tokens SCSS de navegação lateral obsoletos.</li>
+<li>ui: Aumente <code>dompurify</code> de <code>3.4.6</code> para <code>3.4.13</code>.</li>
+<li>ui: Bump dompurify para 3.4.15 para atender aos avisos SECVULN</li>
+<li>ui: Bump js-yaml de 5.2.1 para 5.4.1</li>
+<li>ui: Bump pnpm.overrides a entrada para <code>tmp</code> de 0.2.6 para 0.2.7.</li>
+<li>ui: Bump pnpm.overrides a entrada para <code>ws</code> de 8.20.1 para 8.21.0.</li>
+<li>ui: Bump shell-quote de 1.8.4 para 1.9.0.</li>
+<li>ui: O cancelamento de uma função LDAP ou edição de biblioteca agora retorna à página de detalhes em vez da lista.</li>
+<li>ui: O widget de destaque do recurso do painel agora percorre vários cartões &quot;Novidades&quot; com posição inicial aleatória e paginação Voltar/Próximo.</li>
+<li>ui: Exibe erros de forma consistente em todo o aplicativo e mostra mensagens API quando disponíveis.</li>
+<li>ui: Habilitar análise de segmento para clusters do Vault autogerenciados em produção</li>
+<li>ui: Expondo o campo RSA Private Key na UI ao gerar credenciais com o mecanismo de segredos do banco de dados snowflake. Anteriormente este campo só era mostrado no cli.</li>
+<li>ui: Aumente a largura do item da lista ao adicionar políticas a grupos ou entidades para exibir nomes mais longos e adicione uma dica de ferramenta para mostrar rótulos completos.</li>
+<li>ui: Componente ExternalLink migrado para links HDS.</li>
+<li>ui: Passa persona no payload do evento e emite 'unknown' quando nenhuma persona está definida.</li>
+<li>ui: refine o provedor de análise de segmento para usar o ID do cluster como instanceId, omita subscriptionId para clusters da comunidade. Adicione rastreamento de eventos e remova propriedades de eventos não utilizadas.</li>
+<li>ui: Remova artefatos não utilizados do Vercel Storybook (<code>vercel.json</code>, <code>metadata.json</code>) que sobraram da remoção do Storybook em 2022</li>
+<li>ui: Renomeie rota de preferências do usuário, componentes e ativos estáticos para preferências para consistência</li>
+<li>ui: Substitua PostHog por Segment como o único provedor de telemetria para clusters HVD e diferencie implantações HVD versus implantações autogerenciadas nas características analíticas do Segment.</li>
+<li>ui: Substitua o componente suspenso herdado pelo menu suspenso HDS no menu suspenso copiar segredo.</li>
+<li>ui: Substitua os componentes suspensos herdados pelo menu suspenso HDS nas páginas do emissor PKI.</li>
+<li>ui: Role até o topo da página ao carregar a etapa 3 do assistente de criação de namespace</li>
+<li>ui: O modal de confirmação de exclusão do mecanismo de segredos agora requer a digitação de <code>delete-engine</code> para confirmar, exibe o nome do mecanismo, a contagem de segredos (apenas mecanismos KV) e uma lista do que será excluído permanentemente. ConfirmModal agora foi atualizado para incluir um tipo opcional para confirmar.</li>
+<li>ui: Defina o tamanho da paginação como 10 para visualização de lista de mensagens personalizadas e alterne a visibilidade do botão &quot;Aplicar filtros&quot; com base na seleção do filtro.</li>
+<li>ui: mostra um aviso quando um usuário está criando uma política sem nenhum recurso no menu desdobrável da política.</li>
+<li>ui: Fornece link para documentação de eventos de telemetria da IU no banner de consentimento de telemetria da IU</li>
+<li>ui: rastreie eventos analíticos quando o usuário altera sua preferência de esquema de cores</li>
+<li>ui: Atualize a política ACL/EGP/RGP, grupos de identidade, aliases de grupo, namespaces e visualizações de lista do mecanismo de segredos.</li>
+<li>ui: Atualize a página de lista de entidades de identidade com novo componente de tabela e painel de detalhes do submenu.</li>
+<li>ui: Atualize o menu suspenso da versão KV para usar componentes HDS.</li>
+<li>ui: Atualize o menu suspenso de preenchimento automático para usar o componente suspenso HDS.</li>
+<li>ui: Atualize cópias e estilos na página de preferências do usuário</li>
+<li>ui: Atualizar cópia na página de mesclagem de entidades para especificar o ID da entidade é a entrada de dados necessária ao mesclar entidades.</li>
+<li>ui: Atualize o design do sidenav e adicione a barra de navegação superior.</li>
+<li>ui: Alinhamento do contêiner de página atualizado e largura máxima para reduzir espaços em branco em grandes viewports</li>
+<li>ui: Atualize o HashiCorp Design System (HDS) para 6.5.0 e projete tokens para 5.1.0.</li>
+<li>ui: O Upgrade Path Analyzer seleciona a versão mais recente disponível por padrão e mostra a mensagem de estado quando o usuário já está atualizado.</li>
+<li>ui: A atualização do Path Analyzer apresenta erros API</li>
+<li>ui: A página Preferências do usuário agora inclui um seletor de personalidade &quot;Sua função&quot; para que os usuários possam se identificar como Desenvolvedor, Engenheiro de plataforma/Administrador do Vault, Analista de segurança ou Outro.</li>
+<li>ui: A página de preferências do usuário não mostra mais a seção Dados e privacidade (telemetria) para clusters gerenciados por HVD, onde a alternância de segmento não é aplicável.</li>
+<li>ui: <code>unsafe-inline</code> não está mais incluído na diretiva <code>style-src</code> CSP.</li>
+<li>ui: adicione validações ao editor visual de políticas do ACL para evitar que ele salve políticas com caminhos ou recursos vazios.</li>
+<li>ui: permite que a barra de navegação lateral seja recolhível</li>
+<li>vários: Substitua o uso de patrickmn/go-cache por jellydator/ttlcache para ter mais controle sobre a goroutine do zelador que lida com a expiração de itens.</li>
+<li>vault/acl_util_ent vault/policy_util_ent vault/logical_system_helpers_ent: Atualizando github.com/hashicorp/sentinel de v0.26.3 para o mais recente para migrar de aws-sdk-go v1 para aws-sdk-go-v2.</li>
+<li>vault/owned_key: migre AWS client de aws-sdk-go v1 para aws-sdk-go-v2.
+CORREÇÕES DE ERROS:</li>
+<li>Proxy/Agente: Corrigido um bug onde os cabeçalhos do método de autenticação se acumulavam no API client compartilhado durante os ciclos de reautenticação.</li>
+<li>Proxy: Corrigido um bug em que o cabeçalho do token do Vault acumulava valores duplicados no WebSocket se reconectava no atualizador de cache secreto estático.</li>
+<li>Recuperação de segredos (empresa): Não redirecione para o nó ativo para solicitações de lista para <code>sys/storage/raft/snapshot-load</code> ou solicitações de leitura/exclusão para <code>sys/storage/raft/snapshot-load/{id}</code>. Se possível, trate essas solicitações no modo de espera de desempenho; caso contrário, encaminhe as solicitações para o nó ativo.</li>
+<li>Recuperação de segredos (empresa): Corrigindo o pânico do Vault em cli ao executar <code>vault recover</code> sem caminho.</li>
+<li>atividade (empresa): sys/internal/counters/activity gera o tipo de montagem correto quando chamado de um namespace não raiz</li>
+<li>agente/gcp: deriva a conta de serviço de <code>GOOGLE_APPLICATION_CREDENTIALS</code> em vez de codificar <code>&quot;default&quot;</code> quando <code>service_account</code> não está configurado explicitamente, corrigindo <code>Error 400: Invalid form of account ID</code> no Cloud Run e GCE com contas de serviço não padrão</li>
+<li>agent/pki-external-ca: Corrige a extração da cadeia CA das respostas do Vault PKI API onde o campo <code>ca_chain</code> estava sempre vazio nos modelos devido ao tratamento incorreto do tipo de respostas da matriz</li>
+<li>agent/pkiexternalca: Corrige a distribuição de tokens para o sistema PKI e o desligamento do servidor de desafio HTTP-01, impedindo a aquisição de certificados e novas tentativas</li>
+<li>agente: corrige o agente do Vault descartando tokens armazenados em cache em erros transitórios do servidor em vez de tentar novamente</li>
+<li>agente: Corrigido um deadlock permanente em <code>AuthHandler.Run</code> quando <code>pki_external_ca</code> está configurado, onde os envios de canal de token poderiam bloquear indefinidamente após a reautenticação, interrompendo silenciosamente toda a renovação de certificado e renderização de modelo.</li>
+<li>api: Considere o cabeçalho HTTP Age ao calcular o tempo de vida restante de um arrendamento, para que os arrendamentos lidos ou renovados por meio de um proxy de cache, como o Vault Agent, sejam renovados antes de expirarem.</li>
+<li>auditoria/arquivo: A lógica que impede a configuração de bits executáveis ​​em dispositivos de auditoria foi aplicada na remoção do selo em vez de apenas na criação de um novo dispositivo de auditoria, causando um erro na remoção do selo se um dispositivo de auditoria existente tivesse permissões de execução.  A lógica agora avisa e limpa os bits exec para evitar erros de desbloqueio.</li>
+<li>auditoria: Corrige uma regressão do CVE-2025-6000 que interrompeu a ativação de dispositivos de auditoria no Windows quando um diretório de plug-in foi configurado.</li>
+<li>auditoria: faz com que a serialização do coletor de auditoria de arquivos e soquetes reconheça o contexto para que solicitações canceladas ou expiradas parem de esperar por gravações de auditoria bloqueadas, reduzindo o acúmulo de goroutines, memória, conexões e descritores de arquivos durante a contenção do coletor de auditoria</li>
+<li>auth/approle (enterprise): Corrigido bug que impedia a execução periódica do Tidy no desempenho secundário</li>
+<li>auth/approle (enterprise): O parâmetro de função <code>alias_metadata</code> agora preenche o campo de metadados personalizados do alias em vez dos metadados do alias.</li>
+<li>auth/approle: Corrige a validação <code>token_bound_cidrs</code> ao usar blocos /128 para função e ID secreto</li>
+<li>auth/aws (enterprise): O parâmetro de função <code>alias_metadata</code> agora preenche o campo de metadados personalizados do alias em vez dos metadados do alias.</li>
+<li>auth/aws: Corrigido alguns casos em que o cache de função não foi usado e, em vez disso, fomos diretamente para o armazenamento.</li>
+<li>auth/aws: corrige bug onde as atualizações de rotação e configuração wif não eram persistidas no armazenamento</li>
+<li>auth/cert (enterprise): O parâmetro de função <code>alias_metadata</code> agora preenche o campo de metadados personalizados do alias em vez dos metadados do alias.</li>
+<li>auth/cert: adiciona suporte para cabeçalhos de certificado x-forward provenientes de AWS ALBs.</li>
+<li>auth/gcp: corrige falhas de cancelamento de contexto intermitente para autenticação Workload Identity Federation (WIF)</li>
+<li>auth/github (empresa): O parâmetro de função <code>alias_metadata</code> agora preenche o campo de metadados personalizados do alias em vez dos metadados do alias.</li>
+<li>auth/jwt: corrige três problemas críticos de OAuth/RAR:authorization_details não sendo registrado na seção de autenticação dos logs de auditoria, lógica obrigatória RAR exigindo incorretamente a existência de perfil e registro e caminho rar_types_metadata_endpoint nos metadados de recursos protegidos OAuth</li>
+<li>auth/jwt: Corrigidos códigos de status HTTP incorretos retornados durante a avaliação da política de teto do agente.</li>
+<li>auth/jwt: valide o JWT <code>typ</code> apenas a partir do cabeçalho JOSE, de forma que declarações de cabeçalho específicas (como <code>typ</code>) que aparecem na carga útil do JWT sejam ignoradas na validação do JWT.</li>
+<li>auth/ldap (enterprise): O parâmetro de função <code>alias_metadata</code> agora preenche o campo de metadados personalizados do alias em vez dos metadados do alias.</li>
+<li>auth/okta (empresa): O parâmetro de função <code>alias_metadata</code> agora preenche o campo de metadados personalizados do alias em vez dos metadados do alias.</li>
+<li>auth/radius (enterprise): O parâmetro de função <code>alias_metadata</code> agora preenche o campo de metadados personalizados do alias em vez dos metadados do alias.</li>
+<li>auth/scep (enterprise): O parâmetro de função <code>alias_metadata</code> agora preenche o campo de metadados personalizados do alias em vez dos metadados do alias.</li>
+<li>auth/spiffe (empresa): Use a cadeia completa de certificados de mesmo nível ao verificar certificados.</li>
+<li>auth/spiffe: resolve um problema ao atualizar uma função com valores sobrepostos de workload_id_pattern que ela continha anteriormente.</li>
+<li>auth/token: correção de bug que ignorava a limpeza do estado do token local em clusters secundários PR após a revogação do JWT</li>
+<li>auth/token: Corrigido um bug onde <code>auth/token/lookup</code> e <code>auth/token/lookup-self</code> retornavam 403 para tokens JWT em um namespace não raiz.</li>
+<li>auth/token: evita que o nó secundário de desempenho grave na lista de bloqueios do OAuth JWT.</li>
+<li>auth/tpm: Corrige implementação quebrada de operações de alias-lookahead e resolve-role.</li>
+<li>auth/tpm: Melhora o bloqueio durante operações de login.  Permissão de retorno negada para renovação de login com função inválida.  Corrija o tratamento inconsistente de casos em endpoints de login.</li>
+<li>auth/tpm: Use sealwrap para CAs em armazenamento.</li>
+<li>auth/userpass (enterprise): O parâmetro de função <code>alias_metadata</code> agora preenche o campo de metadados personalizados do alias em vez dos metadados do alias.</li>
+<li>auth: corrigido pânico ao fornecer número inteiro comolease_id na renovação.</li>
+<li>aws/auth: edite valores de metadados da instância EC2 de mensagens de erro de autenticação da AWS.</li>
+<li>cli/login: Corrige vazamento de identificador em <code>vault login -method=tpm</code> ao usar um dispositivo tpm bruto como /dev/tpm0.</li>
+<li>client/ocsp: Adiciona um período de carência para renovar a entrada em cache para resposta OCSP.</li>
+<li>faturamento de consumo: corrige unidades de faturamento de token de identidade OIDC sendo calculadas incorretamente em ciclos de liberação periódicos. O escalar de cobrança agora aplica o ajuste de duração por token, de modo que o escalar relatado e o detalhamento de atribuição por montagem sejam sempre consistentes.</li>
+<li>faturamento de consumo: Corrigido bug onde unidades de faturamento de certificados PKI, SSH e SSH OTP de nós em espera de desempenho não estavam sendo encaminhadas para nós ativos para armazenamento, fazendo com que eventos de cobrança em nós em espera fossem perdidos.</li>
+<li>Faturamento de consumo: Corrigido bug em que unidades de faturamento de token SPIFFE JWT de nós em espera de desempenho não estavam sendo encaminhadas para nós ativos para armazenamento, fazendo com que eventos de cobrança em nós em espera fossem perdidos.</li>
+<li>faturamento de consumo: Corrigido um bug onde contagens de certificados com duração ajustada de SSH e contagens de OTP cuja representação decimal começava com '4' não podiam ser lidas do armazenamento, fazendo com que <code>sys/billing/overview</code> retornasse um erro 500 com &quot;lz4: número mágico incorreto&quot;. A codificação de armazenamento agora usa strings decimais simples consistentes com outras métricas de faturamento, evitando identificação incorreta como dados compactados em lz4.</li>
+<li>Faturamento de consumo: Corrigido o erro em que as contagens de duração do token OIDC dos nós em espera de desempenho não eram encaminhadas para nós ativos para armazenamento, causando a perda de eventos de cobrança em nós em espera.</li>
+<li>faturamento de consumo: Corrigidos impasses no KMIP e caminhos de cobrança de varredura de montagem, evitando a aquisição de bloqueios aninhados durante a enumeração de montagem e plug-in.</li>
+<li>faturamento de consumo: corrige a contagem de funções dinâmicas e estáticas de LDAP e OpenLDAP no faturamento de casos de uso para usar pontos de extremidade de contagem dedicados (contagem de funções, contagem de funções estáticas) em vez da contagem baseada em LIST, que estava subcontando funções.</li>
+<li>Faturamento de consumo: Corrige um bug onde a desserialização de caracteres de nova linha em contagens recuperadas causa pânico. Agora remove os espaços em branco iniciais e finais das contagens recuperadas.</li>
+<li>core (enterprise): corrige pânico atômico desalinhado no código de replicação em plataformas de 32 bits.</li>
+<li>core (empresa): Evite o reembalamento duplicado do selo e garanta que os secundários do cluster sejam reembalados após uma migração do selo.</li>
+<li>core (enterprise): armazena em buffer o corpo do POST em caminhos binários para permitir a releitura em tentativas de encaminhamento não lógicas. Resolve um problema de emissão de certificados SCEP, EST e CMPv2 com replicação lenta de entidades</li>
+<li>core (enterprise): Corrige um bug que causa o reembalamento desnecessário do selo.</li>
+<li>core (empresa): Corrige uma corrida de dados e possível pânico durante o selo/remoção do selo</li>
+<li>core (empresa): Corrige uma corrida de dados e possível pânico durante o selo/remoção do selo</li>
+<li>core (enterprise): Corrige falha quando o selo HSM é desconectado</li>
+<li>core (enterprise): Corrige o pânico em <code>collectOperatorImportMetrics</code> quando <code>router.Route</code> retorna uma resposta nula sem nenhum erro durante leituras de metadados KVv2 em nós secundários de desempenho. Essa condição ocorre durante a fase de sincronização parcial do fluxo WAL de uma junção inicial.</li>
+<li>core (corporativo): preserva os metadados de empacotamento quando o desempacotamento do Grupo de Controle reproduz uma solicitação aprovada que retorna uma resposta empacotada.</li>
+<li>core (corporativo): atualiza a verificação de estado do token consistente do lado do servidor (SSCT) quando usado em clusters secundários de desempenho. Os códigos de resposta 403 serão preferidos em vez de 412 para solicitações inválidas de token de cluster cruzado para nós ativos secundários.</li>
+<li>core/activitylog (corporativo): Corrija um pânico na coleta de métricas de política ACL do CensusReport, manipulando com segurança políticas ausentes transitórias e dados nulos de caminho/permissão de política enquanto as políticas estão mudando.</li>
+<li>core/activitylog (enterprise): Resolva um problema de estabilidade em que o Vault Enterprise poderia entrar em pânico durante a rolagem da atividade de faturamento no final do mês.</li>
+<li>core/identity (enterprise): corrige o registro excessivo ao atualizar aliases existentes</li>
+<li>core/login: corrige o pânico em solicitações de login malformadas. O Vault agora retorna um erro para cargas de login malformadas em vez de descartar a conexão client (sem perda de dados).</li>
+<li>chaves core/gerenciadas (empresas): permitem números de slot acima de 32 bits em chaves gerenciadas PKCS#11.</li>
+<li>core/owned-keys (enterprise): Corrige um bug que impedia a atualização do campo max_parallel das chaves gerenciadas PKCS#11.</li>
+<li>core/gerenciado-chaves (empresa): Corrige um problema que impedia que os usos das chaves 'mac' e 'generate_random' fossem definidos.</li>
+<li>chaves principais/gerenciadas (empresa): as credenciais client não devem ser exigidas ao usar identidades gerenciadas do Azure em chaves gerenciadas.</li>
+<li>core/metrics: Corrigido um bug onde log_format = &quot;json&quot; não tinha efeito sobre erros de coletor de telemetria de backends statsd e statsite.</li>
+<li>core/mounts: corrigido <code>vault secrets move</code> (e <code>vault auth move</code>) ao colocar incorretamente uma montagem no namespace raiz quando o caminho de destino tem uma barra inicial.</li>
+<li>core/rotation: evite mudar de fuso horário ignorando cron.SpecSchedule</li>
+<li>core/rotationMgr: corrige o roteamento de armazenamento para montagens locais em namespaces para evitar a replicação de metadados e garantir a conformidade com o GDPR.</li>
+<li>core/seal: Corrigido vazamento de goroutine que ocorria quando as funções de criptografia e descriptografia expiravam.</li>
+<li>core/snapshots: Corrigido problema durante operações de restauração de snapshots de item único, onde os bloqueios de snapshots eram verificados antes da autenticação, resultando em algumas solicitações com falha que não eram auditadas.</li>
+<li>core/wrapping: sys/wrapping/wrap agora impõe tokens de encapsulamento no formato uuid, ignorando qualquer formato de encapsulamento solicitado pelo chamador.</li>
+<li>core: Corrige o comando <code>vault operator migrate -start</code> ao migrar para o armazenamento integrado raft.</li>
+<li>core: Corrigido bug onde o thread de segundo plano para limpar a fila de autenticação de resposta MFA é executado em secundários PR e DR.</li>
+<li>core: Corrige falha na detecção de erros durante gravações de armazenamento de chaves totp.</li>
+<li>core: preserva os parâmetros de consulta de URL ao redirecionar solicitações API contendo barras duplicadas para seu caminho canônico. Anteriormente, o redirecionamento eliminava parâmetros como <code>?list=true</code>, alterando potencialmente o resultado da solicitação.</li>
+<li>core: Clusters em espera agora preenchem o campo <code>cluster:</code> quando <code>sys/metrics</code> é chamado.</li>
+<li>core: interpreta todos os novos gerenciadores de rotação rotation_schedules como UTC para evitar o uso inadvertido de tz-local</li>
+<li>core: vault kv put/get agora funciona com tokens OAuth externos.</li>
+<li>cubículo: corrige gravações cubículo para tokens JWT em namespaces não raiz</li>
+<li>banco de dados/mssql: Corrija o requisito &quot;sysadmin&quot; durante a revogação do arrendamento, substituindo o procedimento <code>sp_msloginmappings</code> não documentado por uma consulta granular de metadados. Isso permite que o plugin funcione com <code>VIEW ANY DEFINITION</code> em vez de privilégios completos de <code>sysadmin</code>.</li>
+<li>banco de dados/mssql: corrige a revogação dinâmica de segredo executando instruções personalizadas como um único lote em vez de dividir em ponto e vírgula</li>
+<li>banco de dados/floco de neve: corrige o problema de reversão do WAL para rotação de credenciais raiz do par de chaves.</li>
+<li>banco de dados: evita que a rotação de função estática e o início da conexão sejam interrompidos indefinidamente quando as chamadas do banco de dados são bloqueadas, adicionando tempos limite em torno de UpdateUser e Initialize</li>
+<li>default-auth: Corrige o problema ao especificar &quot;root&quot; explicitamente na UI de autenticação padrão</li>
+<li>default-auth: Corrige o problema com configurações legadas de default-auth que seriam interrompidas como parte da atualização para uma versão mais recente do Vault.</li>
+<li>eventos (empresa): Corrigido um bug onde os eventos paravam de ser encaminhados para secundários de desempenho após o nó ativo ser reiniciado ou ter um evento de mudança (selar/desselar, etc).</li>
+<li>events (enterprise): Corrige eventos perdidos quando vários eventos clients especificam o mesmo namespace e filtros de tipo de evento e um client se desconecta.
+*eventos (empresa): corrige o pânico ao replicar eventos de arrendamento.</li>
+<li>exportar API: Normalize o parâmetro end_time na atividade de exportação API para o final do mês para corresponder ao comportamento indicado na documentação.</li>
+<li>go-plugin: atualize o go-plugin para corrigir um bug onde os descritores de arquivos poderiam vazar ao gerar plug-ins externos</li>
+<li>http: pule a análise do limite JSON no ouvinte do cluster
+*identity/entity-alias (enterprise): rejeita a criação de alias quando um <code>mount_accessor</code> explícito nomeia um perfil do OAuth Resource Server cujo emissor difere do <code>issuer</code> fornecido. Esse alias foi previamente armazenado sem reclamação e depois vinculado ao emissor nomeado, em vez do perfil apontado pelo acessador. Os aliases já armazenados com essa contradição continuam funcionando e não são revalidados, mas o reenvio de um para <code>identity/entity-alias</code> agora é recusado; atualize-o através do <code>identity/entity-alias/id/{id}</code>, que não é afetado.</li>
+<li>identidade/entidade: Corrigido um problema em que os aliases de entidade do <code>from_entity</code> não eram excluídos corretamente durante a fusão de entidades.</li>
+<li>identidade/scim (empresa): corrige as respostas do grupo para que o esquema de extensão 2.1 seja retornado de acordo com a versão do esquema padrão do client ou o esquema solicitado explicitamente.</li>
+<li>identidade/scim (empresa): Corrige o cabeçalho de resposta SCIM <code>meta.location</code> e <code>Location</code> retornando um endereço de cluster interno em vez do endereço usado pelo client. Os URLs de localização agora são derivados do cabeçalho <code>Host</code> da solicitação recebida, garantindo valores corretos quando o Vault é acessado por meio de um balanceador de carga ou proxy reverso, como o HVD.</li>
+<li>identidade: corrige entradas duplicadas de member_entity_ids em grupos externos quando um token de login JWT/OIDC carrega entradas repetidas de nome de grupo na declaração de grupos.
+*identidade: correção do problema em que o Vault pode consumir mais memória do que o pretendido sob carga pesada de autenticação.
+*identidade: Corrigido um problema em que a fusão de entidades por meio de um cluster secundário do Performance Replication deixava a entidade de origem como um fantasma no cluster primário.</li>
+<li>identidade: Corrigida falha na criação de alias de entidade com &quot;o namespace do acessador de montagem não corresponde ao namespace da solicitação&quot; ao usar um acessador de montagem sintético em um contexto de namespace</li>
+<li>identidade: normalize os caminhos dos nomes de grupos e entidades para letras minúsculas antes da avaliação da ACL para evitar o desvio da política de negação por meio de variação de maiúsculas e minúsculas</li>
+<li>identidade: Repare a integridade de aliases de entidade duplicados e/ou pendentes.</li>
+<li>identidade: corrigido um problema raro, mas possível, de corrida de dados com identidades.</li>
+<li>identidade: lida com a criação/atualização de um alias sem external_id ou emissor</li>
+<li>jwt/oauth-resource-server: as verificações de capacidade do token agora suportam JWTs OAuth e retornam permissões com base no acesso permitido do token.</li>
+<li>kmip (empresa): Corrige um bug que impede que a CA legada funcione em um ouvinte nomeado.</li>
+<li>kmip (empresa): Corrige um bug que causaria pânico nas operações Criar Par de Chaves que não especificam atributos para a chave privada ou pública.</li>
+<li>Autenticação ldap (empresa): corrige a rotação de senha raiz para o Active Directory implementando a codificação UTF-16LE e o tratamento específico do esquema. Adiciona novo campo de configuração 'schema' (o padrão é 'openldap' para compatibilidade com versões anteriores).</li>
+<li>registro: Corrigido um problema em que a configuração do <code>log_requests_level</code> não era respeitada em uma recarga do SIGHUP quando definida como &quot;desligada&quot; ou removida do arquivo de configuração.</li>
+<li>oauth-resource-server (enterprise): Corrige o problema em que a aplicação de RAR era ignorada quando a declaração <code>iss</code> do token apresentava diferenças cosméticas (por exemplo, maiúsculas e minúsculas diferentes ou barra final) em comparação com o emissor armazenado no perfil do servidor de recursos.</li>
+<li>oauth-resource-server (enterprise): Corrigido problema em que <code>optional_authorization_details</code> era ignorado incorretamente para fluxos de trabalho delegados (OBO) quando o sujeito não tinha registro de agente, fazendo com que o RAR não fosse obrigatório nessas solicitações.</li>
+<li>oauth-resource-server (enterprise): a autorização do OAuth Resource Server agora trata uma matriz <code>authorization_details</code> vazia como uma declaração ausente quando os detalhes da autorização são opcionais. Anteriormente, os tokens contendo uma matriz vazia eram rejeitados com <code>RAR_NO_MATCH</code> em vez de continuar através da autorização normal de identidade e política.</li>
+<li>oauth-resource-server (corporativo): corrige detalhes de autorização <code>vault:path_access</code> negando solicitações permitidas com <code>RAR_NO_MATCH</code> em namespaces não raiz e tratando curingas <code>*</code> e <code>+</code> como caracteres literais. Os caminhos agora são correspondidos como caminhos de política ACL no namespace do perfil do servidor de recursos OAuth que validou o token, inclusive quando o token é usado em um namespace filho.</li>
+<li>plugins (empresa): Corrigido bug onde solicitações para plugins externos que modificam o armazenamento não estavam preenchendo o cabeçalho de resposta do X-Vault-Index.</li>
+<li>plugins/database/hana: Corrigido um risco de injeção de SQL no caminho de revogação DeleteUser padrão, citando com segurança nomes de usuários como identificadores SQL antes das instruções ALTER USER e DROP USER.</li>
+<li>plugins/database/redshift: Corrigido um risco de injeção de SQL no caminho de revogação DeleteUser padrão, citando com segurança nomes de usuários como literais de string SQL ao invocar terminaloop(...), evitando a manipulação da estrutura de instruções.</li>
+<li>plugins: corrige problema com o comando <code>vault plugin reload -mounts</code> quando executado no namespace raiz</li>
+<li>plugins: Corrige falha na verificação de assinatura do plugin com chave pgp expirada ao registrar um plugin.</li>
+<li>plugins: Corrige a regressão no plugin sdk onde plugins externos podem entrar em pânico ao fazer gravações/exclusões de armazenamento.</li>
+<li>plugins: Ler um plugin somente com versão sem especificar <code>-version</code> agora o seleciona automaticamente quando existe apenas uma versão ou retorna um erro listando as versões disponíveis, em vez de um 404 silencioso.</li>
+<li>proxy/cache (corporativo): Corrigido um bug no cache secreto estático onde as solicitações <code>GET</code> com <code>?list=true</code> eram armazenadas em cache incorretamente e servidas obsoletas.</li>
+<li>cotas: o Vault agora protege plug-ins com operações ResolveRole contra pânico
+na criação de cotas.</li>
+<li>replicação (empresarial): permite que os operadores gerenciem configurações automatizadas de snapshots em um nó secundário de DR usando um token de operação de DR.</li>
+<li>replicação (empresarial): corrige pânico raro devido a corrida ao habilitar um secundário com armazenamento Consul.</li>
+<li>rotação: Corrigido um bug onde um secundário de desempenho entraria em pânico se uma gravação fosse feita em uma montagem local</li>
+<li>sdk/ldaputil: corrige mensagens de erro malformadas que incorporavam o espaço reservado literal <code>{{err}}</code> e um marcador <code>%!(EXTRA ...)</code> e agrupa o erro subjacente para que <code>errors.Is</code>/<code>errors.As</code> funcione.</li>
+<li>sdk/rotação: Chamadas subsequentes não permitirão mais que os campos <code>rotation_period</code> e <code>rotation_schedule</code> sejam configurados simultaneamente. O SDK agora esvazia explicitamente o campo oposto para garantir a exclusão mútua.</li>
+<li>sdk/testcluster: Edite o valor do token raiz das mensagens de log em nível de rastreamento no auxiliar de cluster de teste Docker.</li>
+<li>sdk: Pequenas correções de bugs relacionadas à limpeza do contêiner de teste docker e construção de imagens.</li>
+<li>sincronização secreta (empresa): corrige o pânico na associação de conjunto API ao usar o Vault Proxy com CIDRs vinculados a token. O pânico ocorreu devido à falta de informações de conexão durante a validação do CIDR.</li>
+<li>sincronização secreta (empresa): pânico corrigido devido à desreferência nula do ponteiro ao reconciliar associações. Adicionadas verificações de proteção para impedir o acesso a referências nulas, tornando o tratamento de associações mais robusto.</li>
+<li>secret-sync (enterprise): corrige a persistência da política de replicação do GCP Secret Manager nas reinicializações do Vault.</li>
+<li>secret-sync (enterprise): corrige a condição de corrida em secretsSetRemoveHandler serializando o acesso à transação MemDB.</li>
+<li>secret-sync (enterprise): Tratamento aprimorado de erros de não sincronização, tratando casos em que o destino não existe mais como bem-sucedido.</li>
+<li>segredo/pki: corrige a condição de corrida de finalização do pedido ACME, em que solicitações simultâneas podem emitir certificados duas vezes e órfãos do rastreamento com chave de pedido</li>
+<li>secret/pki: evita que a renomeação de chave aceite um nome já mantido por uma chave diferente.</li>
+<li>secrets (pki): Permite a emissão de certificados sem o uso da chave server_flag dos protocolos SCEP, EST e CMPV2.</li>
+<li>secrets-sync (enterprise): Corrigido um bug em que a exclusão da versão mais recente do segredo KV-V2 fazia com que o segredo externo associado fosse totalmente excluído. O trabalho de sincronização agora implementa um mecanismo de fallback de versão para localizar e sincronizar a versão ativa mais alta disponível, garantindo a continuidade e evitando a exclusão não intencional do recurso secreto externo.</li>
+<li>secrets-sync (enterprise): Corrige <code>LIST /v1/sys/sync/associations</code> retornando intermitentemente zero associações/segredos encaminhando a solicitação para o nó ativo em vez de permitir que ela seja atendida localmente por um standby de desempenho ou desempenho secundário.</li>
+<li>secrets-sync (enterprise): corrige o tratamento de PATCH de destino para normalização WIF Identity_token_ttl e decodificação GCP service_account_email.</li>
+<li>secrets-sync (enterprise): corrige destinos configurados com <code>allowed_ipv4_addresses</code> ou <code>allowed_ipv6_addresses</code> que falham com <code>INTERNAL_VAULT_ERROR</code> após uma mudança de liderança, até que a configuração de destino seja reaplicada.</li>
+<li>secrets-sync (enterprise): Corrige o problema em que os segredos não eram sincronizados corretamente após alterações na configuração do destino.</li>
+<li>secrets-sync (enterprise): Corrige o problema em que a exclusão do armazenamento de sincronização poderia ser tentada quando a sincronização estivesse desativada.</li>
+<li>secrets-sync (enterprise): corrigido o mapeamento de código de resposta de erro incorreto para validações de criptografia controlada pelo cliente do Secrets Sync do GCP, que eram retornados como 500 Internal Server Error em vez de 400 Bad Request.</li>
+<li>secrets-sync: corrige destinos do GCP Secret Manager que perdem sua chave KMS por região na reinicialização do Vault.</li>
+<li>secrets-sync: corrige o campo Tags personalizadas na visualização Detalhes para exibir chaves com valor vazio</li>
+<li>secrets-sync: secrets-sync APIs retornam códigos de erro do lado client apropriados quando a solicitação é inválida.</li>
+<li>segredos/aws: correção da reutilização da conexão HTTP STS após a migração do AWS SDK v2</li>
+<li>secrets/azure: Garanta a instalação adequada do plug-in de segredos empresariais do Azure.</li>
+<li>segredos/banco de dados (empresa): Corrige a limpeza de subprocessos e recursos do plug-in de banco de dados quando a inicialização da conexão com o banco de dados falha.</li>
+<li>secrets/database/mssql: Cancela o registro de configurações TLS obsoletas quando as configurações TLS da conexão MySQL mudam ou a conexão é fechada, evitando o acúmulo de conjuntos de certificados retidos.</li>
+<li>segredos/banco de dados: corrige currículo WAL para funções estáticas rsa_private_key; uma rotação interrompida descartaria o par de chaves em andamento em vez de avançá-lo.</li>
+<li>segredos/banco de dados: corrige erro de credenciais ausentes para tipos de banco de dados sem suporte autogerenciado, sugerindo incorretamente a opção autogerenciada.</li>
+<li>segredos/banco de dados: Sanitize o DisplayName controlado pelo chamador antes de ser usado em nomes de usuário gerados para evitar injeção de SQL por meio de modelos de nome de usuário. Adiciona um aviso de configuração quando um username_template faz referência a DisplayName sem uma função truncada.</li>
+<li>secrets/kmip (enterprise): endereça um ponteiro nulo no manipulador de invalidação para objetos gerenciados.</li>
+<li>secrets/ldap: habilita a verificação de licença adequada no alias do plugin 'openldap'. Isso habilita recursos corporativos ao configurar montagens com o alias 'openldap'.</li>
+<li>secrets/ldap (enterprise): A rotação manual de função estática redefine corretamente o carimbo de data/hora <code>TTL</code> e <code>next_vault_rotation</code> e ajusta sua cadência de rotação automatizada de acordo</li>
+<li>secrets/nomad: corrija o esgotamento da conexão sob alta simultaneidade introduzindo um HTTP client compartilhado e em pool com um limite de conexão por host. Anteriormente, uma nova conexão TCP era aberta para cada solicitação de credencial, fazendo com que o Nomad retornasse erros HTTP 429 “muitas conexões simultâneas” quando mais de 100 concessões eram geradas simultaneamente.</li>
+<li>secrets/pki (enterprise): aborda problemas de invalidação de cache com CMPv2 em nós de espera de desempenho.</li>
+<li>secrets/pki (enterprise): Resolva problemas usando SCEP em nós de espera de desempenho que falham devido a problemas de invalidação de configuração junto com erros de gravação no armazenamento</li>
+<li>secrets/pki (enterprise): Corrige o registro nonce do SCEP em dados de auditoria.</li>
+<li>secrets/pki (enterprise): corrige erros de resumo relacionados ao SCEP quando as solicitações continham strings de octetos compostos</li>
+<li>secrets/pki (enterprise): Corrige o pânico na análise do campo sentinela CMPv2 quando as mensagens de solicitação de certificado estão vazias.</li>
+<li>secrets/pki (enterprise): corrige a CRL unificada que não está sendo reconstruída após a transferência em segundo plano copiar certificados revogados localmente para o armazenamento unificado.</li>
+<li>secrets/pki (enterprise): Inclui CA raiz na cadeia para terminais CIEPS quando raiz é o emissor direto, a menos que <code>remove_roots_from_chain</code> seja verdadeiro.</li>
+<li>secrets/pki (enterprise): modifique o endpoint SCEP GetCACaps para refletir dinamicamente a criptografia configurada e os algoritmos de resumo.</li>
+<li>secrets/pki: corrige a emissão do certificado PKI not_after time para respeitar o TTL máximo.</li>
+<li>secrets/pki: Remova o valor inválido da lista suportada de algoritmos ACME.</li>
+<li>secrets/pki: Retorna erro ao emitir/assinar certificados cujo NotAfter é anterior a NotBefore ou cujo período de validade não está contido nas CA's.</li>
+<li>secrets/pki: O parâmetro max_path_length do endpoint root/sign-intermediate agora é restrito pelo max_path_length da CA de assinatura, se definido.</li>
+<li>secrets/pki: O endpoint root/sign-intermediate não deve falhar quando for fornecido um CSR com uma extensão de restrição básica contendo isCa definida como true</li>
+<li>secrets/pki: Avisa se o campo País nas funções e na geração de CAs não é compatível com ISO 3166</li>
+<li>secrets/pki: permite nomes DNS estilo glob em alt_names.</li>
+<li>segredos/trânsito (empresa): Adicione suporte de chave gerenciada ao sinal CSR e defina pontos finais da cadeia de certificados.</li>
+<li>segredos/trânsito (empresa): Aborde o pânico ao usar chaves gerenciadas pelo Azure para operações de criptografia e descriptografia.</li>
+<li>segredos/trânsito (empresa): correção de bugs que impedem o uso de chaves ML-DSA e SLH-DSA após a leitura da política do armazenamento.</li>
+<li>segredos/trânsito: Adicione suporte de chave gerenciada ao endpoint de reformulação do Transit.</li>
+<li>segredos/trânsito: corrige o pânico do ponteiro nulo ao restaurar dados de backup malformados.</li>
+<li>segredos/trânsito: corrige a nova assinatura de CSR para preservar sinalizadores críticos de extensão e evitar saída ASN.1 malformada quando nomes alternativos de assunto e extensões extras estiverem presentes</li>
+<li>serviceregistration/consul: Corrigido um problema em que o Vault cancelava permanentemente o registro do catálogo de serviços Consul quando um sinal SIGHUP/recarregamento era enviado e a configuração usava Consul como back-end de armazenamento sem uma sub-rotina <code>service_registration</code> explícita.</li>
+<li>armazenamento/jangada: rejeitar valores <code>performance_multiplier</code> menores ou iguais a zero</li>
+<li>tpm cli: corrige erros ao usar um -tpm-device-path explícito que não é um soquete com os comandos <code>vault tpm</code> e <code>vault login -method=tpm</code>.</li>
+<li>ui (empresa): Corrige o KV v2 que não exibe segredos em namespaces.</li>
+<li>ui (empresa): corrige as instruções da página de destino do Secrets Sync que limitavam incorretamente os mecanismos de segredos suportados ao KV v2</li>
+<li>ui (empresa): corrige o formulário de login para que a entrada seja renderizada corretamente quando o token for o método de login preferido para um namespace.</li>
+<li>ui (empresa): corrige o travamento do painel no carregamento inicial devido ao armazenamento nulo no checklistStateManager</li>
+<li>ui/pki: corrige a análise do certificado da extensão <code>key_usage</code> para que os detalhes reflitam com precisão os valores do certificado.</li>
+<li>ui/pki: Corrige a criação e atualização de uma função para que <code>basic_constraints_valid_for_non_ca</code> seja configurado corretamente.</li>
+<li>ui/secrets/pki: Corrige falha no carregamento da página da lista de emissores quando a contagem de emissores excede 10</li>
+<li>ui/transit: corrige o estado selecionado no menu suspenso da versão da chave ao editar uma chave de trânsito.</li>
+<li>ui: Adicione validação de campo de nome aos formulários de criação e edição de funções LDAP.</li>
+<li>ui: Manipula corretamente os valores de string (&quot;true&quot;/&quot;false&quot;) para <code>tls_disable</code> ao exibir o status TLS no widget Configuração de Cluster.</li>
+<li>ui: Correção do erro 403 na página de configuração do método de autenticação para políticas que concedem leitura em sys/auth*, mas não em sys/auth/*.</li>
+<li>ui: Corrige falha na geração de token de operação de DR com um erro 403, enviando o token raiz primário como o cabeçalho X-Vault-Token.</li>
+<li>ui: Corrige falha na solicitação da lista de metadados KV v2 para políticas sem uma barra final no caminho.</li>
+<li>ui: Corrigido o método de autenticação Kubernetes que não salvava <code>token_reviewer_jwt</code> — a chave de esquema OpenAPI errada (<code>KubernetesConfigureRequest</code>) foi usada em vez de <code>KubernetesConfigureAuthRequest</code>, fazendo com que o campo JWT fosse omitido do formulário e da carga útil API ao salvar.</li>
+<li>ui: Corrige a navegação de função hierárquica LDAP na UI</li>
+<li>ui: Corrige políticas de teto de registro do agente que não são exibidas devido ao nome de propriedade incorreto</li>
+<li>ui: corrige a borda clipping nas tabelas de widgets do painel aplicando um estilo oculto de estouro.</li>
+<li>ui: Corrige a página de entidades para mostrar uma mensagem de sucesso após a edição bem-sucedida de uma entidade.</li>
+<li>ui: Corrige bug de redirecionamento aberto na rota do provedor OIDC.</li>
+<li>ui: Corrige trechos de automação de criação de políticas que não são atualizados ao alternar do editor visual para o editor de código</li>
+<li>ui: Corrige o submenu do gerador de política que rejeita salvamentos quando nenhum recurso é selecionado para uma regra.</li>
+<li>ui: Corrige a regressão em que a solicitação de configuração de cobrança de contagem client omitiu o cabeçalho do namespace raiz, causando 404s em Monitoramento &gt; Contagem Client quando visualizado de um namespace filho</li>
+<li>ui: Corrige a paginação da tabela de segredos ao alternar tamanhos de página.</li>
+<li>ui: Corrige segredos para redirecionamento de mecanismos de segredos para URLs marcados.</li>
+<li>ui: Corrige a página de detalhes da função estática LDAP autogerenciada que mostra uma senha em branco após a rotação manual das credenciais.</li>
+<li>ui: Corrige a ligação da contagem total de segredos na página de visão geral da sincronização de segredos para corresponder à chave de resposta API.</li>
+<li>ui: Corrigido um problema em que a ativação de um mecanismo de segredos KV de um modo de espera de desempenho ou desempenho secundário exibia um erro mesmo que a montagem tivesse sido criada com êxito. A UI agora espera que a solicitação seja encaminhada e a montagem fique disponível antes de carregar o novo mecanismo.</li>
+<li>ui: Foi corrigida a persistência da identidade analítica durante o logout, chamando reset no provedor de segmento.</li>
+<li>ui: Corrigida a lista de mensagens personalizadas para exibir o tempo de expiração em emblemas de mensagens inativas.</li>
+<li>ui: Corrigido o bloco de código de edição da política para sincronizar com a entrada da política do usuário.</li>
+<li>ui: Corrigidos problemas de animação de navegação na barra lateral</li>
+<li>ui: Corrige PKI gerando root, portanto Inválido após controlar corretamente as entradas de expiração do certificado.</li>
+<li>ui: Corrige o formulário de login para que o parâmetro de consulta <code>?with=&lt;path&gt;</code> exiba corretamente apenas a montagem especificada quando várias montagens do mesmo tipo de autenticação são configuradas com <code>listing_visibility=&quot;unauth&quot;</code></li>
+<li>ui: Oculte o menu Gerenciar nas páginas de detalhes da função LDAP e da biblioteca quando o token não tiver ações permitidas e mostre as credenciais de rotação somente quando o token puder atualizar o caminho da função de rotação.</li>
+<li>ui: Limpar as chaves localStorage do segmento quando o consentimento analítico for anulado para que os dados rastreados nunca sejam retidos após o cancelamento do usuário</li>
+<li>ui: relata o nome do plano empresarial do serviço de versão em vez de inferir do LicenseId</li>
+<li>ui: Resolve a oscilação na página de login quando uma barra final é adicionada ao namespace no campo.</li>
+<li>ui: Resolveu-se uma regressão que impedia que usuários com permissões de criação e atualização em segredos do KV v1 abrissem a visualização de edição. A UI agora reconhece corretamente esses recursos e permite a edição sem exigir acesso total de leitura.</li>
+<li>ui: Restaura colunas redimensionáveis ​​para tabelas de segredos e namespaces.</li>
+<li>ui: Reverte o tipo de campo do formulário de configuração do método de autenticação do certificado CA Kubernetes para o seletor de arquivo</li>
+<li>ui: Atualize a geração de token de operação de DR para aceitar um token raiz primário para autenticação.</li>
+<li>ui: Atualize a validação KV max_version para proibir valores negativos.</li>
+<li>ui: Atualizar tabela de check-in de contas LDAP para exibir bibliotecas LDAP hierárquicas</li>
+<li>ui: Atualize a contagem da biblioteca LDAP para refletir o número total de nós em vez do número de diretórios</li>
+<li>ui: avisa na página Criar função do LDAP quando o token não consegue ler a configuração do mecanismo, oculta Criar função quando o token não consegue criar funções e mantém a senha armazenada quando deixada vazia na página Editar função.</li>
+<li>ui: adicione a propriedade totalItems para corrigir a paginação da lista filtrada mostrando contagem total incorreta de páginas</li>
+<li>ui: corrige a renderização do botão de token de renovação para renovação negada.</li>
+<li>ui: corrige banner falso &quot;Sem acesso&quot; ao navegar para a IU do Vault com <code>?namespace=root</code> no URL</li>
+<li>ui: evita a criação de uma política com um nome somente com espaços em branco e elimina os espaços em branco iniciais/finais dos nomes das políticas.</li>
+<li>ui: remova a entrada desnecessária do formulário 'tipo de credencial' ao gerar segredos da AWS</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/hashicorp/vault/releases/tag/v2.2.0" target="_blank" rel="noopener"> Lista de alterações · Original no GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Fonte · Revisado </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/hashicorp/vault" target="_blank" rel="noopener">hashicorp/vault<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Lista de alterações</dt> <dd><a href="https://github.com/hashicorp/vault/releases/tag/v2.2.0" target="_blank" rel="noopener">Original no GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Fonte</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/vault/2.2.1/"> <span class="k">← Próximo</span> <span class="t">v2.2.1</span> </a> <a href="/releases/vault/2.1.2/"> <span class="k">Anterior →</span> <span class="t">v2.1.2</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Fonte</div> <ul class="rail-list"> <li> <a href="https://github.com/hashicorp/vault/releases/tag/v2.2.0" target="_blank" rel="noopener"> <span>Original no GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/hashicorp/vault" target="_blank" rel="noopener"> <span>hashicorp/vault</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/vault/vault_v2.2.0/" hreflang="zh-Hans"> <span>Tradução chinesa</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Histórico de versões</summary> <ul class="rail-list"> <li> <a href="/releases/vault/2.2.2/"> <span class="v">v2.2.2</span> <span class="d">26-11-12</span> </a> </li><li> <a href="/releases/vault/2.2.1/"> <span class="v">v2.2.1</span> <span class="d">26-10-22</span> </a> </li><li> <a href="/releases/vault/2.2.0/" aria-current="true"> <span class="v">v2.2.0</span> <span class="d">26-10-15</span> </a> </li><li> <a href="/releases/vault/2.1.2/"> <span class="v">v2.1.2</span> <span class="d">26-10-07</span> </a> </li><li> <a href="/releases/vault/2.1.1/"> <span class="v">v2.1.1</span> <span class="d">26-09-16</span> </a> </li><li> <a href="/releases/vault/2.1.0/"> <span class="v">v2.1.0</span> <span class="d">26-09-01</span> </a> </li><li> <a href="/releases/vault/2.0.4/"> <span class="v">v2.0.4</span> <span class="d">26-08-04</span> </a> </li><li> <a href="/releases/vault/2.0.3/"> <span class="v">v2.0.3</span> <span class="d">26-06-17</span> </a> </li> </ul> <a href="/pt/releases/vault/" class="mono rail-all"> Ver tudo 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/pt/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Inteligência de lançamento de código aberto, publicada diariamente.</p> </div> <div class="footer-col"> <h3>Acompanhar</h3> <ul> <li><a href="/pt/releases/">Versões</a></li> <li><a href="/pt/projects/">Projetos</a></li> <li><a href="/pt/releases.xml">Feed RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arquivo</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Arquivo chinês</a></li>   </ul> </div> <div class="footer-col"> <h3>Sobre</h3> <ul> <li><a href="/privacy/">Política de Privacidade</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes pertencem aos seus projetos upstream.</span> <a href="/privacy/">Política de Privacidade</a> <span>Site estático · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Buscar versões"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Pesquise lançamentos, projetos, versões…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

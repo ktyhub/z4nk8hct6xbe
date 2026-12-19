@@ -1,0 +1,212 @@
+<!DOCTYPE html><html lang="pt-BR" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.20.0 Performance — STAGS NextStack</title><meta name="description" content="A remoção do período de consulta de segmentos particionados por hash requer o uso de partições explícitas e armazenamento"><meta name="keywords" content="release notes de código aberto, rastreador de lançamento, agregador changelog, alterações significativas, rastreador de descontinuação, lançamentos Kafka, lançamentos Spring Boot, lançamentos Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/pt/releases/druid/0.20.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/pt/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.20.0 Performance — STAGS NextStack"><meta property="og:description" content="A remoção do período de consulta de segmentos particionados por hash requer o uso de partições explícitas e armazenamento"><meta property="og:url" content="https://www.stags.cn/pt/releases/druid/0.20.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"pt-BR","description":"STAGS indexa notas de versão de projetos de infraestrutura e IA – mudanças incompatíveis, descontinuações e migrações – em um feed único em inglês.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/pt/releases/druid/0.20.0/#article","headline":"druid 0.20.0 Performance","datePublished":"2020-10-17","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Ir para o conteúdo</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/pt/" class="brand" aria-label="STAGS NextStack — Inteligência de versões open source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/pt/projects/">Projetos</a><a href="/pt/releases/">Versões</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/pt/projects/" class="navmenu-item">Projetos</a><a href="/pt/releases/" class="navmenu-item">Versões</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Buscar versões"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Buscar</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Idioma"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">PT</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Idioma"> <p class="langmenu-head">Idioma</p> <a class="langmenu-item" href="/pt/releases/druid/0.20.0/" hreflang="pt-BR" lang="pt-BR" aria-current="true" data-on="true"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.20.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/pt/">Início</a> <span class="sep">/</span> <a href="/pt/projects/">Projetos</a> <span class="sep">/</span> <a href="/pt/releases/druid/">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.20.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/pt/releases/druid/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Esta página é traduzida automaticamente. O texto original em inglês é a referência.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>1945 palavras · 9 minutos de leitura</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Minor</span> <span><span class="k">Publicado</span>17 de out. de 2020</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/pt/releases/druid/0.20.0/">Copiar link</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">ANÁLISE DE STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Veredicto de atualização</h2> <span class="verdict-level level-upgrade">Atualização recomendada</span> </div>  <div class="verdict-row"> <span class="verdict-k">Quem deveria se importar</span> <span class="verdict-tags"> <span class="tag">Qualquer pessoa que execute consultas intensivas de filtro/agregação deve atualizar apenas para taxa de transferência</span><span class="tag">Se você está cansado de ajustar a contagem de fragmentos ou precisa de observabilidade compactada</span><span class="tag">Se você precisar de paginação, fusão de consultas ou pesquisas mais rápidas de substring</span><span class="tag">Para mín/máx/QUALQUER</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">Nota de risco</span> <span>A remoção do período de consulta de segmentos particionados por hash requer o uso de partições explícitas e armazenamento</span> </div> <div class="verdict-row verdict-evidence"> <span class="verdict-k">Evidência</span> <span class="verdict-links"> <a href="https://github.com/apache/druid/pull/10388" target="_blank" rel="noopener">Evidência 1<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/apache/druid/pull/10401" target="_blank" rel="noopener">Evidência 2<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/apache/druid/pull/10432" target="_blank" rel="noopener">Evidência 3<span class="ext" aria-hidden="true">↗</span></a> </span> </div>  </section>    <section data-strength="strong" class="prose analysis-body"><h1>druida druida-0.20.0</h1>
+<p>Apache Druid 0.20.0 contém cerca de 160 novos recursos, correções de bugs, melhorias de desempenho, melhorias de documentação e cobertura de teste adicional de 36 colaboradores. Consulte a <a href="https://github.com/apache/druid/compare/0.19.0...0.20.0">lista completa de alterações</a> e <a href="https://github.com/apache/druid/milestone/40">tudo marcado para o marco</a> para obter mais detalhes.</p>
+<h1><a name="20-new-features" href="#20-new-features">#</a> Novos recursos</h1>
+<h2><a name="20-ingestion" href="#20-ingestion">#</a> Ingestão</h2>
+<h3><a name="20-combining-input-source" href="#20-combining-input-source">#</a> Combinando InputSource</h3>
+<p>Uma nova combinação de InputSource foi adicionada, permitindo ao usuário combinar diversas fontes de entrada durante a ingestão. Consulte https://druid.apache.org/docs/0.20.0/ingestion/native-batch.html#combining-input-source para obter mais detalhes.
+https://github.com/apache/druid/pull/10387</p>
+<h3><a name="20-auto-num-shards" href="#20-auto-num-shards">#</a> Determina automaticamente numShards para particionamento de hash de ingestão paralela</h3>
+<p>Quando o particionamento hash é usado na ingestão paralela em lote, não é mais necessário especificar <code>numShards</code> na especificação da partição. O Druid agora pode determinar automaticamente vários fragmentos verificando os dados em uma nova fase de ingestão que determina as cardinalidades da chave de particionamento.
+https://github.com/apache/druid/pull/10419</p>
+<h3><a name="20-split-hint-max-files" href="#20-split-hint-max-files">#</a> Limites de contagem de arquivos de subtarefa para ingestão paralela em lote</h3>
+<p>O <code>splitHintSpec</code> baseado em tamanho agora oferece suporte a um novo parâmetro <code>maxNumFiles</code>, que limita quantos arquivos podem ser atribuídos a subtarefas individuais na ingestão paralela em lote.
+O <code>splitHintSpec</code> baseado em segmento usado para reingerir dados de segmentos Druidas existentes também possui um novo parâmetro <code>maxNumSegments</code> que funciona de forma semelhante.
+Consulte https://druid.apache.org/docs/0.20.0/ingestion/native-batch.html#split-hint-spec para obter mais detalhes.
+https://github.com/apache/druid/pull/10243</p>
+<h3><a name="20-task-slot-metrics" href="#20-task-slot-metrics">#</a> Métricas de uso de slots de tarefas</h3>
+<p>Novas métricas de uso de slots de tarefas foram adicionadas. Consulte as entradas para as métricas <code>taskSlot</code> em https://druid.apache.org/docs/0.20.0/operations/metrics.html#indexing-service para obter mais detalhes.
+https://github.com/apache/druid/pull/10379</p>
+<h2><a name="20-compaction" href="#20-compaction">#</a> Compactação</h2>
+<h3><a name="20-auto-compaction-partition" href="#20-auto-compaction-partition">#</a> Suporte para todos os esquemas de particionamento para compactação automática</h3>
+<p>Uma especificação de particionamento agora pode ser definida para compactação automática, permitindo aos usuários reparticionar seus dados no momento da compactação. Consulte a documentação da nova propriedade <code>partitionsSpec</code> na compactação <code>tuningConfig</code> para mais detalhes:
+https://druid.apache.org/docs/0.20.0/configuration/index.html#compaction-tuningconfig
+https://github.com/apache/druid/pull/10307</p>
+<h3><a name="20-autocompaction-status-api" href="#20-autocompaction-status-api">#</a> Status de compactação automática API</h3>
+<p>Foi adicionado um novo coordenador API que mostra o status da compactação automática para uma fonte de dados. O novo API mostra se a compactação automática está habilitada para uma fonte de dados e um resumo do progresso da compactação.
+O console da web também foi atualizado para mostrar estas informações:
+https://user-images.githubusercontent.com/177816/94326243-9d07e780-ff57-11ea-9f80-256fa08580f0.png
+Consulte https://druid.apache.org/docs/latest/operations/api-reference.html#compaction-status para obter detalhes sobre o novo API e https://druid.apache.org/docs/latest/operations/metrics.html#coordination para obter informações sobre novas métricas de compactação relacionadas.
+https://github.com/apache/druid/pull/10371
+https://github.com/apache/druid/pull/10438</p>
+<h2><a name="20-querying" href="#20-querying">#</a> Consultando</h2>
+<h3><a name="20-hash-segment-pruning" href="#20-hash-segment-pruning">#</a> Consultar remoção de segmento com particionamento de hash</h3>
+<p>Druid agora oferece suporte à remoção de segmentos em tempo de consulta (excluindo determinados segmentos como candidatos de leitura para uma consulta) para segmentos particionados por hash. Essa otimização se aplica quando todos os <code>partitionDimensions</code> especificados na especificação da partição hash durante o tempo de ingestão estão presentes no conjunto de filtros de uma consulta e os filtros na consulta filtram valores discretos do <code>partitionDimensions</code> (por exemplo, filtros seletores). A remoção de segmentos com particionamento de hash não é suportada com filtros não discretos, como filtros vinculados.
+Para usuários existentes com segmentos existentes, você precisará reingerir esses segmentos para aproveitar esse novo recurso, pois a remoção do segmento exige que um <code>partitionFunction</code> seja armazenado junto com os segmentos, o que não existe em segmentos criados por versões mais antigas do Druid. Não é necessário especificar <code>partitionFunction</code> explicitamente, pois o padrão é a mesma função de partição usada nas versões anteriores do Druid.
+Observe que os segmentos criados com um valor padrão <code>partitionDimensions</code> (partição por todas as dimensões + a coluna de tempo) não podem ser removidos desta maneira; os segmentos precisam ser criados com um <code>partitionDimensions</code> explícito.
+https://github.com/apache/druid/pull/9810
+https://github.com/apache/druid/pull/10288</p>
+<h3><a name="20-vectorization" href="#20-vectorization">#</a> Vetorização</h3>
+<p>Para habilitar recursos de vetorização, defina a propriedade <code>druid.query.default.context.vectorizeVirtualColumns</code> como <code>true</code> ou defina a propriedade <code>vectorize</code> no contexto de consulta. Consulte https://druid.apache.org/docs/0.20.0/querying/query-context.html#vectorization-parameters para obter mais informações.</p>
+<h4><a name="20-vectorized-virtual-columns" href="#20-vectorized-virtual-columns">#</a> Suporte de vetorização para colunas virtuais de expressão</h4>
+<p>Colunas virtuais de expressão agora têm suporte para vetorização (dependendo das expressões usadas), o que resulta em uma melhoria de desempenho de 3 a 5x em alguns casos.
+Consulte https://druid.apache.org/docs/0.20.0/misc/math-expr.html#vectorization-support para obter detalhes sobre as expressões específicas que suportam vetorização.
+https://github.com/apache/druid/pull/10388
+https://github.com/apache/druid/pull/10401
+https://github.com/apache/druid/pull/10432</p>
+<h4><a name="20-vectorized-aggs" href="#20-vectorized-aggs">#</a> Mais suporte de vetorização para agregadores</h4>
+<p>O suporte de vetorização foi adicionado para vários tipos de agregação: agregadores numéricos mínimo/máximo, agregadores de variação, agregadores ANY e agregadores da extensão <code>druid-histogram</code>.
+https://github.com/apache/druid/pull/10260 - mín/máx numérico
+https://github.com/apache/druid/pull/10304 - histograma
+https://github.com/apache/druid/pull/10338 - QUALQUER
+https://github.com/apache/druid/pull/10390 - variação
+Observamos uma melhoria de desempenho de cerca de 1,3x a 1,8x em alguns casos com a vetorização habilitada para o agregador mínimo, máximo e QUALQUER, e cerca de 1,04x a 1,07x com o agregador de histograma.</p>
+<h3><a name="20-groupby-offset" href="#20-groupby-offset">#</a> Parâmetro <code>offset</code> para consultas GroupBy e Scan</h3>
+<p>Agora é possível definir um parâmetro <code>offset</code> para consultas GroupBy e Scan, que diz ao Druid para pular um número de linhas ao retornar resultados. Consulte https://druid.apache.org/docs/0.20.0/querying/limitspec.html e https://druid.apache.org/docs/0.20.0/querying/scan-query.html para obter detalhes.
+https://github.com/apache/druid/pull/10235
+https://github.com/apache/druid/pull/10233</p>
+<h3><a name="20-sql-offset" href="#20-sql-offset">#</a> Cláusula <code>OFFSET</code> para consultas SQL</h3>
+<p>Consultas Druid SQL agora suportam uma cláusula <code>OFFSET</code>. Consulte https://druid.apache.org/docs/0.20.0/querying/sql.html#offset para obter detalhes.
+https://github.com/apache/druid/pull/10279</p>
+<h3><a name="20-sql-contains" href="#20-sql-contains">#</a> Operadores de pesquisa de substring</h3>
+<p>Druid adicionou novos operadores de pesquisa de substring em sua linguagem de expressão e para consultas SQL.
+Consulte a documentação para funções de string <code>CONTAINS_STRING</code> e <code>ICONTAINS_STRING</code> para Druid SQL (https://druid.apache.org/docs/0.20.0/querying/sql.html#string-functions) e documentação para <code>contains_string</code> e <code>icontains_string</code> para a linguagem de expressão Druid (https://druid.apache.org/docs/0.20.0/misc/math-expr.html#string-functions).
+Observamos uma melhoria de desempenho de cerca de 2,5x em alguns casos usando essas funções em vez de <code>STRPOS</code>.
+https://github.com/apache/druid/pull/10350</p>
+<h3><a name="20-sql-union-all" href="#20-sql-union-all">#</a> Operador UNION ALL para consultas SQL</h3>
+<p>Consultas Druid SQL agora suportam o operador <code>UNION ALL</code>, que funde os resultados de múltiplas consultas. Consulte https://druid.apache.org/docs/0.20.0/querying/sql.html#union-all para obter detalhes sobre quais formas de consulta são suportadas por este operador.
+https://github.com/apache/druid/pull/10324</p>
+<h3><a name="20-cluster-wide-default-query-context" href="#20-cluster-wide-default-query-context">#</a> Configurações de contexto de consulta padrão para todo o cluster</h3>
+<p>Agora é possível configurar propriedades de contexto de consulta padrão em todo o cluster incluindo uma configuração no formato <code>druid.query.override.default.context.*</code>, com <code>*</code> substituído pelo nome da propriedade.
+https://github.com/apache/druid/pull/10208</p>
+<h2><a name="20-other" href="#20-other">#</a> Outros recursos</h2>
+<h3><a name="20-improved-retention-rules-ui" href="#20-improved-retention-rules-ui">#</a> Interface de regras de retenção aprimorada</h3>
+<p>A IU das regras de retenção no console da web foi aprimorada. Agora ele fornece sugestões e validação básica no menu suspenso do período, mostra as regras padrão do cluster e torna a edição das regras padrão mais acessível.
+https://github.com/apache/druid/pull/10226</p>
+<h3><a name="20-redis-extension" href="#20-redis-extension">#</a> Melhorias na extensão de cache Redis</h3>
+<p>A extensão de cache Redis agora suporta Cluster Redis, selecionando qual banco de dados será usado, conectando-se a servidores protegidos por senha e configurações de estilo de período para as propriedades <code>expiration</code> e <code>timeout</code>.
+https://github.com/apache/druid/pull/10240</p>
+<h3><a name="20-disable-server-version" href="#20-disable-server-version">#</a> Desativa o envio da versão do servidor nos cabeçalhos de resposta</h3>
+<p>Agora é possível desabilitar o envio de informações de versão do servidor nos cabeçalhos de resposta do Druid.
+Isto é controlado por uma nova propriedade <code>druid.server.http.sendServerVersion</code>, cujo padrão é <code>true</code>.
+https://github.com/apache/druid/pull/9832</p>
+<h3><a name="20-byte-units" href="#20-byte-units">#</a> Especifique propriedades de configuração baseadas em bytes com unidades</h3>
+<p>Druid agora oferece suporte a unidades para especificar propriedades de configuração baseadas em bytes, por exemplo:</p>
+<pre><code>druid.server.maxSize=300g
+</code></pre>
+<p>equivalente a</p>
+<pre><code>druid.server.maxSize=300000000000
+
+</code></pre>
+<p>Consulte https://druid.apache.org/docs/0.20.0/configuration/human-readable-byte.html para obter mais detalhes.
+https://github.com/apache/druid/pull/10203</p>
+<h1><a name="20-bugs" href="#20-bugs">#</a> Correções de bugs</h1>
+<h2><a name="20-query-correctness" href="#20-query-correctness">#</a> Corrige problema de correção de consulta quando o histórico não tem cronograma de segmento</h2>
+<p>Druid 0.20.0 corrige um problema de correção de consulta quando um corretor emite uma consulta esperando que um histórico tenha determinados segmentos para uma fonte de dados, mas o histórico quando consultado não possui realmente nenhum segmento para essa fonte de dados (por exemplo, todos eles foram descarregados antes do histórico processar a consulta). Antes de 0.20.0, a consulta retornava com sucesso, mas sem os resultados dos segmentos que faltavam da maneira descrita anteriormente. No 0.20.0, as consultas agora falharão em tais situações.
+https://github.com/apache/druid/pull/10199</p>
+<h2><a name="20-result-caching" href="#20-result-caching">#</a> Corrigido problema que impedia o preenchimento do cache em nível de resultado</h2>
+<p>Druid 0.20.0 corrige um problema introduzido em 0.19.0 (https://github.com/apache/druid/issues/10337) que pode impedir que caches de consulta sejam preenchidos quando o cache em nível de resultado está habilitado.
+https://github.com/apache/druid/pull/10341</p>
+<h2><a name="20-variance-comparator" href="#20-variance-comparator">#</a> Correção para ordenação do agregador de variância</h2>
+<p>O agregador de variância usava anteriormente um comparador incorreto que comparava usando uma variável <code>count</code> interna do agregador em vez da variância.
+https://github.com/apache/druid/pull/10340</p>
+<h2><a name="20-limitspec-cache" href="#20-limitspec-cache">#</a> Corrige cache incorreto para consultas groupBy com especificações de limite</h2>
+<p>Druid 0.20.0 corrige problemas com consultas groupBy e cache, onde o limitSpec da consulta não era considerado na chave de cache, levando a resultados potencialmente incorretos se consultas idênticas, exceto o limitSpec, fossem emitidas.
+https://github.com/apache/druid/pull/10093</p>
+<h2><a name="20-string-last-rollup" href="#20-string-last-rollup">#</a> Correção para <code>stringFirst</code> e <code>stringLast</code> com rollup ativado</h2>
+<p>https://github.com/apache/druid/issues/7243 foi resolvido, os agregadores <code>stringFirst</code> e <code>stringLast</code> não causam mais exceção quando usados durante a ingestão com rollup habilitado.
+https://github.com/apache/druid/pull/10332</p>
+<h1><a name="20-upgrading-from-previous" href="#20-upgrading-from-previous">#</a> Atualizando para Druid 0.20.0</h1>
+<p>Esteja ciente das seguintes considerações ao atualizar de 0.19.0 para 0.20.0. Se você estiver atualizando de uma versão anterior à 0.19.0, consulte os release notes das versões intermediárias relevantes.</p>
+<h2><a name="20-default-max-size" href="#20-default-max-size">#</a> Padrão <code>maxSize</code></h2>
+<p><code>druid.server.maxSize</code> agora terá como padrão a soma dos valores <code>maxSize</code> definidos no <code>druid.segmentCache.locations</code>. O usuário ainda pode fornecer um valor personalizado para <code>druid.server.maxSize</code> que terá precedência sobre o valor padrão.
+https://github.com/apache/druid/pull/10255</p>
+<h2><a name="20-id-name-change" href="#20-id-name-change">#</a> Compactação e eliminação de alterações no ID da tarefa</h2>
+<p>As tarefas de compactação e eliminação emitidas pelo coordenador agora terão seus IDs de tarefa prefixados por <code>coordinator-issued</code>, enquanto as tarefas de eliminação emitidas pelo usuário serão prefixadas por <code>api-issued</code>.
+https://github.com/apache/druid/pull/10278</p>
+<h2><a name="20-new-size-limit-split" href="#20-new-size-limit-split">#</a> Novos limites de tamanho para especificações de dicas de divisão de ingestão paralela</h2>
+<p>O <code>splitHintSpec</code> baseado em tamanho e segmento para ingestão de lote paralelo agora aplica um limite de arquivo/segmento padrão de 1.000 por subtarefa, controlado pelo <code>maxNumFiles</code> e <code>maxNumSegments</code> respectivamente.
+https://github.com/apache/druid/pull/10243</p>
+<h2><a name="20-new-agg-methods" href="#20-new-agg-methods">#</a> Novos métodos <code>PostAggregator</code> e <code>AggregatorFactory</code></h2>
+<p>Os usuários que desenvolveram uma extensão com implementações customizadas <code>PostAggregator</code> ou <code>AggregatorFactory</code> precisarão atualizar suas extensões, pois essas duas interfaces possuem novos métodos definidos em 0.20.0.
+<code>PostAggregator</code> agora possui um novo método:</p>
+<pre><code>  ValueType getType();
+</code></pre>
+<p>Para suportar informações de tipo em <code>PostAggregator</code>, <code>AggregatorFactory</code> também possui 2 novos métodos:</p>
+<pre><code>  public abstract ValueType getType();
+
+  public abstract ValueType getFinalizedType();
+</code></pre>
+<p>Consulte https://github.com/apache/druid/pull/9638 para obter mais detalhes sobre as alterações da interface.</p>
+<h2><a name="20-new-expr-methods" href="#20-new-expr-methods">#</a> Novos métodos relacionados ao <code>Expr</code></h2>
+<p>Os usuários que desenvolveram uma extensão com implementações personalizadas do <code>Expr</code> precisarão atualizar suas extensões, pois o <code>Expr</code> e as interfaces relacionadas foram alteradas no 0.20.0. Consulte o PR abaixo para obter detalhes:
+https://github.com/apache/druid/pull/10401</p>
+<h2><a name="20-sequence-time" href="#20-sequence-time">#</a> Métrica <code>query/cpu/time</code> mais precisa</h2>
+<p>No 0.20.0, a precisão da métrica <code>query/cpu/time</code> foi melhorada. Anteriormente, ele não considerava determinadas partes do trabalho durante o processamento da consulta, descritas com mais detalhes no PR a seguir:
+https://github.com/apache/druid/pull/10377</p>
+<h2><a name="20-audit-log-cols" href="#20-audit-log-cols">#</a> Novas colunas de métricas do serviço de log de auditoria</h2>
+<p>Se você estiver usando o log de auditoria, esteja ciente de que novas colunas foram adicionadas à métrica do serviço de log de auditoria (<code>comment</code>, <code>remote_address</code> e <code>created_date</code>). Também foi adicionada uma coluna <code>payload</code> opcional, que pode ser habilitada configurando <code>druid.audit.manager.includePayloadAsDimensionInMetric</code> como <code>true</code>.
+https://github.com/apache/druid/pull/10373</p>
+<h2><a name="20-request-log-sql-context" href="#20-request-log-sql-context">#</a> <code>sqlQueryContext</code> em logs de solicitação</h2>
+<p>Se você estiver usando o log de solicitação de consulta, os eventos de log de solicitação incluirão agora o <code>sqlQueryContext</code> para consultas SQL.
+https://github.com/apache/druid/pull/10368</p>
+<h2><a name="20-last-compaction-state" href="#20-last-compaction-state">#</a> Estado adicional por segmento no armazenamento de metadados</h2>
+<p>Segmentos particionados por hash criados pelo Druida 0.20.0 agora terão dados <code>partitionFunction</code> adicionais no armazenamento de metadados.
+Além disso, as tarefas de compactação agora armazenarão informações adicionais por segmento no armazenamento de metadados, usado para rastrear o histórico de compactação.
+https://github.com/apache/druid/pull/10288
+https://github.com/apache/druid/pull/10413</p>
+<h1><a name="20-known-issues" href="#20-known-issues">#</a> Problemas conhecidos</h1>
+<h2><a name="20-location-strat" href="#20-location-strat">#</a> Falha na injeção do <code>druid.segmentCache.locationSelectorStrategy</code></h2>
+<p>A especificação de um valor para <code>druid.segmentCache.locationSelectorStrategy</code> evita que os serviços sejam iniciados devido a um erro de injeção. Consulte https://github.com/apache/druid/issues/10348 para obter mais detalhes.</p>
+<h2><a name="20-timed-shutoff" href="#20-timed-shutoff">#</a> Vazamento de recursos no amostrador de dados do console da web</h2>
+<p>Quando ocorre um tempo limite durante a amostragem de dados no console da web, os recursos internos criados para leitura da fonte de entrada não são fechados corretamente. Consulte https://github.com/apache/druid/pull/10467 para obter mais informações.</p>
+<h1><a name="20-credits" href="#20-credits">#</a> Créditos</h1>
+<h2>Obrigado a todos que contribuíram para este lançamento!
+@a2l007
+@abhishekagarwal87
+@abhishekrb19
+@ArvinZheng
+@belugabehr
+@capistrant
+@ccaominh
+@clintrópolis
+@ triturador de código
+@dylwylie
+@fermelone
+@FrankChen021
+@gianm
+@himanshug
+@jihoonson
+@jon-wei
+@josephglanville
+@joykent99
+@kroeders
+@lightghli
+@lkm
+@mans2singh
+@maytasm
+@medb
+@mghosh4
+@nishantmonu51
+@pan3793
+@richardstartin
+@sthetland
+@suneet-s
+@tarunparackal
+@tdt17
+@tourvi
+@vogievetsky
+@wjhypo
+@xiangqiao123
+@xvrl</h2></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.20.0" target="_blank" rel="noopener"> Lista de alterações · Original no GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Fonte · Revisado </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Lista de alterações</dt> <dd><a href="https://github.com/apache/druid/releases/tag/0.20.0" target="_blank" rel="noopener">Original no GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Evidência</dt> <dd> <a href="https://github.com/apache/druid/pull/10388" target="_blank" rel="noopener">Evidência 1<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/apache/druid/pull/10401" target="_blank" rel="noopener">Evidência 2<span class="ext" aria-hidden="true">↗</span></a><a href="https://github.com/apache/druid/pull/10432" target="_blank" rel="noopener">Evidência 3<span class="ext" aria-hidden="true">↗</span></a> </dd> </div> <div> <dt>Fonte</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/0.20.1/"> <span class="k">← Próximo</span> <span class="t">0.20.1</span> </a> <a href="/releases/druid/0.19.0/"> <span class="k">Anterior →</span> <span class="t">0.19.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Fonte</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.20.0" target="_blank" rel="noopener"> <span>Original no GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/druid/druid_druid-0.20.0/" hreflang="zh-Hans"> <span>Tradução chinesa</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d" aria-hidden="true">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Histórico de versões</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0/"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0/"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0/"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0/"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1/"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0/"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0/"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0/"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/pt/releases/druid/" class="mono rail-all"> Ver tudo 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/pt/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Inteligência de lançamento de código aberto, publicada diariamente.</p> </div> <div class="footer-col"> <h3>Acompanhar</h3> <ul> <li><a href="/pt/releases/">Versões</a></li> <li><a href="/pt/projects/">Projetos</a></li> <li><a href="/pt/releases.xml">Feed RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arquivo</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Arquivo chinês</a></li>   </ul> </div> <div class="footer-col"> <h3>Sobre</h3> <ul> <li><a href="/privacy/">Política de Privacidade</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes pertencem aos seus projetos upstream.</span> <a href="/privacy/">Política de Privacidade</a> <span>Site estático · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Buscar versões"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Pesquise lançamentos, projetos, versões…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

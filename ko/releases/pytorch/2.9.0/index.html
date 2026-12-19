@@ -1,0 +1,344 @@
+<!DOCTYPE html><html lang="ko" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>pytorch v2.9.0 Release review — STAGS NextStack</title><meta name="description" content="一句话判断：pytorch v2.9.0 是行为变更，升级前要逐项核对说明。[事实] 发布页列出的条目为：改进了不支持的填充配置的错误消息；修复 Inductor 内存规划中无支持的 symint 和内存泄漏；修复了一些构建失败并支持 Windows 上的一些 BLAS 调用。"><meta name="keywords" content="오픈 소스 release note, 릴리스 추적기, changelog 수집기, 주요 변경 사항, 지원 중단 추적기, Kafka 릴리스, Spring Boot 릴리스, Kubernetes 릴리스"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/ko/releases/pytorch/2.9.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/ko/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="pytorch v2.9.0 Release review — STAGS NextStack"><meta property="og:description" content="一句话判断：pytorch v2.9.0 是行为变更，升级前要逐项核对说明。[事实] 发布页列出的条目为：改进了不支持的填充配置的错误消息；修复 Inductor 内存规划中无支持的 symint 和内存泄漏；修复了一些构建失败并支持 Windows 上的一些 BLAS 调用。"><meta property="og:url" content="https://www.stags.cn/ko/releases/pytorch/2.9.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="ko_KR"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"ko","description":"STAGS는 인프라 및 AI 프로젝트의 release note(변경 사항, 지원 중단 및 마이그레이션)를 하나의 영어 우선 피드로 색인화합니다.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/ko/releases/pytorch/2.9.0/#article","headline":"pytorch v2.9.0 Release review","datePublished":"2025-10-15","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/pytorch/pytorch"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">콘텐츠로 건너뛰기</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/ko/" class="brand" aria-label="STAGS NextStack — 오픈 소스 릴리스 인텔리전스"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/ko/projects/">프로젝트</a><a href="/ko/releases/">릴리스</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/ko/projects/" class="navmenu-item">프로젝트</a><a href="/ko/releases/" class="navmenu-item">릴리스</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="릴리스 검색"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">검색</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="언어"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">한</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="언어"> <p class="langmenu-head">언어</p> <a class="langmenu-item" href="/ko/releases/pytorch/2.9.0/" hreflang="ko" lang="ko" aria-current="true" data-on="true"> <span class="langmenu-label">한국어</span> <span class="langmenu-code">한</span> </a><a class="langmenu-item" href="/zh/release_note/pytorch/pytorch_v2.9.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/ko/">홈</a> <span class="sep">/</span> <a href="/ko/projects/">프로젝트</a> <span class="sep">/</span> <a href="/ko/releases/pytorch/">pytorch</a> </nav> <h1 class="detail-title"> <span class="p">pytorch</span> v2.9.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/ko/releases/pytorch/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">이 페이지는 기계 번역되었습니다. 내용은 영어 원문을 확인해 주세요.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">업스트림</span> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>6296 단어 · 16 분 읽음</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">미성년자</span> <span><span class="k">게시일</span>2025년 10월 15일</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/ko/releases/pytorch/2.9.0/">링크 복사</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">변경 아키텍처</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：pytorch v2.9.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">pytorch v2.9.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">User-facing </text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--accent)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Minimum s</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Python &lt; 3.</text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Python 3.10 mi</text>
+<text x="340.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#162310</text>
+<rect x="368.8" y="54" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--accent)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.cat</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">generic Runtim</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">ValueError / I</text>
+<text x="527.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#158249</text>
+<rect x="555.6" y="54" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--accent)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">MPS macOS</text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">Supports pre-M</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">Requires MacOS</text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159733, #159912</text>
+<rect x="742.4" y="54" width="174.8" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="899.2" cy="70" r="5" fill="var(--accent)"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.uti</text>
+<text x="756.4" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">DLPack &lt; 1.</text>
+<text x="901.2" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="756.4" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">DLPack 1.0 API</text>
+<text x="901.2" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#145000</text>
+<rect x="929.2" y="54" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Release n</text>
+<text x="943.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Export flows</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="202" r="5" fill="var(--accent)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ONNX expo</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">legacy TorchSc</text>
+<text x="387.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">torch.export.e</text>
+<text x="387.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159646, #162726</text>
+<rect x="415.5" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="429.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">torch.com</text>
+<text x="429.5" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fixed error/re</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">arbitrary togg</text>
+<rect x="649.0" y="186" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="852.5" cy="202" r="5" fill="var(--live)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Custom op</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">input-sharing </text>
+<text x="854.5" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">silently incor</text>
+<text x="854.5" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#163227</text>
+<rect x="882.5" y="186" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Deploymen</text>
+<text x="896.5" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Stable li</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no stable ABI </text>
+<text x="340.8" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">stable libtorc</text>
+<rect x="368.8" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="334" r="5" fill="var(--live)"/>
+<text x="382.8" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Symmetric</text>
+<text x="382.8" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">absent</text>
+<text x="527.6" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">symmetric memo</text>
+<rect x="555.6" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="334" r="5" fill="var(--live)"/>
+<text x="569.6" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">FlexAtten</text>
+<text x="569.6" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no Intel GPU s</text>
+<text x="714.4" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">enabled on Int</text>
+<rect x="742.4" y="318" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="899.2" cy="334" r="5" fill="var(--live)"/>
+<text x="756.4" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Flash dec</text>
+<text x="756.4" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no FlexAttenti</text>
+<text x="901.2" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="756.4" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">flash decoding</text>
+<rect x="929.2" y="318" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Custom op</text>
+<text x="943.2" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Dependencies</text>
+<rect x="182.0" y="450" width="221.5" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="385.5" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">DLPack de</text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pre-1.0 DLPack</text>
+<text x="387.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">DLPack 1.0</text>
+<text x="387.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#145000</text>
+<rect x="415.5" y="450" width="221.5" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--live)"/>
+<text x="429.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Wheel var</text>
+<text x="429.5" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">limited wheel </text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="429.5" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">ROCm, XPU, CUD</text>
+<rect x="649.0" y="450" width="221.5" height="96" rx="7" fill="var(--amber-wash)" stroke="var(--amber)" stroke-width="1.6"/>
+<circle cx="852.5" cy="466" r="5" fill="var(--amber)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">macOS met</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">pre-MacOS-14 s</text>
+<text x="854.5" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--amber)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--amber)">MacOS-14+ meta</text>
+<text x="854.5" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#159733, #159912</text>
+<rect x="882.5" y="450" width="221.5" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="896.5" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">ARM platf</text>
+<text x="896.5" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Feature-rich 2.9 upgrade for accelerators and export flows, but gated by Python 3.10+, macOS 14+, and stricter custom-op/DLPack semantics.</text>
+</svg></div> <figcaption>STAGS Research가 그린 것</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>파이토치 v2.9.0</h1>
+<h1>파이토치 2.9.0 Release Note</h1>
+<ul>
+<li><a href="#highlights">하이라이트</a></li>
+<li>[이전 버전과 호환되지 않는 변경 사항](#backwards-in Compatible-changes)</li>
+<li>[지원 중단](#지원 중단)</li>
+<li><a href="#new-features">새로운 기능</a></li>
+<li><a href="#improvements">개선 사항</a></li>
+<li><a href="#bug-fixes">버그 수정</a></li>
+<li><a href="#%ED%8D%BC%ED%8F%AC%EB%A8%BC%EC%8A%A4">퍼포먼스</a></li>
+<li><a href="#documentation">문서</a></li>
+<li><a href="#developers">개발자</a></li>
+<li><a href="#%EB%B3%B4%EC%95%88">보안</a></li>
+</ul>
+<h1>하이라이트</h1>
+<p>&lt;테이블&gt;</p>
+  <tr>
+   <td><strong>불안정(API-불안정)</strong></td>
+  </tr>
+  <tr>
+   <td>타사 C++/CUDA 확장을 위한 안정적인 libtorch ABI 업데이트</td>
+  </tr>
+  <tr>
+   <td>다중 GPU 커널을 쉽게 프로그래밍할 수 있는 대칭 메모리</td>
+  </tr>
+  <tr>
+   <td>torch.compile에서 오류를 임의로 전환하거나 그래프 중단 시 재개하는 기능</td>
+  </tr>
+  <tr>
+   <td>ROCm, XPU 및 CUDA 13을 포함하도록 확장된 휠 변형 지원</td>
+  </tr>
+  <tr>
+   <td>Intel GPU에서 FlexAttention 활성화</td>
+  </tr>
+  <tr>
+   <td>X86 CPU의 FlexAttention을 기반으로 한 플래시 디코딩 최적화</td>
+  </tr>
+  <tr>
+   <td>ARM 플랫폼 개선 및 최적화</td>
+  </tr>
+  <tr>
+   <td>지원되는 모든 CUDA 버전에서 Linux aarch64 바이너리 휠 빌드 활성화</td>
+  </tr>
+</table>
+이러한 강조된 기능에 대한 자세한 내용은 [출시 블로그 게시물](https://pytorch.org/blog/pytorch-2-9/)을 참조하세요. 다음은 이번 릴리스의 전체 release note입니다.
+# 이전 버전과 호환되지 않는 변경 사항
+## 최소 지원 Python 버전은 이제 3.10입니다(#162310).
+PyTorch 2.9.0에 필요한 Python의 최소 버전은 3.10입니다. 또한 이번 릴리스에서는 3.14 및 3.14t를 미리 보기로 사용할 수 있습니다.
+## 사용자 지정 연산자의 출력이 입력과 저장 공간을 공유하는 경우 정의되지 않은 동작
+이는 PyTorch 사용자 정의 연산자(`torch.library` 또는 `TORCH_LIBRARY` API를 사용하여 등록된)의 출력이 입력 텐서와 저장 공간을 공유하는 텐서를 반환할 수 없다는 점을 상기시켜줍니다. 이 조건을 위반하면 정의되지 않은 동작이 발생합니다. 때로는 결과가 정확할 수도 있고 때로는 쓰레기가 될 수도 있습니다.
+[#163227](https://github.com/pytorch/pytorch/pull/163227) 이후, 이전에 `torch.compile`에서 올바른 결과를 반환했던 이 조건을 위반한 사용자 지정 연산자는 이제 `torch.compile`에서 자동으로 잘못된 결과를 반환할 수 있습니다. 이는 정의되지 않은 동작의 동작을 변경하기 때문에 이를 버그로 간주하지 않지만 이 섹션에서는 "잠재적으로 예상치 못한 동작 변경"으로 문서화하고 있습니다.
+이는 [`torch.library.opcheck`](https://docs.pytorch.org/docs/stable/library.html#testing-custom-ops)가 확인한 조건 중 하나이며 [The Custom Operators Manual](https://docs.google.com/document/d/1_W62p8WJOQQUzPsJYa7s701JXt0qf2OfLub2sbkHOaU/edit?tab=t.0#bookmark=id.4c0um7xkba6e)에 언급되어 있습니다.
+### 자세한 내용
+PyTorch 사용자 정의 연산자의 출력은 입력 텐서와 저장 공간을 공유하는 텐서를 반환할 수 없습니다.
+예를 들어 다음 두 사용자 정의 연산자는 유효한 사용자 정의 연산자가 아닙니다.
+```py
+@torch.library.custom_op("mylib::foo", mutates_args=())
+def foo(x: torch.Tensor) -> torch.Tensor:
+    # the result of `foo` must not directly be an input to foo.
+    return x
+<p>@torch.library.custom_op(&quot;mylib::bar&quot;, mutates_args=())
+def bar(x: torch.Tensor) -&gt; torch.Tensor:
+# the result of bar must not be a view of an input of bar
+return x.view(-1)</p>
+<pre><code>가장 쉬운 해결 방법은 출력에 추가 `.clone()`를 추가하는 것입니다.
+```py
+@torch.library.custom_op(&quot;mylib::foo&quot;, mutates_args=())
+def foo(x: torch.Tensor) -&gt; torch.Tensor:
+    return x.clone()
+
+@torch.library.custom_op(&quot;mylib::bar&quot;, mutates_args=())
+def bar(x: torch.Tensor) -&gt; torch.Tensor:
+    return x.view(-1).clone()
+</code></pre>
+<p>이러한 상황에 빠지는 일반적인 방법은 사용자가 다음 예와 같이 때때로 입력을 그 자리에서 변경하고 때로는 새 Tensor를 반환하는 사용자 정의 연산자를 생성하려는 것입니다.</p>
+<pre><code class="language-py">@torch.library.custom_op(&quot;mylib::baz&quot;, mutates_args=[&quot;x&quot;])
+def baz(x: torch.Tensor) -&gt; torch.Tensor:
+    if inplace:
+        x.sin_()
+        return x
+    else:
+        return x.sin()
+</code></pre>
+<p>이 역동성은 지원되지 않으며 정의되지 않은 동작으로 이어집니다. 해결 방법은 사용자 정의 연산자를 두 개의 사용자 정의 연산자로 분할하는 것입니다. 하나는 항상 입력을 그 자리에서 변경하고 다른 하나는 항상 새 Tensor를 반환합니다.</p>
+<pre><code class="language-py">@torch.library.custom_op(&quot;mylib::baz_outplace&quot;, mutates_args=())
+def baz_outplace(x: torch.Tensor) -&gt; torch.Tensor:
+    return x.sin()
+
+@torch.library.custom_op(&quot;mylib::baz_inplace&quot;, mutates_args=[&quot;x&quot;])
+def baz_inplace(x: torch.Tensor) -&gt; torch.Tensor:
+    x.sin_()
+
+def baz(x):
+    if inplace:
+        baz_inplace(x)
+        return x
+    else:
+        return baz_outplace(x)
+</code></pre>
+<h2>MacOS-14+의 메탈 커널을 빌드하고 MacOS-14 이전 특정 로직을 모두 제거합니다. 앞으로는 MacOS-14+가 필요합니다. (#159733, #159912)</h2>
+<p>PyTorch MPS는 MacOS-14 이상에서만 지원됩니다. MacOS Ventura에서 MPS를 사용해야 하는 경우 Python-3.9 이상으로 업데이트하지 마세요.</p>
+<h2>DLPack 1.0로 업그레이드(#145000)</h2>
+<p>이 업그레이드는 DLPack 릴리스와 동일한 BC 주요 변경 사항을 수행합니다. <code>torch.utils.dlpack</code>의 개체는 <code>DLDeviceType</code>와 같은 이러한 변경 사항을 반영하도록 업데이트되었습니다.
+정확한 변경 사항과 코드 업데이트 방법에 대한 자세한 내용은 PR을 참조하세요.</p>
+<h2><code>torch.cat</code>에서 적절한 오류 발생(#158249)</h2>
+<p><code>torch.cat</code>는 이제 적절한 경우 일반 <code>RuntimeError</code> 대신 <code>ValueError</code>, <code>IndexError</code> 또는 <code>TypeError</code>를 발생시킵니다. 코드에서 이러한 오류를 포착한 경우 업데이트하여 새로운 오류 유형을 포착할 수 있습니다.</p>
+<h2>ONNX 내보내기의 경우 기본값은 <code>dynamo=True</code>입니다(#159646, #162726).</h2>
+<p>이전에는 <code>torch.onnx.export(...)</code>가 인수가 제공되지 않은 경우 레거시 TorchScript 내보내기 도구를 사용했습니다. ONNX 내보내기는 이제 기본적으로 최신 <code>torch.export.export</code> 파이프라인(<code>dynamo=True</code>)을 사용합니다. 이 변경으로 인해 그래프 충실도와 미래 보장 내보내기가 향상되지만 이전에 마스크되었거나 다르게 처리되었던 그래프 캡처 오류가 표면화될 수 있습니다.
+이전 토치 2.8.0:</p>
+<pre><code class="language-python"># API calls the legacy exporter with dynamo=False
+torch.onnx.export(...)
+</code></pre>
+<p>이제 토치 2.9.0에서:</p>
+<pre><code class="language-python"># To preserve the original behavior
+torch.onnx.export(..., dynamo=False)
+
+# Export onnx model through torch.export.export
+torch.onnx.export(...)
+</code></pre>
+<p>권장사항: 먼저 새 기본값을 사용해 보세요. 차단 문제가 발생한 경우에만 후퇴하고 업스트림으로 보고하세요.
+장기 솔루션: 대체 또는 TorchScript 내보내기 도구에 의존하는 대신 근본 원인을 해결합니다.</p>
+<h2>모양 가드 기능을 위해 내보내기에서 기본적으로 런타임 어설션을 끄세요(#160111, #161178, #161794).</h2>
+<p>런타임 어설션을 활성화하려면 <code>export(..., prefer_deferred_runtime_asserts_over_guards=True)</code>를 사용하세요. 또한 <code>allow_complex_guards_as_runtime_asserts</code> 플래그를 종료하여 이전 옵션에 병합합니다.
+또한 <code>exported_program.module()</code>는 입력에 대한 추가 검사를 실행하는 <code>_guards_fn</code> 하위 모듈에 대한 호출을 생성합니다. 이 동작을 원하지 않는 사용자는 그래프에서 이 호출을 제거하거나 <code>exported_program.module(check_guards=False)</code>를 수행하여 생성을 방지할 수 있습니다.</p>
+<h2>ONNX에서 기본 opset을 20으로 설정합니다(#158802).</h2>
+<p>Opset 20은 새로운 연산자 정의를 가능하게 합니다. 도구 또는 다운스트림 런타임이 opset 18만 지원하는 경우 이를 명시적으로 고정하세요. 최신 ONNX 연산자의 경우 opset 23을 실험해 볼 수 있습니다.
+이전 토치 2.8.0:</p>
+<pre><code class="language-python"># opset_version=18
+torch.onnx.export(...)
+</code></pre>
+<p>이제 토치 2.9.0에서:</p>
+<pre><code class="language-python"># To preserve the original behavior
+torch.onnx.export(..., opset_version=18)
+
+# New: opset_version=20
+torch.onnx.export(...)
+
+# Use the latest supported opset: opset_version=23
+torch.onnx.export(..., opset_version=23)
+</code></pre>
+<h2>내보내기 API에 <code>draft_export</code>를 삭제합니다(#161454, #162225).</h2>
+<p>기본 내보내기 경로에서 암시적 초안 추적을 제거하여 더 명확한 동작과 더 빠른 실패를 달성합니다.
+값비싼 <code>torch.export.draft_export</code> 진단 경로는 더 이상 자동 호출되지 않습니다(대형 모델에서는 몇 시간이 걸릴 수 있음). 심층 진단을 선택할 수도 있습니다.
+이전 토치 2.8.0:</p>
+<pre><code class="language-bash"># If both torch.export.export(..., strict=False) and
+# torch.export.export(..., strict=True) fail to capture
+# the model graph, torch.export.draft_export(...) will be triggered,
+# and uses real tensor to trace/export the model.
+#
+# Inside export_to_onnx.py:
+#  ... torch.onnx.export(..., dynamo=True)
+python export_to_onnx.py
+</code></pre>
+<p>이제 토치 2.9.0에서:</p>
+<pre><code class="language-bash"># To trigger torch.export.draft_export once
+# torch.export.export strict=False/True both
+# fail:
+
+TORCH_ONNX_ENABLE_DRAFT_EXPORT=True python export_to_onnx.py
+</code></pre>
+<h2><code>torch.onnx.dynamo_export</code> 및 <code>onnxrt</code> 토치 컴파일 백엔드 제거(#158130, #158258)</h2>
+<p><code>torch.onnx.dynamo_export</code>가 제거되었습니다. 대신 <code>torch.onnx.export</code>를 사용하세요.
+실험적인 ONNX 런타임 컴파일 백엔드(<code>torch.compile(backend=&quot;onnxrt&quot;)</code>)는 더 이상 지원되지 않습니다.</p>
+<h2><code>torch.onnx.enable_fake_mode</code> 제거(#161222)</h2>
+<p><code>dynamo=True</code> 모드는 기본적으로 메모리 효율적인 <code>FakeTensor</code>를 사용합니다.</p>
+<h2>TorchScript 기반 내보내기 도구의 일부 공개 ONNX 유틸리티 API는 이제 비공개입니다(#161323).</h2>
+<p><code>torch.onnx.verification</code>에서 더 이상 사용되지 않는 멤버가 제거됩니다. 이전의 비공개 <code>torch.onnx.symbolic_opsets*</code> 기능은 더 이상 액세스할 수 없습니다. TorchScript 기반 내보내기와의 호환성을 위해 비공개 기능에 액세스해야 하는 경우 소스 코드의 복사본을 만드는 것을 고려하세요.</p>
+<h2><code>torch.onnx.symbolic_caffe2</code> 제거(#157102)</h2>
+<p>ONNX 내보내기에서 <code>caffe2</code>에 대한 지원이 종료되어 제거되었습니다.</p>
+<h2>빌드 속도를 늦추는 <code>/d2implyavx512upperregs</code> 플래그 제거(#159431)</h2>
+<p>Windows VS2022 빌드용 AVX512 최적화가 다시 도입되어 특정 VS2022 버전에서 문제가 발생할 수 있습니다. #145702를 참조하세요.</p>
+<h2>심 변환 및 <code>stable::Tensor.scalar_type</code>에 <code>ScalarType</code> 추가(#160557)</h2>
+<p>이전에는 사용자 확장이 <code>int32_ts</code>로 나타나는 난독화된 dtype을 추상적으로 전달할 수만 있었습니다. 이제 사용자는 주요 스칼라 유형에 대한 확장에서 <code>torch::headeronly::ScalarType</code>를 자신있게 사용할 수 있습니다. 이 PR은 shim을 통해 변환 계층을 추가하여 ABI 안정성을 지원하므로 향후 <code>ScalarType</code> 열거형 값이 변경되더라도 사용자 확장은 걱정할 필요가 없습니다.
+이 변경 사항은 사용자 확장에 대한 ScalarType 지원을 추가하고 확장 프로그램이 위의 Tensor dtype을 검색하여 <code>aoti_torch_call_dispatcher</code>에 전달하는 사용 사례에서 인기 없는 dtype인 <code>quint*</code>s, <code>qint*</code>s, <code>Bits*</code>, <code>dummy_uint*</code>s, <code>dummy_int*</code>s, <code>Float8_e8m0fnu</code> 및 <code>Float4_e2m1fn_x2</code>에 대한 좁은 BC 중단입니다.</p>
+<h1>지원 중단</h1>
+<h2><code>torch.utils.data.DataLoader</code>의 <code>pin_memory_device</code> 매개변수 지원 중단(#158323)</h2>
+<p><code>pin_memory</code> 활성화를 <code>BaseDataLoaderIter</code> 내부로 다시 이동합니다. 이는 <code>Dataloader</code> 클래스 초기화가 아닌 <code>BaseDataLoaderIter</code> 직접 활용하는 <code>StatefulDataloader</code>에 필요합니다.</p>
+<h2>동등한 <code>torch.export.export</code> API 대신 <code>torch.export.export_for_training</code> API를 지원 중단합니다(#158203).</h2>
+<p><code>torch.export.export_for_training</code>는 내부 내보내기 사용을 최종 IR로 마이그레이션할 수 없기 때문에 존재합니다. 이제 마이그레이션이 완료되었으므로 이 API를 더 이상 사용하지 않고 삭제했습니다.</p>
+<h1>새로운 기능</h1></section>  <p class="upstream-link"> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.9.0" target="_blank" rel="noopener"> 목록 변경 · GitHub의 원본 <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> 출처 · 검토됨 </h2>  </div> <dl class="trust-source-dl"> <div> <dt>업스트림</dt> <dd><a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener">pytorch/pytorch<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>목록 변경</dt> <dd><a href="https://github.com/pytorch/pytorch/releases/tag/v2.9.0" target="_blank" rel="noopener">GitHub의 원본<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>출처</dt> <dd>업스트림</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/pytorch/2.9.1/"> <span class="k">← 다음</span> <span class="t">v2.9.1</span> </a> <a href="/releases/pytorch/2.8.0/"> <span class="k">이전 →</span> <span class="t">v2.8.0</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">출처</div> <ul class="rail-list"> <li> <a href="https://github.com/pytorch/pytorch/releases/tag/v2.9.0" target="_blank" rel="noopener"> <span>GitHub의 원본</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/pytorch/pytorch" target="_blank" rel="noopener"> <span>pytorch/pytorch</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/pytorch/pytorch_v2.9.0/" hreflang="zh-Hans"> <span>중국어 번역</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">버전 기록</summary> <ul class="rail-list"> <li> <a href="/releases/pytorch/2.15.0/"> <span class="v">v2.15.0</span> <span class="d">26-10-28</span> </a> </li><li> <a href="/releases/pytorch/2.14.1/"> <span class="v">v2.14.1</span> <span class="d">26-09-30</span> </a> </li><li> <a href="/releases/pytorch/2.14.0/"> <span class="v">v2.14.0</span> <span class="d">26-09-02</span> </a> </li><li> <a href="/releases/pytorch/2.13.0/"> <span class="v">v2.13.0</span> <span class="d">26-07-08</span> </a> </li><li> <a href="/releases/pytorch/2.12.1/"> <span class="v">v2.12.1</span> <span class="d">26-06-18</span> </a> </li><li> <a href="/releases/pytorch/2.12.0/"> <span class="v">v2.12.0</span> <span class="d">26-05-13</span> </a> </li><li> <a href="/releases/pytorch/2.11.0/"> <span class="v">v2.11.0</span> <span class="d">26-03-23</span> </a> </li><li> <a href="/releases/pytorch/2.10.0/"> <span class="v">v2.10.0</span> <span class="d">26-01-21</span> </a> </li> </ul> <a href="/ko/releases/pytorch/" class="mono rail-all"> 모두 보기 20 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/ko/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>매일 게시되는 오픈 소스 릴리스 정보.</p> </div> <div class="footer-col"> <h3>추적</h3> <ul> <li><a href="/ko/releases/">릴리스</a></li> <li><a href="/ko/projects/">프로젝트</a></li> <li><a href="/ko/releases.xml">RSS 피드</a></li> </ul> </div> <div class="footer-col"> <h3>보관</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">중국어 아카이브</a></li>   </ul> </div> <div class="footer-col"> <h3>메타</h3> <ul> <li><a href="/privacy/">개인 정보 보호 정책</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release note는 업스트림 프로젝트에 속합니다.</span> <a href="/privacy/">개인 정보 보호 정책</a> <span>정적 사이트 · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="릴리스 검색"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="릴리스, 프로젝트, 버전 검색…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

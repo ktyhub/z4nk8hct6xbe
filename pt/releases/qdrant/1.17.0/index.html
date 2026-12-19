@@ -1,0 +1,275 @@
+<!DOCTYPE html><html lang="pt-BR" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>qdrant v1.17.0 Release review — STAGS NextStack</title><meta name="description" content="直接说结论：qdrant v1.17.0 是行为变更，升级前要逐项核对说明。[事实] 原始清单里有：改进日期时间解析失败的错误消息；修复由于我们内部取消正在进行的请求而导致的 gRPC/HTTP2 toomanyinternal_resets 错误"><meta name="keywords" content="release notes de código aberto, rastreador de lançamento, agregador changelog, alterações significativas, rastreador de descontinuação, lançamentos Kafka, lançamentos Spring Boot, lançamentos Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/pt/releases/qdrant/1.17.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/pt/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="qdrant v1.17.0 Release review — STAGS NextStack"><meta property="og:description" content="直接说结论：qdrant v1.17.0 是行为变更，升级前要逐项核对说明。[事实] 原始清单里有：改进日期时间解析失败的错误消息；修复由于我们内部取消正在进行的请求而导致的 gRPC/HTTP2 toomanyinternal_resets 错误"><meta property="og:url" content="https://www.stags.cn/pt/releases/qdrant/1.17.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"pt-BR","description":"STAGS indexa notas de versão de projetos de infraestrutura e IA – mudanças incompatíveis, descontinuações e migrações – em um feed único em inglês.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/pt/releases/qdrant/1.17.0/#article","headline":"qdrant v1.17.0 Release review","datePublished":"2026-02-20","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/qdrant/qdrant"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Ir para o conteúdo</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/pt/" class="brand" aria-label="STAGS NextStack — Inteligência de versões open source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/pt/projects/">Projetos</a><a href="/pt/releases/">Versões</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/pt/projects/" class="navmenu-item">Projetos</a><a href="/pt/releases/" class="navmenu-item">Versões</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Buscar versões"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Buscar</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Idioma"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">PT</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Idioma"> <p class="langmenu-head">Idioma</p> <a class="langmenu-item" href="/pt/releases/qdrant/1.17.0/" hreflang="pt-BR" lang="pt-BR" aria-current="true" data-on="true"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/zh/release_note/qdrant/qdrant_v1.17.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/pt/">Início</a> <span class="sep">/</span> <a href="/pt/projects/">Projetos</a> <span class="sep">/</span> <a href="/pt/releases/qdrant/">qdrant</a> </nav> <h1 class="detail-title"> <span class="p">qdrant</span> v1.17.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/pt/releases/qdrant/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Esta página é traduzida automaticamente. O texto original em inglês é a referência.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/qdrant/qdrant" target="_blank" rel="noopener">qdrant/qdrant<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>1142 palavras · 6 minutos de leitura</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Minor</span> <span><span class="k">Publicado</span>20 de fev. de 2026</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/pt/releases/qdrant/1.17.0/">Copiar link</button> </div> </header> <div class="article-body">    <figure data-strength="strong" aria-labelledby="map-h" class="diagram">  <h2 id="map-h">Alterar arquitetura</h2> <div class="diagram-scroll"><svg viewBox="0 0 1160 652" width="100%" role="img" aria-label="Change Architecture：qdrant v1.17.0" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:var(--s8) 0">
+<defs><marker id="layerArrow" viewBox="0 0 10 10" refX="5" refY="8" markerWidth="5" markerHeight="5" orient="auto"><path d="M2 2L5 8L8 2" fill="none" stroke="var(--ink-4)" stroke-width="1.5" stroke-linecap="round"/></marker></defs>
+<text x="20" y="24" font-family="var(--sans)" font-size="17" font-weight="600" fill="var(--ink)">qdrant v1.17.0 · Change Architecture</text>
+<rect x="560" y="12" width="11" height="11" rx="2" fill="var(--accent)"/>
+<text x="577" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Changed</text>
+<rect x="688" y="12" width="11" height="11" rx="2" fill="var(--amber)"/>
+<text x="705" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Removed/Breaking</text>
+<rect x="933" y="12" width="11" height="11" rx="2" fill="var(--live)"/>
+<text x="950" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Added/Fixed</text>
+<rect x="1113" y="12" width="11" height="11" rx="2" fill="var(--ink-4)"/>
+<text x="1130" y="22" font-family="var(--sans)" font-size="11.5" fill="var(--ink-3)">Unchanged</text>
+<rect x="20" y="40" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="40" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="40" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="80" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">User</text>
+<text x="36" y="104" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">APIs, reques</text>
+<path d="M95 162L95 174" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="338.8" cy="70" r="5" fill="var(--live)"/>
+<text x="196.0" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Update mo</text>
+<text x="196.0" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">upsert with a </text>
+<text x="340.8" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">update_mode pa</text>
+<text x="340.8" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7963</text>
+<rect x="368.8" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="525.6" cy="70" r="5" fill="var(--live)"/>
+<text x="382.8" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Shard key</text>
+<text x="382.8" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no API to enum</text>
+<text x="527.6" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="382.8" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">API endpoint t</text>
+<text x="527.6" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7615</text>
+<rect x="555.6" y="54" width="174.8" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="712.4" cy="70" r="5" fill="var(--live)"/>
+<text x="569.6" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Datetime </text>
+<text x="569.6" y="104" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">unclear timest</text>
+<text x="714.4" y="104" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="569.6" y="124" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">improved error</text>
+<text x="714.4" y="124" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7919</text>
+<rect x="742.4" y="54" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="756.4" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Web UI</text>
+<text x="756.4" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="929.2" y="54" width="174.8" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="943.2" y="82" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">REST API </text>
+<text x="943.2" y="110" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="172" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="172" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="172" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="212" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Application</text>
+<text x="36" y="236" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Business flo</text>
+<path d="M95 294L95 306" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="202" r="5" fill="var(--live)"/>
+<text x="196.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Read fan-</text>
+<text x="196.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">fixed read fan</text>
+<text x="309.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">configurable r</text>
+<text x="309.7" y="256" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7929</text>
+<rect x="337.7" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="202" r="5" fill="var(--live)"/>
+<text x="351.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Cluster t</text>
+<text x="351.7" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">telemetry avai</text>
+<text x="465.3" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">API for aggreg</text>
+<rect x="493.3" y="186" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="202" r="5" fill="var(--live)"/>
+<text x="507.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Optimizat</text>
+<text x="507.3" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no detailed vi</text>
+<text x="621.0" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">API reporting </text>
+<rect x="649.0" y="186" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="202" r="5" fill="var(--accent)"/>
+<text x="663.0" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Update qu</text>
+<text x="663.0" y="236" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">bounded update</text>
+<text x="776.7" y="236" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="256" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">unlimited upda</text>
+<rect x="804.7" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Distribut</text>
+<text x="818.7" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="186" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="214" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Replicati</text>
+<text x="974.3" y="242" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="304" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="304" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="304" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="344" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Capability</text>
+<text x="36" y="368" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Core engines</text>
+<path d="M95 426L95 438" fill="none" stroke="var(--ink-4)" stroke-width="1.5" marker-end="url(#layerArrow)"/>
+<rect x="182.0" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="307.7" cy="334" r="5" fill="var(--live)"/>
+<text x="196.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Hybrid qu</text>
+<text x="196.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">standard recip</text>
+<text x="309.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="196.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">weighted recip</text>
+<text x="309.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8063</text>
+<rect x="337.7" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="463.3" cy="334" r="5" fill="var(--live)"/>
+<text x="351.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Authentic</text>
+<text x="351.7" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">single API key</text>
+<text x="465.3" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="351.7" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">secondary API </text>
+<text x="465.3" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7835</text>
+<rect x="493.3" y="318" width="143.7" height="96" rx="7" fill="var(--live-wash)" stroke="var(--live)" stroke-width="1.6"/>
+<circle cx="619.0" cy="334" r="5" fill="var(--live)"/>
+<text x="507.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Audit log</text>
+<text x="507.3" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">no audit trail</text>
+<text x="621.0" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--live)">→</text>
+<text x="507.3" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--live)">audit access l</text>
+<text x="621.0" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8071</text>
+<rect x="649.0" y="318" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="334" r="5" fill="var(--accent)"/>
+<text x="663.0" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">HNSW filt</text>
+<text x="663.0" y="368" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">higher allocat</text>
+<text x="776.7" y="368" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="388" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">reduced alloca</text>
+<text x="776.7" y="388" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8175</text>
+<rect x="804.7" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector si</text>
+<text x="818.7" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="318" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="346" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Sparse ve</text>
+<text x="974.3" y="374" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="436" width="1120" height="124" rx="10" fill="var(--paper-2)" stroke="var(--line-2)" stroke-width="0.8"/>
+<rect x="20" y="436" width="150" height="124" rx="10" fill="var(--surface)"/>
+<rect x="160" y="436" width="10" height="124" fill="var(--surface)"/>
+<text x="36" y="476" font-family="var(--sans)" font-size="14.5" font-weight="600" fill="var(--ink)">Data</text>
+<text x="36" y="500" font-family="var(--sans)" font-size="11" fill="var(--ink-4)">Storage engi</text>
+<rect x="182.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="307.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="196.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Snapshot </text>
+<text x="196.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">recovery via i</text>
+<text x="309.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="196.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">direct recover</text>
+<text x="309.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8025</text>
+<rect x="337.7" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="463.3" cy="466" r="5" fill="var(--accent)"/>
+<text x="351.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">WAL segme</text>
+<text x="351.7" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">cache memory r</text>
+<text x="465.3" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="351.7" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">cache memory a</text>
+<text x="465.3" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#8164</text>
+<rect x="493.3" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="619.0" cy="466" r="5" fill="var(--accent)"/>
+<text x="507.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Vector st</text>
+<text x="507.3" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">missing option</text>
+<text x="621.0" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="507.3" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">single-file mm</text>
+<text x="621.0" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7971</text>
+<rect x="649.0" y="450" width="143.7" height="96" rx="7" fill="var(--accent-wash)" stroke="var(--accent)" stroke-width="1.6"/>
+<circle cx="774.7" cy="466" r="5" fill="var(--accent)"/>
+<text x="663.0" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Payload i</text>
+<text x="663.0" y="500" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)" text-decoration="line-through">in-place paylo</text>
+<text x="776.7" y="500" text-anchor="end" font-family="var(--sans)" font-size="12" fill="var(--accent)">→</text>
+<text x="663.0" y="520" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">in-place updat</text>
+<text x="776.7" y="520" text-anchor="end" font-family="var(--mono)" font-size="10" fill="var(--ink-3)">#7952</text>
+<rect x="804.7" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="818.7" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">RocksDB m</text>
+<text x="818.7" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="960.3" y="450" width="143.7" height="96" rx="7" fill="var(--surface)" stroke="var(--line-2)" stroke-width="0.8"/>
+<text x="974.3" y="478" font-family="var(--sans)" font-size="13" font-weight="600" fill="var(--ink)">Payload i</text>
+<text x="974.3" y="506" font-family="var(--mono)" font-size="10.5" fill="var(--ink-4)">Unchanged</text>
+<rect x="20" y="578" width="1120" height="58" rx="8" fill="var(--paper-2)"/>
+<rect x="20" y="578" width="5" height="58" rx="2" fill="var(--amber)"/>
+<text x="42" y="602" font-family="var(--sans)" font-size="12" font-weight="600" fill="var(--ink-3)">Upgrade verdict</text>
+<text x="42" y="624" font-family="var(--sans)" font-size="15" font-weight="500" fill="var(--ink)">Low-risk upgrade delivering notable latency and snapshot-recovery gains; review new config defaults and key-rotation setup before rollout.</text>
+</svg></div> <figcaption>Desenhado pela STAGS Research</figcaption> </figure>  <section data-strength="strong" class="prose analysis-body"><h1>qdrant v1.17.0</h1>
+<h1>Registro de alterações</h1>
+<h2>Recursos 🏋️</h2>
+<ul>
+<li><a href="https://github.com/qdrant/qdrant/milestone/38?closed=1">marco#38</a> - Feedback de relevância (<a href="https://qdrant.tech/documentation/concepts/search-relevance/#relevance-feedback">docs</a>)</li>
+<li><a href="https://github.com/qdrant/qdrant/milestone/44?closed=1">marco#44</a> - API para relatório detalhado sobre o progresso e os estágios da otimização (<a href="https://qdrant.tech/documentation/concepts/optimizer/#optimization-monitoring">docs</a>)</li>
+<li><a href="https://github.com/qdrant/qdrant/milestone/40?closed=1">milestone#40</a> - API para telemetria agregada de todo o cluster (<a href="https://qdrant.tech/documentation/guides/monitoring/#cluster-wide-telemetry">docs</a>)</li>
+<li><a href="https://github.com/qdrant/qdrant/milestone/43?closed=1">milestone#43</a> - Fila de atualização ilimitada para suavizar picos de atualização (<a href="https://qdrant.tech/documentation/guides/low-latency-search/">docs</a>)</li>
+<li>https://github.com/qdrant/qdrant/pull/8071 - Adicionar registro de acesso de auditoria (<a href="https://qdrant.tech/documentation/guides/security/#audit-logging">docs</a>)</li>
+<li>https://github.com/qdrant/qdrant/pull/8063 - Adicionar RRF ponderado (<a href="https://qdrant.tech/documentation/concepts/hybrid-queries/#reciprocal-rank-fusion-rrf">docs</a>)</li>
+<li>https://github.com/qdrant/qdrant/pull/7643 - Adicionar opção de configuração para controlar o rendimento da atualização e evitar pesquisas não otimizadas (<a href="https://qdrant.tech/documentation/guides/low-latency-search/">docs</a>)</li>
+<li>https://github.com/qdrant/qdrant/pull/7929 - Adiciona atraso de distribuição de leitura configurável para lidar com latência final em clusters distribuídos (<a href="https://qdrant.tech/documentation/guides/low-latency-search/#use-delayed-fan-outs">docs</a>)</li>
+<li>https://github.com/qdrant/qdrant/pull/7963 - Para upserts, adicione o parâmetro <code>update_mode</code> a <code>upsert</code>, <code>update</code> ou <code>insert</code> (<a href="https://qdrant.tech/documentation/concepts/points/#update-mode">docs</a>)</li>
+<li>https://github.com/qdrant/qdrant/pull/7835 - Adicione configuração de chave secundária API para rotação de chave com tempo de inatividade zero em clusters distribuídos</li>
+<li>https://github.com/qdrant/qdrant/pull/7838 - Adicione porta HTTP dedicada para endpoint <code>/metrics</code> para monitoramento interno</li>
+<li>https://github.com/qdrant/qdrant/pull/7615 - Adicione API à lista de chaves de shard (<a href="https://qdrant.tech/documentation/guides/distributed_deployment/#user-defined-sharding">docs</a>)</li>
+</ul>
+<h2>Melhorias 🤸</h2>
+<ul>
+<li>https://github.com/qdrant/qdrant/pull/7802 - Melhora o tratamento de tempo limite em operações de leitura</li>
+<li>https://github.com/qdrant/qdrant/pull/7750 - Melhora o tratamento de tempo limite em operações de atualização, evita falhas de shard em caso de atualizações expiradas após WAL</li>
+<li>https://github.com/qdrant/qdrant/pull/8025 - Recupere instantâneos sem criar arquivos intermediários, melhora muito o tempo de recuperação e o uso do disco</li>
+<li>https://github.com/qdrant/qdrant/pull/8059 - Recupere instantâneos diretamente no sistema de arquivos de destino para evitar movimentações caras de arquivos</li>
+<li>https://github.com/qdrant/qdrant/pull/7883 - Flush após descompactar o snapshot com <code>syncfs</code> para persistir um grande número de arquivos com muito mais eficiência</li>
+<li>https://github.com/qdrant/qdrant/pull/8072 - Não bloqueia a estrutura do suporte de shard durante a criação de um snapshot, bloqueando previamente as operações em nível de shard</li>
+<li>https://github.com/qdrant/qdrant/pull/8166 - Adiciona tempo limite para downloads de snapshots, aborta se a conexão ficar travada por mais de um minuto</li>
+<li>https://github.com/qdrant/qdrant/pull/8007, https://github.com/qdrant/qdrant/pull/8056 - Melhora a abordagem de bloqueio de segmentos para minimizar a contenção de bloqueio</li>
+<li>https://github.com/qdrant/qdrant/pull/8105 – Limite o número de atualizações paralelas em um fragmento a 64 para evitar sobrecarga de rastreamento de pedidos</li>
+<li>https://github.com/qdrant/qdrant/pull/8169 - Reduza o bloqueio no Gridstore para diminuir as latências da cauda de pesquisa</li>
+<li>https://github.com/qdrant/qdrant/pull/8164 - Libere memória cache ativamente para segmentos WAL fechados para reduzir a pressão da memória</li>
+<li>https://github.com/qdrant/qdrant/pull/7952 - Desativa atualizações de carga útil in-loco em campos não indexados, melhora as garantias de imutabilidade de segmentos indexados, melhorando instantâneos parciais</li>
+<li>https://github.com/qdrant/qdrant/pull/7887 - Adicionada capacidade de desativar a construção de links HNSW extras para índices de carga útil específicos (<a href="https://qdrant.tech/documentation/concepts/indexing/#disable-the-creation-of-extra-edges-for-payload-fields">docs</a>)</li>
+<li>https://github.com/qdrant/qdrant/pull/7971 - Habilita opção ausente para armazenamento de vetores para preencher mmap de arquivo único</li>
+<li>https://github.com/qdrant/qdrant/pull/7928 - Habilita <code>io_uring</code> ao ler lote de vetores</li>
+<li>https://github.com/qdrant/qdrant/pull/7919 - Melhora a mensagem de erro para falhas de análise de data e hora</li>
+<li>https://github.com/qdrant/qdrant/pull/8053 - Permite configurar simultaneidade de carga para coleções, shards e segmentos</li>
+<li>https://github.com/qdrant/qdrant/pull/7809 - Adiciona uma maneira mais conveniente de fornecer chaves API para provedores de inferência externos (<a href="https://qdrant.tech/documentation/concepts/inference/#external-embedding-model-providers">docs</a>)</li>
+<li>https://github.com/qdrant/qdrant/pull/8093 – Não bloqueie o WAL durante a serialização de novas atualizações, o que era caro para grandes operações</li>
+<li>https://github.com/qdrant/qdrant/pull/7834 – Estende a retenção do WAL quando as réplicas estão mortas, evita transferências completas de fragmentos em caso de falhas de pares</li>
+<li>https://github.com/qdrant/qdrant/pull/7565 - Desativar formato de chave de fragmento antigo obsoleto em 1.15.0</li>
+<li>https://github.com/qdrant/qdrant/pull/8125 - Pular a construção de links HNSW extras para vetores excluídos</li>
+<li>https://github.com/qdrant/qdrant/pull/8163 - Melhore o processamento dos resultados da pesquisa para usar menos CPU com um limite de pesquisa alto</li>
+<li>https://github.com/qdrant/qdrant/pull/8175 - Use menos alocações para pesquisa filtrada simples HNSW</li>
+</ul>
+<h2>Correções de bugs 🤹</h2>
+<ul>
+<li>https://github.com/qdrant/qdrant/pull/7850 - Corrige a ordem de liberação para seguir as dependências do segmento, evita perda de dados por CoW na interrupção da liberação</li>
+<li>https://github.com/qdrant/qdrant/pull/8103 - Corrige corrida de dados na transferência de registros de fluxo, potencialmente faltando atualizações contínuas</li>
+<li>https://github.com/qdrant/qdrant/pull/7983 - Corrige problema de intertravamento na criação do índice de carga útil</li>
+<li>https://github.com/qdrant/qdrant/pull/7999 - Corrige problema de intertravamento em operações de atualização em nível de coleção</li>
+<li>https://github.com/qdrant/qdrant/pull/8131 - Corrige impasse durante snapshot com atualizações simultâneas</li>
+<li>https://github.com/qdrant/qdrant/pull/8128 - Correção do erro gRPC/HTTP2 <code>too_many_internal_resets</code> devido à forma como cancelamos internamente solicitações em andamento</li>
+<li>https://github.com/qdrant/qdrant/pull/8019 - Melhora o tratamento de fechamento de canais HTTP2 no pool de conexões</li>
+<li>https://github.com/qdrant/qdrant/pull/8104 - Corrige corrida de dados no WAL e instantâneo de relógios de shard, garantindo que eles permaneçam consistentes</li>
+<li>https://github.com/qdrant/qdrant/pull/7961 – Correção do uso de versões incorretas na construção de manifesto de snapshot parcial</li>
+<li>https://github.com/qdrant/qdrant/pull/8095 - Corrige o uso incorreto do protocolo interno para transferências de instantâneos de fragmentos</li>
+<li>https://github.com/qdrant/qdrant/pull/7950 - Corrige estouro de número inteiro no lote de consulta ao usar limites altos</li>
+<li>https://github.com/qdrant/qdrant/pull/7972 - Corrige pânico no agregador de pesquisa com limite 0</li>
+<li>https://github.com/qdrant/qdrant/pull/8100 - Corrige números flutuantes redondos não usados no índice inteiro, JSON não distingue entre números inteiros e flutuantes</li>
+<li>https://github.com/qdrant/qdrant/pull/8097 - Corrige <code>score_threshold</code> que não está sendo usado em consultas de aumento de pontuação</li>
+<li>https://github.com/qdrant/qdrant/pull/7877 - Corrige bug <code>Corrupted ID tracker mapping storage</code> quando o disco está cheio</li>
+<li>https://github.com/qdrant/qdrant/pull/7944 - Corrige contagem de status de resposta gRPC API em telemetria e métricas</li>
+<li>https://github.com/qdrant/qdrant/pull/7857 - Corrige o rastreador de contagem total em andamento para pontos replicados com filtro</li>
+<li>https://github.com/qdrant/qdrant/pull/7856 - Corrige a criação de índice de carga útil em coleção vazia usando fragmentação definida pelo usuário</li>
+<li>https://github.com/qdrant/qdrant/pull/8099 - Correção ao ignorar certificados CA para solicitações internas, se configurado</li>
+<li>https://github.com/qdrant/qdrant/pull/8176 - Adiciona parâmetro de tempo limite ausente para alguns endpoints</li>
+</ul>
+<h2>IU da Web :bento:</h2>
+<ul>
+<li>https://github.com/qdrant/qdrant-web-ui/pull/345 - Visualização detalhada do progresso da otimização</li>
+<li>https://github.com/qdrant/qdrant-web-ui/pull/334 - A caixa de diálogo Criar coleção agora visualiza o comando exato</li>
+<li>https://github.com/qdrant/qdrant-web-ui/pull/341 - Botões para controle de refragmentação</li>
+<li>https://github.com/qdrant/qdrant-web-ui/pull/344 - Filtro de pontos e barra de pesquisa restaurados e melhorados</li>
+</ul>
+<h2>Qdrant Edge :hocho:</h2>
+<p>Qdrant Edge é uma versão em processo do Qdrant, que compartilha os mesmos componentes internos, formato de armazenamento e pontos API da versão do servidor, mas projetado para funcionar localmente. O Qdrant Edge é compatível com a versão do servidor e pode ler instantâneos de fragmentos criados pela versão do servidor do Qdrant. Mais documentação disponível <a href="https://qdrant.tech/documentation/edge/">aqui</a>.</p>
+<h2>Depreciações: aviso:</h2>
+<ul>
+<li>
+<p>A partir do v1.17.0, o Qdrant altera o formato de resposta para campos vetoriais na interface gRPC. Todos os Qdrant clients oficiais já devem ter sido adotados para esta mudança, portanto, certifique-se de atualizar suas bibliotecas client e verifique se não está usando campos obsoletos. Mais informações: https://github.com/qdrant/qdrant/pull/7183</p>
+</li>
+<li>
+<p>Próximas depreciações:</p>
+<ul>
+<li>No Qdrant v1.18.x todos os métodos de pesquisa obsoletos serão completamente removidos e não estarão disponíveis nem mesmo nas bibliotecas client antigas.</li>
+<li>No Qdrant v1.17.x removeremos completamente o suporte ao RocksDB em favor do <a href="https://qdrant.tech/articles/gridstore-key-value-storage/">gridstore</a>, o que significa que a atualização direta do v1.15.x para o v1.17.x não será possível. Siga as <a href="https://qdrant.tech/documentation/faq/qdrant-fundamentals/#how-do-i-avoid-issues-when-updating-to-the-latest-version">instruções de atualização</a> e atualize uma versão secundária por vez para evitar erros de armazenamento não suportados. Observe que a infraestrutura Qdrant Cloud gera automaticamente etapas de atualização adequadas, então você não precisa se preocupar com isso.</li>
+</ul>
+</li>
+</ul></section>  <p class="upstream-link"> <a href="https://github.com/qdrant/qdrant/releases/tag/v1.17.0" target="_blank" rel="noopener"> Lista de alterações · Original no GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Fonte · Revisado </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/qdrant/qdrant" target="_blank" rel="noopener">qdrant/qdrant<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Lista de alterações</dt> <dd><a href="https://github.com/qdrant/qdrant/releases/tag/v1.17.0" target="_blank" rel="noopener">Original no GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div>  <div> <dt>Fonte</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/qdrant/1.17.1/"> <span class="k">← Próximo</span> <span class="t">v1.17.1</span> </a> <span></span> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Fonte</div> <ul class="rail-list"> <li> <a href="https://github.com/qdrant/qdrant/releases/tag/v1.17.0" target="_blank" rel="noopener"> <span>Original no GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/qdrant/qdrant" target="_blank" rel="noopener"> <span>qdrant/qdrant</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/qdrant/qdrant_v1.17.0/" hreflang="zh-Hans"> <span>Tradução chinesa</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div>   <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Histórico de versões</summary> <ul class="rail-list"> <li> <a href="/releases/qdrant/1.20.1/"> <span class="v">v1.20.1</span> <span class="d">26-11-13</span> </a> </li><li> <a href="/releases/qdrant/1.20.0/"> <span class="v">v1.20.0</span> <span class="d">26-10-22</span> </a> </li><li> <a href="/releases/qdrant/1.19.2/"> <span class="v">v1.19.2</span> <span class="d">26-10-05</span> </a> </li><li> <a href="/releases/qdrant/1.19.1/"> <span class="v">v1.19.1</span> <span class="d">26-09-04</span> </a> </li><li> <a href="/releases/qdrant/1.19.0/"> <span class="v">v1.19.0</span> <span class="d">26-08-05</span> </a> </li><li> <a href="/releases/qdrant/1.18.3/"> <span class="v">v1.18.3</span> <span class="d">26-07-17</span> </a> </li><li> <a href="/releases/qdrant/1.18.2/"> <span class="v">v1.18.2</span> <span class="d">26-06-04</span> </a> </li><li> <a href="/releases/qdrant/1.18.1/"> <span class="v">v1.18.1</span> <span class="d">26-05-22</span> </a> </li> </ul> <a href="/pt/releases/qdrant/" class="mono rail-all"> Ver tudo 11 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/pt/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Inteligência de lançamento de código aberto, publicada diariamente.</p> </div> <div class="footer-col"> <h3>Acompanhar</h3> <ul> <li><a href="/pt/releases/">Versões</a></li> <li><a href="/pt/projects/">Projetos</a></li> <li><a href="/pt/releases.xml">Feed RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arquivo</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Arquivo chinês</a></li>   </ul> </div> <div class="footer-col"> <h3>Sobre</h3> <ul> <li><a href="/privacy/">Política de Privacidade</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes pertencem aos seus projetos upstream.</span> <a href="/privacy/">Política de Privacidade</a> <span>Site estático · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Buscar versões"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Pesquise lançamentos, projetos, versões…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>

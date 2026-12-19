@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="pt-BR" dir="ltr"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>druid 0.11.0 Performance — STAGS NextStack</title><meta name="description" content="Druid 0.11.0 contains over a hundred performance improvements, stability improvements, and bug fixes from almost 40 contributors."><meta name="keywords" content="release notes de código aberto, rastreador de lançamento, agregador changelog, alterações significativas, rastreador de descontinuação, lançamentos Kafka, lançamentos Spring Boot, lançamentos Kubernetes"><meta name="generator" content="Astro v5.18.2"><link rel="canonical" href="https://www.stags.cn/pt/releases/druid/0.11.0/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="alternate" type="application/rss+xml" title="STAGS NextStack — releases" href="/pt/releases.xml"><meta name="robots" content="noindex,follow"><meta property="og:site_name" content="STAGS"><meta property="og:type" content="article"><meta property="og:title" content="druid 0.11.0 Performance — STAGS NextStack"><meta property="og:description" content="Druid 0.11.0 contains over a hundred performance improvements, stability improvements, and bug fixes from almost 40 contributors."><meta property="og:url" content="https://www.stags.cn/pt/releases/druid/0.11.0/"><meta property="og:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><meta property="og:locale" content="pt_BR"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://www.stags.cn/img/stags-tracker-icon.png"><script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://www.stags.cn/#website","name":"STAGS","url":"https://www.stags.cn/","inLanguage":"pt-BR","description":"STAGS indexa notas de versão de projetos de infraestrutura e IA – mudanças incompatíveis, descontinuações e migrações – em um feed único em inglês.","publisher":{"@id":"https://www.stags.cn/#org"}},{"@type":"Organization","@id":"https://www.stags.cn/#org","name":"STAGS","alternateName":"NextStack","url":"https://www.stags.cn/"},{"@type":"TechArticle","@id":"https://www.stags.cn/pt/releases/druid/0.11.0/#article","headline":"druid 0.11.0 Performance","datePublished":"2017-12-05","inLanguage":"en","isPartOf":{"@id":"https://www.stags.cn/#website"},"about":{"@type":"SoftwareSourceCode","codeRepository":"https://github.com/apache/druid"}}]}</script><!-- 第三方脚本的连接预热：这两个域名几乎每页都要连，
+         提前建连能省掉 DNS + TCP + TLS 一个往返（移动网络 100~300ms）。
+         AdSense 只在开关打开时预热——关掉广告后连这个域名都没必要。 --><link rel="preconnect" href="https://www.googletagmanager.com"><link rel="dns-prefetch" href="https://www.googletagmanager.com"><link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin="anonymous"><link rel="dns-prefetch" href="https://pagead2.googlesyndication.com"><!-- Google AdSense：站点所有权校验与广告投放共用同一段脚本，全站只加载一次。
+         未创建广告单元时页面上不渲染任何广告容器，站点保持干净。
+         fetchpriority=low：它不参与首屏渲染，不该跟正文抢带宽。 --><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4184355057086168" crossorigin="anonymous" fetchpriority="low"></script><!-- Google Tag Manager：容器 GTM-K248C2MM，与下方 GA4 共用同一个 dataLayer。
+         dataLayer 初始化与 gtag() 定义只做一次，避免重复定义覆盖。 --><script async src="https://www.googletagmanager.com/gtm.js?id=GTM-K248C2MM" fetchpriority="low"></script><!-- Google Analytics --><script async src="https://www.googletagmanager.com/gtag/js?id=G-RFRF1TVRMP" fetchpriority="low"></script><script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-RFRF1TVRMP");
+    </script><!-- 百度统计（国内流量统计）。官方标准片段，is:inline 原样输出，
+         hm.js 动态插到首个 script 前，异步不阻塞首屏渲染。 --><script>
+      var _hmt = _hmt || [];
+      (function () {
+        var hm = document.createElement("script");
+        hm.src = "https://hm.baidu.com/hm.js?299e5b4e65b86ed16879bdcbe70531d6";
+        var s = document.getElementsByTagName("script")[0];
+        s.parentNode.insertBefore(hm, s);
+      })();
+    </script><link rel="stylesheet" href="/assets/index.CVII2SpM.css"></head> <body> <a class="skip" href="#main">Ir para o conteúdo</a> <header class="hdr" data-header> <div class="wrap hdr-inner"> <a href="/pt/" class="brand" aria-label="STAGS NextStack — Inteligência de versões open source"> <span class="brand-mark" aria-hidden="true">S</span> <span class="brand-main">STAGS</span> <span class="brand-sub" aria-hidden="true">NextStack</span> </a> <nav class="nav" aria-label="Primary"> <a href="/pt/projects/">Projetos</a><a href="/pt/releases/">Versões</a> </nav>  <details class="navmenu" data-navmenu> <summary class="navmenu-btn" aria-label="Open menu"> <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"> <path d="M4 7h16M4 12h16M4 17h16"></path> </svg> </summary> <div class="navmenu-panel" role="group" aria-label="Primary"> <a href="/pt/projects/" class="navmenu-item">Projetos</a><a href="/pt/releases/" class="navmenu-item">Versões</a> </div> </details> <div class="hdr-tools"> <button class="searchbtn" type="button" data-search-open aria-label="Buscar versões"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <span class="lbl">Buscar</span> <span class="kbd">⌘K</span> </button> <details class="langmenu" data-langmenu> <summary class="langmenu-btn" aria-label="Idioma"> <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"> <circle cx="12" cy="12" r="9"></circle> <path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3Z"></path> </svg> <span class="langmenu-cur">PT</span> <svg class="langmenu-chev" width="10" height="10" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m2 4 4 4 4-4"></path></svg> </summary> <div class="langmenu-panel" role="group" aria-label="Idioma"> <p class="langmenu-head">Idioma</p> <a class="langmenu-item" href="/pt/releases/druid/0.11.0/" hreflang="pt-BR" lang="pt-BR" aria-current="true" data-on="true"> <span class="langmenu-label">Português</span> <span class="langmenu-code">PT</span> </a><a class="langmenu-item" href="/zh/release_note/druid/druid_druid-0.11.0/" hreflang="zh-Hans" lang="zh-CN" data-on="false"> <span class="langmenu-label">中文</span> <span class="langmenu-code">中</span> </a> </div> </details> <a class="iconlink" href="/releases.xml" aria-label="RSS"> <svg width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"> <path d="M2 12.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0ZM2 7.5a6.5 6.5 0 0 1 6.5 6.5h-2A4.5 4.5 0 0 0 2 9.5v-2ZM2 2.5A11.5 11.5 0 0 1 13.5 14h-2A9.5 9.5 0 0 0 2 4.5v-2Z"></path> </svg> </a> </div> </div> </header> <main id="main">  <div class="wrap"> <div class="detail"> <article> <header class="detail-hd"> <nav class="crumbs" aria-label="Breadcrumb"> <a href="/pt/">Início</a> <span class="sep">/</span> <a href="/pt/projects/">Projetos</a> <span class="sep">/</span> <a href="/pt/releases/druid/">druid</a> </nav> <h1 class="detail-title"> <span class="p">druid</span> 0.11.0 </h1>  <p class="proj-ctx"><a class="proj-ctx-link" href="/pt/releases/druid/">Project release records<span aria-hidden="true">→</span></a></p>  <div class="byline" role="group" aria-label="文章信息"> <span class="by-origin">Esta página é traduzida automaticamente. O texto original em inglês é a referência.</span>  <span class="sep" aria-hidden="true"></span> <span class="k">Upstream</span> <a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a>  <span class="sep" aria-hidden="true"></span> <span>1565 palavras · 8 minutos de leitura</span>    </div> <div class="detail-meta"> <span class="chip chip--minor">Minor</span> <span><span class="k">Publicado</span>5 de dez. de 2017</span>  <span class="sep" aria-hidden="true"></span> <button class="btn btn--ghost btn--sm" type="button" data-copy="https://www.stags.cn/pt/releases/druid/0.11.0/">Copiar link</button> </div> </header> <div class="article-body">  <section aria-labelledby="verdict-h" data-strength="strong" class="verdict surface-raised"> <p class="verdict-eyebrow">ANÁLISE DE STAGS</p> <div class="verdict-hd"> <h2 id="verdict-h">Veredicto de atualização</h2> <span class="verdict-level level-upgrade">Atualização recomendada</span> </div>  <div class="verdict-row"> <span class="verdict-k">Quem deveria se importar</span> <span class="verdict-tags"> <span class="tag">TLS</span><span class="tag">GroupByPerformance</span> </span> </div> <div class="verdict-row verdict-risk"> <span class="verdict-k">Nota de risco</span> <span>Sem alterações significativas</span> </div> <div class="verdict-row verdict-evidence"> <span class="verdict-k">Evidência</span> <span class="verdict-links"> <a href="https://github.com/druid-io/druid/pull/4270" target="_blank" rel="noopener">Evidência 1<span class="ext" aria-hidden="true">↗</span></a> </span> </div>  </section>    <section data-strength="strong" class="prose analysis-body"><h1>druida druida-0.11.0</h1>
+<p>Druid 0.11.0 contém mais de cem melhorias de desempenho, melhorias de estabilidade e correções de bugs de quase 40 colaboradores. Esta versão adiciona dois recursos principais de segurança, suporte TLS e pontos de extensão para autenticação e autorização.
+Os principais novos recursos incluem:</p>
+<ul>
+<li>Suporte TLS (também conhecido como SSL)</li>
+<li>Pontos de extensão para autenticação e autorização</li>
+<li>Suporte de colunas duplas</li>
+<li>Estratégia de balanceamento de cacheCost</li>
+<li>suporte à expressão jq no analisador JSON</li>
+<li>Extensão de cache Redis</li>
+<li>Melhorias de desempenho do GroupBy</li>
+<li>Várias melhorias no Druid SQL
+A lista completa de alterações está aqui: https://github.com/druid-io/druid/pulls?utf8=%E2%9C%93&amp;q=is%3Apr%20is%3Aclosed%20milestone%3A0.11.0
+A documentação para esta versão está em: http://druid.io/docs/0.11.0/</li>
+</ul>
+<h2>Destaques</h2>
+<h3>Suporte TLS</h3>
+<p>Druid agora suporta TLS, permitindo comunicações criptografadas client e entre nós. Consulte http://druid.io/docs/0.11.0/operations/tls-support.html para obter detalhes sobre configuração e extensões relacionadas.
+Adicionado por @pjain1 em https://github.com/druid-io/druid/pull/4270.</p>
+<h3>Pontos de extensão de autenticação/autorização</h3>
+<p>Pontos de extensão para autenticação e autorização de solicitações foram adicionados ao Druid. Consulte http://druid.io/docs/0.11.0/configuration/auth.html para obter informações sobre configuração e implementação de extensão.
+A extensão de autenticação Kerberos existente foi atualizada para implementar a nova interface do Authenticator. Consulte a seção &quot;Alterações na configuração Kerberos&quot; em &quot;Atualização de 0.10.1 e versões anteriores&quot; para obter mais informações se você estiver usando a extensão Kerberos.
+Adicionado por @ jon-wei em https://github.com/druid-io/druid/pull/4271</p>
+<h3>Suporte para colunas duplas</h3>
+<p>Druid agora oferece suporte a colunas agregadoras de tipo duplo. Consulte http://druid.io/docs/0.11.0/querying/aggregations.html para obter documentação sobre os novos agregadores Double.
+Adicionado por @b-slim em https://github.com/druid-io/druid/pull/4491.</p>
+<h3>estratégia de balanceamento de cacheCost</h3>
+<p>Os usuários que atualizam para 0.11.0 são incentivados a experimentar a nova estratégia de balanceamento de segmento <code>cachingCost</code> em seus coordenadores. Esta estratégia oferece grandes melhorias de desempenho em relação à estratégia de balanceamento de custos existente e está planejada para se tornar a estratégia padrão na versão seguinte ao 0.11.0.
+Esta estratégia pode ser selecionada definindo a seguinte propriedade nos coordenadores:</p>
+<pre><code>druid.coordinator.balancer.strategy=cachingCost
+</code></pre>
+<p>Adicionado por @dgolitsyn em https://github.com/druid-io/druid/pull/4731</p>
+<h3>suporte à expressão jq no analisador JSON</h3>
+<p>O analisador de entrada JSON do Druid agora suporta expressões jq usando <a href="https://github.com/eiiches/jackson-jq">jackson-jq</a>, permitindo mais transformações de entrada antes da ingestão. Consulte http://druid.io/docs/0.11.0/ingestion/flatten-json.html para obter mais detalhes.
+Adicionado por @knoguchi em https://github.com/druid-io/druid/pull/4171.</p>
+<h3>Extensão de cache Redis</h3>
+<p>Uma nova implementação de cache usando Redis foi adicionada em uma extensão, adicionada por @QiuMM em https://github.com/druid-io/druid/pull/4615.. Consulte a solicitação pull anterior para obter mais detalhes.</p>
+<h3>Melhorias de desempenho do GroupBy</h3>
+<p>Várias novas otimizações de desempenho foram adicionadas à consulta GroupBy por @jihoonson nos seguintes PRs:
+https://github.com/druid-io/druid/pull/4660 Classificação paralela para ConcurrentGrouper
+https://github.com/druid-io/druid/pull/4576 Agregação baseada em array para consulta groupBy
+https://github.com/druid-io/druid/pull/4668 Adicione IntGrouper para evitar boxing/unboxing desnecessário na agregação baseada em array
+PR #4660 oferece uma melhoria geral ao paralelizar a classificação de resultados parciais, enquanto PR #4576 e #4668 oferecem melhorias significativas ao agrupar em uma única coluna String.</p>
+<h3>Melhorias SQL</h3>
+<p>Várias melhorias e recursos foram adicionados ao Druid SQL, por @gianm nos seguintes PRs:
+https://github.com/druid-io/druid/pull/4750 - Suporte TRIM
+https://github.com/druid-io/druid/pull/4720 - Arredondamento para contagem distinta
+https://github.com/druid-io/druid/pull/4561 - Métricas para consultas SQL
+https://github.com/druid-io/druid/pull/4360 - suporte a expressões SQL</p>
+<h3>E muito mais!</h3>
+<p>A lista completa de alterações está aqui: https://github.com/druid-io/druid/pulls?utf8=%E2%9C%93&amp;q=is%3Apr%20is%3Aclosed%20milestone%3A0.11.0</p>
+<h2>Atualizando do 0.10.1 e versões anteriores</h2>
+<p>Veja abaixo as alterações entre 0.10.1 e 0.11.0 que você deve conhecer antes de atualizar. Se você estiver atualizando de uma versão anterior ao 0.10.1, consulte release notes das versões intermediárias relevantes para notas adicionais.</p>
+<h3>Atualizando coordenadores e senhores supremos</h3>
+<p>O patch a seguir altera a maneira como os redirecionamentos coordenador-&gt; overlord são tratados:
+https://github.com/druid-io/druid/pull/5037
+O algoritmo de eleição do líder supremo mudou em 0.11.0: https://github.com/druid-io/druid/pull/4699.
+Como resultado dos dois patches acima, é necessário cuidado especial ao atualizar o Coordinator ou Overlord para 0.11.0. Todos os coordenadores e overlords devem ser desligados e atualizados juntos.
+Por exemplo, para atualizar os coordenadores, você desligaria todos os coordenadores, atualizaria-os para 0.11.0 e depois os iniciaria. Overlords devem ser atualizados de maneira semelhante.
+Durante o processo de atualização, não deve haver nenhum período de tempo em que um coordenador ou overlord não 0.11.0 esteja executando simultaneamente com um coordenador ou overlord 0.11.0.
+Observe que pelo menos um overlord deve ser acionado o mais rápido possível após desligá-los, para que os peões, a tranquilidade, etc., continuem a trabalhar após algumas tentativas.
+Observe também que a propriedade <code>druid.zk.paths.indexer.leaderLatchPath</code> não é mais usada agora.</p>
+<h3>Mudanças no nome do serviço</h3>
+<p>Nas versões anteriores do Druid, os caracteres <code>/</code> em nomes de serviços definidos por <code>druid.service</code> seriam substituídos por caracteres <code>:</code> porque esses nomes de serviços eram usados em caminhos Zookeeper. O Druida 0.11.0 não realiza mais essas substituições de caracteres.
+Exemplo:1 - se a configuração antiga possuía um broker com nome de serviço <code>test/broker</code>:
+<code>druid.service=test/broker</code>
+e um roteador foi configurado assumindo que <code>/</code> será substituído por <code>:</code> no nome do serviço do corretor,
+<code>druid.router.tierToBrokerMap={&quot;hot&quot;:&quot;test:broker&quot;,&quot;_default_tier&quot;:&quot;test:broker&quot;}</code>
+a configuração do roteador deve ser atualizada para remover essa suposição:
+<code>druid.router.tierToBrokerMap={&quot;hot&quot;:&quot;test/broker&quot;,&quot;_default_tier&quot;:&quot;test/broker&quot;}</code>
+Exemplo:2 - Se a configuração antiga tinha overlord com nome de serviço <code>test/overlord</code> então o valor de <code>druid.coordinator.asOverlord.overlordService</code> ou <code>druid.selectors.indexing.serviceName</code> deveria ser <code>test/overlord</code> e não <code>test:overlord</code>
+Exemplo:3 - Se a configuração antiga tinha overlord com nome de serviço <code>test:overlord</code> então o valor de <code>druid.coordinator.asOverlord.overlordService</code> ou <code>druid.selectors.indexing.serviceName</code> deveria ser <code>test:overlord</code> e não <code>test/overlord</code>
+As seguintes configurações relacionadas ao nome do serviço também são afetadas e devem ser atualizadas para corresponder exatamente ao valor da propriedade <code>druid.service</code> em outro nó que está sendo descoberto.
+<code>druid.coordinator.asOverlord.overlordService</code>
+<code>druid.selectors.coordinator.serviceName</code>
+<code>druid.selectors.indexing.serviceName</code>
+<code>druid.router.defaultBrokerServiceName</code>
+<code>druid.router.coordinatorServiceName</code>
+<code>druid.router.tierToBrokerMap</code>
+Consulte https://github.com/druid-io/druid/issues/4992 para obter mais detalhes.</p>
+<h3>Mudanças na configuração do Kerberos</h3>
+<p>O formato de configuração da autenticação Kerberos mudou como resultado das novas interfaces introduzidas pelo #4271. Consulte http://druid.io/docs/0.11.0/development/extensions-core/druid-kerberos.html para as novas propriedades de configuração.
+Os usuários podem apontar o authorizerName do autenticador Kerberos para uma instância de um autorizador &quot;allowAll&quot; para replicar o comportamento pré-0.11.0 de um cluster usando a autenticação Kerberos sem autorização.</p>
+<h3>Pesquisas Mudanças no caminho do API</h3>
+<p>Os caminhos para a configuração de pesquisas API foram alterados devido ao #5058.
+Os caminhos de configuração que tinham o formato <code>/druid/coordinator/v1/lookups</code> agora têm o formato <code>/druid/coordinator/v1/lookups/config</code>.
+Consulte http://druid.io/docs/0.11.0/querying/lookups.html para o API atual.</p>
+<h3>Migrando para colunas duplas</h3>
+<p>Antes do 0.11.0, os agregadores Double* armazenavam valores de coluna no disco como Float enquanto executavam agregações usando representações Double.
+PR #4491 permite que os agregadores Double armazenem valores de coluna no disco como Doubles. Devido a preocupações relacionadas a atualizações contínuas e downgrades de versão, esse comportamento é desabilitado por padrão e o Druid continuará a armazenar agregadores duplos no disco como carros flutuantes.
+Para ativar o armazenamento de coluna dupla, configure a seguinte propriedade nas propriedades de tempo de execução comuns:</p>
+<pre><code>druid.indexing.doubleStorage=double
+</code></pre>
+<p>Os usuários não devem definir esta propriedade durante uma atualização contínua inicial para 0.11.0, pois quaisquer nós executando pré-0.11.0 Druid não serão capazes de lidar com colunas duplas criadas durante o período de atualização. Os usuários também precisarão reindexar quaisquer segmentos com colunas duplas se fizerem downgrade de 0.11.0 para uma versão mais antiga. Consulte #4944 e #4605 para obter mais informações.</p>
+<h3>Verificar alterações na consulta</h3>
+<p>A consulta Scan foi movida de extensions-contrib para core Druid. Como parte desta migração: https://github.com/druid-io/druid/pull/4751, o tratamento da coluna de tempo pela consulta de varredura foi alterado.
+A coluna de tempo agora é retornada como &quot;__time&quot; em vez de &quot;timestamp&quot;, ela não será mais incluída se você não a solicitar especificamente em suas &quot;colunas&quot; e será retornada como um comprimento em vez de uma string.
+Os usuários podem reverter o tratamento de tempo da consulta Scan para o comportamento da extensão herdada configurando <code>&quot;legacy&quot; : true</code> em suas consultas ou configurando a propriedade <code>druid.query.scan.legacy = true</code>. O objetivo disso é fornecer um caminho de migração para usuários que anteriormente usavam a extensão contrib.</p>
+<h3>Alterações na interface de extensão</h3>
+<h4>Suporte a coluna dupla do agregador</h4>
+<p>A interface Aggregator ganhou um método <code>getDouble()</code>, cujo padrão é converter o resultado de <code>getFloat()</code>. O método <code>getDouble()</code> deve ser reimplementado para quaisquer agregadores customizados que possam suportar duplas.
+Consulte https://github.com/druid-io/druid/pull/4595 para obter mais detalhes.</p>
+<h4>Mudança na interface do QueryRunner</h4>
+<p>A interface do QueryRunner mudou e o antigo método run() foi removido, substituído por um novo método que aceita um objeto QueryPlus.
+Extensões de consulta personalizadas precisarão implementar a nova interface.
+Consulte https://github.com/druid-io/druid/pull/4184 e https://github.com/druid-io/druid/pull/4482 para obter mais detalhes.</p>
+<h4>Mudança na interface do filtro</h4>
+<p>O método Filter.getBitmapResult() não possui mais uma implementação padrão: https://github.com/druid-io/druid/pull/4481
+Extensões de filtro personalizadas precisarão fornecer uma implementação para getBitmapResult() agora.</p>
+<h3>Outras notas</h3>
+<h4>jvm/gc/métrica de tempo</h4>
+<p>A métrica <code>jvm/gc/time</code> não é mais emitida, sendo substituída por uma nova métrica denominada <code>jvm/gc/cpu</code> pelos motivos aqui descritos: https://github.com/druid-io/druid/pull/4480</p>
+<h4>Estratégia de seleção de trabalhador padrão</h4>
+<p>Observe que a estratégia padrão de seleção de trabalhador mudou de <code>fillCapacity</code> para <code>equalDistribution</code>. Esta mudança foi introduzida no 0.10.1, a versão anterior, mas não foi mencionada nos 0.10.1 release notes, por isso é mencionada novamente aqui.</p>
+<h4>Criação de segmento V8 removida</h4>
+<p>O Druid agora sempre criará segmentos V9, a criação de segmentos V8 não é mais suportada e a propriedade <code>buildV9Directly</code> para tarefas de ingestão foi removida.
+Consulte https://github.com/druid-io/druid/pull/4420 para obter mais detalhes.</p>
+<h4>LogLevelAdjuster removido</h4>
+<p>Observe que o LogLevelAjuster foi removido: https://github.com/druid-io/druid/pull/4236
+Qualquer usuário que use mbeans para configurar níveis de log deve configurar o log4j2 usando jmx.</p>
+<h2>Créditos</h2>
+<h2>Obrigado a todos que contribuíram para este lançamento!
+@a2l007
+@akashdw
+@andy256
+@asifmansoora
+@b-slim
+@benvogan
+@blugowski
+@chrisgavin
+@dclim
+@dgolitsyn
+@drcrallen
+@egor-ryashin
+@erikdubbelboer
+@Fokko
+@fuji-151a
+@gaodayue
+@gianm
+@ginoledesma
+@himanshug
+@hzy001
+@jihoonson
+@jon-wei
+@kevinconaway
+@knoguchi
+@leiwangx
+@leventov
+@michalmisiewicz
+@niketh
+@pjain1
+@praveev
+@QiuMM
+@scan-the-automator
+@solimant
+@SpotXPeterCunningham
+@tkyaw
+@wywlds
+@xanec
+@yuusaku-t
+@zhangxinyu1</h2></section>  <p class="upstream-link"> <a href="https://github.com/apache/druid/releases/tag/0.11.0" target="_blank" rel="noopener"> Lista de alterações · Original no GitHub <span class="ext" aria-hidden="true">↗</span> </a> </p>  <section class="trust-source" aria-labelledby="trust-source-h"> <div class="trust-source-hd"> <h2 class="trust-source-eyebrow" id="trust-source-h"> Fonte · Revisado </h2>  </div> <dl class="trust-source-dl"> <div> <dt>Upstream</dt> <dd><a href="https://github.com/apache/druid" target="_blank" rel="noopener">apache/druid<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Lista de alterações</dt> <dd><a href="https://github.com/apache/druid/releases/tag/0.11.0" target="_blank" rel="noopener">Original no GitHub<span class="ext" aria-hidden="true">↗</span></a></dd> </div> <div> <dt>Evidência</dt> <dd> <a href="https://github.com/druid-io/druid/pull/4270" target="_blank" rel="noopener">Evidência 1<span class="ext" aria-hidden="true">↗</span></a> </dd> </div> <div> <dt>Fonte</dt> <dd>Upstream</dd> </div> </dl> </section> </div> <p class="muted attribution"> Release records are compiled from public project notes; upgrade verdicts and analysis are written by STAGS. Copyright remains with the original authors. </p> <nav class="pager" aria-label="Release navigation"> <a href="/releases/druid/0.12.0/"> <span class="k">← Próximo</span> <span class="t">0.12.0</span> </a> <a href="/releases/druid/0.10.1/"> <span class="k">Anterior →</span> <span class="t">0.10.1</span> </a> </nav> <aside class="ad-slot" aria-label="Advertisement"><div class="ad-slot-label">Advertisement</div><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-4184355057086168" data-ad-slot="9133765584" data-ad-format="auto" data-full-width-responsive="true"></ins><script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+    </script></aside> </article> <aside class="rail">  <div class="rail-card" data-rail-source="nav"> <div class="rail-title">Fonte</div> <ul class="rail-list"> <li> <a href="https://github.com/apache/druid/releases/tag/0.11.0" target="_blank" rel="noopener"> <span>Original no GitHub</span> <span class="d" aria-hidden="true">↗</span> </a> </li> <li> <a href="https://github.com/apache/druid" target="_blank" rel="noopener"> <span>apache/druid</span> <span class="d" aria-hidden="true">↗</span> </a> </li>  <li> <a href="/zh/release_note/druid/druid_druid-0.11.0/" hreflang="zh-Hans"> <span>Tradução chinesa</span> <span class="d" aria-hidden="true">→</span> </a> </li> </ul> </div> <div class="rail-card"> <div class="rail-title">Project deep dive</div> <ul class="rail-list"> <li> <a href="/zh/analysis/druid/"> <span>Project deep dive →（中文）</span> <span class="d" aria-hidden="true">↗</span> </a> </li> </ul> </div>  <details class="rail-card rail-fold" data-rail-fold> <summary class="rail-title">Histórico de versões</summary> <ul class="rail-list"> <li> <a href="/releases/druid/39.0.0/"> <span class="v">39.0.0</span> <span class="d">26-11-19</span> </a> </li><li> <a href="/releases/druid/38.0.0/"> <span class="v">38.0.0</span> <span class="d">26-10-01</span> </a> </li><li> <a href="/releases/druid/37.0.0/"> <span class="v">37.0.0</span> <span class="d">26-05-08</span> </a> </li><li> <a href="/releases/druid/36.0.0/"> <span class="v">36.0.0</span> <span class="d">26-02-09</span> </a> </li><li> <a href="/releases/druid/35.0.1/"> <span class="v">35.0.1</span> <span class="d">25-12-15</span> </a> </li><li> <a href="/releases/druid/35.0.0/"> <span class="v">35.0.0</span> <span class="d">25-11-18</span> </a> </li><li> <a href="/releases/druid/34.0.0/"> <span class="v">34.0.0</span> <span class="d">25-08-11</span> </a> </li><li> <a href="/releases/druid/33.0.0/"> <span class="v">33.0.0</span> <span class="d">25-04-29</span> </a> </li> </ul> <a href="/pt/releases/druid/" class="mono rail-all"> Ver tudo 71 →
+</a> </details> </aside> </div> </div>  </main> <footer class="site-footer"> <div class="wrap"> <div class="footer-grid"> <div class="footer-brand"> <a href="/pt/" class="brand" aria-label="STAGS NextStack"><span class="brand-mark" aria-hidden="true">S</span><span class="brand-main">STAGS</span><span class="brand-sub" aria-hidden="true">NextStack</span></a> <p>Inteligência de lançamento de código aberto, publicada diariamente.</p> </div> <div class="footer-col"> <h3>Acompanhar</h3> <ul> <li><a href="/pt/releases/">Versões</a></li> <li><a href="/pt/projects/">Projetos</a></li> <li><a href="/pt/releases.xml">Feed RSS</a></li> </ul> </div> <div class="footer-col"> <h3>Arquivo</h3> <ul>  <li><a href="/zh/release_note/" hreflang="zh-Hans">Arquivo chinês</a></li>   </ul> </div> <div class="footer-col"> <h3>Sobre</h3> <ul> <li><a href="/privacy/">Política de Privacidade</a></li> <li><a href="/sitemap-index.xml">Sitemap</a></li> </ul> </div> </div> <div class="footer-btm"> <span>© 2026 STAGS NextStack</span> <span>Release notes pertencem aos seus projetos upstream.</span> <a href="/privacy/">Política de Privacidade</a> <span>Site estático · Astro</span> </div> </div> </footer> <!-- 搜索面板 --> <div class="palette-bg" data-palette-bg data-open="false"> <div class="palette" role="dialog" aria-modal="true" aria-label="Buscar versões"> <div class="palette-in"> <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" class="icon-muted"> <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path> </svg> <input type="search" data-palette-input placeholder="Pesquise lançamentos, projetos, versões…" autocomplete="off" spellcheck="false"> <span class="kbd">esc</span> </div> <ul class="palette-res" data-palette-res></ul> <div class="palette-ft"> <span>↑↓ navigate</span> <span>↵ open</span> <span class="palette-count" data-palette-count></span> </div> </div> </div> <script type="module" src="/assets/Shell.astro_astro_type_script_index_0_lang.0ZkKXV47.js"></script> </body> </html> <script type="module">function e(){const n=window.matchMedia("(min-width: 960px)"),t=()=>{document.querySelectorAll("[data-rail-fold]").forEach(a=>{a.open=n.matches})};t(),n.addEventListener?.("change",t)}e();</script>
